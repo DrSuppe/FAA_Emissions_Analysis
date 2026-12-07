@@ -14,8 +14,9 @@ reports/figures/
 data/processed/
 coordination/
 papers/
-references/*.pdf
 docs/paper_ideal/BASE
 docs/paper_ideal/*.pdf
 logs/
-references/*.txt
+# references/: local copies of papers, datasheets, certificates and data sheets stay out of git
+references/*
+!references/.gitkeep
