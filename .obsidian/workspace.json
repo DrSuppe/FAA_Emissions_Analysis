@@ -190,6 +190,7 @@
   },
   "active": "515f6d2c954bcf5c",
   "lastOpenFiles": [
+    "logs/build_cases_tdms.log",
     "scripts/__pycache__/build_cases.cpython-311.pyc",
     "scripts/__pycache__/data_page.cpython-311.pyc",
     "scripts/make_matrix_figure.py",
@@ -203,7 +204,6 @@
     "data/processed/cases.csv",
     "docs/specs/ingestion.md",
     "coordination/notes/2026-12-07_data_inventory.md",
-    "references/FAA_HFC_JEGTP_2022_Revision_0.pdf",
-    "references/~$FAA_TestSummary.xlsx"
+    "references/FAA_HFC_JEGTP_2022_Revision_0.pdf"
   ]
 }

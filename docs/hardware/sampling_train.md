@@ -6,7 +6,7 @@ is an open item in `docs/data_request.md` item 4.
 
 | Element | Description | Model treatment |
 |---|---|---|
-| Probe | Water-cooled blunt body with 5 sampling holes, downstream of the injector at P4 (combustor pressure); ~24 in (0.61 m) downstream of the film-cooling injection. Coolant: ambient-temperature water, flow set by 1000 psi upstream pressure through a 0.035 in cavitating venturi. | Quench: five parallel passages at near-coolant wall temperature; residence time from passage volume and sample flow. |
+| Probe | Water-cooled blunt body with 5 sampling holes, downstream of the injector at P4 (combustor pressure); 19.91 in (0.506 m) from the injector face, 11.3 in (0.287 m) downstream of the second film slots (see combustor_geometry.md). Coolant: ambient-temperature water, flow set by 1000 psi upstream pressure through a 0.035 in cavitating venturi. | Quench: five parallel passages at near-coolant wall temperature; residence time from passage volume and sample flow. |
 | Probe tubes | Five 1/8 in tubes from the holes, running ~1.2 m inside a heated vessel. | Five parallel PFRs (or one equivalent), wall at vessel temperature (setpoint to confirm). |
 | Ganged line | The five tubes join into one 1/4 in tube, heat tape at 191 C outside, ~1.2 m. | PFR, wall 191 C. |
 | Sensors | Pressure transducer and thermocouple at the end of the ganged line. | Model check point: predicted vs measured T and p. |

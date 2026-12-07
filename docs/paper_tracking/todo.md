@@ -4,7 +4,7 @@
 |---|---|---|---|---|---|
 | T1 | user | done | FTIR 1 Hz files and the test-stand station data for the emissions matrix: path on disk or server, plus the run log that maps case numbers to conditions (the plot of 2026-10-11) | 2026-11-17 | abstract claims 1 |
 | T2 | user | done | GT2027 paper number and author list into Overleaf `\author{}`; post the number in D8 | 2026-11-17 | D8 |
-| T3 | user | open | Sampling-train remaining numbers: inner bores of the 1/8 in and 1/4 in tubes and the PTFE line; heated-vessel setpoint; venturi throat diameter (or the flow-vs-pressure calibration); FTIR cell volume, temperature and pressure; probe hole diameter and internal passage length. A drawing is fine (probe passage, heated line, PTFE, venturi, sample flow, FTIR cell) into `coordination/notes/sampling_train.md` | 2026-11-17 | D3 |
+| T3 | CEO | open | Sampling-train remaining numbers are the same hardware as the LNG paper (user): pull bores, FTIR cell data and line setpoints from the LNG repo (docs/specs/sampling_line.md and the paper) into docs/hardware/sampling_train.md. Was: inner bores of the 1/8 in and 1/4 in tubes and the PTFE line; heated-vessel setpoint; venturi throat diameter (or the flow-vs-pressure calibration); FTIR cell volume, temperature and pressure; probe hole diameter and internal passage length. A drawing is fine (probe passage, heated line, PTFE, venturi, sample flow, FTIR cell) into `coordination/notes/sampling_train.md` | 2026-11-17 | D3 |
 | T4 | user | open | Injector pilot/main air split or effective areas; liner/film cooling fraction if any reaches the sampling plane | 2026-11-17 | D2 |
 | T5 | user | done | GS190 datasheet; Jet A and HEFA lot certificates (H/C, aromatics, distillation) | 2026-11-17 | D7 |
 | T6 | user | done | Confirm D1, D4, D5, D6 (proposed) or say what to change | 2026-11-17 | decisions |
@@ -27,9 +27,13 @@
 | T23 | CEO | done | Two-week plan (docs/plan_two_weeks.md) with run-time budget; cluster-ready scripts for anything over an hour | 2026-12-07 | user |
 | T24 | user | done | McDonald journal manuscript "Emission Sensitivity of a Gas Turbine Combustor to Fuel Temperature": venue, year, DOI or submission status (the PDF has placeholders; needed to cite it) | 2026-12-07 | Introduction |
 | T25 | CEO | done | Inventory the data volumes, the kaysert MATLAB pipeline, the sheet columns; answer whether line T/p need re-reduction from TDMS (scout) | 2026-12-07 | user Q2 |
-| T26 | user | open | Film slots: confirm four slots of 4 in x 1/16 in on the windows, and the slot locations relative to the injector face and the probe | 2026-12-07 | mix-out |
-| T27 | user | open | D15, D16 | 2026-12-07 | decisions |
+| T26 | user | done | Film slots: confirm four slots of 4 in x 1/16 in on the windows, and the slot locations relative to the injector face and the probe | 2026-12-07 | mix-out |
+| T27 | user | done | D15, D16 | 2026-12-07 | decisions |
 | T28 | user | open | Fuel for 2026-10-15, 10-19, 10-22 (sheet has no fuel column; metadata stops 2025-11-12); 10-12 maps to Jet A | 2026-12-07 | U1 |
 | T29 | user | open | 164 of 256 FTIR cases have empty CropIntervals: is the FTIR EmissionsIntervals window the steady window to use for the TDMS channels too, or is there another marker? | 2026-12-07 | U1b |
 | T30 | user | open | Copy the LF TDMS folders of the FTIR days from crank to /Volumes/kaysert/Projects/EMISSIONS/FAA/raw_lf_tdms/<day>/ (or let me do it with cp, read-only on crank); the raw mount reads at 3 MB/s | 2026-12-07 | U1b |
 | T31 | CEO | open | Unit test for the --tdms pass on a synthetic TDMS file; per-file progress line | 2026-12-07 | verifier |
+| T32 | user | open | Fill docs/../data/processed/ftir_cases_to_fill.xlsx (also on kaysert: case_diagnostics_to_fill.xlsx): which FTIR cases had LII / OH* / PLIF / PIV recorded simultaneously, same-condition-other-day, and notes | 2026-12-07 | user |
+| T33 | user | open | Decide D17 (transients) after a short debate; D18 (film is N2) yes/no; N2 slot temperature | 2026-12-07 | decisions |
+| T34 | user | open | History rewrite of both private repos to strip the co-author trailers and the reference files: yes or no | 2026-12-07 | git |
+| T35 | CEO | open | Emissions-panel PT and TC exist for every test (user); re-check the 2020-2022 days for any stand log that carries them (the scout found no TDMS there) | 2026-12-07 | U1b |

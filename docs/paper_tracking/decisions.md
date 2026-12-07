@@ -103,15 +103,29 @@ options: the user asked whether the carbon balance can give a surviving-soot mas
 recommendation: (a).
 
 ## D15 Citing the unpublished McDonald journal manuscript
-status: proposed
+status: decided 2026-12-07 (user): (a)
 owner: user
 blocks: Introduction
 options: the manuscript (references/FAA_HFC_JEGTP_2022_Revision_0.pdf) was never published; the user is picking the work up. (a) cite only McDonald AIAA 2021-3480 and the ASCENT presentations as "FAA ASCENT Project 67 reports"; reuse the manuscript's analysis and data in this paper as the team's own prior work with McDonald as co-author; (b) cite the manuscript as unpublished.
 recommendation: (a) [High]; reviewers cannot check an unpublished manuscript, and the same team re-reporting its data with new fuels and analysis is not double publication.
 
 ## D16 Data provenance and the processing chain
-status: proposed
+status: decided 2026-12-07 (user delegated): (a), Python ingestion here, MATLAB on kaysert as the cross-check; full rewrite after the draft
 owner: user
 blocks: U1, U3
 options: raw data is read-only on /Volumes/crank/data/FAA-HFC; working copies and all outputs go to /Volumes/kaysert/Projects/EMISSIONS/FAA (existing MATLAB pipeline there). (a) new Python ingestion in this repo reads the sheet plus the FTIR/stand exports it needs, writes only under data/processed here and a mirror under kaysert; the MATLAB pipeline stays the reference for a cross-check on a few cases; (b) port the MATLAB pipeline to Python first.
 recommendation: (a) for December (the cross-check is the validation); (b) is the longer-term "faster and easier" rewrite the user asked for, after the draft.
+
+## D17 Use of transient emissions data between steady conditions
+status: open
+owner: user
+blocks: nothing yet; a debate item
+options: the FTIR records continuously, including condition changes. (a) use step changes as a model-independent measurement of the sampling train: the FTIR response to a combustor step is the line's residence-time distribution (mean delay = residence time, spread = dispersion), per species, for every day with steady-to-steady transitions; compares directly with the modelled line residence time and with the venturi-pressure variation; (b) use ramps as continuous phi sweeps (more points on the EI-vs-phi curves, at the cost of unknown steadiness); (c) ignore transients.
+recommendation: debate (a) first: it is the cheapest route to a measured line residence time (skeptic objection 1) and needs no new test. (b) only if steady-window statistics show the ramps are quasi-steady.
+
+## D18 Film cooling is nitrogen
+status: proposed
+owner: user
+blocks: U4 model, U3 carbon balance
+options: the purge through both film-slot sets is N2 (user, 2026-12-07). (a) model both slot sets as N2 streams at slot temperature, split by area; the carbon-balance dilution fraction then measures N2 addition and the measured O2 is diluted accordingly, which the reduction must account for; (b) treat as air (wrong).
+recommendation: (a) [High]; confirm the N2 temperature at the slots and whether the sheet's film mass flow is the total purge.
