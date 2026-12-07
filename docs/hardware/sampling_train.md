@@ -17,3 +17,30 @@ is an open item in `docs/data_request.md` item 4.
 Consequence for identifiability: the sample mass flow (hence line residence time) varies between cases through
 the venturi upstream pressure. Cases at the same combustor condition but different venturi pressure form a
 free, model-independent sample-line residence-time test (skeptic objection 1); the ingestion should flag them.
+
+## T3 outcome: what the LNG repo holds (architect, 2026-12-07)
+
+Checked `../LNG` (`docs/specs/sampling_line.md`, `docs/data/rig_geometry_baseline.md`,
+`docs/data/requests/2026-10-26_sampling_line_data_request.md`, `configs/dualfuel_t56.yaml`): the LNG project
+never received the probe-orifice diameter, the metering-venturi throat and Cd, the line bores or the FTIR cell
+pressure and temperature. Its request items R1-R7 are still open and its config carries `[Guess]` placeholders
+(orifice 1 mm, CFV throat 0.5 mm, cell 1 bar / 464 K). Nothing measured transfers from there. The two trains also
+differ physically: LNG has three 1/8 in prong lines (~0.5 m) into one 1/4 in line and ~35 ft of 1/4 in line at
+380 F (193 C); this rig has five 1/8 in tubes (~1.2 m) in a heated vessel, ~1.2 m of 1/4 in at 191 C and ~25 ft
+of PTFE at 191 C. Only the instrument is shared (MKS MG2030).
+
+What this leaves, and where each number comes from:
+
+| Item | Source now | Status |
+|---|---|---|
+| FTIR cell T and p | per-spectrum headers of the FTIR files (reduced per case in the facility code, inventory note line 82) and the TDMS channels `p_ftir_pa`, `t_ftir_k` in cases.csv (U1b, 9 mirrored days) | measured, U3 reads it |
+| Venturi upstream p and line T | TDMS channels `p_venturi_up_pa`, `t_line_up_k`, `t_line_down_k` (U1b) | measured, 9 days |
+| Tube bores | standard wall thicknesses until the drawings: 1/8 in OD x 0.028 in wall = 0.069 in (1.75 mm) ID; 1/4 in OD x 0.035 in wall = 0.180 in (4.57 mm) ID [Medium: common stainless tube walls; drawings decide] | assumption, tagged |
+| MG2030 cell | standard cell 191 C (matches the 191 C line setpoint), ~200 mL, 5.11 m path [Medium: recall of the MKS datasheet; verify from the manual before use] | recall, verify |
+| Probe hole diameter, internal passage length and bore | nobody has it | **ask the user / drawings** |
+| Metering-venturi throat diameter (or its flow-vs-pressure calibration) | nobody has it | **ask the user / drawings** |
+| Heated-vessel setpoint | nobody has it | **ask the user** |
+
+Sample mass flow follows from the venturi throat and the measured upstream pressure; without the throat the line
+residence times stay relative (case-to-case ratios from `p_venturi_up_pa`), which is enough for the D17 step test
+but not for an absolute line residence time.

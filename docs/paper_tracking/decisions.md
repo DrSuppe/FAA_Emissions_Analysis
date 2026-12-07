@@ -124,8 +124,15 @@ options: the FTIR records continuously, including condition changes. (a) use ste
 recommendation: debate (a) first: it is the cheapest route to a measured line residence time (skeptic objection 1) and needs no new test. (b) only if steady-window statistics show the ramps are quasi-steady.
 
 ## D18 Film cooling is nitrogen
-status: proposed
+status: proposed; confirmed by the data 2026-12-07 (finding F1, scripts/film_balance_check.py): with the two metered film streams as fully mixed N2, measured/predicted CO2 = 1.000 and O2 = 1.04 (Jet A medians); as air, O2 would be 0.56 of measured; with no film at the probe, CO2 would be 0.68. Awaiting the user's yes.
 owner: user
 blocks: U4 model, U3 carbon balance
-options: the purge through both film-slot sets is N2 (user, 2026-12-07). (a) model both slot sets as N2 streams at slot temperature, split by area; the carbon-balance dilution fraction then measures N2 addition and the measured O2 is diluted accordingly, which the reduction must account for; (b) treat as air (wrong).
-recommendation: (a) [High]; confirm the N2 temperature at the slots and whether the sheet's film mass flow is the total purge.
+options: the purge through both film-slot sets is N2 (user, 2026-12-07). (a) model both slot sets as N2 streams, each at its metered flow (sheet: combustor film ~33 % and downstream film ~15 % of main air, metered separately) and its manifold temperature (505-649 K, 482-633 K); the carbon-balance dilution fraction then measures N2 addition and the measured O2 is diluted accordingly, which the reduction must account for; (b) treat as air (wrong, excluded by O2).
+recommendation: (a) [High, data-backed]; slot temperature = manifold temperature unless the user has a better number. Spec: docs/specs/crn_stage_a.md sections 2.4-2.5, 3.4.
+
+## D19 Pilot primary : secondary air split
+status: open
+owner: user
+blocks: U4 section phis (default runs without it)
+options: the sheet gives one pilot phi (pilot air = 13.62 % of main air, both pilot circuits together) and no air split between the primary and secondary pilot sections. (a) split pilot air in proportion to the pilot fuel flows, so both pilot sections sit at phi_pilot and differ only in fuel temperature; (b) a hardware split from the injector drawings or the rig team, giving two pilot phis with the sheet's phi_pilot as the fuel-weighted check.
+recommendation: (a) for the December draft, (b) when the number arrives [Medium]; docs/specs/crn_stage_a.md section 3.1 and 8.

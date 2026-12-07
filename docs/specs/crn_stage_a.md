@@ -1,0 +1,331 @@
+# Spec: combustor reactor network, Stage A (architect, 2026-12-07; plan unit U4)
+
+Status: **draft for the user's sign-off on section 8**; the coder may start on sections 3-6 as soon as D18 is
+answered, using the stated defaults for everything else (each default is tagged and lands in `run.json`).
+Implements D1 (per-case run at logged conditions), D2 (three fuelled injector sections, one PSR bank each,
+shared recirculation PSR), D6 (carbon-balance basis), D9 (Stage A topology with citations per element),
+D10 (global parameters, hold-out), D18 (film is nitrogen). Supersedes the Stage A sketch in
+`docs/paper_sections/04_crn_swirl_injector_proposal.md` section 2 where the two differ (section 3 says where).
+Sampling train is U5 (`docs/hardware/sampling_train.md`), attached at the sampling-plane state this spec outputs.
+
+## 1. Goal and definition of done
+
+For every test case in `data/processed/cases.csv` (657 cases, 256 with FTIR), from the logged conditions only,
+predict the gas state at the sampling plane (x = 0.506 m from the injector face): T, p = P4, mass flow, and the
+mole fractions of CO2, H2O, O2, N2, CO, NO, NO2, N2O, and a C1-equivalent unburned-hydrocarbon sum. The state is
+handed to the sampling-train chain (U5). Done means: the whole FTIR matrix runs with no hand-set per-case value
+in under 10 minutes on the laptop; element and mass balances close to solver tolerance; the three equivalence
+tests in section 6 pass; and before any calibration NOx is within a factor 2 of measured on the Jet A
+pilot-and-main cases, with the figure `model_vs_measured.png` showing it.
+
+## 2. Facts the network is built on (source and tag on every line)
+
+### 2.1 Geometry (`docs/hardware/combustor_geometry.md`, user from memory of the drawings; confirm before the paper)
+
+| Segment | x from injector face [in] | Cross-section [in] | Volume [L] | Wetted wall area [m2] | Film |
+|---|---|---|---|---|---|
+| Window section | 0 to 4.17 | 5.57 x 3.91 | 1.488 | 0.0201 | set 1 slots at x = 0 |
+| Contraction (frustum) | 4.17 to 7.14 | to 3.91 x 2.93 | 0.795 | 0.0122 | |
+| Straight to slot set 2 | 7.14 to 8.61 | 3.91 x 2.93 | 0.276 | 0.0052 | set 2 slots at x = 8.61 |
+| Straight to the probe | 8.61 to 19.91 | 3.91 x 2.93 | 2.121 | 0.0397 | |
+| Total | 0 to 19.91 (0.506 m) | | 4.681 | 0.0772 | |
+
+Volumes and areas are derived from the user's dimensions (frustum volume h (A1 + A2 + sqrt(A1 A2))/3; wall area
+= perimeter x length, mean perimeter for the frustum) [derived, this spec]. Slot sets: set 1 has two slots
+0.1 x 5.57 in and two 0.1 x 3.91 in (1.896 in2); set 2 two 3.91 x 0.1 in and two 2.93 x 0.1 in (1.368 in2).
+Murdock GT2026 states 380 mm x 180 mm of optical access on all four sides, which does not match a 4.17 in
+window section: **check item for the user** (the optical length may be the vessel window, not the liner).
+
+### 2.2 Air split (from the sheet, verified by computation this session)
+
+The sheet's `phi_pilot`, `phi_main`, `phi_total` and `pilot_fuel_split` imply one fixed air split for every
+case and every injector config: pilot air (primary + secondary together) a_p = 0.13622 of the main air, main
+a_m = 0.86378, a_p + a_m = 1 to 1e-16 over all 256 FTIR cases and all 7 configs [Verified:
+a_p = pilot_fuel_split x phi_total / phi_pilot, computed in this session]. This number is derived from the
+sponsor's discharge coefficients (D2): the model uses it internally; the paper reports zone equivalence
+ratios and fuel splits only. The split of pilot air between the primary and the secondary pilot section is
+**not** in the sheet: decision D19 (section 8), default below.
+
+### 2.3 Fuel circuits (sheet columns, SI copies in cases.csv)
+
+Three circuits with their own flow, pressure and temperature per case: `mdot_fuel_main_kg_s`,
+`mdot_fuel_pilot_primary_kg_s`, `mdot_fuel_pilot_secondary_kg_s`, `t_fuel_{main,pilot_primary,pilot_secondary}_k`.
+The sheet's split columns reproduce the flows to 1e-12 [Verified]. Ranges (FTIR cases): pilot fuel share
+29-100 % (100 % = pilot-only, main fuel zero), primary share of pilot fuel 16-52 %, fuel temperatures
+288-609 K, phi_pilot 0.75-2.21, phi_main 0-0.50, phi_total 0.26-0.61, P4 4.8-20.2 bar, T3 608-786 K,
+main air 0.40-1.20 kg/s. Pilot-only cases are the ones with `mdot_fuel_main_kg_s` = 0; the main section then
+carries air only (the quench stream).
+
+### 2.4 Film: two separately metered nitrogen streams
+
+Set 1 (`mdot_film_kg_s`, manifold T `combustor_film_manifold_temperature_k` 505-649 K) is 31-34 % of the main
+air mass; set 2 (`mdot_film_down_kg_s`, manifold T 482-633 K) is 14-15 % [Verified: sheet ratio columns].
+The two sets are metered separately (venturis VN-FC1, VN-FC2 in the sheet); their measured ratio 0.69 : 0.31
+differs from the slot-area ratio 0.58 : 0.42, so the **metered flows govern**, and the area rule of
+`combustor_geometry.md` applies within a set only (correction to that note, this spec). The slot inlet
+temperature is taken as the manifold temperature (the only measurement available; D18 asked for the slot
+temperature, this is the answer unless the user has a better one).
+
+### 2.5 Film composition and mix-out, measured kinetics-free (finding F1, `scripts/film_balance_check.py`)
+
+Complete combustion of the metered fuel with the metered air, and three hypotheses for the two film streams,
+compared with the FTIR major species (median of measured / predicted per fuel; figure
+`docs/figures/film_balance_check.png`):
+
+| Film hypothesis | CO2 Jet A | O2 Jet A | CO2 GS190 | O2 GS190 | CO2 HEFA | O2 HEFA |
+|---|---|---|---|---|---|---|
+| nitrogen, fully mixed | 1.000 | 1.040 | 1.000 | 1.029 | 0.965 | 1.082 |
+| air, fully mixed | 0.990 | 0.564 | 0.989 | 0.546 | 0.955 | 0.584 |
+| no film at the probe | 0.678 | 0.703 | 0.677 | 0.695 | 0.658 | 0.738 |
+
+The film is oxygen-free and fully mixed at the probe: beta (fraction of the metered film N2 present in the
+sample, solved per case from CO2) is 1.00 +/- 0.09 for Jet A and 1.00 +/- 0.04 for GS190; HEFA and the
+unmapped 2026 days sit at 1.11-1.12, which is the H/C assumption or the fuel assignment (U3 resolves it with
+the lot certificates, D7; T28 for the 2026 fuel). The sheet's `carbon_balance_pct` correlates with beta at
+-0.96, so the sheet already treats the film as fully mixed N2 [Verified]. Consequences for the network:
+(i) D18(a) stands on the data alone; (ii) the probe sees the fully mixed stream, so the film-mixing parameter
+is bounded by beta, not free (section 5); (iii) the exhaust O2 (5.4-10.9 % wet) is N2-diluted and U3 must not
+back out phi from O2 with an air-only formula.
+
+Film kinematics at the slots [derived this session from the sheet, P4, manifold T and T4 adiabatic as the core
+temperature, rough]: set 1 slot velocity 25-36 m/s against a core of 19-27 m/s, mass-velocity ratio
+m = rho_c U_c / (rho_m U_m) = 3.5-3.8; set 2: 15-22 m/s against 37-51 m/s, m = 0.9. Both sit inside the
+Ballal & Lefebvre 1973 correlation range (`docs/literature/crn_architecture_citations.md` A), and x/s at the
+probe is 199 (set 1) and 113 (set 2), far past the near-slot region, consistent with full mix-out. Bulk
+residence time injector face to probe at the adiabatic flame temperature: 12-17 ms (upper bound on velocity,
+lower bound on time).
+
+### 2.6 Mechanism and fuel representation
+
+Jet A: `mechanisms/A2NOx_skeletal.yaml` (HyChem A2 POSF10325 + Glarborg NOx, 71 species, 538 reactions;
+provenance in `mechanisms/MECHANISM_PROVENANCE.md`). The fuel enters as the lumped gas species at the circuit's
+fuel temperature; the latent heat of vaporisation is not represented in Stage A. Magnitude: ~250-300 kJ/kg
+against an LHV of ~43 MJ/kg is 0.6-0.7 % of the heat release, of order 15 K on the flame temperature
+[Medium: order-of-magnitude from standard kerosene properties; Stage B adds the evaporator]. HEFA and GS190
+need a paraffinic surrogate (D7, open); the hold-out fuel-transfer test (D10) cannot run until D7 is closed.
+
+## 3. Network
+
+```
+   pilot-primary fuel T_fpp     pilot-secondary fuel T_fps        main fuel T_fm      (pilot-only: main = air only)
+   + air a_pp . a_p . m_air     + air a_ps . a_p . m_air           + air a_m . m_air    air at T3, p = P4
+            |                          |                                |
+     [PP1 PP2 PP3]              [PS1 PS2 PS3]                     [M1 M2 M3]          PSR banks, 3-point Gauss-Hermite
+            |   \                 |      \                            |     \         in phi; S = S0 + S1 (T_f - T_ref)
+            | r  \_______________|___ r __\______________ r __________|      |         loss q on every reactor
+            |                    v                                            |
+            |<------ [R] shared recirculation PSR (IRZ + CRZ) -------------->|         r of every bank's outflow -> R;
+            |                    |  (R outflow returns to PP and PS inlets)             R outflow back to the two pilot
+            v                    v                                            v         banks, split by their inlet mass
+   (1-r) of every bank  ----->  [X] adiabatic mixer (no volume)
+                                 |
+   N2 set 1 at T_man1 ---e1(x)-> [F1] PFR, window section + contraction, x = 0 to 7.14 in, loss q
+                                 |
+                                [F2] PFR, 7.14 to 8.61 in, loss q
+                                 |
+   N2 set 2 at T_man2 ---e2(x)-> [F3] PFR, 8.61 to 19.91 in, loss q
+                                 |
+                          sampling-plane state -> U5 sampling train
+```
+
+Changes relative to the 04 sketch: the main section is a bank like the pilot sections (D2); the pilot is split
+into its two fuel circuits (D2); the film is nitrogen in two streams at two stations (D18); the "burnout PFR"
+and "film PFR" become one PFR chain following the geometry, with distributed N2 entrainment; the mixer has no
+volume. Element count: 9 bank PSRs + R + 3 PFR segments (as PSR cascades, section 3.4) = 13 reactor objects.
+
+### 3.1 Banks (unmixedness)
+
+Each fuelled section is a Gaussian distribution of local equivalence ratio with mean phi_sec and relative
+standard deviation S, discretised by 3-point Gauss-Hermite quadrature: nodes phi_sec (1 + sqrt(3) S), phi_sec,
+phi_sec (1 - sqrt(3) S), fuel-mass weights 1/6, 2/3, 1/6 [Verified: standard Gauss-Hermite nodes and weights
+for a Gaussian; the bins are exact for any polynomial of degree 5 in phi]. The section's fuel is divided by
+the weights and the air follows so that each bin has its node phi; nodes below phi = 0.05 are clipped and the
+air rebalanced so that section totals are conserved. `n_bins = 1` collapses the bank to one PSR at phi_sec
+(needed for the equivalence test, section 6). The same law S = S0 + S1 (T_f - T_ref), T_ref = 366 K, with
+one global (S0, S1) for all three sections and all fuels: the injector does not know the fuel (skeptic O1).
+S is the Rizk & Mongia unmixedness parameter in spirit (`crn_architecture_citations.md` B, PSR bank row).
+
+Section mean phi: phi_pilot from the sheet for both pilot sections under the D19 default (pilot air split
+in proportion to pilot fuel flow, so phi_pp = phi_ps = phi_pilot, and the two sections differ only in fuel
+temperature); phi_main from the sheet. If D19 delivers a hardware air split a_pp : a_ps, the section phis
+follow from it and the sheet's phi_pilot is the fuel-weighted mean, reported as a check.
+
+### 3.2 Recirculation PSR R and the recycle
+
+A fraction r of every bank's outflow enters R; R's outflow returns to the two pilot banks' inlets in
+proportion to their inlet mass flows (the inner recirculation zone feeds the pilot flame root; Philo 2021,
+`comrad_library.md`). r is one number per operating mode (pilot-and-main, pilot-only), from PIV reverse mass
+flux when the rig team supplies it (T35), else the tagged default. All mass-flow-controller settings are
+solved in closed form from the inlet flows and r before the network is built (linear balance per reactor), so
+every reactor's mass is constant in time and the cyclic network is integrated to steady state directly
+(`ReactorNet.advance_to_steady_state`); no outer iteration. Swithenbank 1973 for the zoning and the
+recirculation exchange; Novosselov 2006 for the centre/dome recirculation PSRs (citations doc B).
+
+### 3.3 Volumes and residence times
+
+Each PSR has a fixed volume; its residence time tau = rho V / mdot follows from its own state per case
+(no per-case residence-time inputs). Flame-zone volumes V_PP, V_PS, V_M, V_R share the window-section volume
+(1.488 L) by the fractions `flame_zone_split` (default R 0.40, M 0.40, PP 0.10, PS 0.10 [Guess], to be replaced
+by OH* / PIV extents, T35). The PFR chain takes the geometric volumes of section 2.1 downstream of the
+flame zone: F1 = contraction (0.795 L) plus whatever share of the window section the flame zone does not use
+(default: none), F2 = 0.276 L, F3 = 2.121 L. Invariant: V_PP + V_PS + V_M + V_R + V_F1 + V_F2 + V_F3 = 4.681 L.
+
+### 3.4 PFR chain with distributed nitrogen entrainment
+
+Each PFR segment is a cascade of `n_cells` equal-volume PSRs in series (default 20; convergence check 10 vs 40
+in the tests) at p = P4. The film stream of a set enters the cells of its segment(s) according to the
+entrained fraction e(x) = 1 - exp(-(x - x_slot) / L_mix), the increment per cell going into that cell as a
+nitrogen stream at the manifold temperature; whatever is not entrained by the end of the chain (x = 0.506 m)
+is added in the last cell so that the sampling-plane composition is fully mixed (beta = 1 by the measurement,
+section 2.5) and the model's own `beta_model` = e(x_probe) before that forced addition is reported per case.
+One global L_mix for both sets (default 0.05 m [Guess]); it is bounded above by the measured beta (beta >= 0.98
+at set 2 needs L_mix <= 0.07 m) and enters the Morris screening (U6) as a bounded nuisance, not a free
+parameter calibrated on CO. Film physics citation: Ballal & Lefebvre 1973 (citations doc A); CRN use of a
+film stream is our assumption (citations doc B, film-air row: no CRN precedent found).
+
+### 3.5 Heat loss
+
+Every reactor (bank PSRs, R, PFR cells) gets a Cantera `Wall` to a reservoir at the wall temperature of its
+segment with heat-transfer coefficient q x h_ref and the segment's wetted area apportioned by volume
+(section 2.1). h_ref = 100 W/m2/K [Guess; sets the scale only], q dimensionless and global, q = 0 adiabatic.
+Wall temperatures: window section 900 K (quartz) [Guess], metal sections 600 K (water-cooled) [Guess]; both
+in the config and the Morris screening. Measured check available later: the sheet's cooling-water heat
+rejection (sentinel values present, U3 cleans it) bounds q x h_ref x A x dT for the water-cooled sections.
+
+### 3.6 Inlet streams
+
+Air: `mdot_air_kg_s` at `t3_k`, composition dry air 0.2095 O2 / 0.7905 N2 plus water vapour from `tamb_k`,
+`relhum_pct`, `patm_inhg` (ambient saturation pressure by the Magnus formula [High: Alduchov & Eskridge 1996, J. Appl.
+Meteorol. 35, 601-609, from recall; verify the coefficients before the paper]; the median case carries ~1 % water by mole, which matters for the H2O channel,
+not for NOx). Fuel per circuit at its own temperature. Film: N2 at the manifold temperatures. Pressure: P4
+everywhere in the combustor (D1); P3 - P4 is the liner drop and is not modelled.
+
+## 4. Per-case inputs
+
+From `data/processed/cases.csv`, one row per case, all SI: `p4_pa`, `t3_k`, `mdot_air_kg_s`, the three fuel
+flows and temperatures, `mdot_film_kg_s`, `mdot_film_down_kg_s`, the two manifold temperatures, `tamb_k`,
+`relhum_pct`, `patm_inhg`, `fuel`, `config`, `test_date`, `case`. Derived in `case_inputs.py`: a_p (constant,
+section 2.2, held in the config, asserted against the sheet's phi per case to 1e-6), phi per section, mode
+(pilot-only if main fuel = 0), the air water fraction. Nothing else is read per case. Cases with `fuel` =
+UNMAPPED run with the Jet A mechanism and are flagged in the output until T28 is answered.
+
+## 5. Parameters
+
+| Parameter | Class | Value or source | Pinned by | Sharing |
+|---|---|---|---|---|
+| a_p, a_m | hardware | 0.13622 / 0.86378 [Verified, sheet] | sheet | global, not published |
+| a_pp : a_ps | hardware | D19; default proportional to pilot fuel flow | user | global |
+| geometry volumes, areas | hardware | section 2.1 [derived from user] | drawings | global |
+| fuel flows, T_f, P4, T3, air, film flows and T | logged | sheet per case | metering | per case |
+| flame_zone_split (V_PP, V_PS, V_M, V_R) | flow-field | default 0.1/0.1/0.4/0.4 [Guess] | OH*, PIV (T35) | global |
+| r | flow-field | default 0.30 pilot-and-main, 0.40 pilot-only [Guess] | PIV reverse flux (T35) | per mode |
+| L_mix | flow-field | default 0.05 m [Guess], bounded <= 0.07 m by beta | carbon balance | global |
+| T_wall per segment, h_ref | hardware | [Guess] values in config | drawings, water-side heat | global |
+| S0, S1 | free | prior S0 in [0, 0.5], S1 sign from the OH* wing shift | NOx phi-slope and NOx vs T_f | global |
+| q | free | prior [0, 3] | NOx level; water-side heat rejection | global |
+
+Free: **3** (S0, S1, q); the 04 sketch had k_f as a fourth, now bounded by the measurement (section 3.4).
+Flow-field inputs are swept in U6 Morris with the free ones; any flow-field default that ranks above a free
+parameter in the Morris table is reported as such in the paper.
+
+## 6. Files, interfaces, invariants, tests
+
+### 6.1 Files (all new; nothing in `model/stages.py`, `types.py`, `config.py` changes)
+
+- `src/faa_emissions_analysis/model/network_types.py`: frozen dataclasses `SectionConfig(name, air_fraction,
+  n_bins)`, `FilmStreamConfig(name, x_slot_m, segments)`, `PfrSegmentConfig(name, x0_m, x1_m, volume_m3,
+  wall_area_m2, wall_temperature_k, n_cells)`, `CombustorGeometry`, `NetworkDefaults` (flame_zone_split, r per
+  mode, L_mix, h_ref, T_ref), `FreeParameters(S0, S1, q)`, `CaseInputs`, `GasState(T_k, p_pa, mdot_kg_s, X)`,
+  `ReactorState(name, T_k, p_pa, volume_m3, tau_s, mdot_kg_s, X)`, `NetworkResult(case, states, sampling_plane,
+  beta_model, closure)`.
+- `src/faa_emissions_analysis/model/network_config.py`: YAML -> `CombustorNetworkConfig`, round trip, every
+  [Guess] field carries its tag in a `tags` map that `run.json` lists.
+- `src/faa_emissions_analysis/model/case_inputs.py`: cases.csv row -> `CaseInputs` (section 4), humidity,
+  mode, section phis; asserts a_p against the sheet.
+- `src/faa_emissions_analysis/model/network.py`: `solve_mass_flows(inputs, cfg, r) -> dict` (closed-form
+  controller settings), `build_network(inputs, cfg, params) -> (ReactorNet, registry)`, `run_case(inputs, cfg,
+  params) -> NetworkResult`, `sampling_plane_state(result) -> GasState`. Cantera only; `IdealGasReactor`,
+  `MassFlowController`, `PressureController` on the chain outlet, `Wall` for heat loss, `Reservoir` inlets.
+- `configs/crn_stage_a.yaml`: geometry (section 2.1), a_p, sections, film streams, segments, defaults, tags.
+- `scripts/run_crn_cases.py --cases data/processed/cases.csv [--ftir-only] [--cases-list ...] --config
+  configs/crn_stage_a.yaml [--S0 --S1 --q] --out data/processed/crn_stage_a/<date>_<hash>/ [--workers N]`:
+  one process per case; writes `model_cases.csv` (per case: inputs echoed, every reactor's T, tau, and the
+  sampling-plane wet mole fractions, EI NOx and EI CO on the carbon-balance basis (D6), beta_model, closure
+  residuals, wall-clock), `run.json` (args, code hash, config hash, tag list), `README.md` (reading of the
+  result, worst closure, run time), `model_vs_measured.png` (EI NOx and EI CO measured vs model, colour by fuel,
+  marker by mode, factor-2 band).
+- `tests/test_network.py`; `docs/module_map.md` entries; `docs/findings.md` row for the first forward run.
+
+### 6.2 Invariants
+
+1. Mass: every reactor's inflow equals its outflow at steady state to 1e-8 relative; the sampling-plane mass
+   flow equals air + fuel + both films to 1e-10.
+2. Elements: C, H, O, N atom flows at the sampling plane equal the inlet atom flows to 1e-8 relative.
+3. Volumes: the sum over all reactors equals the geometric 4.681 L to 1e-12 (section 3.3).
+4. Nitrogen film: the film streams carry N2 only; no O2 and no carbon enters through them.
+5. Composition at the sampling plane is fully mixed (forced addition in the last cell, section 3.4), and
+   beta_model is reported separately; with L_mix <= 0.07 m, beta_model >= 0.98 for set 2.
+6. With `n_bins = 1`, r = 0, q = 0 and the three sections merged into one inlet, the network reproduces one
+   adiabatic PSR of the same volume and inlet to 1e-6 in T and in every tracked mole fraction.
+7. As the flame-zone volume is scaled up by 1e3, the bank states approach HP equilibrium (T within 2 K).
+8. Determinism: the same inputs and config give the same `model_cases.csv` bit for bit (fixed solver
+   tolerances, no wall-clock-dependent branches).
+9. No per-case hand-set value: `run_crn_cases.py` reads only `cases.csv` and the config.
+
+### 6.3 Acceptance tests (`tests/test_network.py`, synthetic inputs, mechanism `A2NOx_skeletal.yaml`)
+
+Gauss-Hermite nodes and weights against the literal values; `solve_mass_flows` closes every reactor balance for
+r in {0, 0.3, 0.6}; invariants 1-4, 6, 7 on one synthetic pilot-and-main case; PFR cascade convergence: the
+sampling-plane CO and NO change by < 2 % between 20 and 40 cells; config round trip with the tags; pilot-only
+mode (main fuel zero) runs; humidity branch: dry vs 65 % RH changes the H2O channel and not the N2 balance;
+run-time: one case in < 5 s on the laptop.
+
+### 6.4 First forward run (the coder's hand-back, no calibration)
+
+All 256 FTIR cases at the defaults, S0 = 0.2, S1 = 0, q = 1 [Guess, starting point]; the README states the
+NOx and CO ratios model/measured per fuel and mode, the worst closure, run time, and beta_model. Pass band
+for hand-back: NOx within a factor 2 on Jet A pilot-and-main; if it fails, the hand-back reports which
+default (volumes, r, q) moves it, and the architect decides. No fitting in this unit (U6 does that).
+
+## 7. Citations per element (D9 condition; tags from `docs/literature/crn_architecture_citations.md`)
+
+| Element | Citation(s) | Tag |
+|---|---|---|
+| PSR flame zone then PFR burnout | Bragg 1953 as reported by Novosselov 2006 (10.1115/gt2006-90282) | [Recall] founding, Novosselov [Read] |
+| Zoning, shared recirculation PSR with recycle | Swithenbank et al. 1973 (10.1016/s0082-0784(73)80059-1); Novosselov 2006; Innocenti 2018 (10.1016/j.fuel.2017.11.097) | [Record]; Innocenti [Read] |
+| Banks of PSRs over phi (unmixedness S) | Fletcher & Heywood 1971 (10.2514/6.1971-123); Rizk & Mongia 1993 (10.1115/1.2906750) | [Record] |
+| Pilot and main staging as separate sections | Novosselov 2006; Murdock GT2026 (injector description, concentric swirl, bluff body) | [Read] |
+| Recycle fed to the pilot root (IRZ) | Philo et al. 2021 (10.1016/j.proci.2020.06.066), IRZ role in stabilisation | [Verified record] |
+| PFR chain as PSR cascade | standard discretisation; Fichet 2010 (10.1016/j.fuel.2010.02.010) for the post-flame PFR | [Record] |
+| Film stream entrainment e(x) | Ballal & Lefebvre 1973 (slot-film effectiveness, x/s range); no CRN precedent | [Read] physics; CRN use is ours |
+| Heat loss via walls | Novosselov 2006 (heat loss in PSR elements) | [Read: abstract] |
+| High-pressure NOx validation of PSR elements | Rutar & Malte 2002 (10.1115/1.1492829) | [Record] |
+
+The paper cites only [Read] or [Verified record] entries as read; [Recall] entries are cited through the
+secondary source that was read.
+
+## 8. Decisions for the user (answer in one go)
+
+1. **D18 (film is nitrogen):** the data confirm it (section 2.5). Yes closes it. Slot temperature = manifold
+   temperature unless you have a better number.
+2. **D19 (pilot primary : secondary air split):** (a) default, proportional to the pilot fuel flows (both pilot
+   sections at phi_pilot, differing only in fuel temperature); (b) a hardware split from the injector drawings
+   or the rig team (the model then has two pilot phis and the sheet's phi_pilot becomes a check). (a) runs now;
+   (b) when the number arrives. Recommendation: (a) for the December draft [Medium: with the fuel temperatures
+   of the two circuits differing by up to 100 K, the two banks still differ through S(T_f)].
+3. **Flame-zone volumes and r (T35):** do quantitative PIV fields exist at the pilot-and-main and pilot-only
+   nominal points (zero-axial-velocity surface, reverse mass flux, jet extents)? If yes, who holds them; if no,
+   the defaults stand and the Morris table reports their rank.
+4. **Optical-access check:** Murdock's 380 x 180 mm against the 4.17 in window section (section 2.1).
+5. **Fuel surrogates (D7):** HEFA and GS190 mechanism choice once the certificates are in; until then the
+   fuel-transfer hold-out does not run.
+
+## 9. Roles and budget
+
+Architect (this session) owns sections 1-8 and updates them as the unit evolves. One coder (Sonnet, worktree,
+~25 turns) implements 6.1-6.3 and runs 6.4; no design decisions, anything unclear goes back here. Verifier
+(Opus, did not write the code): invariants 1-9 by measurement, the Gauss-Hermite bins and the mass-flow
+closure by hand, the physics of 3.4-3.6; `codex-review` second opinion; no merge without the pass.
+Environment: the project has no interpreter with Cantera yet (checked 2026-12-07: system python3 and the
+anaconda base lack it; pyproject requires cantera>=3.1); the coder's first step is a project venv with
+`pip install -e .` and the mechanism import check from `MECHANISM_PROVENANCE.md` (T36).
