@@ -13,14 +13,14 @@ sections:
   - {name: main,            air_fraction: 0.86377709, n_bins: 3}
 
 geometry:
-  window_volume_m3: 0.001488          # 0 to 4.17 in, 5.57 x 3.91 in; flame zone lives here
+  window_volume_m3: 0.001488227          # 0 to 4.17 in, 5.57 x 3.91 in; flame zone lives here
   window_wall_area_m2: 0.0201
   window_wall_temperature_k: 900.0    # quartz [Guess]
   x_probe_m: 0.505714                  # 19.91 in
   segments:
-    - {name: F1, x0_m: 0.105918, x1_m: 0.181356, volume_m3: 0.000795, wall_area_m2: 0.0122, wall_temperature_k: 600.0, n_cells: 20}  # contraction, 4.17 to 7.14 in
-    - {name: F2, x0_m: 0.181356, x1_m: 0.218694, volume_m3: 0.000276, wall_area_m2: 0.0052, wall_temperature_k: 600.0, n_cells: 20}  # straight to slot set 2, 7.14 to 8.61 in
-    - {name: F3, x0_m: 0.218694, x1_m: 0.505714,  volume_m3: 0.002121, wall_area_m2: 0.0397, wall_temperature_k: 600.0, n_cells: 20}  # straight to probe, 8.61 to 19.91 in
+    - {name: F1, x0_m: 0.105918, x1_m: 0.181356, volume_m3: 0.000795434, wall_area_m2: 0.0122, wall_temperature_k: 600.0, n_cells: 20}  # contraction, 4.17 to 7.14 in
+    - {name: F2, x0_m: 0.181356, x1_m: 0.218694, volume_m3: 0.000275971, wall_area_m2: 0.0052, wall_temperature_k: 600.0, n_cells: 20}  # straight to slot set 2, 7.14 to 8.61 in
+    - {name: F3, x0_m: 0.218694, x1_m: 0.505714,  volume_m3: 0.002121407, wall_area_m2: 0.0397, wall_temperature_k: 600.0, n_cells: 20}  # straight to probe, 8.61 to 19.91 in
 
 films:
   - {name: set1, x_slot_m: 0.0,      segments: [F1, F2, F3]}

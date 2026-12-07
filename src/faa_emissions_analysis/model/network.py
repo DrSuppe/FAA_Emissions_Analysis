@@ -390,6 +390,7 @@ def build_network(
         "keep": keep + walls,
         "gas": gas,
         "r": r,
+        "film_reservoirs": res_film,
         "y_air": y_air,
         "y_n2": y_n2,
         "bin_names": [n for n, _, _ in bin_reactors],
