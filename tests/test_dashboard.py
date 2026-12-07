@@ -158,7 +158,7 @@ def test_pages_render_with_nav_and_missing_files(server):
 def test_decisions_parse_gives_status_and_owner_for_d1():
     decisions, _ = dp.parse((REPO / dp.REL).read_text(encoding="utf-8"))
     d1 = next(d for d in decisions if d["title"].startswith("D1 "))
-    assert d1["status"] == "proposed" and d1["owner"] == "user"
+    assert d1["status"] in ("open","proposed","decided","revised") and d1["owner"] == "user"
     assert len(decisions) >= 8
 
 

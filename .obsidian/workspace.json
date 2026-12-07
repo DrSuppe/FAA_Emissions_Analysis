@@ -190,15 +190,20 @@
   },
   "active": "515f6d2c954bcf5c",
   "lastOpenFiles": [
+    "scripts/__pycache__/build_cases.cpython-311.pyc",
+    "scripts/__pycache__/data_page.cpython-311.pyc",
+    "scripts/make_matrix_figure.py",
+    "scripts/data_page.py",
+    "scripts/build_cases.py",
+    "docs/figures/data/matrix_phi_vs_tfuel.png",
+    "docs/figures/data",
+    "docs/figures",
+    "data/processed/cases_schema.md",
+    "configs/tdms_channels.yaml",
+    "data/processed/cases.csv",
+    "docs/specs/ingestion.md",
     "coordination/notes/2026-12-07_data_inventory.md",
     "references/FAA_HFC_JEGTP_2022_Revision_0.pdf",
-    "references/~$FAA_TestSummary.xlsx",
-    "references/FAA_TestSummary.xlsx",
-    "references/Project67/Project67_FAA-HFC_ASCENTMeeting_October2024_FINAL 2.pptx",
-    "references/Project67/Project67_FAA-HFC_ASCENTMeeting_October2024_FINAL.pptx",
-    "references/Project67/Project67_FAA-HFC_ASCENTMeeting_April2025_Final.pptx",
-    "references/Project67/Project67_FAA-HFC_ASCENTMeeting_October2025.pptx",
-    "references/Project67",
-    "references/untitled folder"
+    "references/~$FAA_TestSummary.xlsx"
   ]
 }

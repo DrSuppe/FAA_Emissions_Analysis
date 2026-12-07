@@ -11,7 +11,7 @@
 | T7 | CEO | done | Port the dashboard (spec `docs/specs/dashboard.md`), bring it up on 8771 | 2026-11-17 | spec |
 | T8 | CEO | done | Paper skeleton in `docs/paper_ideal/main.tex`: ASME class, section outline mapped to the abstract's claims, figure list | 2026-11-17 | abstract |
 | T9 | CEO | open | Rebuild the model config at COMRAD conditions (after D1-D3), re-enable Jet-A combustion, first forward run | 2026-11-17 | D1-D3 |
-| T10 | CEO | open | Data ingestion spec for the FTIR + station files (after T1) | 2026-11-17 | T1 |
+| T10 | CEO | done | Data ingestion spec for the FTIR + station files (after T1) | 2026-11-17 | T1 |
 | T11 | CEO | open | Literature for the Introduction: SAF gaseous emissions at pressure, heated-fuel combustion, sample-line NO/NO2 conversion; verify the recalled sources before citing | 2026-11-17 | abstract |
 | T12 | user | done | Answer the seven questions in docs/paper_sections/03_science_insights_synthesis.md section 7 (provenance vs McDonald 2021; line test; matching to optical cases; replicates; pilot-only T3; N2O/HC speciation; GS190 curves) | 2026-11-23 | quorum |
 | T13 | user | done | Decisions D9-D12 | 2026-11-23 | CRN proposal |
@@ -23,10 +23,13 @@
 | T19 | user | done | Injector staging: primary / secondary / main sections: which carry fuel, their air-split fractions (not the Cd), and the zone equivalence ratios per case or as a rule | 2026-12-07 | D2 |
 | T20 | CEO | done | Inventory the VIPER_M3 prior model and sheet (scout), decide reuse | 2026-12-07 | D2, D3 |
 | T21 | CEO | done | Citations for film mix-out and every reactor element (scout) | 2026-12-07 | D9 |
-| T22 | CEO | open | Dashboard Data tab: test days -> cases, conditions, which diagnostics were recorded (spec after the sheet inventory) | 2026-12-07 | user |
+| T22 | CEO | done | Dashboard Data tab: test days -> cases, conditions, which diagnostics were recorded (spec after the sheet inventory) | 2026-12-07 | user |
 | T23 | CEO | done | Two-week plan (docs/plan_two_weeks.md) with run-time budget; cluster-ready scripts for anything over an hour | 2026-12-07 | user |
 | T24 | user | done | McDonald journal manuscript "Emission Sensitivity of a Gas Turbine Combustor to Fuel Temperature": venue, year, DOI or submission status (the PDF has placeholders; needed to cite it) | 2026-12-07 | Introduction |
-| T25 | CEO | doing | Inventory the data volumes, the kaysert MATLAB pipeline, the sheet columns; answer whether line T/p need re-reduction from TDMS (scout) | 2026-12-07 | user Q2 |
+| T25 | CEO | done | Inventory the data volumes, the kaysert MATLAB pipeline, the sheet columns; answer whether line T/p need re-reduction from TDMS (scout) | 2026-12-07 | user Q2 |
 | T26 | user | open | Film slots: confirm four slots of 4 in x 1/16 in on the windows, and the slot locations relative to the injector face and the probe | 2026-12-07 | mix-out |
 | T27 | user | open | D15, D16 | 2026-12-07 | decisions |
-
+| T28 | user | open | Fuel for 2026-10-15, 10-19, 10-22 (sheet has no fuel column; metadata stops 2025-11-12); 10-12 maps to Jet A | 2026-12-07 | U1 |
+| T29 | user | open | 164 of 256 FTIR cases have empty CropIntervals: is the FTIR EmissionsIntervals window the steady window to use for the TDMS channels too, or is there another marker? | 2026-12-07 | U1b |
+| T30 | user | open | Copy the LF TDMS folders of the FTIR days from crank to /Volumes/kaysert/Projects/EMISSIONS/FAA/raw_lf_tdms/<day>/ (or let me do it with cp, read-only on crank); the raw mount reads at 3 MB/s | 2026-12-07 | U1b |
+| T31 | CEO | open | Unit test for the --tdms pass on a synthetic TDMS file; per-file progress line | 2026-12-07 | verifier |

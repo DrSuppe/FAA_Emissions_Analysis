@@ -2,6 +2,19 @@
 # Fields: date, time, title, summary, numbers [ "label: value" ], table {columns, rows}, links [{label, path}],
 # finding (F-id, optional), status (done | running | draft | waiting). Newest first on the page (date, then time).
 - date: 2026-12-07
+  time: "20:30"
+  title: "Case table and Data tab live: 657 cases, 256 with FTIR on 21 days"
+  status: done
+  summary: "scripts/build_cases.py joins the test summary sheet into one case table with SI units, fuel from the kaysert metadata, diagnostics flags and the already-reduced emissions; the Data tab shows every test day with its cases, filters by fuel and type, and the test-matrix figure. Verified: raw volume only ever read; 33 tests pass. Sample-line channels (venturi and line T/p) exist in TDMS only from late 2025; reading them off the raw mount runs at 3 MB/s (32 min per day), so that pass runs from a local copy."
+  numbers:
+    - "cases: 657; with FTIR: 256 on 21 days; test days: 39"
+    - "fuel mapped: Jet A 170, HEFA 72, GS190 54; UNMAPPED 361 rows incl. the 2026-10-15/19/22 FTIR days (user to name the fuel)"
+    - "164 of 256 FTIR cases have no CropIntervals: TDMS window = whole file until the user confirms"
+  links:
+    - {label: "Data tab", path: "docs/figures/data/matrix_phi_vs_tfuel.png"}
+    - {label: "schema and run log", path: "data/processed/cases_schema.md"}
+    - {label: "spec", path: "docs/specs/ingestion.md"}
+- date: 2026-12-07
   time: "14:30"
   title: "Decisions D1-D12 closed; McDonald papers found; VIPER_M3 is a different rig"
   status: done
