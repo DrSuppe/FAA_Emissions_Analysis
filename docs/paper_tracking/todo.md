@@ -30,7 +30,7 @@
 | T26 | user | done | Film slots: confirm four slots of 4 in x 1/16 in on the windows, and the slot locations relative to the injector face and the probe | 2026-12-07 | mix-out |
 | T27 | user | done | D15, D16 | 2026-12-07 | decisions |
 | T28 | user | open | Fuel for 2026-10-15, 10-19, 10-22 (sheet has no fuel column; metadata stops 2025-11-12); 10-12 maps to Jet A | 2026-12-07 | U1 |
-| T29 | user | open | 164 of 256 FTIR cases have empty CropIntervals: is the FTIR EmissionsIntervals window the steady window to use for the TDMS channels too, or is there another marker? | 2026-12-07 | U1b |
+| T29 | user | proposed answer 2026-12-07 (F2: the dedicated 54-143 s LF file per case IS the steady window; FTIR window lags it by ~13 s; whole_file is right). Confirm or correct | 164 of 256 FTIR cases have empty CropIntervals: is the FTIR EmissionsIntervals window the steady window to use for the TDMS channels too, or is there another marker? | 2026-12-07 | U1b |
 | T30 | user | open | Copy the LF TDMS folders of the FTIR days from crank to /Volumes/kaysert/Projects/EMISSIONS/FAA/raw_lf_tdms/<day>/ (or let me do it with cp, read-only on crank); the raw mount reads at 3 MB/s | 2026-12-07 | U1b |
 | T31 | CEO | open | Unit test for the --tdms pass on a synthetic TDMS file; per-file progress line | 2026-12-07 | verifier |
 | T32 | user | open | Fill docs/../data/processed/ftir_cases_to_fill.xlsx (also on kaysert: case_diagnostics_to_fill.xlsx): which FTIR cases had LII / OH* / PLIF / PIV recorded simultaneously, same-condition-other-day, and notes | 2026-12-07 | user |
@@ -41,4 +41,4 @@
 | T36 | CEO | open | Project venv with cantera>=3.1 (`pip install -e .`), mechanism import check per mechanisms/MECHANISM_PROVENANCE.md; no interpreter on the machine has Cantera today | 2026-12-07 | U4 |
 | T37 | user | open | Optical-access check: Murdock GT2026 says 380 x 180 mm on four sides; the geometry note has a 4.17 in window section. Which is the liner window? | 2026-12-07 | U4 spec 2.1 |
 | T38 | CEO | open | Copy the three crank-only PRNs (2026-10-15/19/22) to kaysert Emissions_PRNs/ (read-only on crank) so U3 can run on all 256 cases | 2026-12-07 | U3 |
-| T39 | CEO | open | T29 clock check: on the 92 cases with both CropIntervals and [k1,k2], compare the PRN wall-clock window with the TDMS crop window to get the per-day clock offset and line delay; proposes the stand-log steady window for the other 164 | 2026-12-07 | U3 spec 9 |
+| T39 | CEO | done 2026-12-07 (F2; no case has both CropIntervals and TDMS, so the check used PRN timestamps vs LF file-name start times) | T29 clock check: on the 92 cases with both CropIntervals and [k1,k2], compare the PRN wall-clock window with the TDMS crop window to get the per-day clock offset and line delay; proposes the stand-log steady window for the other 164 | 2026-12-07 | U3 spec 9 |
