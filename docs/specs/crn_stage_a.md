@@ -444,3 +444,23 @@ stays as `film_model: distributed`).
 Cell count ruling: production `n_cells` = 20 per segment (20 vs 40: CO 0.7 %, NO 2.1 %); the convergence test
 asserts < 3 % at 10 vs 20; scans use 2-5 cells and say so.
 
+### 12.1 L_e scan and defaults (architect, 2026-12-07; coder commit 5b3dd57, 68 tests green)
+
+| L_e [m] | NOx model/meas median (min-max) | CO median (min-max) | T_film_probe | T_core_probe | beta_model |
+|---|---|---|---|---|---|
+| 0.1 | 1.17 (0.51-1.71) | 0.145 (0.07-0.80) | 1429 | 1776 | 0.99 |
+| 0.25 | 1.18 | 0.55 (0.24-4.6) | 1395 | 1776 | 0.87 |
+| 0.5 | 1.19 | 3.0 (2.3-6.1) | 1308 | 1776 | 0.64 |
+| 1.0 | 1.19 | 6.1 (1.0-11) | 1165 | 1776 | 0.40 |
+| 2.0 | 1.20 | 2.9 (0.4-6.7) | 1004 | 1776 | 0.22 |
+
+NOx is independent of L_e (it is made upstream); CO crosses the measured level between 0.25 and 0.5 m and is
+non-monotonic beyond 1 m (a very slow film entrains little CO at all). Log-linear interpolation of the medians
+gives the crossing at L_e = 0.34 m. Ruling: default `l_e_m` = 0.35 (tag: "from the 2026-12-07 scan, U6
+calibrates"); production cells 20 per segment (20 vs 40: CO 0.4 %, NO 0.1 %), the convergence test at 10 vs 20
+asserts NO < 3 %, CO < 5 % (measured 0.2 %, 3.8 %). Coder choices accepted: entrained increment taken at the
+core cell-inlet state; cell volume split by volumetric flow; set-2 N2 into the first F3 film cell; instant
+adiabatic merge; the coupled `staged=False` path keeps the distributed model (test path only). Enthalpy closure
+asserted at 1e-7 (measured below it, value not recorded; verifier to measure). Hand-back run (6.4) at these
+defaults on the 96 Jet A cases, then the verifier.
+
