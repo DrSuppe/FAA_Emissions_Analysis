@@ -523,6 +523,134 @@ def march_chain(inputs: CaseInputs, cfg: CombustorNetworkConfig, params: FreePar
     return {"states": states, "worst": worst, "last": last, "mdot_out": last[1].mass_flow_rate}
 
 
+def _cell_steady(gas, p4, volume, stream, wall, u_wall, name, y_air):
+    """One PSR cell fed by one (mdot, T, Y) stream with an optional (area, T_wall) Wall; returns its steady state."""
+    import cantera as ct
+
+    m, t, y = stream
+    gas.TPY = t, p4, y
+    up = ct.Reservoir(gas, clone=True)
+    reac = ct.IdealGasReactor(gas, volume=volume, clone=True, name=name)
+    ct.MassFlowController(up, reac, mdot=m)
+    gas.TPY = 300.0, p4, y_air
+    sink, a_, b_ = (ct.Reservoir(gas, clone=True) for _ in range(3))
+    prim = ct.MassFlowController(a_, b_, mdot=m)
+    out = ct.PressureController(reac, sink, primary=prim, K=PRESSURE_K_REL * m / p4)
+    keep = []
+    if wall is not None and u_wall > 0.0 and wall[0] > 0.0:
+        gas.TPY = wall[1], p4, y_air
+        wres = ct.Reservoir(gas, clone=True)
+        keep.append((wres, ct.Wall(reac, wres, A=wall[0], U=u_wall)))
+    net = ct.ReactorNet([reac])
+    net.rtol, net.atol = RTOL, ATOL
+    net.advance_to_steady_state(residual_threshold=STEADY_RESIDUAL)
+    m_o = out.mass_flow_rate
+    ph = reac.phase
+    state = ReactorState(name, float(ph.T), float(ph.P), float(volume), float(reac.mass / m_o), float(m_o), _tracked_x(reac, gas))
+    return (float(m_o), float(ph.T), ph.Y.copy()), state, abs(m - m_o) / m
+
+
+def march_two_stream(inputs: CaseInputs, cfg: CombustorNetworkConfig, params: FreeParameters, reg: dict) -> dict[str, Any]:
+    """Two parallel plug-flow streams on the same cells (spec 12): core C and wall film F.
+
+    F starts as the set-1 N2; the set-2 N2 joins F at its slot cell. In each cell the film takes core gas
+    one-way: by station x it has taken e_C(x) = 1 - exp(-(x - x_slot)/L_e) of the core flow at the slot (entrainment
+    before the first chain cell is lumped into it). The increment is transferred at the core's cell-inlet state
+    and mixes adiabatically with the film inflow; then both streams react in their own reactor (cell volume split
+    by volumetric flow, i.e. equal residence time); only film cells carry the segment's Wall. At the probe C and F
+    merge adiabatically.
+    """
+    import cantera as ct
+    from types import SimpleNamespace
+
+    gas, flows, reactors = reg["gas"], reg["flows"], reg["reactors"]
+    p4 = inputs.p4_pa
+    u_wall = reg["wall_u"]
+    l_e = params.L_e if params.L_e is not None else cfg.defaults.l_e_m
+    banks = []
+    for name in reg["bin_names"]:
+        b = next(bb for sn, sec in flows["sections"].items() for k, bb in enumerate(sec["bins"]) if f"{SECTION_KEYS[sn]}{k + 1}" == name)
+        ph = reactors[name].phase
+        if b["to_chain"] > 0.0:
+            banks.append((b["to_chain"], float(ph.T), ph.Y.copy()))
+    _mix_hp(gas, p4, banks)
+    core = (sum(s[0] for s in banks), float(gas.T), gas.Y.copy())
+    m0 = core[0]
+    h_in = 0.0
+    for m, t, y in banks:
+        gas.TPY = t, p4, y
+        h_in += m * gas.enthalpy_mass
+    y_n2 = reg["y_n2"]
+    film_t = {"set1": inputs.t_film_k, "set2": inputs.t_film_down_k}
+    film_m = {"set1": inputs.mdot_film_kg_s, "set2": inputs.mdot_film_down_kg_s}
+    add: dict[int, list] = {}
+    cells = flows["cells"]
+    for f in cfg.films:
+        idx = 0 if f.x_slot_m <= 0.0 else next(i for i, c in enumerate(cells) if c["xa"] >= f.x_slot_m - 1e-9)
+        if film_m[f.name] > 0.0:
+            add.setdefault(idx, []).append((film_m[f.name], film_t[f.name], y_n2))
+            gas.TPY = film_t[f.name], p4, y_n2
+            h_in += film_m[f.name] * gas.enthalpy_mass
+    x_slot = cfg.films[0].x_slot_m
+
+    def e(x):
+        return 1.0 - math.exp(-max(x - x_slot, 0.0) / l_e)
+
+    film = None
+    states, worst, taken = [], 0.0, 0.0
+    for i, c in enumerate(cells):
+        xa = x_slot if i == 0 else c["xa"]
+        dm = min(m0 * (e(c["xb"]) - e(xa)), core[0]) if core is not None else 0.0
+        fin = ([film] if film is not None else []) + ([(dm, core[1], core[2])] if dm > 0.0 else []) + add.get(i, [])
+        taken += dm
+        if core is not None and core[0] - dm > 1e-14 * m0:
+            c_in = (core[0] - dm, core[1], core[2])
+        else:
+            c_in = None
+        f_in = None
+        if fin:
+            _mix_hp(gas, p4, fin)
+            f_in = (sum(s[0] for s in fin), float(gas.T), gas.Y.copy())
+        if c_in is not None and f_in is not None:
+            rho = []
+            for m, t, y in (c_in, f_in):
+                gas.TPY = t, p4, y
+                rho.append(m / gas.density_mass)
+            v_c = c["volume"] * rho[0] / (rho[0] + rho[1])
+            vols = (v_c, c["volume"] - v_c)
+        else:
+            vols = (c["volume"], c["volume"])
+        core = film = None
+        if c_in is not None:
+            core, st, w = _cell_steady(gas, p4, vols[0], c_in, None, u_wall, c["name"] + "_C", reg["y_air"])
+            states.append(st)
+            worst = max(worst, w)
+        if f_in is not None:
+            film, st, w = _cell_steady(gas, p4, vols[1], f_in, (c["wall_area"], c["wall_T"]), u_wall, c["name"] + "_F", reg["y_air"])
+            states.append(st)
+            worst = max(worst, w)
+    parts = [s for s in (core, film) if s is not None]
+    _mix_hp(gas, p4, parts)
+    m_tot = sum(s[0] for s in parts)
+    out_gas = ct.Solution(resolve_mechanism(cfg.mechanism))
+    out_gas.HPY = gas.enthalpy_mass, p4, gas.Y
+    h_out = m_tot * out_gas.enthalpy_mass
+    scale = m_tot * out_gas.cp_mass * out_gas.T
+    shim = SimpleNamespace(phase=out_gas)
+    return {
+        "states": states,
+        "worst": worst,
+        "last": (shim, None),
+        "mdot_out": m_tot,
+        "beta": taken / m0 if m0 > 0 else float("nan"),
+        "enthalpy_rel": abs(h_out - h_in) / scale,
+        "extra": {
+            "T_film_probe": film[1] if film is not None else float("nan"),
+            "T_core_probe": core[1] if core is not None else float("nan"),
+        },
+    }
+
+
 def run_case(
     inputs: CaseInputs,
     cfg: CombustorNetworkConfig,
@@ -556,8 +684,14 @@ def run_case(
         states.append(
             ReactorState(name, float(reac.phase.T), float(reac.phase.P), float(reac.volume), float(tau), float(m_out), _tracked_x(reac, gas))
         )
+    extra: dict[str, float] = {}
+    beta_override = None
     if staged:
-        ch = march_chain(inputs, cfg, params, reg)
+        two_stream = cfg.defaults.film_model == "two_stream"
+        ch = march_two_stream(inputs, cfg, params, reg) if two_stream else march_chain(inputs, cfg, params, reg)
+        if two_stream:
+            extra = dict(ch["extra"])
+            beta_override = ch["beta"]
         states += ch["states"]
         worst_reactor = max(worst_reactor, ch["worst"])
         last, mdot_out = ch["last"][0], float(ch["mdot_out"])
@@ -591,15 +725,21 @@ def run_case(
         "converged": float(converged),
         "pressure_worst_rel": p_err,
     }
+    if staged and cfg.defaults.film_model == "two_stream":
+        closure["enthalpy_rel"] = ch["enthalpy_rel"]  # meaningful with q = 0 (walls remove heat otherwise)
     ei = emission_indices(sp.X, gas, cfg.fuel_species)
+    beta = {"total": flows["beta"]["total"], "set1": flows["beta"]["set1"], "set2": flows["beta"]["set2"]}
+    if beta_override is not None:  # two-stream: fraction of core gas that entered the film
+        beta = {"total": beta_override, "set1": beta_override, "set2": beta_override}
     return NetworkResult(
         case=inputs.case,
         states=tuple(states),
         sampling_plane=sp,
-        beta_model={"total": flows["beta"]["total"], "set1": flows["beta"]["set1"], "set2": flows["beta"]["set2"]},
+        beta_model=beta,
         closure=closure,
         wall_clock_s=time.perf_counter() - t0,
         ei=ei,
+        extra=extra,
     )
 
 

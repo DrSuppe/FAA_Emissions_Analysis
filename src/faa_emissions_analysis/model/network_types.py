@@ -75,6 +75,9 @@ class NetworkDefaults:
         }
     )
     flame_zone_fraction_of_window: float = 1.0
+    # spec 12: "two_stream" (core + wall-film stream, one-way entrainment e_C(x), length l_e_m) or "distributed"
+    film_model: str = "two_stream"
+    l_e_m: float = 0.5
 
 
 @dataclass(frozen=True)
@@ -84,6 +87,7 @@ class FreeParameters:
     S0: float = 0.2
     S1: float = 0.0
     q: float = 1.0
+    L_e: float | None = None  # None = config defaults.l_e_m (two-stream film model)
 
 
 @dataclass(frozen=True)
@@ -159,3 +163,4 @@ class NetworkResult:
     closure: Mapping[str, float]
     wall_clock_s: float = 0.0
     ei: Mapping[str, float] = field(default_factory=dict)  # EI_NOx (as NO2), EI_CO on the carbon-balance basis
+    extra: Mapping[str, float] = field(default_factory=dict)  # T_film_probe, T_core_probe (two-stream model)

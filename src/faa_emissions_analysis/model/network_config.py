@@ -67,6 +67,8 @@ def parse_network_config(payload: Mapping[str, Any]) -> CombustorNetworkConfig:
             ).items()
         },
         flame_zone_fraction_of_window=float(d.get("flame_zone_fraction_of_window", 1.0)),
+        film_model=str(d.get("film_model", "two_stream")),
+        l_e_m=float(d.get("l_e_m", 0.5)),
     )
     sections = tuple(
         SectionConfig(
@@ -132,6 +134,8 @@ def config_to_dict(cfg: CombustorNetworkConfig) -> dict[str, Any]:
             "recycle": cfg.defaults.recycle,
             "recirculation_split": {k: dict(v) for k, v in cfg.defaults.recirculation_split.items()},
             "flame_zone_fraction_of_window": cfg.defaults.flame_zone_fraction_of_window,
+            "film_model": cfg.defaults.film_model,
+            "l_e_m": cfg.defaults.l_e_m,
         },
         "tags": dict(cfg.tags),
     }

@@ -72,6 +72,8 @@ def _worker(job):
     out["beta_model"] = res.beta_model["total"]
     out["beta_model_set1"] = res.beta_model["set1"]
     out["beta_model_set2"] = res.beta_model["set2"]
+    for k, v in res.extra.items():
+        out[k] = v
     for k, v in res.closure.items():
         out[f"closure_{k}"] = v
     for st in res.states:
@@ -159,6 +161,7 @@ def main() -> None:
     ap.add_argument("--S0", type=float, default=0.2)
     ap.add_argument("--S1", type=float, default=0.0)
     ap.add_argument("--q", type=float, default=1.0)
+    ap.add_argument("--L_e", type=float, default=None, help="film entrainment length [m] (two-stream model); default from config")
     ap.add_argument("--out", default=None)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--limit", type=int, default=None)
@@ -179,7 +182,7 @@ def main() -> None:
     out_dir = Path(args.out) if args.out else REPO / "data" / "processed" / "crn_stage_a" / f"{date.today().isoformat()}_{head}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    params = {"S0": args.S0, "S1": args.S1, "q": args.q}
+    params = {"S0": args.S0, "S1": args.S1, "q": args.q, "L_e": args.L_e}
     jobs = [(row._asdict() if hasattr(row, "_asdict") else dict(row), args.config, params) for _, row in df.iterrows()]
     t0 = time.perf_counter()
     with mp.get_context("spawn").Pool(args.workers, maxtasksperchild=1) as pool:
