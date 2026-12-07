@@ -12,7 +12,7 @@ options: (a) pilot-and-main 1.0 MPa, T3 ~760 K, air 0.59 kg/s, phi 0.49, pilot f
 recommendation: (a); confirm the sampling-plane pressure the probe sees and whether the model runs per test case from the logged P3, T3, flows (preferred) or at nominal points.
 
 ## D2 Combustor zoning and air split
-status: decided 2026-12-07 in part: the injector has separate fuel, mass flow and air split per flame section (primary, secondary, main per the user; pilot/main per Murdock); zone equivalence ratios are available; the discharge coefficients are sponsor IP and are not used or published, only the resulting air-split fractions; no stoichiometric-interface element. Open: how to represent three sections (one PSR bank each vs merged pilot); architect to propose after the sheet inventory
+status: decided 2026-12-07: three injector sections (primary, secondary, main) all carry fuel and all get air; zone equivalence ratios from the sheet; the air-split fractions derive from sponsor-IP discharge coefficients, so the paper reports zone equivalence ratios and fuel splits, not the air schedule; representation: one PSR bank per fuelled section feeding a shared recirculation PSR (architect proposal, to confirm in the model spec)
 owner: user
 blocks: T7
 options: (a) pilot PSR (near-stoichiometric) + main PSR + mixing PFR to the exit, air split from injector effective areas; (b) single partially-premixed zone at overall phi (unphysical for NOx, the June diagnosis); (c) two-stream (pilot/main) with a stoichiometric interface as in the LNG topology B.
@@ -89,15 +89,29 @@ options: the library found McDonald, AIAA 2021-3480 (NOx, CO, UHC for heated Jet
 recommendation: answer before the Introduction is drafted; the paper cites McDonald 2021 and differentiates on fuels, pilot-only, phi sweeps, speciated NO2/H2O and the sampling-train model.
 
 ## D13 Paper split: this paper vs the emissions-plus-optical paper
-status: proposed
+status: decided 2026-12-07 (user): split as proposed; the goal is physical and reaction-mechanism insight
 owner: user
 blocks: which insights go in the December draft
 options: (a) GT2027 = emissions over fuel temperature, fuels and phi, plus the reactor-network inference; insight 1 (emissions knee aligned with the published LII/OH* transitions) included as discussion against Murdock GT2026; insights needing unpublished PIV/PLIF/OH* fields (insight 3, pilot-only OH-limited burnout) go to a second paper "emissions and laser diagnostics combined"; the Bayesian inverse method is a third. (b) everything in one paper.
 recommendation: (a) [High]: it matches the accepted abstract, fits two weeks, and leaves a journal-grade second paper.
 
 ## D14 Soot survival from the carbon balance
-status: proposed
+status: decided 2026-12-07 (user): shelved; soot from the carbon balance and LII correlations are later work needing rigorous uncertainty tracking
 owner: user
 blocks: nothing; a wording decision
 options: the user asked whether the carbon balance can give a surviving-soot mass fraction. Estimate [High, shown]: nvPM emission indices for lean aviation combustors are of order 0.01-0.1 g/kg fuel against ~3160 g/kg of CO2 carbon-equivalent, i.e. a carbon fraction of 1e-5 to 1e-4; the FTIR CO2 uncertainty of ~2 % is 100-1000 times larger. The balance cannot resolve soot. (a) state in the paper that gaseous carbon closes within FTIR uncertainty and soot is below the closure's resolution, citing the companion LII paper for soot presence; (b) do not mention.
 recommendation: (a).
+
+## D15 Citing the unpublished McDonald journal manuscript
+status: proposed
+owner: user
+blocks: Introduction
+options: the manuscript (references/FAA_HFC_JEGTP_2022_Revision_0.pdf) was never published; the user is picking the work up. (a) cite only McDonald AIAA 2021-3480 and the ASCENT presentations as "FAA ASCENT Project 67 reports"; reuse the manuscript's analysis and data in this paper as the team's own prior work with McDonald as co-author; (b) cite the manuscript as unpublished.
+recommendation: (a) [High]; reviewers cannot check an unpublished manuscript, and the same team re-reporting its data with new fuels and analysis is not double publication.
+
+## D16 Data provenance and the processing chain
+status: proposed
+owner: user
+blocks: U1, U3
+options: raw data is read-only on /Volumes/crank/data/FAA-HFC; working copies and all outputs go to /Volumes/kaysert/Projects/EMISSIONS/FAA (existing MATLAB pipeline there). (a) new Python ingestion in this repo reads the sheet plus the FTIR/stand exports it needs, writes only under data/processed here and a mirror under kaysert; the MATLAB pipeline stays the reference for a cross-check on a few cases; (b) port the MATLAB pipeline to Python first.
+recommendation: (a) for December (the cross-check is the validation); (b) is the longer-term "faster and easier" rewrite the user asked for, after the draft.
