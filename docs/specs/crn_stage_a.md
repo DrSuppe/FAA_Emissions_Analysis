@@ -382,3 +382,65 @@ flame_zone_split PP 0.2 / PS 0.2 / M 0.3 / R 0.3; L_mix 0.15 m; flame_zone_fract
 recycle uniform r 0.3 (the first-run definition, for the record). Report per variant: median and range of
 NOx and CO model/measured, median pilot-bin and R temperatures, run time. The architect reads the scan and
 sets the defaults for the hand-back run; U6 Morris then does the formal screening.
+
+## 12. Scan result and the quench stream (architect, 2026-12-07; coder commit 1709947)
+
+Scan (12 Jet A pilot-and-main cases, phi_total 0.37-0.52, T_fuel 338-588 K, 2 cells per segment, 341 s):
+
+| variant | NOx model/meas median (min-max) | CO median (min-max) | pilot-bin max T | T_R | T_sample |
+|---|---|---|---|---|---|
+| baseline r_p 0.5, r_m 0.05, S0 0.2, q 1 | 1.17 (0.51-1.71) | 0.107 (0.05-0.37) | 2502 | 2284 | 1430 |
+| r_p 0.2 / 0.8 | 0.86 / 1.43 | 0.106 / 0.11 | 2502 / 2463 | 2053 / 2375 | 1430 |
+| r_m 0 / 0.2 | 0.83 / 0.22 | 0.11 / 0.09 | 2525 / 2254 | 2497 / 1948 | 1430 |
+| S0 0.05 / 0.4 | 1.25 / 1.20 | 0.065 / 0.11 | 2440 / 2525 | 2284 | 1430 |
+| q 0 / 3 | 1.25 / 1.03 | 0.10 / 0.12 | 2510 / 2487 | 2296 / 2260 | 1436 / 1418 |
+| zones PP .2 PS .2 M .3 R .3 | 1.35 | 0.11 | 2503 | 2284 | 1430 |
+| L_mix 0.15 m | 1.18 | 0.051 | 2502 | 2284 | 1430 |
+| flame fraction of window 0.5 | 0.89 | 0.026 | 2501 | 2291 | 1431 |
+| uniform r 0.3 (first run) | 0.105 | 0.085 | 2172 | 1773 | 1431 |
+
+Reading. NOx is fixed by the split recycle: the pilot burns at 2440-2525 K and the recirculation zone at
+2050-2500 K; r_m is the strongest lever (lean main products into the pilot root kill NOx), then r_p, then the
+zone split; S0 and q move NOx by 10-20 % only. Baseline is inside the factor-2 band at the median with the
+leanest cases at 0.5: acceptance for NOx met; U6 calibrates S0, S1, q, and r_p, r_m stay flow-field inputs
+unless PIV (T35) pins them.
+
+CO is 10x low in every variant and the sampling-plane temperature is 1430 K in every variant: the chain mixes
+the film nitrogen into the core cell by cell, so the whole flow sits at 1430 K for 9 ms and oxidises its CO.
+Slower entrainment (L_mix 0.15 m) and an earlier PFR start make it worse. The structure cannot produce the
+measured CO because it has no cold stream: in the rig the film is a wall layer at 500-650 K that entrains
+rich-pilot and main products, and the CO that enters it freezes until the layer has warmed, which happens only
+near the probe. Measured CO (median 74 ppm, up to 800 ppm) therefore reflects quenching in the film layer, not
+bulk kinetics at the mixed temperature.
+
+Ruling: add a two-stream film model and make it the default (`film_model: two_stream`; the present cascade
+stays as `film_model: distributed`).
+
+- Two parallel plug-flow streams along the same x grid and cells: core C (the mixer outflow) and film F.
+  F starts at the set-1 slots as pure N2 at the set-1 manifold temperature; at x = 8.61 in the set-2 N2 is
+  added to F at its manifold temperature.
+- F entrains core gas: by station x the film has taken the fraction e_C(x) = 1 - exp(-(x - x_slot) / L_e) of
+  the core mass flow present at the slot; per cell, the increment is transferred from C to F at the core cell's
+  state. One-way (the wall layer grows into the core; no film gas returns to the core), reacting in both
+  streams (each cell an IdealGasReactor with its own Wall: the film cells carry the segment's wetted wall
+  area, the core cells none).
+- At the sampling plane C and F merge adiabatically (beta = 1 by the measurement, section 2.5); the reported
+  `beta_model` becomes the fraction of core gas that has entered the film, and `T_film_probe`, `T_core_probe`
+  are reported.
+- L_e is the fourth global parameter (free, pinned by CO; prior [0.1, 2] m; default 0.5 m [Guess]), i.e. the
+  mixing-rate parameter k_f of the 04 proposal in length form; the earlier L_mix bound from beta does not
+  apply to it because the merge at the probe is forced. Free parameters: S0, S1, q, L_e = 4, as in D9.
+- Citations: wall-film entrainment Ballal & Lefebvre 1973 (section 7); quench/film elements in CRNs
+  Novosselov 2006 (MIX with wall air), Fichet 2010 (dilution zone); the one-way growth law is our assumption.
+- Tests: with L_e -> infinity (no entrainment) the merged state equals the adiabatic mix of the bank outflow
+  and the cold N2 (element balance, enthalpy balance to 1e-8); with L_e -> 0 the two-stream model reproduces
+  the distributed model with L_mix -> 0 to 1e-4 in every sampling-plane mole fraction; mass, element and
+  enthalpy closure across both streams; config round trip.
+- Scan to run after the implementation, same 12 cases, 2 cells: L_e in {0.1, 0.25, 0.5, 1, 2} m at the
+  baseline, reporting NOx and CO ratios, T_film_probe and T_core_probe. The CO ratio should cross 1 inside
+  the range; if it does not, report and stop (the architect decides whether the film layer needs heat loss to
+  the liner or a two-way exchange).
+
+Cell count ruling: production `n_cells` = 20 per segment (20 vs 40: CO 0.7 %, NO 2.1 %); the convergence test
+asserts < 3 % at 10 vs 20; scans use 2-5 cells and say so.
+
