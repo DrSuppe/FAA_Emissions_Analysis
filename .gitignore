@@ -20,3 +20,5 @@ logs/
 # references/: local copies of papers, datasheets, certificates and data sheets stay out of git
 references/*
 !references/.gitkeep
+data/processed/*
+!data/processed/cases_schema.md
