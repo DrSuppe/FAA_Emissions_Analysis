@@ -25,3 +25,4 @@
 | T21 | CEO | done | Citations for film mix-out and every reactor element (scout) | 2026-12-07 | D9 |
 | T22 | CEO | open | Dashboard Data tab: test days -> cases, conditions, which diagnostics were recorded (spec after the sheet inventory) | 2026-12-07 | user |
 | T23 | CEO | done | Two-week plan (docs/plan_two_weeks.md) with run-time budget; cluster-ready scripts for anything over an hour | 2026-12-07 | user |
+| T24 | user | open | McDonald journal manuscript "Emission Sensitivity of a Gas Turbine Combustor to Fuel Temperature": venue, year, DOI or submission status (the PDF has placeholders; needed to cite it) | 2026-12-07 | Introduction |
