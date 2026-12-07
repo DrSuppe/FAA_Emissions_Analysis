@@ -151,12 +151,16 @@ in proportion to pilot fuel flow, so phi_pp = phi_ps = phi_pilot, and the two se
 temperature); phi_main from the sheet. If D19 delivers a hardware air split a_pp : a_ps, the section phis
 follow from it and the sheet's phi_pilot is the fuel-weighted mean, reported as a check.
 
-### 3.2 Recirculation PSR R and the recycle
+### 3.2 Recirculation PSR R and the recycle (amended 2026-12-07 after the first run, section 11)
 
-A fraction r of every bank's outflow enters R; R's outflow returns to the two pilot banks' inlets in
-proportion to their inlet mass flows (the inner recirculation zone feeds the pilot flame root; Philo 2021,
-`comrad_library.md`). r is one number per operating mode (pilot-and-main, pilot-only), from PIV reverse mass
-flux when the rig team supplies it (T35), else the tagged default. All mass-flow-controller settings are
+R is fed by a fraction r_p of each pilot bank's outflow and a fraction r_m of each main bank's outflow;
+R's outflow returns to the two pilot banks' inlets in proportion to their fresh inlet mass flows (the inner
+recirculation zone sits between the pilot and main flow paths and feeds the pilot flame root; Murdock GT2026
+Fig. 2, Philo 2021, `comrad_library.md`). Two numbers per operating mode, from PIV reverse mass flux when the
+rig team supplies it (T35), else the tagged defaults r_p = 0.5, r_m = 0.05 [Guess]. The original single r
+applied to every bank returned 0.3 of the whole network's flow, three times the pilot's own flow, as cool lean
+products into the pilot banks and cooled them to 1770-2040 K (section 11); it is kept as the variant
+`recycle: uniform` for the record only. All mass-flow-controller settings are
 solved in closed form from the inlet flows and r before the network is built (linear balance per reactor), so
 every reactor's mass is constant in time and the cyclic network is integrated to steady state directly
 (`ReactorNet.advance_to_steady_state`); no outer iteration. Swithenbank 1973 for the zoning and the
@@ -219,7 +223,7 @@ UNMAPPED run with the Jet A mechanism and are flagged in the output until T28 is
 | geometry volumes, areas | hardware | section 2.1 [derived from user] | drawings | global |
 | fuel flows, T_f, P4, T3, air, film flows and T | logged | sheet per case | metering | per case |
 | flame_zone_split (V_PP, V_PS, V_M, V_R) | flow-field | default 0.1/0.1/0.4/0.4 [Guess] | OH*, PIV (T35) | global |
-| r | flow-field | default 0.30 pilot-and-main, 0.40 pilot-only [Guess] | PIV reverse flux (T35) | per mode |
+| r_p, r_m | flow-field | defaults 0.5 / 0.05 [Guess], scan in section 11 | PIV reverse flux (T35) | per mode |
 | L_mix | flow-field | default 0.05 m [Guess], bounded <= 0.07 m by beta | carbon balance | global |
 | T_wall per segment, h_ref | hardware | [Guess] values in config | drawings, water-side heat | global |
 | S0, S1 | free | prior S0 in [0, 0.5], S1 sign from the OH* wing shift | NOx phi-slope and NOx vs T_f | global |
@@ -330,3 +334,51 @@ closure by hand, the physics of 3.4-3.6; `codex-review` second opinion; no merge
 Environment: the project has no interpreter with Cantera yet (checked 2026-12-07: system python3 and the
 anaconda base lack it; pyproject requires cantera>=3.1); the coder's first step is a project venv with
 `pip install -e .` and the mechanism import check from `MECHANISM_PROVENANCE.md` (T36).
+
+## 10. Rulings after the coder hand-back (architect, 2026-12-07; branch worktree-agent-a0fdec02dd2912d4b @ 1446873)
+
+1. Staged solve accepted: banks + R as one cyclic ReactorNet, then the PFR cells marched one by one; the chain
+   is feed-forward, so this is exact. `staged=False` keeps the coupled net for the equivalence test.
+2. Pressure holding by a PressureController on every reactor's main outflow, tied to a dummy mass-flow
+   controller carrying the closed-form flow: accepted (corrections vanish at steady state).
+3. Invariant 2 relaxed to 1e-6 relative for C and H (measured 4e-7, set by the 1e-8 drift of the mass-fraction
+   sum after `advance_to_steady_state`); O and N at 1e-8 stand.
+4. Invariant 3 uses the unrounded derived volumes (4.681039 L); the table in 2.1 is the rounded display.
+5. Invariant 8 (determinism) relaxed to 1e-6 relative across processes (measured 5e-9; same class of
+   run-to-run spread as the LNG project's DET-1).
+6. a_p carried at full precision 0.1362229102 (the sheet-implied value); the 2.2 rounding was display only.
+7. Section phi from the mechanism's own stoichiometry (FAR_st 0.0679 for POSF10325); the sheet's phi is echoed
+   and used only for the a_p check. Mass flows drive the network.
+8. Bin air proportional to w_k / phi_k, renormalised so section fuel and air totals are conserved (bin phi then
+   differs slightly from the node at S > 0): accepted; the node is the target, conservation wins.
+9. Bin volumes and the R-to-bin recycle in proportion to each bin's fresh mass flow: accepted.
+10. Film set 1 entrainment before the PFR start (88 % by x = 0.106 m) lumped into the first PFR cell because the
+    flame zone takes the whole window section: accepted for the first run; the scan in section 11 adds
+    `flame_zone_fraction_of_window` < 1 so that part of the window section becomes PFR cells with e1(x).
+11. "One case < 5 s" not met (11 s at 20 cells, 7 s at 2 cells per segment); the test asserts < 15 s. The cell
+    count for production runs is set by the convergence test (section 6.3), not by the default.
+12. Runner flags `--fuel`, `--limit`, `--note`: accepted.
+13. All non-Jet-A fuels run on the Jet A mechanism with a flag until D7 (unchanged).
+
+## 11. First forward run and its diagnosis (architect, 2026-12-07)
+
+Run: 96 Jet A FTIR cases, S0 = 0.2, S1 = 0, q = 1, defaults; 397 s on 8 workers; closure as in section 10.
+Result: pilot-and-main NOx model/measured median 0.124 (range 0.012-0.56), CO 0.0097; pilot-only NOx 0.61,
+CO 2.2. Outside the factor-2 band.
+
+Diagnosis (median case 230, P4 9.9 bar, T3 757 K, phi_pilot 1.07): the pilot bins sit at 2040 / 1909 / 1767 K
+with tau 1.2-2.1 ms, against an adiabatic flame temperature above 2400 K for phi near 1 at this T3. The cause is
+the recycle as specified: r = 0.3 of every bank's outflow (0.18 kg/s of 1680 K lean products from R) returned
+to a pilot whose fresh flow is 0.085 kg/s, so the pilot reactors were two-thirds recycled lean products and
+burned far lean. The PFR chain then runs at 1360-1450 K (after the lumped film-1 nitrogen), where neither NO
+forms nor, at 9 ms, CO survives; the main bank's lean bin (phi 0.25) does not ignite (747 K). Heat loss at q = 1
+is negligible here (window wall 0.02 m2 x 100 W/m2/K x 1300 K = 2.6 kW against ~700 kW heat release).
+
+Amendment (section 3.2): recycle split into r_p (pilot) and r_m (main). Scan before any calibration, on 12
+Jet A pilot-and-main cases spread over phi_total and T_fuel, 2 cells per PFR segment, 8 workers
+(`scripts/scan_stage_a.py`, output `data/processed/crn_stage_a/scan_<hash>/scan.csv` + README):
+baseline (r_p 0.5, r_m 0.05, S0 0.2, q 1); r_p 0.2; r_p 0.8; r_m 0; r_m 0.2; S0 0.05; S0 0.4; q 0; q 3;
+flame_zone_split PP 0.2 / PS 0.2 / M 0.3 / R 0.3; L_mix 0.15 m; flame_zone_fraction_of_window 0.5;
+recycle uniform r 0.3 (the first-run definition, for the record). Report per variant: median and range of
+NOx and CO model/measured, median pilot-bin and R temperatures, run time. The architect reads the scan and
+sets the defaults for the hand-back run; U6 Morris then does the formal screening.
