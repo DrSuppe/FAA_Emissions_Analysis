@@ -31,6 +31,8 @@ ambient, venturi diameters) and `Results` (rig conditions and the already-reduce
    crank and whose date is >= 2025-09-30, read the channels `pt-em-cd-001` (venturi upstream pressure),
    `tc-em-cd-001`, `tc-em-cd-005`, `pt-ftir-104`, `tc-ftir-104` with nptdms over the CropIntervals window, and
    write mean/std per case as `p_venturi_up_pa`, `t_line_*_k`, `p_ftir_pa`, `t_ftir_k`. Missing channel -> NaN,
+   (Window rule validated 2026-12-07, finding F2: an empty CropIntervals means the case's own 54-143 s LF file is
+   the steady window, so `tdms_window = whole_file` is correct, not a fallback.)
    logged. Channel-name-to-meaning mapping is the scout's inference: put it in `configs/tdms_channels.yaml` so
    the user can correct it. Read TDMS lazily (one file at a time, only the needed channels).
 7. Emissions venturi: `vn_em_diameter_in` from Inputs; a derived `line_residence_proxy` = p_venturi_up / p_ftir
