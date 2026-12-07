@@ -327,11 +327,11 @@ SCRIPT = """
 
 TABS = (("changes", "/", "What changed"), ("paper", "/paper", "Paper"),
         ("paperdiff", "/paper-diff", "Paper diff"), ("decisions", "/decisions", "Decisions"),
-        ("todo", "/todo", "ToDo"))   # /results stays routable but has no tab until a results folder exists (spec)
+        ("todo", "/todo", "ToDo"), ("data", "/data", "Data"))   # /results stays routable but has no tab until a results folder exists (spec)
 
 
 def nav_bar(active: str, extra: str = "", strip: str = "") -> str:
-    """Top bar with the five dashboard tabs; `strip` is the 'running now' row shown under them on every page."""
+    """Top bar with the six dashboard tabs; `strip` is the 'running now' row shown under them on every page."""
     tabs = "".join(f'<a href="{href}" class="{"on" if active == key else ""}">{label}</a>' for key, href, label in TABS)
     row = f'<div class="runrow">{strip}</div>' if strip else ""
     return f'<div class="top"><h1>FAA</h1><span class="tabs">{tabs}</span>{extra}{row}</div>'

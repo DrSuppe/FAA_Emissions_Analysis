@@ -69,11 +69,11 @@ def test_shipped_changes_yaml_has_the_seed_cards():
     assert all(c.get("date") and c.get("title") and c.get("summary") for c in cards)
 
 
-def test_nav_bar_has_exactly_the_five_tabs():
+def test_nav_bar_has_exactly_the_six_tabs():
     bar = rg.nav_bar("changes")
-    for label in ("What changed", "Paper", "Paper diff", "Decisions", "ToDo"):
+    for label in ("What changed", "Paper", "Paper diff", "Decisions", "ToDo", "Data"):
         assert f">{label}</a>" in bar
-    assert bar.count("<a ") == 5 and "FAA" in bar
+    assert bar.count("<a ") == 6 and "FAA" in bar
 
 
 def test_markdown_renderer_sample():
@@ -169,3 +169,22 @@ def test_todo_rows_grouped_by_owner():
     body = tp.render_body("| id | owner | status | item | since | source |\n|---|---|---|---|---|---|\n"
                           "| T1 | user | open | a | 2026-11-17 | x |\n| T2 | CEO | open | b | 2026-11-17 | y |\n")
     assert body.index("T1") < body.index("T2")                                 # user group first
+
+
+def test_data_tab_with_and_without_cases_csv(server, tmp_path):
+    code, body = _get(server + "/data")                                        # temp repo has no data/processed/cases.csv
+    assert code == 200 and "build_cases.py" in body and "Data</a>" in body
+    csv_dir = tmp_path / "data/processed"
+    csv_dir.mkdir(parents=True)
+    (csv_dir / "cases.csv").write_text(
+        "case,test_date,test_name,test_type,config,fuel,has_ftir,simultaneous_lii,is_lii_day,p3_pa,t3_k,phi_total,phi_pilot,phi_main,"
+        "t_fuel_avg_k,mdot_film_kg_s,ei_nox_g_kg,ei_co_g_kg,ei_uhc_g_kg\n"
+        "1,2026-10-15,FAA_20261015_Test004,Emissions,8,HEFA,True,False,True,1000000,800,0.3,0.5,0.2,400,0.1,10.5,5.5,0.1\n"
+        "2,2026-10-15,FAA_20261015_Test001,LII,8,HEFA,False,False,True,,,,,,,,,,\n"
+        "3,2025-10-07,FAA_20251007_Test001,Emissions,2,UNMAPPED,True,False,False,,,,,,,,,,\n", encoding="utf-8")
+    code, body = _get(server + "/data")
+    assert code == 200 and "FAA_20261015_Test004" in body and "2 test days" in body and "2 FTIR cases" in body
+    assert body.index("2026-10-15") < body.index("2025-10-07")                  # newest first
+    body = _get(server + "/data?fuel=HEFA")[1]
+    assert "2026-10-15" in body and "FAA_20251007_Test001" not in body
+    assert "FAA_20261015_Test004" in _get(server + "/data?type=LII")[1]

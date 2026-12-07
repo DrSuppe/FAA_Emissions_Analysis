@@ -13,6 +13,7 @@ Spec: docs/specs/dashboard.md.  Pages (all rebuilt from files on every load):
                POST /paper-diff/check writes docs/paper_ideal/checks.json; /paper-diff/latexdiff.pdf is the latexdiff.
   /decisions   docs/paper_tracking/decisions.md (scripts/decisions_page.py).
   /todo        docs/paper_tracking/todo.md grouped by owner (scripts/todo_page.py).
+  /data        one card per test day from data/processed/cases.csv (scripts/data_page.py; build it with scripts/build_cases.py).
   /file?path=<repo-relative .md/.csv/.json/.yaml/.txt> serves text (.md rendered), confined to the repo.
   /results     results gallery of scripts/results_gallery.py (route kept, tab hidden until a results folder exists);
                /img?path=<repo-relative png> serves PNGs under the repo only.
@@ -32,6 +33,7 @@ from urllib.parse import parse_qs, urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dashboard_changes  # noqa: E402
 import dashboard_md  # noqa: E402
+import data_page  # noqa: E402
 import decisions_page  # noqa: E402
 import todo_page  # noqa: E402
 import paper_diff  # noqa: E402
@@ -69,7 +71,7 @@ def shell(title: str, active: str, body: str, refresh: int | None, extra: str = 
     meta = f'<meta http-equiv="refresh" content="{refresh}">' if refresh else ""
     return (f'<!doctype html><html><head><meta charset="utf-8"><title>FAA {html.escape(title)}</title>{meta}'
             f"<style>{results_gallery.STYLE}{PAGE_CSS}</style></head><body>"
-            f'{results_gallery.nav_bar(active, extra)}<div class="page{" wide" if active in ("paperdiff", "decisions", "todo") else ""}">{body}</div></body></html>')
+            f'{results_gallery.nav_bar(active, extra)}<div class="page{" wide" if active in ("paperdiff", "decisions", "todo", "data") else ""}">{body}</div></body></html>')
 
 
 def changes_page(refresh: int | None) -> str:
@@ -115,6 +117,13 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/todo":
             try:
                 self._send(shell("todo", "todo", todo_page.page_body(parse_qs(urlparse(self.path).query).get("show", ["open"])[0]), None).encode(), "text/html; charset=utf-8")
+            except Exception as e:  # noqa: BLE001
+                self._send(f"page failed: {e}".encode(), "text/plain", 500)
+        elif path == "/data":
+            try:
+                q = parse_qs(urlparse(self.path).query)
+                body = data_page.page_body(ROOT, q.get("fuel", [""])[0], q.get("type", [""])[0])
+                self._send(shell("data", "data", body, None).encode(), "text/html; charset=utf-8")
             except Exception as e:  # noqa: BLE001
                 self._send(f"page failed: {e}".encode(), "text/plain", 500)
         elif path == "/paper-diff/latexdiff.pdf":

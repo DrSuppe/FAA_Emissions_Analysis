@@ -40,6 +40,16 @@ Physics-informed combustor-to-FTIR emissions analysis using Cantera.
 - The current model is a scientifically structured scaffold (3-zone + line chain) and is designed to be calibrated with your campaign data.
 - For fast code navigation (human + AI), see `docs/module_map.md`.
 
+## Data
+
+`data/processed/cases.csv` is the one table every later step reads: one row per test case (657), the `Inputs` and `Results` tabs of `references/FAA_TestSummary.xlsx` joined on `Case #`, with SI twins of the US-unit columns, a `fuel` column from the kaysert `FAA_TestMetadata.xlsx` (days it does not list are `UNMAPPED`, never guessed), `has_ftir`, test-type flags and the WET-basis emissions as reduced in the sheet. The sheet and the CSV are local only (ignored by version control); `data/processed/cases_schema.md` (tracked) documents every column and carries the run log and the assumptions taken.
+
+    python3 scripts/build_cases.py                      # seconds; --sheet PATH and --metadata PATH override the defaults
+    python3 scripts/build_cases.py --tdms --tdms-days 20261015   # optional: sample-line mean/std from the LF TDMS (slow, read-only)
+    python3 scripts/make_matrix_figure.py               # docs/figures/data/matrix_phi_vs_tfuel.png (shown on the Data tab)
+
+The TDMS channel-to-meaning mapping is in `configs/tdms_channels.yaml` (an inference; correct it there). `/Volumes/crank/data/FAA-HFC` is raw campaign data and is only ever read. Spec: `docs/specs/ingestion.md`.
+
 ## Dashboard
 
 Quickest: `scripts/dashboard_ctl.sh start|stop|status|restart` (log in `logs/dashboard.log`). The server does not survive a reboot or a closed session; run `start` again.
@@ -55,6 +65,7 @@ Local project dashboard (spec: `docs/specs/dashboard.md`; ported from the LNG pr
 | Paper diff | `/paper-diff` | `papers/FAA_emissions_paper` (git-ignored clone, `origin/main`, fetched and read only) vs `docs/paper_ideal/main.tex`; ticks stored in `docs/paper_ideal/checks.json` |
 | Decisions | `/decisions` | `docs/paper_tracking/decisions.md` |
 | ToDo | `/todo` | `docs/paper_tracking/todo.md` |
+| Data | `/data` | `data/processed/cases.csv` (one card per test day; filters `?fuel=`, `?type=`) and `docs/figures/data/matrix_phi_vs_tfuel.png` |
 
 Every page is rebuilt from the files on each load, so editing a file and reloading is enough; no restart is needed for content changes. `/file?path=` and `/img?path=` serve repo files only (allowed suffixes; paths outside the repo are refused).
 
