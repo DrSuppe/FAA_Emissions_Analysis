@@ -85,11 +85,11 @@ def _worker(job):
 
 
 def _ratio_table(df: pd.DataFrame) -> str:
-    lines = ["| fuel | mode | n | median NOx model/measured | median CO model/measured |", "|---|---|---|---|---|"]
+    lines = ["| fuel | mode | n | NOx model/measured median (min-max) | CO model/measured median (min-max) |", "|---|---|---|---|---|"]
     for (fuel, mode), g in df.groupby(["fuel", "mode"]):
-        rn = (g.EI_NOx_model / g.ei_nox_g_kg).median()
-        rc = (g.EI_CO_model / g.ei_co_g_kg).median()
-        lines.append(f"| {fuel} | {mode} | {len(g)} | {rn:.3g} | {rc:.3g} |")
+        rn = g.EI_NOx_model / g.ei_nox_g_kg
+        rc = g.EI_CO_model / g.ei_co_g_kg
+        lines.append(f"| {fuel} | {mode} | {len(g)} | {rn.median():.3g} ({rn.min():.3g}-{rn.max():.3g}) | {rc.median():.3g} ({rc.min():.3g}-{rc.max():.3g}) |")
     return "\n".join(lines)
 
 
@@ -138,6 +138,8 @@ def _readme(df: pd.DataFrame, args, total_s: float, note: str) -> str:
 - Worst mass closure: sampling plane {worst('closure_mass_sampling_rel'):.2e}, per reactor {worst('closure_mass_reactor_worst_rel'):.2e}
 - Worst element closure: C {worst('closure_element_C_rel'):.2e}, H {worst('closure_element_H_rel'):.2e}, O {worst('closure_element_O_rel'):.2e}, N {worst('closure_element_N_rel'):.2e}
 - beta_model range (total): {ok.beta_model.min():.4f} to {ok.beta_model.max():.4f}; set 2: {ok.beta_model_set2.min():.4f} to {ok.beta_model_set2.max():.4f}
+- T_film_probe range: {ok.T_film_probe.min():.0f} to {ok.T_film_probe.max():.0f} K; T_core_probe range: {ok.T_core_probe.min():.0f} to {ok.T_core_probe.max():.0f} K
+- Enthalpy closure: not meaningful at q > 0 (walls remove heat); worst value recorded in column closure_enthalpy_rel = {worst('closure_enthalpy_rel'):.2e}; the q = 0 value is measured in a separate test
 - Not converged: {int((ok.closure_converged < 0.5).sum())}
 
 ## Median ratio model / measured (EI on the carbon-balance basis)

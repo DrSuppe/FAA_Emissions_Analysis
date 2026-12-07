@@ -338,7 +338,7 @@ def test_two_stream_closure_and_no_entrainment_limit(case, cfg0):
     assert cl["mass_sampling_rel"] < 1e-10 and cl["mass_reactor_worst_rel"] < 1e-8
     assert cl["element_O_rel"] < 1e-7 and cl["element_N_rel"] < 1e-7
     assert cl["element_C_rel"] < 1e-6 and cl["element_H_rel"] < 1e-6
-    assert cl["enthalpy_rel"] < 1e-7  # spec asks 1e-8; see hand-back for the measured value
+    assert cl["enthalpy_rel"] < 1e-8  # measured 4e-10 (3 cells), 8.6e-10 (20 cells)
     assert res.extra["T_film_probe"] < res.extra["T_core_probe"]  # film stayed cold N2
     assert res.extra["T_film_probe"] == pytest.approx(case.t_film_down_k, abs=60.0) or res.extra["T_film_probe"] < 700.0
 
@@ -354,7 +354,7 @@ def test_two_stream_small_le_matches_distributed(case, cfg0):
 
 
 def test_two_stream_default_runs_and_round_trip(case, cfg0, tmp_path):
-    assert cfg0.defaults.film_model == "two_stream" and cfg0.defaults.l_e_m == 0.5
+    assert cfg0.defaults.film_model == "two_stream" and cfg0.defaults.l_e_m == 0.35
     assert "l_e_m" in cfg0.tags
     p = tmp_path / "c.yaml"
     d = dataclasses.replace(cfg0.defaults, film_model="distributed", l_e_m=0.3)
