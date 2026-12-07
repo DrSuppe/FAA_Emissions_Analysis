@@ -1,0 +1,143 @@
+# Spec: emissions reduction from the FTIR files (architect, 2026-12-07; plan unit U3)
+
+Status: **draft, ready for a coder** except where section 9 says otherwise. Implements D6 (both emission-index
+bases, compared per case), D11 (flag same-condition cases with different sample-venturi pressure), D14 wording
+(gaseous carbon closes, soot below resolution), D16 (provenance chain), D18 (nitrogen film in every balance).
+Does not implement D17 (transients); section 8 reserves the hook. The existing reductions are the facility
+sheet (`references/FAA_TestSummary.xlsx` Results, 256 cases, legacy MATLAB `COMRAD_EmissionsRedux.m`) and the
+kaysert package `+faa` (`/Volumes/kaysert/Projects/EMISSIONS/FAA`, 166 cases, PerTest table); this unit ports
+the algorithm to Python, validates against both, and adds what neither has: the metered basis, the
+nitrogen-aware balances, the dry basis, steadiness statistics and the line-test groups.
+
+## 1. Goal and definition of done
+
+One table, one row per FTIR case (256), computed from the raw PRN files and `data/processed/cases.csv` only:
+window statistics of every FTIR channel, wet and dry mole fractions, emission indices on the carbon-balance
+basis and on the metered basis with their difference, the film-nitrogen share beta and the carbon-balance
+fuel-air ratio against the metered one, quality flags, and a line-test group id. Done means: all 256 cases
+reduce in under two minutes from the kaysert PRN copies; the validation table shows agreement with PerTest to
+1e-6 relative on every shared mean in legacy mode and with the sheet within the legacy spread; the two
+figures of section 7 exist; the README reads the result.
+
+## 2. Inputs and their provenance
+
+| Input | Where | Notes |
+|---|---|---|
+| PRN files, one per day | `/Volumes/kaysert/Projects/EMISSIONS/FAA/Emissions_PRNs/` (27 files to 2026-10-12); 2026-10-15/19/22 only on `/Volumes/crank/data/FAA-HFC/<day>/` (READ-ONLY, copy to kaysert `Emissions_PRNs/` first, T30 style) | tab-separated; row = one processed spectrum; first field `<prefix>_<NNNN>.LAB`; file names can carry the wrong year, the date in the first data row is authoritative |
+| Windows | `cases.csv` `emissions_k1`, `emissions_k2` (spectrum numbers NNNN, not row numbers) | legacy convention: first occurrence of a repeated NNNN kept, NNNN = 0 discarded; row index and NNNN drift by hundreds over a day |
+| Channels | the `+faa/speciesMap.m` header list (CO2 %, CO ppm and %, H2O %, O2 %, NO, NO2 low/high, CH4, C2H6, C2H4, C2H2, C3H6, C3H8, Diesel, CH2O, NH3, N2O, HNCO, FIDeq THC, NMHC, cell T [C], cell P [atm], SNR 2500, bad scans) | "value" columns only; the FTIR's running average/stdev columns are dropped |
+| Rig conditions | `cases.csv` (SI copies) | air, three fuel flows and temperatures, two film flows and manifold T, P4, T3, ambient T, RH, Patm, LHV |
+| Fuel properties | kaysert `metadata/FAA_TestMetadata.xlsx` Fuels tab: H/C Jet A 1.8995, HEFA 2.1624, GS190 2.1528 (legacy script carbon counts and molar masses, "verify vs datasheet"); LHV | provisional until the certificates (D7); the 2026 days use the Jet A values and a flag until T28 |
+| Ambient CO2 | 412 ppm (legacy constant) | configurable |
+
+Rule that overrides everything: `/Volumes/crank/data/FAA-HFC` is read-only; outputs go to `data/processed/`.
+
+## 3. Algorithm, per case
+
+1. **Parse** the day's PRN once (cached as parquet under `data/processed/cache/prn/<stem>.parquet`, keyed by
+   file size and mtime): canonical channel names from the species map, NNNN index, timestamp per row.
+2. **Window** rows with NNNN in [k1, k2]: `n_window`, `n_valid` (CO2 not NaN), `t_start`, `t_end` (wall
+   clock from the PRN), mean and sample std of every channel. Steadiness: least-squares slope of CO2, NOx and
+   CO over the window expressed as (slope x window length) / mean, and the first-half minus second-half mean
+   difference in units of the std; `drift_flag` when the CO2 relative trend exceeds 2 % or NOx exceeds 5 %
+   [Guess thresholds; the distribution over the 256 cases sets them, report the histogram in the README].
+3. **Condensed water** as the legacy rule: expected x_H2O = (H/C / 2)(x_CO2 - x_CO2,amb); ratio measured /
+   expected below 0.25 with x_CO2 > 0.5 % triggers the legacy re-wetting (`waterCorrection`, factor f on every
+   dry-affected channel, H2O replaced by the estimate); `water_mode` config on / off / auto, flag recorded.
+   The F1 figure shows a cluster of such cases (measured H2O ~1.7-2 % against 4-5 % expected).
+4. **UHC** as the legacy FID-equivalent sum 1.1 CH4 + 2.0 C2H6 + 1.9 C2H4 + 2.4 C2H2 + 2.85 C3H6 + 1.35 Diesel
+   (weights [unverified] in the source; carried, flagged, not re-derived here).
+5. **Emission index, carbon-balance basis** (SAE ARP1533 form as implemented in `+faa/emissionIndexFactor.m`;
+   the equation structure is the legacy script's, "equation numbers not verified against the standard text"):
+   Z = (2 - x_CO - (2 - y_UHC/2) x_UHC + x_NO2) / (x_CO2 + x_CO + x_UHC), y_UHC = 4;
+   P0 = (2 Z - H/C) / (4 (1 + x_H2O,amb - x_CO2,amb Z / 2));
+   EIf = 1e-6 / (x_CO2 + x_CO + x_UHC) x 1000 / (M_C + (H/C) M_H) x (1 + x_CO2,amb P0);
+   EI_i = ppm_i x M_i x EIf, NOx as NO2 (M 46.0055), UHC as CH4 (16.04); std propagated from the window std.
+   Computed twice: legacy mode (x_H2O,amb = 0, M_C 12.0107, M_H 1.00797, exactly the MATLAB constants, for
+   the validation) and humid mode (x_H2O,amb from RH, T_amb, Patm by the Magnus formula); both kept, the
+   difference reported. This basis is dilution-invariant by construction (everything is normalised by the
+   exhaust carbon), so the nitrogen film does not enter it: that is why it is the reported basis (D6).
+6. **Emission index, metered basis**: EI_i = x_i M_i N_exh / m_fuel with N_exh the exhaust molar flow from
+   the metered streams: air (with humidity), three fuels (as CH_y), both film streams as N2, complete
+   combustion plus the measured CO and UHC. Ratio EI_metered / EI_cb per species is the probe-representativeness
+   check: it equals 1 when the probe samples the fully mixed stream and the metering is right.
+7. **Nitrogen-aware balances**: beta_N2 from the measured CO2 as in `scripts/film_balance_check.py` (fraction
+   of the metered film N2 in the sample); FAR_cb (fuel-air ratio of the sampled gas by carbon balance, with the
+   diluent split into air and film N2 using the metered film-to-air ratio, so that FAR_cb refers to the
+   combustion air alone); FAR_metered = m_fuel / m_air; phi_cb = FAR_cb / FAR_st(H/C); the O2-balance phi with
+   and without the film N2 (the without-film value is reported only to show the error of an air-only formula).
+8. **Dry basis**: x_dry = x_wet / (1 - x_H2O,wet) for every species, ppm and %; both bases in the table.
+9. **Flags**: `water_condensing`, `drift_flag`, `snr_low` (SNR 2500 below the 5th percentile of the campaign
+   [Guess rule]), `bad_scans` (> 0 in window), `short_window` (n_valid < 30), `carbon_closure_out` (sheet
+   carbon balance or beta outside 0.85-1.15), `fuel_unmapped`.
+10. **Line-test groups (D11)**: cases with the same fuel, config, mode, |phi_total diff| <= 0.01, |T_fuel_avg
+    diff| <= 10 K, |P4 diff| <= 0.3 bar; a group id is assigned when >= 2 cases qualify, and `line_test_candidate`
+    is set when their `p_venturi_up_pa` (U1b, 9 days) differ by more than 5 %. Thresholds [Guess], in config.
+11. **Provenance (D16)**: every row carries the PRN file name, its SHA-256 (already in kaysert
+    `docs/data_manifest.md` for 27 files; computed for the rest), k1, k2, the H/C and LHV used and their
+    source, the code hash and the config hash.
+
+## 4. Validation (part of the unit, not optional)
+
+- Against kaysert PerTest (166 cases; `results/FAA_EmissionsResults.xlsx`): in legacy mode, CO2, O2, H2O, CO,
+  NO, NO2, UHC window means and stds, EI_CO, EI_NO, EI_NO2, EI_NOx, EI_UHC, eta_B, Z, P0, EIf agree to 1e-6
+  relative (same algorithm, same constants); any larger difference is a bug in the port or a documented
+  difference in the water rule.
+- Against the sheet's legacy columns (256 cases): within 5 % on every EI except the known NOx case of
+  2020-11-13 (kaysert validation: 4.6 % max); the 2026 days have no PerTest reference and are validated against
+  the sheet only.
+- Table `validation.csv` (column, n, max relative error, worst case) in the result folder.
+
+## 5. Files and interfaces
+
+- `src/faa_emissions_analysis/reduction/prn.py` (parser + cache), `windows.py` (window statistics,
+  steadiness), `water.py` (legacy condensed-water rule, port of `waterCorrection.m`), `emission_index.py`
+  (both bases, legacy and humid modes, pure functions with the formulas in the docstrings and the MATLAB file
+  named), `balances.py` (beta, FAR_cb, phi_cb, O2-balance phi, dry basis), `flags.py`, `groups.py`,
+  `fuel_props.py` (H/C, LHV, FAR_st per fuel from a YAML copied from the metadata tab with its source line).
+- `configs/reduction.yaml`: paths, ambient CO2, thresholds, water mode, fuel YAML path.
+- `scripts/reduce_emissions.py --cases data/processed/cases.csv --config configs/reduction.yaml --out
+  data/processed/emissions/<date>_<hash>/`: writes `emissions_cases.csv`, `validation.csv`, `run.json`,
+  `README.md`, `carbon_closure.png` (beta and EI_metered/EI_cb per case by fuel), `ei_vs_phi.png` (EI NOx
+  and EI CO vs phi_total, colour by fuel, marker by T_fuel level).
+- `tests/test_reduction.py`: synthetic PRN with duplicate and missing NNNN, EIf against a literal evaluation
+  of the MATLAB formula on one hand case, dilution invariance (adding N2 to a synthetic composition leaves
+  every EI_cb unchanged to 1e-12 and scales the metered basis as predicted), dry/wet round trip, water rule on
+  and off, group assignment on a 4-case toy table.
+
+## 6. Invariants
+
+1. EI_cb is invariant to N2 dilution (test); EI_metered / EI_cb = 1 for a synthetic fully mixed complete-
+   combustion sample with the metered flows (test to 1e-10).
+2. Legacy mode reproduces PerTest to 1e-6 relative (validation table); no silent constant changes.
+3. Dry and wet fractions satisfy x_dry (1 - x_H2O) = x_wet for every species.
+4. Determinism: two runs give identical CSVs; the cache does not change results (test with cache cleared).
+5. The raw volume is never written; every output path is under `data/processed/`.
+
+## 7. Figures and findings
+
+`carbon_closure.png` and `ei_vs_phi.png` as above; a `docs/findings.md` row with the beta distribution per fuel
+and the EI_metered / EI_cb ratio, which is the sentence the paper uses for probe representativeness (D6) and
+for "gaseous carbon closes within FTIR uncertainty" (D14).
+
+## 8. Hook for D17 (transients; not built in this unit)
+
+The parser and the window statistics are per spectrum, so a later `U3b` can take the full-day PRN series and
+the stand-log fuel-flow steps and fit per-species delay and spread (the line's residence-time distribution)
+without touching this unit. The coder must keep the full-day parsed table accessible (the cache) and must not
+restrict the parser to the windows.
+
+## 9. Open items this unit depends on
+
+- T28 (fuel for 2026-10-15/19/22): until answered, those 93 cases run with Jet A properties and `fuel_unmapped`.
+- D7 (certificates): H/C and LHV provisional; the table re-runs in seconds when they arrive.
+- T29 (steady window for the stand logs): this unit uses the FTIR window [k1, k2] for the FTIR channels only.
+  Proposal for the TDMS side, to test once the TDMS pass is in: the PRN rows carry wall-clock timestamps, so the
+  steady window for the stand logs is the same wall-clock interval shifted earlier by the line delay; on the
+  92 cases that have both CropIntervals and [k1, k2] the two windows should coincide up to that delay, which
+  calibrates the clock offset per day. Architect runs that check; the coder does not.
+- The crank-only PRNs (2026-10-15/19/22) need a one-time copy to kaysert (user or architect, read-only on crank).
+
+Roles: one coder (Sonnet, worktree, ~25 turns) on sections 3-5 against this spec; verifier (Opus) on the
+invariants, the EI formulas against the MATLAB files by hand, and the validation table; `codex-review` second
+opinion. No merge without the verifier's pass.

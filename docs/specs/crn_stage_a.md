@@ -74,14 +74,15 @@ compared with the FTIR major species (median of measured / predicted per fuel; f
 
 | Film hypothesis | CO2 Jet A | O2 Jet A | CO2 GS190 | O2 GS190 | CO2 HEFA | O2 HEFA |
 |---|---|---|---|---|---|---|
-| nitrogen, fully mixed | 1.000 | 1.040 | 1.000 | 1.029 | 0.965 | 1.082 |
-| air, fully mixed | 0.990 | 0.564 | 0.989 | 0.546 | 0.955 | 0.584 |
-| no film at the probe | 0.678 | 0.703 | 0.677 | 0.695 | 0.658 | 0.738 |
+| nitrogen, fully mixed | 1.000 | 1.040 | 1.012 | 1.041 | 0.966 | 1.083 |
+| air, fully mixed | 0.990 | 0.564 | 1.001 | 0.550 | 0.956 | 0.584 |
+| no film at the probe | 0.678 | 0.703 | 0.686 | 0.704 | 0.658 | 0.739 | 0.703 | 0.677 | 0.695 | 0.658 | 0.738 |
 
 The film is oxygen-free and fully mixed at the probe: beta (fraction of the metered film N2 present in the
-sample, solved per case from CO2) is 1.00 +/- 0.09 for Jet A and 1.00 +/- 0.04 for GS190; HEFA and the
-unmapped 2026 days sit at 1.11-1.12, which is the H/C assumption or the fuel assignment (U3 resolves it with
-the lot certificates, D7; T28 for the 2026 fuel). The sheet's `carbon_balance_pct` correlates with beta at
+sample, solved per case from CO2) is 1.00 +/- 0.09 for Jet A and 0.96 +/- 0.04 for GS190; HEFA and the
+unmapped 2026 days sit at 1.11-1.12 (H/C per fuel from the kaysert metadata Fuels tab, legacy script values;
+the HEFA offset is the H/C or the fuel assignment, U3 resolves it with the lot certificates, D7; T28 for the
+2026 fuel). The sheet's `carbon_balance_pct` correlates with beta at
 -0.96, so the sheet already treats the film as fully mixed N2 [Verified]. Consequences for the network:
 (i) D18(a) stands on the data alone; (ii) the probe sees the fully mixed stream, so the film-mixing parameter
 is bounded by beta, not free (section 5); (iii) the exhaust O2 (5.4-10.9 % wet) is N2-diluted and U3 must not

@@ -10,8 +10,9 @@ fraction beta of the metered film N2 that the sampled gas contains (beta = 1: fu
 Chemistry: fuel as CH_(H/C) units, complete oxidation to CO2 and H2O, dry air 0.2095 O2 / 0.7905 N2
 (humidity neglected: at 50 % RH and 300 K the air carries ~1 % water, which lowers every predicted
 fraction by ~1 % and is below the FTIR CO2 uncertainty). H/C per fuel is an assumption until the lot
-certificates arrive (D7): Jet A 1.90 (HyChem A2 POSF10325 nominal C11.4H21.7 [Medium]), HEFA 2.15
-([Medium], paraffinic), GS190 and the unmapped 2026 days 2.0 / 1.95 ([Guess]).
+certificates arrive (D7): the values of the kaysert metadata Fuels tab (from the legacy reduction script's
+carbon counts and molar masses: Jet A C11.389, 158.6 g/mol -> 1.8995; HEFA C11.364, 161.26 -> 2.1624; GS190
+C11.565, 164.0 -> 2.1528 [Medium: legacy script comments, "verify vs datasheet"]); unmapped 2026 days 1.95 [Guess].
 
 Outputs: data/processed/film_balance/film_balance.csv (per case), summary.csv (per fuel and hypothesis),
 docs/figures/film_balance_check.png. Finding F1 in docs/findings.md; decision D18.
@@ -26,7 +27,7 @@ import pandas as pd
 
 M_C, M_H, M_N2, M_AIR = 12.011, 1.008, 28.0134, 28.965
 X_O2_AIR = 0.2095
-HC_DEFAULT = {"Jet A": 1.90, "HEFA": 2.15, "GS190": 2.00, "UNMAPPED": 1.95}
+HC_DEFAULT = {"Jet A": 1.899522, "HEFA": 2.162377, "GS190": 2.152789, "UNMAPPED": 1.95}  # kaysert metadata/FAA_TestMetadata.xlsx Fuels tab (legacy script C counts and MW); UNMAPPED [Guess]
 
 
 def predict_wet(row: pd.Series, hc: float, film: str) -> tuple[float, float, float]:
