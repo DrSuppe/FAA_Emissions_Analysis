@@ -76,6 +76,32 @@ def bank_bins(phi_mean: float, s: float, n_bins: int, fuel: float, air: float, f
     ]
 
 
+def default_recycle(cfg: CombustorNetworkConfig, mode: str) -> tuple[float, float]:
+    """(r_p, r_m) for the mode: split recycle (default) or the uniform single r (first-run definition)."""
+    d = cfg.defaults
+    if d.recycle == "uniform":
+        r = d.recirculation_fraction[mode]
+        return r, r
+    sp = d.recirculation_split[mode]
+    return sp["r_p"], sp["r_m"]
+
+
+def _chain_segments(cfg: CombustorNetworkConfig):
+    """PFR segments; with flame_zone_fraction_of_window < 1 the rest of the window section comes first as cells "W"."""
+    from .network_types import PfrSegmentConfig
+
+    geo, f = cfg.geometry, cfg.defaults.flame_zone_fraction_of_window
+    segs = list(geo.segments)
+    if f < 1.0:
+        x_c = segs[0].x0_m
+        segs.insert(
+            0,
+            PfrSegmentConfig("W", f * x_c, x_c, (1.0 - f) * geo.window_volume_m3, (1.0 - f) * geo.window_wall_area_m2,
+                             geo.window_wall_temperature_k, segs[0].n_cells),
+        )
+    return segs
+
+
 def _film_inflows(cfg: CombustorNetworkConfig, inputs: CaseInputs, l_mix: float) -> tuple[list[dict], dict]:
     """Cell list of the PFR chain with the film increments e(x) = 1 - exp(-(x - x_slot)/L_mix) (spec 3.4)."""
     geo = cfg.geometry
@@ -86,7 +112,7 @@ def _film_inflows(cfg: CombustorNetworkConfig, inputs: CaseInputs, l_mix: float)
 
     cells: list[dict] = []
     first_cell_of: dict[str, tuple[str, int]] = {}
-    for seg in geo.segments:
+    for seg in _chain_segments(cfg):
         dx = (seg.x1_m - seg.x0_m) / seg.n_cells
         for j in range(seg.n_cells):
             cells.append(
@@ -105,7 +131,8 @@ def _film_inflows(cfg: CombustorNetworkConfig, inputs: CaseInputs, l_mix: float)
     for f in cfg.films:
         m = film_mdot[f.name]
         beta[f.name] = e(f, geo.x_probe_m)
-        member = [c for c in cells if c["segment"] in f.segments]
+        first_seg = cfg.geometry.segments[0].name
+        member = [c for c in cells if c["segment"] in f.segments or (c["segment"] == "W" and first_seg in f.segments)]
         for i, c in enumerate(member):
             xa = f.x_slot_m if i == 0 else c["xa"]  # entrainment upstream of the first member cell goes into it
             c["film"][f.name] += m * (e(f, c["xb"]) - e(f, xa))
@@ -119,7 +146,7 @@ def _film_inflows(cfg: CombustorNetworkConfig, inputs: CaseInputs, l_mix: float)
 def solve_mass_flows(
     inputs: CaseInputs,
     cfg: CombustorNetworkConfig,
-    r: float,
+    r: float | tuple[float, float] | None = None,
     params: FreeParameters | None = None,
 ) -> dict[str, Any]:
     """Closed-form controller settings: every reactor satisfies in = out by construction.
@@ -129,8 +156,14 @@ def solve_mass_flows(
     proportion to their fresh flow; the (1 - r) remainder of every bank outflow goes to the PFR chain, whose
     inflow is therefore F (plus the films).
     """
-    if not 0.0 <= r < 1.0:
-        raise ValueError("recirculation fraction r must be in [0, 1)")
+    if r is None:
+        r_p, r_m = default_recycle(cfg, inputs.mode)
+    elif isinstance(r, (tuple, list)):
+        r_p, r_m = float(r[0]), float(r[1])
+    else:
+        r_p = r_m = float(r)
+    if not (0.0 <= r_p < 1.0 and 0.0 <= r_m < 1.0):
+        raise ValueError("recirculation fractions must be in [0, 1)")
     params = params or FreeParameters()
     d, geo = cfg.defaults, cfg.geometry
     split = d.flame_zone_split
@@ -165,25 +198,27 @@ def solve_mass_flows(
         for b in sec["bins"]:
             b["fresh"] = b["fuel"] + b["air"]
             total_fresh += b["fresh"]
-    m_r = r * total_fresh / (1.0 - r) if r > 0.0 else 0.0
     pilot = [n for n in ("pilot_primary", "pilot_secondary") if n in sections]
     pilot_fresh = sum(b["fresh"] for n in pilot for b in sections[n]["bins"])
+    # R in = r_p (P + m_R) + r_m M_fresh = m_R  =>  m_R = (r_p P + r_m M) / (1 - r_p); R returns to the pilot bins only
+    m_r = (r_p * pilot_fresh + r_m * (total_fresh - pilot_fresh)) / (1.0 - r_p)
+    frac_w = d.flame_zone_fraction_of_window
     for name, sec in sections.items():
         sec_fresh = sum(b["fresh"] for b in sec["bins"])
         sec_rec = m_r * sec_fresh / pilot_fresh if name in pilot else 0.0
         sec["rec_in"] = sec_rec
         key = SECTION_KEYS[name]
-        sec["volume"] = split[key] * geo.window_volume_m3
+        sec["volume"] = split[key] * frac_w * geo.window_volume_m3
         if sec["volume"] <= 0.0:
             raise ValueError(f"section {name} needs a positive flame-zone volume")
         for b in sec["bins"]:
             b["rec_in"] = sec_rec * b["fresh"] / sec_fresh
             b["out"] = b["fresh"] + b["rec_in"]
-            b["to_R"] = r * b["out"]
+            b["to_R"] = (r_p if name in pilot else r_m) * b["out"]
             b["to_chain"] = b["out"] - b["to_R"]
             b["volume"] = sec["volume"] * b["fresh"] / sec_fresh
-    if r == 0.0 and split["R"] != 0.0:
-        raise ValueError("r = 0 leaves the recirculation PSR without flow; set flame_zone_split R to 0")
+    if m_r == 0.0 and split["R"] != 0.0:
+        raise ValueError("zero recirculation leaves the recirculation PSR without flow; set flame_zone_split R to 0")
     cells, beta = _film_inflows(cfg, inputs, d.l_mix_m)
     flow = sum(b["to_chain"] for sec in sections.values() for b in sec["bins"])
     for c in cells:
@@ -192,10 +227,11 @@ def solve_mass_flows(
         flow = flow + c["film_in"]
         c["out"] = flow
     return {
-        "r": r,
+        "r_p": r_p,
+        "r_m": r_m,
         "sections": sections,
         "m_R": m_r,
-        "R_volume": split["R"] * geo.window_volume_m3 if r > 0.0 else 0.0,
+        "R_volume": split["R"] * frac_w * geo.window_volume_m3 if m_r > 0.0 else 0.0,
         "cells": cells,
         "beta": beta,
         "mdot_total": flow,
@@ -230,7 +266,7 @@ def build_network(
     inputs: CaseInputs,
     cfg: CombustorNetworkConfig,
     params: FreeParameters,
-    r: float | None = None,
+    r: float | tuple[float, float] | None = None,
     chain: bool = True,
 ):
     """Return (ReactorNet, registry). With chain=False the PFR cells are left out and the bank outflows go to a
@@ -238,8 +274,8 @@ def build_network(
     import cantera as ct
 
     d = cfg.defaults
-    r = d.recirculation_fraction[inputs.mode] if r is None else r
     flows = solve_mass_flows(inputs, cfg, r, params)
+    r = (flows["r_p"], flows["r_m"])
     gas = get_gas(cfg.mechanism)
     p4 = inputs.p4_pa
     ns = gas.n_species
@@ -348,7 +384,7 @@ def build_network(
         if b["to_chain"] > 0.0:
             pressure_edge(reac, first, b["to_chain"], f"{name}>chain")
     # recirculation reactor
-    if r > 0.0:
+    if flows["m_R"] > 0.0:
         reac_r = make_reactor("R", flows["R_volume"], t_eq, y_eq)
         add_wall(
             reac_r,
@@ -491,7 +527,7 @@ def run_case(
     inputs: CaseInputs,
     cfg: CombustorNetworkConfig,
     params: FreeParameters | None = None,
-    r: float | None = None,
+    r: float | tuple[float, float] | None = None,
     staged: bool = True,
 ) -> NetworkResult:
     """Build, integrate to steady state and extract the sampling-plane state, closure and emissions indices.
@@ -582,6 +618,7 @@ def emission_indices(x: Mapping[str, float], gas, fuel_species: str) -> dict[str
 
 
 __all__ = [
+    "default_recycle",
     "bank_bins",
     "build_network",
     "emission_indices",

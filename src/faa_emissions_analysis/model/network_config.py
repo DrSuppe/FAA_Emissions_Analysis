@@ -58,6 +58,15 @@ def parse_network_config(payload: Mapping[str, Any]) -> CombustorNetworkConfig:
         l_mix_m=float(d.get("l_mix_m", 0.05)),
         h_ref_w_m2_k=float(d.get("h_ref_w_m2_k", 100.0)),
         t_ref_k=float(d.get("t_ref_k", 366.0)),
+        recycle=str(d.get("recycle", "split")),
+        recirculation_split={
+            mode: {"r_p": float(v["r_p"]), "r_m": float(v["r_m"])}
+            for mode, v in (
+                d.get("recirculation_split")
+                or {m: {"r_p": 0.5, "r_m": 0.05} for m in ("pilot_and_main", "pilot_only")}
+            ).items()
+        },
+        flame_zone_fraction_of_window=float(d.get("flame_zone_fraction_of_window", 1.0)),
     )
     sections = tuple(
         SectionConfig(
@@ -120,6 +129,9 @@ def config_to_dict(cfg: CombustorNetworkConfig) -> dict[str, Any]:
             "l_mix_m": cfg.defaults.l_mix_m,
             "h_ref_w_m2_k": cfg.defaults.h_ref_w_m2_k,
             "t_ref_k": cfg.defaults.t_ref_k,
+            "recycle": cfg.defaults.recycle,
+            "recirculation_split": {k: dict(v) for k, v in cfg.defaults.recirculation_split.items()},
+            "flame_zone_fraction_of_window": cfg.defaults.flame_zone_fraction_of_window,
         },
         "tags": dict(cfg.tags),
     }

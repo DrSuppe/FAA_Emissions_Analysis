@@ -29,11 +29,18 @@ films:
 defaults:
   flame_zone_split: {R: 0.40, M: 0.40, PP: 0.10, PS: 0.10}   # must sum to 1
   recirculation_fraction: {pilot_and_main: 0.30, pilot_only: 0.40}
+  recycle: split                       # split = r_p / r_m below; uniform = the single recirculation_fraction (first run)
+  recirculation_split:
+    pilot_and_main: {r_p: 0.5, r_m: 0.05}
+    pilot_only: {r_p: 0.5, r_m: 0.05}
+  flame_zone_fraction_of_window: 1.0   # < 1: the rest of the window section becomes PFR cells before the contraction
   l_mix_m: 0.05
   h_ref_w_m2_k: 100.0
   t_ref_k: 366.0
 
 tags:
+  recirculation_split: "[Guess] r_p = fraction of each pilot bank outflow to R, r_m = of the main bank; replace by PIV (T35)"
+  flame_zone_fraction_of_window: "[Guess] 1.0 = whole window section is flame zone"
   flame_zone_split: "[Guess] to be replaced by OH*/PIV extents (T35)"
   recirculation_fraction: "[Guess] to be replaced by PIV reverse mass flux (T35)"
   l_mix_m: "[Guess] bounded above by 0.07 m via the measured carbon balance beta"
