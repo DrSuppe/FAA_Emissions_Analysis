@@ -15,6 +15,18 @@ Use this file as the first stop before opening code files.
   Choked-flow and composition helper math.
 - `src/faa_emissions_analysis/model/stages.py`  
   Cantera reactor path simulation logic.
+- `src/faa_emissions_analysis/model/network_types.py`
+  Frozen dataclasses for the Stage A combustor network (sections, film streams, PFR segments, defaults, CaseInputs, results). Spec: `docs/specs/crn_stage_a.md`.
+- `src/faa_emissions_analysis/model/network_config.py`
+  `configs/crn_stage_a.yaml` <-> `CombustorNetworkConfig` (round trip, `tags` map for every [Guess]).
+- `src/faa_emissions_analysis/model/case_inputs.py`
+  cases.csv row -> `CaseInputs`: section phis (mechanism stoichiometry), mode, Magnus humidity, a_pilot check against the sheet.
+- `src/faa_emissions_analysis/model/network.py`
+  Closed-form flows (`solve_mass_flows`), Cantera banks + recirculation PSR + PFR cascade with N2 film (`build_network`, `march_chain`, `run_case`), emission indices.
+- `scripts/run_crn_cases.py`
+  Runs the network over cases.csv (one process per case), writes `data/processed/crn_stage_a/<date>_<hash>/` (model_cases.csv, run.json, README.md, model_vs_measured.png).
+- `tests/test_network.py`
+  Spec 6.2/6.3 invariant and acceptance tests (synthetic case, A2NOx_skeletal.yaml).
 
 ## Ingestion
 - `src/faa_emissions_analysis/ingestion/types.py`  
