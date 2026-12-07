@@ -190,20 +190,23 @@
   },
   "active": "515f6d2c954bcf5c",
   "lastOpenFiles": [
+    "docs/specs/reduction.md",
+    "docs/specs/crn_stage_a.md",
+    "docs/figures/film_balance_check.png",
+    "data/processed/film_balance/summary.csv",
+    "data/processed/film_balance/film_balance.csv",
+    "data/processed/film_balance",
+    "scripts/film_balance_check.py",
+    "data/processed/ftir_cases_to_fill.xlsx",
+    "docs/hardware/combustor_geometry.md",
     "logs/build_cases_tdms.log",
     "scripts/__pycache__/build_cases.cpython-311.pyc",
     "scripts/__pycache__/data_page.cpython-311.pyc",
     "scripts/make_matrix_figure.py",
     "scripts/data_page.py",
-    "scripts/build_cases.py",
     "docs/figures/data/matrix_phi_vs_tfuel.png",
-    "docs/figures/data",
-    "docs/figures",
     "data/processed/cases_schema.md",
-    "configs/tdms_channels.yaml",
-    "data/processed/cases.csv",
     "docs/specs/ingestion.md",
-    "coordination/notes/2026-12-07_data_inventory.md",
-    "references/FAA_HFC_JEGTP_2022_Revision_0.pdf"
+    "coordination/notes/2026-12-07_data_inventory.md"
   ]
 }

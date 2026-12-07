@@ -76,7 +76,7 @@ compared with the FTIR major species (median of measured / predicted per fuel; f
 |---|---|---|---|---|---|---|
 | nitrogen, fully mixed | 1.000 | 1.040 | 1.012 | 1.041 | 0.966 | 1.083 |
 | air, fully mixed | 0.990 | 0.564 | 1.001 | 0.550 | 0.956 | 0.584 |
-| no film at the probe | 0.678 | 0.703 | 0.686 | 0.704 | 0.658 | 0.739 | 0.703 | 0.677 | 0.695 | 0.658 | 0.738 |
+| no film at the probe | 0.678 | 0.703 | 0.686 | 0.704 | 0.658 | 0.739 |
 
 The film is oxygen-free and fully mixed at the probe: beta (fraction of the metered film N2 present in the
 sample, solved per case from CO2) is 1.00 +/- 0.09 for Jet A and 0.96 +/- 0.04 for GS190; HEFA and the
