@@ -1,6 +1,16 @@
 # Curated "What changed" cards, one per merge or result; the architect appends a card on every merge.
 # Fields: date, time, title, summary, numbers [ "label: value" ], table {columns, rows}, links [{label, path}],
 # finding (F-id, optional), status (done | running | draft | waiting). Newest first on the page (date, then time).
+- date: 2026-12-07
+  time: "14:30"
+  title: "Decisions D1-D12 closed; McDonald papers found; VIPER_M3 is a different rig"
+  status: done
+  summary: "The user resolved D1-D12 (COMRAD, per-case runs, no stoichiometric interface, hardware recorded, total NOx as observable, Bayesian in scope with NUTS as the goal, both EI bases, cross-calibration, model-consistent wording, same team as McDonald). Both McDonald papers (AIAA 2021 and the journal manuscript on Jet A vs GS190 at 10 and 20 bar) are now in references/. The VIPER_M3 folder is an ammonia/natural-gas rig, not COMRAD; only its UQ tooling (Sobol/PCE) is reusable. The FAA test summary sheet is still not located. Two-week plan written with run-time budgets."
+  links:
+    - {label: "two-week plan", path: "docs/plan_two_weeks.md"}
+    - {label: "sampling train", path: "docs/hardware/sampling_train.md"}
+    - {label: "CRN citations", path: "docs/literature/crn_architecture_citations.md"}
+    - {label: "decisions", path: "docs/paper_tracking/decisions.md"}
 - date: 2026-11-23
   time: "17:30"
   title: "Quorum results: insights ranking, CRN proposal, paper library"

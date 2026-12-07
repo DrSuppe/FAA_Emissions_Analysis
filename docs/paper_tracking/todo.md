@@ -17,11 +17,11 @@
 | T13 | user | done | Decisions D9-D12 | 2026-11-23 | CRN proposal |
 | T14 | CEO | open | Model spec docs/specs/crn_stage_a.md from the proposal, after D9/D10; then coder units 1-5 | 2026-11-23 | D9 |
 | T15 | CEO | open | Obtain and read McDonald AIAA 2021-3480 and the ASCENT Project 67 reports; add to references/ and the library | 2026-11-23 | library |
-| T16 | user | open | Where are McDonald AIAA 2021-3480 and the ASCENT report? Not found under references/, data/raw/, or VIPER_M3/. Drop into FAA_Emissions_Analysis/references/ | 2026-12-07 | D12 |
-| T17 | user | open | Confirm VIPER_M3/VIPER-M3_TestSummary.xlsx (2026-08-30) is the latest test summary sheet, or give the path of the newer one | 2026-12-07 | data |
+| T16 | user | open | ASCENT Project 67 report(s): not found anywhere; drop into FAA_Emissions_Analysis/references/. (McDonald AIAA 2021 and the journal manuscript were found in Zotero and copied there 2026-12-07.) | 2026-12-07 | D12 |
+| T17 | user | open | The COMRAD test summary sheet is not on this machine under EMISSIONS/, Downloads, Desktop or Documents (VIPER_M3 is a different rig). Give its path or drop it in data/raw/ | 2026-12-07 | data |
 | T18 | user | open | Film-cooling data: mass flow or ratio per case, injection location, slot geometry (height, velocity ratio) for the mix-out estimate | 2026-12-07 | D2 |
 | T19 | user | open | Injector staging: primary / secondary / main sections: which carry fuel, their air-split fractions (not the Cd), and the zone equivalence ratios per case or as a rule | 2026-12-07 | D2 |
-| T20 | CEO | doing | Inventory the VIPER_M3 prior model and sheet (scout), decide reuse | 2026-12-07 | D2, D3 |
-| T21 | CEO | doing | Citations for film mix-out and every reactor element (scout) | 2026-12-07 | D9 |
+| T20 | CEO | done | Inventory the VIPER_M3 prior model and sheet (scout), decide reuse | 2026-12-07 | D2, D3 |
+| T21 | CEO | done | Citations for film mix-out and every reactor element (scout) | 2026-12-07 | D9 |
 | T22 | CEO | open | Dashboard Data tab: test days -> cases, conditions, which diagnostics were recorded (spec after the sheet inventory) | 2026-12-07 | user |
-| T23 | CEO | open | Two-week plan with run-time budget; cluster-ready scripts for anything over an hour | 2026-12-07 | user |
+| T23 | CEO | done | Two-week plan (docs/plan_two_weeks.md) with run-time budget; cluster-ready scripts for anything over an hour | 2026-12-07 | user |
