@@ -1,0 +1,593 @@
+"""Stage A combustor reactor network in Cantera (spec docs/specs/crn_stage_a.md, sections 3 and 6).
+
+Topology: three fuelled sections (pilot primary, pilot secondary, main), each a bank of PSRs on a Gauss-Hermite
+quadrature in equivalence ratio; a shared recirculation PSR R; a PFR chain (cascade of PSRs) with N2 film
+entrainment; heat loss through Cantera Walls. All mass-flow-controller settings are solved in closed form
+(`solve_mass_flows`) before the network is built, so every reactor has in = out and the cyclic network is
+integrated straight to steady state with `ReactorNet.advance_to_steady_state` (no outer iteration).
+"""
+
+from __future__ import annotations
+
+import math
+import time
+from dataclasses import replace
+from typing import Any, Mapping
+
+import numpy as np
+
+from .case_inputs import air_composition, section_air_flows
+from .network_config import resolve_mechanism
+from .network_types import (
+    CaseInputs,
+    CombustorNetworkConfig,
+    FreeParameters,
+    GasState,
+    NetworkResult,
+    ReactorState,
+)
+
+SECTION_KEYS = {"pilot_primary": "PP", "pilot_secondary": "PS", "main": "M"}
+PHI_FLOOR = 0.05  # spec 3.1: nodes below this are clipped
+TRACKED = ("CO2", "H2O", "O2", "N2", "CO", "NO", "NO2", "N2O")
+M_NO2 = 46.0055  # g/mol
+PRESSURE_K_REL = 1.0e-2  # pressure-controller gain: a 1 % pressure error changes the flow by 100 % of the edge flow
+RTOL, ATOL = 1.0e-9, 1.0e-15
+STEADY_RESIDUAL = 0.0  # advance_to_steady_state residual threshold (0 = Cantera default, 10 rtol)
+
+_GAS_CACHE: dict[str, Any] = {}
+
+
+def get_gas(mechanism: str):
+    """Process-wide cached Solution (loading the mechanism is the expensive part); reactors clone it."""
+    import cantera as ct
+
+    path = resolve_mechanism(mechanism)
+    if path not in _GAS_CACHE:
+        _GAS_CACHE[path] = ct.Solution(path)
+    return _GAS_CACHE[path]
+
+
+# ----------------------------------------------------------------------------------------------------------
+# Quadrature and closed-form flows (pure Python, no Cantera)
+# ----------------------------------------------------------------------------------------------------------
+def gauss_hermite(n_bins: int) -> tuple[np.ndarray, np.ndarray]:
+    """Standard-normal Gauss-Hermite nodes z (descending) and weights (sum 1); n=3: z = sqrt3, 0, -sqrt3; w = 1/6, 2/3, 1/6."""
+    z, w = np.polynomial.hermite_e.hermegauss(n_bins)
+    w = w / w.sum()
+    order = np.argsort(-z)
+    z, w = z[order], w[order]
+    z = np.where(np.abs(z) < 1e-14, 0.0, z)
+    return z, w
+
+
+def bank_bins(phi_mean: float, s: float, n_bins: int, fuel: float, air: float, far: float) -> list[dict[str, float]]:
+    """Bins of one section. Fuel is split by the quadrature weights; air_k is proportional to w_k / phi_k (so each
+    bin sits at its node phi) and renormalised so the section totals of fuel and air are conserved (spec 3.1)."""
+    if fuel <= 0.0:
+        return [{"w": 1.0, "phi": 0.0, "fuel": 0.0, "air": air}]
+    z, w = gauss_hermite(n_bins)
+    phi_k = np.maximum(phi_mean * (1.0 + s * z), PHI_FLOOR)
+    a = w / phi_k
+    air_k = air * a / a.sum()
+    return [
+        {"w": float(w[k]), "phi": float(phi_k[k]), "fuel": float(w[k] * fuel), "air": float(air_k[k])}
+        for k in range(len(w))
+    ]
+
+
+def _film_inflows(cfg: CombustorNetworkConfig, inputs: CaseInputs, l_mix: float) -> tuple[list[dict], dict]:
+    """Cell list of the PFR chain with the film increments e(x) = 1 - exp(-(x - x_slot)/L_mix) (spec 3.4)."""
+    geo = cfg.geometry
+    film_mdot = {"set1": inputs.mdot_film_kg_s, "set2": inputs.mdot_film_down_kg_s}
+
+    def e(film, x: float) -> float:
+        return 1.0 - math.exp(-max(x - film.x_slot_m, 0.0) / l_mix)
+
+    cells: list[dict] = []
+    first_cell_of: dict[str, tuple[str, int]] = {}
+    for seg in geo.segments:
+        dx = (seg.x1_m - seg.x0_m) / seg.n_cells
+        for j in range(seg.n_cells):
+            cells.append(
+                {
+                    "name": f"{seg.name}_{j + 1:02d}",
+                    "segment": seg.name,
+                    "volume": seg.volume_m3 / seg.n_cells,
+                    "wall_area": seg.wall_area_m2 / seg.n_cells,
+                    "wall_T": seg.wall_temperature_k,
+                    "xa": seg.x0_m + j * dx,
+                    "xb": seg.x0_m + (j + 1) * dx,
+                    "film": {f.name: 0.0 for f in cfg.films},
+                }
+            )
+    beta: dict[str, float] = {}
+    for f in cfg.films:
+        m = film_mdot[f.name]
+        beta[f.name] = e(f, geo.x_probe_m)
+        member = [c for c in cells if c["segment"] in f.segments]
+        for i, c in enumerate(member):
+            xa = f.x_slot_m if i == 0 else c["xa"]  # entrainment upstream of the first member cell goes into it
+            c["film"][f.name] += m * (e(f, c["xb"]) - e(f, xa))
+    for f in cfg.films:  # forced addition: the unentrained remainder goes into the last cell (full mix-out)
+        cells[-1]["film"][f.name] += film_mdot[f.name] * (1.0 - beta[f.name])
+    tot = sum(film_mdot.values())
+    beta["total"] = sum(film_mdot[f.name] * beta[f.name] for f in cfg.films) / tot if tot > 0 else float("nan")
+    return cells, beta
+
+
+def solve_mass_flows(
+    inputs: CaseInputs,
+    cfg: CombustorNetworkConfig,
+    r: float,
+    params: FreeParameters | None = None,
+) -> dict[str, Any]:
+    """Closed-form controller settings: every reactor satisfies in = out by construction.
+
+    Fresh flow f_i of every bank bin; R takes fraction r of every bank outflow, so with total fresh flow F
+    the R flow is m_R = r F / (1 - r) (R in = r (F + m_R) = m_R); R's outflow returns to the pilot bins in
+    proportion to their fresh flow; the (1 - r) remainder of every bank outflow goes to the PFR chain, whose
+    inflow is therefore F (plus the films).
+    """
+    if not 0.0 <= r < 1.0:
+        raise ValueError("recirculation fraction r must be in [0, 1)")
+    params = params or FreeParameters()
+    d, geo = cfg.defaults, cfg.geometry
+    split = d.flame_zone_split
+    if abs(sum(split.values()) - 1.0) > 1e-12:
+        raise ValueError("flame_zone_split must sum to 1")
+    fuel = {
+        "pilot_primary": inputs.mdot_fuel_pilot_primary_kg_s,
+        "pilot_secondary": inputs.mdot_fuel_pilot_secondary_kg_s,
+        "main": inputs.mdot_fuel_main_kg_s,
+    }
+    t_fuel = {
+        "pilot_primary": inputs.t_fuel_pilot_primary_k,
+        "pilot_secondary": inputs.t_fuel_pilot_secondary_k,
+        "main": inputs.t_fuel_main_k,
+    }
+    air = section_air_flows(cfg, inputs.mdot_air_kg_s, fuel)
+    sections: dict[str, dict] = {}
+    for sc in cfg.sections:
+        phi_mean = (fuel[sc.name] / air[sc.name]) / inputs.far_stoich if air[sc.name] > 0 else 0.0
+        s_val = max(params.S0 + params.S1 * (t_fuel[sc.name] - d.t_ref_k), 0.0)
+        bins = bank_bins(phi_mean, s_val, sc.n_bins, fuel[sc.name], air[sc.name], inputs.far_stoich)
+        sections[sc.name] = {
+            "fuel": fuel[sc.name],
+            "air": air[sc.name],
+            "fuel_T": t_fuel[sc.name],
+            "phi_mean": phi_mean,
+            "S": s_val,
+            "bins": bins,
+        }
+    total_fresh = 0.0
+    for sec in sections.values():
+        for b in sec["bins"]:
+            b["fresh"] = b["fuel"] + b["air"]
+            total_fresh += b["fresh"]
+    m_r = r * total_fresh / (1.0 - r) if r > 0.0 else 0.0
+    pilot = [n for n in ("pilot_primary", "pilot_secondary") if n in sections]
+    pilot_fresh = sum(b["fresh"] for n in pilot for b in sections[n]["bins"])
+    for name, sec in sections.items():
+        sec_fresh = sum(b["fresh"] for b in sec["bins"])
+        sec_rec = m_r * sec_fresh / pilot_fresh if name in pilot else 0.0
+        sec["rec_in"] = sec_rec
+        key = SECTION_KEYS[name]
+        sec["volume"] = split[key] * geo.window_volume_m3
+        if sec["volume"] <= 0.0:
+            raise ValueError(f"section {name} needs a positive flame-zone volume")
+        for b in sec["bins"]:
+            b["rec_in"] = sec_rec * b["fresh"] / sec_fresh
+            b["out"] = b["fresh"] + b["rec_in"]
+            b["to_R"] = r * b["out"]
+            b["to_chain"] = b["out"] - b["to_R"]
+            b["volume"] = sec["volume"] * b["fresh"] / sec_fresh
+    if r == 0.0 and split["R"] != 0.0:
+        raise ValueError("r = 0 leaves the recirculation PSR without flow; set flame_zone_split R to 0")
+    cells, beta = _film_inflows(cfg, inputs, d.l_mix_m)
+    flow = sum(b["to_chain"] for sec in sections.values() for b in sec["bins"])
+    for c in cells:
+        c["in_prev"] = flow
+        c["film_in"] = sum(c["film"].values())
+        flow = flow + c["film_in"]
+        c["out"] = flow
+    return {
+        "r": r,
+        "sections": sections,
+        "m_R": m_r,
+        "R_volume": split["R"] * geo.window_volume_m3 if r > 0.0 else 0.0,
+        "cells": cells,
+        "beta": beta,
+        "mdot_total": flow,
+        "mdot_expected": inputs.mdot_air_kg_s
+        + sum(fuel.values())
+        + inputs.mdot_film_kg_s
+        + inputs.mdot_film_down_kg_s,
+    }
+
+
+def total_volume(flows: Mapping[str, Any]) -> float:
+    v = flows["R_volume"] + sum(sec["volume"] for sec in flows["sections"].values())
+    return v + sum(c["volume"] for c in flows["cells"])
+
+
+# ----------------------------------------------------------------------------------------------------------
+# Cantera network
+# ----------------------------------------------------------------------------------------------------------
+def _mix_hp(gas, p: float, streams: list[tuple[float, float, np.ndarray]]) -> None:
+    """Set *gas* to the adiabatic constant-p mix of (mdot, T, Y) streams."""
+    mtot = sum(m for m, _, _ in streams)
+    y = np.zeros(gas.n_species)
+    h = 0.0
+    for m, t, yi in streams:
+        gas.TPY = t, p, yi
+        h += m * gas.enthalpy_mass
+        y += m * yi
+    gas.HPY = h / mtot, p, y / mtot
+
+
+def build_network(
+    inputs: CaseInputs,
+    cfg: CombustorNetworkConfig,
+    params: FreeParameters,
+    r: float | None = None,
+    chain: bool = True,
+):
+    """Return (ReactorNet, registry). With chain=False the PFR cells are left out and the bank outflows go to a
+    pressure-holding outlet (the staged solve of `run_case` then marches the chain, see `march_chain`). The registry holds reactors, flow devices, inlet streams and the closed-form flows."""
+    import cantera as ct
+
+    d = cfg.defaults
+    r = d.recirculation_fraction[inputs.mode] if r is None else r
+    flows = solve_mass_flows(inputs, cfg, r, params)
+    gas = get_gas(cfg.mechanism)
+    p4 = inputs.p4_pa
+    ns = gas.n_species
+    fuel_idx = gas.species_index(cfg.fuel_species)
+
+    def y_of(x: Mapping[str, float]) -> np.ndarray:
+        gas.TPX = 300.0, p4, dict(x)
+        return gas.Y.copy()
+
+    y_air = y_of(air_composition(inputs.x_water))
+    y_fuel = np.zeros(ns)
+    y_fuel[fuel_idx] = 1.0
+    y_n2 = y_of({"N2": 1.0})
+
+    def reservoir(t: float, y: np.ndarray):
+        gas.TPY = t, p4, y
+        return ct.Reservoir(gas, clone=True)
+
+    res_air = reservoir(inputs.t3_k, y_air)
+    reactors: dict[str, Any] = {}
+    devices: dict[str, Any] = {}
+    keep: list[Any] = [res_air]
+    inlets: list[tuple[float, float, np.ndarray]] = []
+    walls: list[Any] = []
+    wall_res: dict[float, Any] = {}
+    u_wall = params.q * d.h_ref_w_m2_k
+
+    def add_wall(reac, area: float, t_wall: float) -> None:
+        if u_wall <= 0.0 or area <= 0.0:
+            return
+        if t_wall not in wall_res:
+            wall_res[t_wall] = reservoir(t_wall, y_air)
+        walls.append(ct.Wall(reac, wall_res[t_wall], A=area, U=u_wall))
+
+    def make_reactor(name: str, volume: float, t: float, y: np.ndarray):
+        gas.TPY = t, p4, y
+        reac = ct.IdealGasReactor(gas, volume=volume, clone=True, name=name)
+        reactors[name] = reac
+        return reac
+
+    # initial guess for every reactor: HP equilibrium of its own fresh inflow (burning branch)
+    streams_all: list[tuple[float, float, np.ndarray]] = [(inputs.mdot_air_kg_s, inputs.t3_k, y_air)]
+    streams_all += [
+        (inputs.mdot_film_kg_s, inputs.t_film_k, y_n2),
+        (inputs.mdot_film_down_kg_s, inputs.t_film_down_k, y_n2),
+    ]
+    sections = flows["sections"]
+    bin_reactors: list[tuple[str, dict, Any]] = []
+    for name, sec in sections.items():
+        key = SECTION_KEYS[name]
+        res_fuel = reservoir(sec["fuel_T"], y_fuel)
+        keep.append(res_fuel)
+        if sec["fuel"] > 0.0:
+            streams_all.append((sec["fuel"], sec["fuel_T"], y_fuel))
+            inlets.append((sec["fuel"], sec["fuel_T"], y_fuel))
+        for k, b in enumerate(sec["bins"]):
+            st = [(b["air"], inputs.t3_k, y_air)]
+            if b["fuel"] > 0.0:
+                st.append((b["fuel"], sec["fuel_T"], y_fuel))
+            _mix_hp(gas, p4, st)
+            gas.equilibrate("HP")
+            reac = ct.IdealGasReactor(gas, volume=b["volume"], clone=True, name=f"{key}{k + 1}")
+            reactors[f"{key}{k + 1}"] = reac
+            ct.MassFlowController(res_air, reac, mdot=b["air"])
+            if b["fuel"] > 0.0:
+                ct.MassFlowController(res_fuel, reac, mdot=b["fuel"])
+            frac = b["volume"] / geo_window(cfg)
+            add_wall(reac, cfg.geometry.window_wall_area_m2 * frac, cfg.geometry.window_wall_temperature_k)
+            bin_reactors.append((f"{key}{k + 1}", b, reac))
+    inlets.append((inputs.mdot_air_kg_s, inputs.t3_k, y_air))
+    inlets.append((inputs.mdot_film_kg_s, inputs.t_film_k, y_n2))
+    inlets.append((inputs.mdot_film_down_kg_s, inputs.t_film_down_k, y_n2))
+
+    # equilibrium of the whole fresh stream: initial guess for R and the PFR cells
+    _mix_hp(gas, p4, [s for s in streams_all if s[0] > 0.0])
+    gas.equilibrate("HP")
+    y_eq, t_eq = gas.Y.copy(), gas.T
+    res_a = reservoir(300.0, y_air)  # dummy endpoints for the "primary" mass-flow controller of each pressure controller
+    res_b = reservoir(300.0, y_air)
+    keep += [res_a, res_b]
+
+    def pressure_edge(up, down, mdot: float, name: str):
+        primary = ct.MassFlowController(res_a, res_b, mdot=mdot)
+        keep.append(primary)
+        pc = ct.PressureController(up, down, primary=primary, K=PRESSURE_K_REL * mdot / p4)
+        devices[name] = pc
+        return pc
+
+    def mass_edge(up, down, mdot: float, name: str):
+        if mdot <= 0.0:
+            return None
+        mfc = ct.MassFlowController(up, down, mdot=mdot)
+        devices[name] = mfc
+        return mfc
+
+    # cells
+    cell_reactors = []
+    for c in (flows["cells"] if chain else []):
+        reac = make_reactor(c["name"], c["volume"], t_eq, y_eq)
+        add_wall(reac, c["wall_area"], c["wall_T"])
+        cell_reactors.append(reac)
+    # banks -> first cell (or the chain-inlet reservoir when the chain is marched separately)
+    first = cell_reactors[0] if chain else reservoir(300.0, y_air)
+    keep.append(first) if not chain else None
+    for i, (name, b, reac) in enumerate(bin_reactors):
+        if b["to_chain"] > 0.0:
+            pressure_edge(reac, first, b["to_chain"], f"{name}>chain")
+    # recirculation reactor
+    if r > 0.0:
+        reac_r = make_reactor("R", flows["R_volume"], t_eq, y_eq)
+        add_wall(
+            reac_r,
+            cfg.geometry.window_wall_area_m2 * flows["R_volume"] / cfg.geometry.window_volume_m3,
+            cfg.geometry.window_wall_temperature_k,
+        )
+        pilot_bins = [(n, b, rc) for n, b, rc in bin_reactors if n.startswith(("PP", "PS"))]
+        for i, (name, b, reac) in enumerate(bin_reactors):
+            mass_edge(reac, reac_r, b["to_R"], f"{name}>R")
+        for i, (name, b, reac) in enumerate(pilot_bins):
+            if i == 0:
+                pressure_edge(reac_r, reac, b["rec_in"], f"R>{name}")
+            else:
+                mass_edge(reac_r, reac, b["rec_in"], f"R>{name}")
+    # films into the cells, chain edges
+    res_film = {
+        "set1": reservoir(inputs.t_film_k, y_n2),
+        "set2": reservoir(inputs.t_film_down_k, y_n2),
+    }
+    keep += list(res_film.values())
+    for c, reac in zip(flows["cells"] if chain else [], cell_reactors):
+        for fname, m in c["film"].items():
+            if m > 0.0:
+                mass_edge(res_film[fname], reac, m, f"{fname}>{c['name']}")
+    for i in range(len(cell_reactors) - 1):
+        pressure_edge(cell_reactors[i], cell_reactors[i + 1], flows["cells"][i]["out"], f"{flows['cells'][i]['name']}>next")
+    if chain:
+        res_out = reservoir(300.0, y_air)
+        keep.append(res_out)
+        devices["out"] = pressure_edge(cell_reactors[-1], res_out, flows["cells"][-1]["out"], "out")
+
+    net = ct.ReactorNet(list(reactors.values()))
+    net.rtol, net.atol = RTOL, ATOL
+    registry = {
+        "reactors": reactors,
+        "devices": devices,
+        "inlets": inlets,
+        "flows": flows,
+        "keep": keep + walls,
+        "gas": gas,
+        "r": r,
+        "y_air": y_air,
+        "y_n2": y_n2,
+        "bin_names": [n for n, _, _ in bin_reactors],
+        "wall_u": u_wall,
+    }
+    return net, registry
+
+
+def geo_window(cfg: CombustorNetworkConfig) -> float:
+    return cfg.geometry.window_volume_m3
+
+
+# ----------------------------------------------------------------------------------------------------------
+# Post-processing
+# ----------------------------------------------------------------------------------------------------------
+def _tracked_x(reac, gas) -> dict[str, float]:
+    ph = reac.phase
+    xs = ph.X
+    x = {sp: float(xs[ph.species_index(sp)]) for sp in TRACKED}
+    names = ph.species_names
+    c_atoms = np.array([ph.n_atoms(sp, "C") for sp in names], dtype=float)
+    mask = np.array([sp not in ("CO2", "CO") for sp in names], dtype=float)
+    x["UHC"] = float(np.sum(xs * c_atoms * mask))
+    return x
+
+
+def sampling_plane_state(result: NetworkResult) -> GasState:
+    return result.sampling_plane
+
+
+def _flow_sums(reac) -> tuple[float, float]:
+    mdot_in = sum(dev.mass_flow_rate for dev in reac.inlets)
+    mdot_out = sum(dev.mass_flow_rate for dev in reac.outlets)
+    return mdot_in, mdot_out
+
+
+def march_chain(inputs: CaseInputs, cfg: CombustorNetworkConfig, params: FreeParameters, reg: dict) -> dict[str, Any]:
+    """Solve the PFR cascade cell by cell (feed-forward, so exactly equivalent to one coupled network).
+
+    Cell j sees: the previous cell's steady outflow (or, for cell 1, the enthalpy/species mix of the bank
+    outflows that go to the chain), plus its film increments at the manifold temperatures. Each cell is a
+    one-reactor net with a pressure controller on its outlet, a Wall at its segment wall temperature, and the
+    same closed-form flows as the coupled build.
+    """
+    import cantera as ct
+
+    gas, flows, reactors = reg["gas"], reg["flows"], reg["reactors"]
+    p4, ns = inputs.p4_pa, gas.n_species
+    u_wall, d = reg["wall_u"], cfg.defaults
+    streams = []
+    for name in reg["bin_names"]:
+        b = next(bb for sec_name, sec in flows["sections"].items() for k, bb in enumerate(sec["bins"]) if f"{SECTION_KEYS[sec_name]}{k + 1}" == name)
+        ph = reactors[name].phase
+        streams.append((b["to_chain"], float(ph.T), ph.Y.copy()))
+    streams = [s for s in streams if s[0] > 0.0]
+    _mix_hp(gas, p4, streams)
+    t_in, y_in, m_in = gas.T, gas.Y.copy(), sum(s[0] for s in streams)
+    film_T = {"set1": inputs.t_film_k, "set2": inputs.t_film_down_k}
+    states, worst, last = [], 0.0, None
+    keep = []
+    for c in flows["cells"]:
+        st = [(m_in, t_in, y_in)] + [(m, film_T[f], reg["y_n2"]) for f, m in c["film"].items() if m > 0.0]
+        _mix_hp(gas, p4, st)
+        t_mix, y_mix = gas.T, gas.Y.copy()
+        gas.equilibrate("HP") if last is None else None
+        gas.TPY = (gas.T if last is None else t_mix), p4, (gas.Y if last is None else y_mix)
+        up = ct.Reservoir(gas, clone=True)
+        gas.TPY = t_mix, p4, y_mix
+        up = ct.Reservoir(gas, clone=True)
+        reac = ct.IdealGasReactor(gas if last is None else gas, volume=c["volume"], clone=True, name=c["name"])
+        mdot = c["out"]
+        ct.MassFlowController(up, reac, mdot=mdot)
+        gas.TPY = 300.0, p4, reg["y_air"]
+        sink = ct.Reservoir(gas, clone=True)
+        a_, b_ = ct.Reservoir(gas, clone=True), ct.Reservoir(gas, clone=True)
+        prim = ct.MassFlowController(a_, b_, mdot=mdot)
+        out = ct.PressureController(reac, sink, primary=prim, K=PRESSURE_K_REL * mdot / p4)
+        if u_wall > 0.0 and c["wall_area"] > 0.0:
+            gas.TPY = c["wall_T"], p4, reg["y_air"]
+            wres = ct.Reservoir(gas, clone=True)
+            keep.append((wres, ct.Wall(reac, wres, A=c["wall_area"], U=u_wall)))
+        net = ct.ReactorNet([reac])
+        net.rtol, net.atol = RTOL, ATOL
+        net.advance_to_steady_state(residual_threshold=STEADY_RESIDUAL)
+        ph = reac.phase
+        m_i, m_o = up.thermo and mdot, out.mass_flow_rate
+        worst = max(worst, abs(m_i - m_o) / m_i)
+        states.append(
+            ReactorState(c["name"], float(ph.T), float(ph.P), float(reac.volume), float(reac.mass / m_o), float(m_o), _tracked_x(reac, gas))
+        )
+        t_in, y_in, m_in = float(ph.T), ph.Y.copy(), m_o
+        last = (reac, out)
+        keep.append((net, sink, a_, b_, prim, up))
+    return {"states": states, "worst": worst, "last": last, "mdot_out": last[1].mass_flow_rate}
+
+
+def run_case(
+    inputs: CaseInputs,
+    cfg: CombustorNetworkConfig,
+    params: FreeParameters | None = None,
+    r: float | None = None,
+    staged: bool = True,
+) -> NetworkResult:
+    """Build, integrate to steady state and extract the sampling-plane state, closure and emissions indices.
+
+    staged=True (default): flame-zone network (banks + R, cyclic) first, then the feed-forward PFR chain cell by
+    cell; staged=False integrates everything as one coupled ReactorNet (identical physics, much slower).
+    """
+    t0 = time.perf_counter()
+    params = params or FreeParameters()
+    net, reg = build_network(inputs, cfg, params, r, chain=not staged)
+    converged = True
+    try:
+        net.advance_to_steady_state(residual_threshold=STEADY_RESIDUAL)
+    except Exception as exc:  # noqa: BLE001 - Cantera raises CanteraError on failure to converge
+        converged = False
+        reg["error"] = str(exc)
+    reactors, devices, gas = reg["reactors"], reg["devices"], reg["gas"]
+    flows = reg["flows"]
+
+    states: list[ReactorState] = []
+    worst_reactor = 0.0
+    for name, reac in reactors.items():
+        m_in, m_out = _flow_sums(reac)
+        worst_reactor = max(worst_reactor, abs(m_in - m_out) / max(m_in, 1e-300))
+        tau = reac.mass / m_out if m_out > 0 else float("nan")
+        states.append(
+            ReactorState(name, float(reac.phase.T), float(reac.phase.P), float(reac.volume), float(tau), float(m_out), _tracked_x(reac, gas))
+        )
+    if staged:
+        ch = march_chain(inputs, cfg, params, reg)
+        states += ch["states"]
+        worst_reactor = max(worst_reactor, ch["worst"])
+        last, mdot_out = ch["last"][0], float(ch["mdot_out"])
+    else:
+        last = reactors[flows["cells"][-1]["name"]]
+        mdot_out = float(devices["out"].mass_flow_rate)
+    sp = GasState(float(last.phase.T), float(last.phase.P), mdot_out, _tracked_x(last, gas))
+    p_err = max(abs(rs.p_pa - inputs.p4_pa) / inputs.p4_pa for rs in states)
+
+    # element closure: inlet vs sampling-plane elemental mass flows
+    # Cantera integrates species mass fractions without renormalising (sum Y drifts ~1e-8), so rebuild the
+    # sampling-plane state through the normalising setter before taking elemental fractions.
+    gas.TPY = last.phase.T, last.phase.P, last.phase.Y
+    ph = gas
+    elem = {}
+    for e in ("C", "H", "O", "N"):
+        out_e = mdot_out * ph.elemental_mass_fraction(e)
+        in_e = 0.0
+        for m, t, y in reg["inlets"]:
+            gas.TPY = t, inputs.p4_pa, y
+            in_e += m * gas.elemental_mass_fraction(e)
+        gas.TPY = last.phase.T, last.phase.P, last.phase.Y
+        elem[e] = abs(out_e - in_e) / in_e if in_e > 0 else float("nan")
+    closure = {
+        "mass_sampling_rel": abs(mdot_out - flows["mdot_expected"]) / flows["mdot_expected"],
+        "mass_reactor_worst_rel": worst_reactor,
+        "element_C_rel": elem["C"],
+        "element_H_rel": elem["H"],
+        "element_O_rel": elem["O"],
+        "element_N_rel": elem["N"],
+        "converged": float(converged),
+        "pressure_worst_rel": p_err,
+    }
+    ei = emission_indices(sp.X, gas, cfg.fuel_species)
+    return NetworkResult(
+        case=inputs.case,
+        states=tuple(states),
+        sampling_plane=sp,
+        beta_model={"total": flows["beta"]["total"], "set1": flows["beta"]["set1"], "set2": flows["beta"]["set2"]},
+        closure=closure,
+        wall_clock_s=time.perf_counter() - t0,
+        ei=ei,
+    )
+
+
+def emission_indices(x: Mapping[str, float], gas, fuel_species: str) -> dict[str, float]:
+    """EI NOx (as NO2) and EI CO in g/kg fuel on the carbon-balance basis (D6):
+    EI_i = X_i / (X_CO2 + X_CO + X_UHC) * (1000 n_C / MW_fuel) * MW_i, MW in g/mol; X wet."""
+    x_c = x["CO2"] + x["CO"] + x["UHC"]
+    i_f = gas.species_index(fuel_species)
+    n_c = gas.n_atoms(fuel_species, "C")
+    mol_c_per_kg = 1000.0 * n_c / gas.molecular_weights[i_f]
+    mw_co = gas.molecular_weights[gas.species_index("CO")]
+    return {
+        "EI_NOx": (x["NO"] + x["NO2"]) / x_c * mol_c_per_kg * M_NO2,
+        "EI_CO": x["CO"] / x_c * mol_c_per_kg * mw_co,
+    }
+
+
+__all__ = [
+    "bank_bins",
+    "build_network",
+    "emission_indices",
+    "gauss_hermite",
+    "run_case",
+    "sampling_plane_state",
+    "solve_mass_flows",
+    "total_volume",
+    "replace",
+]
