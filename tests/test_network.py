@@ -155,7 +155,7 @@ def test_window_tail_cells_and_volume(case, cfg_small):
 def test_new_config_fields_round_trip(cfg0, tmp_path):
     d = dataclasses.replace(
         cfg0.defaults, recycle="uniform", flame_zone_fraction_of_window=0.5,
-        recirculation_split={"pilot_and_main": {"r_p": 0.2, "r_m": 0.1}, "pilot_only": {"r_p": 0.3, "r_m": 0.0}},
+        recirculation_split={"pilot_and_main": {"r_p": 0.2, "r_m": 0.1, "r_back_main": 0.0}, "pilot_only": {"r_p": 0.3, "r_m": 0.0, "r_back_main": 0.0}},
     )
     cfg = dataclasses.replace(cfg0, defaults=d)
     p = tmp_path / "c.yaml"
