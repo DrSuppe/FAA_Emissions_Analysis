@@ -190,6 +190,9 @@
   },
   "active": "515f6d2c954bcf5c",
   "lastOpenFiles": [
+    "scripts/__pycache__/compute_page.cpython-311.pyc",
+    "scripts/compute_page.py",
+    "scripts/compute_control.sh",
     "docs/specs/reduction.md",
     "docs/specs/crn_stage_a.md",
     "docs/figures/film_balance_check.png",
@@ -202,8 +205,6 @@
     "logs/build_cases_tdms.log",
     "scripts/__pycache__/build_cases.cpython-311.pyc",
     "scripts/__pycache__/data_page.cpython-311.pyc",
-    "scripts/make_matrix_figure.py",
-    "scripts/data_page.py",
     "docs/figures/data/matrix_phi_vs_tfuel.png",
     "data/processed/cases_schema.md",
     "docs/specs/ingestion.md",
