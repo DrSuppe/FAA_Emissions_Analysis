@@ -464,3 +464,39 @@ adiabatic merge; the coupled `staged=False` path keeps the distributed model (te
 asserted at 1e-7 (measured below it, value not recorded; verifier to measure). Hand-back run (6.4) at these
 defaults on the 96 Jet A cases, then the verifier.
 
+## 13. Verifier report and rulings (architect, 2026-12-07; verifier on fd53760)
+
+Verdict FAIL for merge, physics sound. Verified by measurement: recycle closed form to 2.6e-16; volumes to
+3.7e-16; film reservoirs N2 only at the manifold temperatures; per-reactor mass 5.6e-9; equivalence 3.1e-9;
+equilibrium limit 0.001-0.135 K; determinism 1e-11 in T; enthalpy closure at q = 0 and L_e 0.35 of 2.9e-9; the
+two-stream film follows section 12 on every element; NO is made entirely in the pilot banks and R (1530-2580
+ppm, R 2360 ppm; main bins 0-23 ppm; the chain adds none); at q = 0 the sampling-plane T is within 1 K of the
+equilibrium of everything including the film. Codex produced no output in 25 min (no out-of-family opinion).
+
+Blocking, one cause: `march_two_stream` hands each cell's measured PressureController outflow (m + K(p - p4),
+residual up to 5.4e-9 per cell) to the next cell; the residuals sum over 120 cells to the 1.1e-8 sampling-plane
+mass error and the 1.7e-8 / 1.1e-8 O and N errors. Ruling 13.1: carry the closed-form flow from cell to cell;
+tolerances stay as ruled (sampling-plane mass 1e-10, O/N 1e-8); the tests must run the invariant at 20 cells.
+
+Ruling 13.2 (bins): ruling 10.8 is reversed. Weights go on AIR mass: air_k = w_k x air_section, fuel_k = w_k x
+phi_k x air_section x FAR_st, which gives the nodes exactly and conserves the air total exactly; the fuel
+total is then conserved only to first order in S (Σ w_k phi_k = phi_mean for the symmetric 3-point rule, so it
+is exact for Gauss-Hermite) and is asserted to 1e-12. Rationale: with weights on fuel every bin phi was
+scaled by (1/3)/(1 - 3 S^2) + 2/3 (+4.5 % at S = 0.2, +31 % at 0.4), confounding S with the mean phi in U6.
+
+Ruling 13.3: `ct.Solution` parsed once per process, not per case; dead code in `march_chain` removed; film
+streams looked up by name (`set1`, `set2`), not by list position.
+
+Ruling 13.4 (pilot-only CO, 48x high; measured on case 445): the pilot at phi 1.96 makes 7-11 % CO and the
+volumeless mixer quenches it with 95 % of the main air at T3 to 1000 K, where it freezes. This is the
+structure, not a bug; Stage A ships with it and the paper reports pilot-only CO as a bound conditional on the
+quench representation (section 5 claims). Stage B trigger (iii) now reads: pilot-only CO; candidate fix a
+finite-volume quench mixer (the main air entrained into the pilot products over a length, same law as the
+film). Task T44.
+
+Ruling 13.5 (run time): 17 min for 256 cases at 20 cells is accepted for the hand-back; U6 runs at the cell
+count the convergence test allows and in parallel.
+
+After the fixes: tests green at 20 cells for invariants 1-2, hand-back run (6.4) repeated on the 96 Jet A cases,
+verifier re-measures invariants 1 and 2 only, then merge (T40).
+
