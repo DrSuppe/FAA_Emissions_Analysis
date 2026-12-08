@@ -37,7 +37,11 @@ def test_equilibrate_hp_helper_matches_plain_call(cfg_small):
     g1, g2 = get_gas(cfg_small.mechanism, "a"), get_gas(cfg_small.mechanism, "b")
     for g in (g1, g2):
         g.TPX = 900.0, 1.0e6, {"O2": 0.2, "N2": 0.75, cfg_small.fuel_species: 0.02}
-    _equilibrate_hp(g1)
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # any warning escaping the helper fails the test
+        _equilibrate_hp(g1)
     g2.equilibrate("HP")
     assert g1.T == pytest.approx(g2.T, rel=1e-12) and g1.T > 2000.0
     np.testing.assert_allclose(g1.Y, g2.Y, atol=1e-12)

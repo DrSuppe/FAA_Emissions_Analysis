@@ -282,15 +282,13 @@ def total_volume(flows: Mapping[str, Any]) -> float:
 # Cantera network
 # ----------------------------------------------------------------------------------------------------------
 def _equilibrate_hp(gas) -> None:
-    """HP equilibrium for the initial guess only; silences Cantera's thermo-range warning above 2000 K (cosmetic,
-    spec crn 14.4.4; the state, hence every result, is unchanged)."""
-    import cantera as ct
+    """HP equilibrium for the initial guess only; silences Cantera's UserWarning "Temperature ... outside valid range
+    of 300 K to 2000 K" locally (cosmetic, spec crn 14.4.4; the state, hence every result, is unchanged)."""
+    import warnings
 
-    ct.suppress_thermo_warnings(True)
-    try:
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="ChemEquil::equilibrate")
         gas.equilibrate("HP")
-    finally:
-        ct.suppress_thermo_warnings(False)
 
 
 def _mix_hp(gas, p: float, streams: list[tuple[float, float, np.ndarray]]) -> None:
