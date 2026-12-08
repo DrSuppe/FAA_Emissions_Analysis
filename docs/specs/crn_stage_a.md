@@ -33,8 +33,8 @@ pilot-and-main cases, with the figure `model_vs_measured.png` showing it.
 Volumes and areas are derived from the user's dimensions (frustum volume h (A1 + A2 + sqrt(A1 A2))/3; wall area
 = perimeter x length, mean perimeter for the frustum) [derived, this spec]. Slot sets: set 1 has two slots
 0.1 x 5.57 in and two 0.1 x 3.91 in (1.896 in2); set 2 two 3.91 x 0.1 in and two 2.93 x 0.1 in (1.368 in2).
-Murdock GT2026 states 380 mm x 180 mm of optical access on all four sides, which does not match a 4.17 in
-window section: **check item for the user** (the optical length may be the vessel window, not the liner).
+Murdock GT2026's 380 mm x 180 mm is the cameras' field of view, not the window; the 4.17 in window section is
+accurate and there is no liner (user, 2026-12-08, T37).
 
 ### 2.2 Air split (from the sheet, verified by computation this session)
 
@@ -199,8 +199,9 @@ rejection (sentinel values present, U3 cleans it) bounds q x h_ref x A x dT for 
 
 ### 3.6 Inlet streams
 
-Air: `mdot_air_kg_s` at `t3_k`, composition dry air 0.2095 O2 / 0.7905 N2 plus water vapour from `tamb_k`,
-`relhum_pct`, `patm_inhg` (ambient saturation pressure by the Magnus formula [High: Alduchov & Eskridge 1996, J. Appl.
+Air: `mdot_air_kg_s` at `t3_k`, composition DRY air 0.2095 O2 / 0.7905 N2 (facility compressed air, dew point
+below -40 C; user 2026-12-08, T45; reduction.md 10.1). The humidity branch below stays available but defaults
+off: water vapour from `tamb_k`, `relhum_pct`, `patm_inhg` (ambient saturation pressure by the Magnus formula [High: Alduchov & Eskridge 1996, J. Appl.
 Meteorol. 35, 601-609, from recall; verify the coefficients before the paper]; the median case carries ~1 % water by mole, which matters for the H2O channel,
 not for NOx). Fuel per circuit at its own temperature. Film: N2 at the manifold temperatures. Pressure: P4
 everywhere in the combustor (D1); P3 - P4 is the liner drop and is not modelled.

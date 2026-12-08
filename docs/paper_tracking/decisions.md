@@ -33,7 +33,7 @@ options: (a) gas-phase mechanism only; the paper states that wall-catalysed NO2 
 recommendation: (a).
 
 ## D5 Uncertainty bounds in Paper 1: sensitivity-based, not Bayesian
-status: revised 2026-12-07 (user): Bayesian calibration is in scope with NUTS as the goal; architect note: NUTS needs gradients, which Cantera does not provide, so the December draft uses Morris screening plus a gradient-free sampler on the 4 global parameters (or a surrogate); NUTS on a surrogate is the Paper-2 path
+status: decided 2026-12-08 (user: 'why not Bayesian; fine if it gives better accuracy'; architect answer: a Bayesian posterior is not more accurate than the bounds, it is a fuller description of the same information; NUTS needs gradients Cantera does not give, and a gradient-free sampler at ~11 s per case x 96 cases x thousands of evaluations is weeks on a laptop. December draft: Morris screening + profile bounds on the 4 global parameters; journal version: Bayesian posterior on a Gaussian-process surrogate trained from ~200-500 forward runs, which the cluster script of U6 produces anyway). Earlier: revised 2026-12-07 (user): Bayesian calibration is in scope with NUTS as the goal; architect note: NUTS needs gradients, which Cantera does not provide, so the December draft uses Morris screening plus a gradient-free sampler on the 4 global parameters (or a surrogate); NUTS on a surrogate is the Paper-2 path
 owner: user
 blocks: results figures
 options: (a) Morris screening to rank parameters, then bounds from one-at-a-time sweeps of the top parameters over their plausible ranges; (b) full NUTS posteriors (Paper 2).
@@ -117,21 +117,21 @@ options: raw data is read-only on /Volumes/crank/data/FAA-HFC; working copies an
 recommendation: (a) for December (the cross-check is the validation); (b) is the longer-term "faster and easier" rewrite the user asked for, after the draft.
 
 ## D17 Use of transient emissions data between steady conditions
-status: open
+status: decided 2026-12-08 (user): use the transients, as a later unit (U3b), not in the December draft. User's reading: the transients are a 'walk onto condition', many small steps in air, fuel and pressure, recorded in the ramp TDMS files; classifying the system response is important and could add many independent points. Architect position: (a) line residence-time distribution from steps stays first (F2 already shows a ~13 s FTIR lag; needs the T42 pressure calibration for the venturi flow); (b) ramp plateaus count as extra points only when they last longer than ~3 line time constants (~40-60 s) with fuel and air steady within the metering uncertainty; U3b detects plateaus in the TDMS, aligns the FTIR by the measured lag, and reports how many candidate points exist before anyone uses them. Points on a walk-on are not independent of the following steady point in air and pressure, only in phi and T_fuel.
 owner: user
 blocks: nothing yet; a debate item
 options: the FTIR records continuously, including condition changes. (a) use step changes as a model-independent measurement of the sampling train: the FTIR response to a combustor step is the line's residence-time distribution (mean delay = residence time, spread = dispersion), per species, for every day with steady-to-steady transitions; compares directly with the modelled line residence time and with the venturi-pressure variation; (b) use ramps as continuous phi sweeps (more points on the EI-vs-phi curves, at the cost of unknown steadiness); (c) ignore transients.
 recommendation: debate (a) first: it is the cheapest route to a measured line residence time (skeptic objection 1) and needs no new test. (b) only if steady-window statistics show the ramps are quasi-steady.
 
 ## D18 Film cooling is nitrogen
-status: proposed; confirmed by the data 2026-12-07 (finding F1, scripts/film_balance_check.py): with the two metered film streams as fully mixed N2, measured/predicted CO2 = 1.000 and O2 = 1.04 (Jet A medians); as air, O2 would be 0.56 of measured; with no film at the probe, CO2 would be 0.68. Awaiting the user's yes.
+status: decided 2026-12-08 (user): pure N2 at the film-cooling manifold temperature. Confirmed by the data 2026-12-07 (finding F1, scripts/film_balance_check.py): with the two metered film streams as fully mixed N2, measured/predicted CO2 = 1.000 and O2 = 1.04 (Jet A medians); as air, O2 would be 0.56 of measured; with no film at the probe, CO2 would be 0.68. Awaiting the user's yes.
 owner: user
 blocks: U4 model, U3 carbon balance
 options: the purge through both film-slot sets is N2 (user, 2026-12-07). (a) model both slot sets as N2 streams, each at its metered flow (sheet: combustor film ~33 % and downstream film ~15 % of main air, metered separately) and its manifold temperature (505-649 K, 482-633 K); the carbon-balance dilution fraction then measures N2 addition and the measured O2 is diluted accordingly, which the reduction must account for; (b) treat as air (wrong, excluded by O2).
 recommendation: (a) [High, data-backed]; slot temperature = manifold temperature unless the user has a better number. Spec: docs/specs/crn_stage_a.md sections 2.4-2.5, 3.4.
 
 ## D19 Pilot primary : secondary air split
-status: open
+status: decided 2026-12-08 (user): (a), pilot air in proportion to the pilot fuel flows
 owner: user
 blocks: U4 section phis (default runs without it)
 options: the sheet gives one pilot phi (pilot air = 13.62 % of main air, both pilot circuits together) and no air split between the primary and secondary pilot sections. (a) split pilot air in proportion to the pilot fuel flows, so both pilot sections sit at phi_pilot and differ only in fuel temperature; (b) a hardware split from the injector drawings or the rig team, giving two pilot phis with the sheet's phi_pilot as the fuel-weighted check.
