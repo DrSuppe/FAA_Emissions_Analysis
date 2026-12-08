@@ -14,7 +14,8 @@ Script hash = short hash of the last commit touching the script at generation ti
 
 Selections not fixed by the spec (coder choices, reported to the architect):
 
-- Fig. 2: no P4 filter; pilot-and-main restricted to phi_metered 0.47-0.51; pilot-only all cases.
-- Fig. 3: pilot-and-main only; levels by the nearest-of-366/478/589 K rule (30 K); no P4 filter.
+- Fig. 2: pilot-and-main restricted to phi_metered 0.47-0.51; pilot-only all cases (fits unchanged, all near 0.5 MPa). UHC panel: points only, no fits.
+- Fig. 3: pilot-and-main only; levels by the nearest-of-366/478/589 K rule (30 K).
+- Figs. 2 and 3 (architect decision): pilot-and-main fit lines use only cases with p4 between 0.9 and 1.1 MPa (`p4_pa` from data/processed/cases.csv, in Pa). Off-band pilot-and-main points are still plotted, as hollow markers in the fuel colour. The numbers CSVs carry `n_fit` and `p4_band`.
 - Fig. 6: era boundary = a gap of more than 180 days between consecutive test days; error bars 16-84 % of cases per day and fuel.
 - Level rule is implemented in `_style.py` (calibration/targets.py not yet merged); the test compares them once it is.

@@ -81,11 +81,19 @@ def load_measured(emissions_dir: Path) -> pd.DataFrame:
     em = pd.read_csv(emissions_dir / "emissions_cases.csv")
     sibling = emissions_dir.parents[1] / "cases.csv"  # <data/processed>/emissions/<run> -> <data/processed>/cases.csv
     cases_path = sibling if sibling.exists() else find_data_root() / "data/processed/cases.csv"
-    cs = pd.read_csv(cases_path, usecols=["case", "t_fuel_avg_k"])
+    cs = pd.read_csv(cases_path, usecols=["case", "t_fuel_avg_k", "p4_pa"])
     d = em.merge(cs, on="case", how="left").copy()
     d["level"] = [assign_level(t) for t in d["t_fuel_avg_k"]]
     d["test_date"] = pd.to_datetime(d["test_date"])
     return d
+
+
+P4_BAND_PA = (0.9e6, 1.1e6)  # pilot-and-main fit band, p4_pa from data/processed/cases.csv
+P4_LABEL = "0.9-1.1 MPa"
+
+
+def in_p4_band(d):
+    return d["p4_pa"].between(*P4_BAND_PA)
 
 
 def ols(x, y) -> dict:

@@ -30,11 +30,16 @@ def main(argv=None) -> int:
     for col, _ in SPECIES:
         for f in S.FUELS:
             for m in S.MODE_MARKERS:
+                if col == "ei_uhc_g_kg":
+                    continue  # points only: noise around zero
                 s = d[(d.fuel == f) & (d["mode"] == m)].dropna(subset=[col])
+                if m == "pilot_and_main":
+                    s = s[S.in_p4_band(s)]
                 if len(s) >= 3:
                     fit = S.ols(s.t_fuel_avg_k, s[col])
                     fits[(col, f, m)] = fit
-                    rows.append({"species": col, "fuel": f, "mode": m, **fit})
+                    rows.append({"species": col, "fuel": f, "mode": m, **fit, "n_fit": fit["n"],
+                                 "p4_band": S.P4_LABEL if m == "pilot_and_main" else "all (about 0.5 MPa)"})
     num = pd.DataFrame(rows)
     if a.check:
         return S.finish(a, NAME, num)
@@ -46,8 +51,10 @@ def main(argv=None) -> int:
                 s = d[(d.fuel == f) & (d["mode"] == m)].dropna(subset=[col])
                 if s.empty:
                     continue
-                ax.scatter(s.t_fuel_avg_k, s[col], s=9, marker=mk, edgecolor=c, linewidth=0.6,
-                           facecolor=c if m == "pilot_and_main" else "none", alpha=0.85, zorder=3)
+                solid = (m == "pilot_and_main") & S.in_p4_band(s)  # off-pressure pilot-and-main points are hollow
+                for sel, fc in ((solid, c), (~solid, "none")):
+                    ax.scatter(s.t_fuel_avg_k[sel], s[col][sel], s=9, marker=mk, edgecolor=c, linewidth=0.6,
+                               facecolor=fc, alpha=0.85, zorder=3)
                 if (col, f, m) in fits:
                     S.draw_fit(ax, fits[(col, f, m)], c, ls="-" if m == "pilot_and_main" else "--", lw=0.9)
         ax.set_ylabel(lab)
@@ -61,9 +68,11 @@ def main(argv=None) -> int:
             lab = f"{S.FUEL_LABELS[f]}, {'P+M' if m == 'pilot_and_main' else 'PO'}: {ft['slope']:.3f}$\\pm${ft['slope_se']:.3f}"
             h.append(Line2D([], [], marker=mk, ms=3.5, ls="-" if m == "pilot_and_main" else "--", lw=0.9, color=S.FUEL_COLOURS[f],
                             mfc=S.FUEL_COLOURS[f] if m == "pilot_and_main" else "none", label=lab))
-    axs[0].set_ylim(top=axs[0].get_ylim()[1] * 1.6)
-    axs[0].legend(handles=h, loc="upper left", fontsize=5.8, ncol=1, handletextpad=0.3, labelspacing=0.2, borderaxespad=0.1,
-                  title="NOx slope (g/kg/K); P+M: $\\phi$ 0.47-0.51, PO: pilot only", title_fontsize=5.8)
+    lo, hi = axs[0].get_ylim()
+    axs[0].set_ylim(lo, hi + 0.6 * (hi - lo))  # headroom for the legend; limits still follow the data
+    axs[0].legend(handles=h, loc="upper left", fontsize=6, ncol=1, handletextpad=0.3, labelspacing=0.2, borderaxespad=0.1,
+                  title="NOx slope (g/kg/K); P+M: $\\phi$ 0.47-0.51, p$_4$ 0.9-1.1 MPa (hollow: off band); PO: pilot only",
+                  title_fontsize=5.5)
     return S.finish(a, NAME, num, fig)
 
 
