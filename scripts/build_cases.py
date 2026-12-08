@@ -227,8 +227,12 @@ def build(sheet: Path, metadata: Path | None) -> tuple[pd.DataFrame, dict, dict]
 
     # fuel
     fmap, warn = read_fuel_map(metadata)
+    override = ROOT / "configs" / "fuel_days_override.csv"   # days the user assigned directly (T28); wins over the metadata sheet
+    if override.is_file():
+        ov = pd.read_csv(override, dtype=str)
+        fmap.update({str(r.test_date): norm_fuel(r.fuel) for r in ov.itertuples()})
     df["fuel"] = df["test_date"].map(lambda d: fmap.get(d, "UNMAPPED"))
-    doc["fuel"] = ("", "kaysert FAA_TestMetadata.xlsx, sheet TestDays, by date", "normalised spelling; day missing or blank in the sheet -> 'UNMAPPED' (no LHV guessing)")
+    doc["fuel"] = ("", "kaysert FAA_TestMetadata.xlsx, sheet TestDays, by date; configs/fuel_days_override.csv wins (user-assigned days, with source)", "normalised spelling; day missing or blank in the sheet -> 'UNMAPPED' (no LHV guessing)")
     log["fuel_warning"] = warn
 
     # tdms columns exist always (NaN until --tdms); meaning is in configs/tdms_channels.yaml
