@@ -174,3 +174,21 @@ correction wait for the kaysert mount. Coder choices 1-12 accepted with these ru
 6. Cache as pickle accepted (no pyarrow); keyed by size and mtime.
 7. `pipeline.py` accepted.
 
+## 11. Real-data hand-back (coder commit 209951c, 2026-12-08; verifier running)
+
+Run `data/processed/emissions/2026-12-08_1de8862/`: 256 FTIR cases in ~40 s. PerTest reproduced on the 163
+shared cases to 1.8e-14 relative on every mapped numeric column, 0 flag mismatches, after five port corrections
+found by the validation (EI std = ppm_std x M x EIf; UHC formed per spectrum; the water factor multiplies every
+mean and std except H2O; n_window counts spectrum numbers including skipped ones; PRN matched by first-row date)
+and full-precision H/C from PerTest (1.8995216, 2.1623766, 2.1527886). Sheet agreement: species 0.65 %, EI 1.84 %
+except the known 2020-11-13 NOx case (6.5 %, inherited by PerTest too) and H2O 11 % on a water-rule case.
+Results: beta_N2 Jet A 1.04 +/- 0.09, HEFA 1.12 +/- 0.04, GS190 0.96 +/- 0.04; EI_metered / EI_cb (species-
+independent, both bases linear in x_i) Jet A 0.973, HEFA 0.954, GS190 1.006; 4 water-condensing cases (Jet A);
+flags: 22 drift, 13 low SNR, 20 carbon_closure_out; 37 line-test candidates in 25 groups, unusable until T42.
+
+Rulings 11.1-11.3: (1) case selection becomes `emissions_k1` not null (adds PerTest cases 295, 297, 449 that have
+a window but no sheet EI), with `sheet_has_ei` as a flag; the 256-case `has_ftir` stays the Data-tab definition.
+(2) The HEFA beta of 1.12 is a question for the verifier (fuel property vs film flow vs day); it is not accepted
+as a probe effect until the correlation test is read. (3) The run folder is named by the code hash at start
+(1de8862) while the final code is 209951c: re-run after the verifier so the folder, run.json and the commit agree.
+
