@@ -23,3 +23,7 @@ references/*
 data/processed/*
 !data/processed/cases_schema.md
 .claude/worktrees/
+
+# sponsor-private injector data (T4)
+configs/private/*
+!configs/private/README.md
