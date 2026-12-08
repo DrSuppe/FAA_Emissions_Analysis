@@ -1,0 +1,147 @@
+# Spec: screening, calibration and hold-out (architect, 2026-12-08; plan unit U6)
+
+Status: **draft, ready for a coder once U4b is merged** (it adds `r_back_main` and the new zone-volume defaults;
+section 4 lists the parameter set with it). Implements D5 (Morris screening plus profile bounds for the
+December draft; Bayesian posterior on a surrogate for the journal version), D10 (calibrate on Jet A
+pilot-and-main at two fuel-temperature levels; predict the rest without refitting; leave-one-fuel-out and
+leave-one-temperature-out folds), D6 (measured EI on the carbon-balance basis from U3), and the parameter table
+of `crn_stage_a.md` section 5 as amended in sections 12-14.
+
+## 1. Goal and definition of done
+
+Rank the model's inputs by their influence on the two observables (Morris), fit the four global parameters
+(S0, S1, q, L_e) on the calibration set, and test the fitted model without refitting on the hold-out sets, with
+bounds on each parameter. Done means: `morris.csv` and its figure; `fit.json` with a converged optimum;
+`holdout.csv` with the pass band per set; conditional profile bounds for the four parameters on the laptop and
+the cluster job files for the full profiles and the folds, dry-run tested; the calibrated measured-vs-model
+figure; a `docs/findings.md` row stating which parameters are pinned and which sit at a range limit (D5).
+
+## 2. Observables, targets, residuals
+
+- **Measured**: `ei_nox_g_kg` and `ei_co_g_kg` on the carbon-balance basis from the U3 run folder
+  (`data/processed/emissions/<run>/emissions_cases.csv`, joined on `case`; the run hash is recorded). Never the
+  sheet's EI (F5, F6). Measured phi is `phi_metered`; fuel temperature `t_fuel_avg_k`; mode from the fuel flows.
+- **Model**: `EI_NOx_model`, `EI_CO_model` from `run_crn_cases.py` at 10 cells per segment for screening and
+  fitting (10 vs 20: NO 0.2 %, CO 3.8 %, spec 12.1) and 20 cells for the final reported run.
+- **Replicate scatter (S-O2)**: cases on the same day, same mode, |delta phi_metered| <= 0.01, |delta T_fuel| <=
+  10 K, |delta P4| <= 0.3 bar form a replicate group; sigma_ln per observable = the pooled standard deviation of
+  ln EI within groups of >= 2, floored at 0.05 for NOx and 0.10 for CO [Guess floors: FTIR window std and
+  carbon-balance scatter; the pooled values replace them when larger]. Pass band for a hold-out set = 2 sigma_ln.
+- **Residual** r_i = ln(EI_model,i / EI_meas,i) / sigma_ln, clipped at |r| <= 4 so that one structural outlier
+  cannot steer the fit (clipping count reported). Objective J(theta) = mean over the calibration cases of
+  (r_NOx^2 + r_CO^2) / 2.
+
+## 3. Sets (D10)
+
+Fuel-temperature levels: nearest of {366, 478, 589} K within +/- 30 K, else `off_level` (reported, excluded
+from level-based sets). Mode: pilot_only if main fuel = 0.
+
+| Set | Definition | Use |
+|---|---|---|
+| CAL | Jet A, pilot_and_main, levels 366 and 589 K, both eras | fit |
+| H-T | Jet A, pilot_and_main, level 478 K | hold-out: temperature interpolation |
+| H-HEFA | HEFA, pilot_and_main (needs D7 surrogate; until then runs on the Jet A mechanism and is reported as such) | hold-out: fuel transfer |
+| H-GS190 | GS190, pilot_and_main (same caveat) | hold-out: fuel transfer |
+| H-PO | Jet A, pilot_only | hold-out: mode transfer; CO reported as a bound only (spec crn 13.4) |
+| H-ERA | Jet A 2026 vs 2025 at matched conditions | era check (F6) |
+
+Folds (D10): leave-one-fuel-out over {Jet A, HEFA, GS190} with pilot_and_main cases, and leave-one-level-out over
+{366, 478, 589} K for Jet A pilot_and_main: refit on the rest, predict the left-out, report RMS r and the median
+ratio. Invariant: CAL and every hold-out set are disjoint by case id (asserted).
+
+## 4. Parameters and ranges
+
+| Parameter | Class | Range for Morris | Fitted? | Source of the range |
+|---|---|---|---|---|
+| S0 | free | 0 to 0.5 | yes | prior (crn 5) |
+| S1 | free | -2e-3 to +2e-3 per K | yes | sign from OH* wing shift; magnitude [Guess] |
+| q | free | 0 to 3 | yes | prior (crn 5) |
+| L_e | free | 0.1 to 2 m | yes | L_e scan (crn 12.1) |
+| r_p | flow-field | 0.2 to 0.8 | no | crn 11 scan, scout T46 |
+| r_m | flow-field | 0 to 0.2 | no | crn 11 scan |
+| r_back_main | flow-field | 0 to 1 | no | crn 14.1 |
+| flame_zone_fraction_of_window | flow-field | 0.2 to 0.8 | no | crn 14.2 |
+| R share of the flame zone | flow-field | 0.1 to 0.5 | no | crn 14.2 (PP, PS, M renormalised, PP <= M) |
+| T_wall window / metal | hardware | 700-1100 K / 450-800 K | no | [Guess] |
+| n_cells | numerics | 10 vs 20 | no | convergence check only |
+
+Any flow-field input that ranks above a free parameter in Morris (mu* on NOx or CO) is named in the paper as an
+input the results depend on, with its range; it is not fitted (4 free parameters, D9).
+
+## 5. Morris screening
+
+`sensitivity/morris.py` (Morris 1991; r = 10 trajectories, p = 4 levels, k = 10 inputs = 110 evaluations) on a
+fixed screening subset of 20 cases (12 Jet A pilot_and_main spread over phi and T_fuel as in `scan_stage_a.py`,
+4 HEFA, 4 pilot_only), 10 cells, 8 workers: about 110 x 20 x 6 s / 8 = 28 min. Outputs per observable (median
+ln NOx ratio, median ln CO ratio, T_sample, fraction of cases where M3 ignites): mu*, sigma, rank; `morris.csv`,
+`morris.png` (mu* vs sigma per observable). Seed fixed; the trajectories are written so a re-run is identical.
+
+## 6. Fit
+
+Nelder-Mead (scipy.optimize.minimize, xatol 1e-3 in scaled units, fatol 1e-3, maxfev 300) on theta = (S0, S1, q,
+L_e) in a scaled unit box, flow-field inputs at the section-14 defaults, starting from (0.2, 0, 1, 0.35). One J
+evaluation = the CAL set at 10 cells on 8 workers (about n_CAL x 6 s / 8; CAL is of order 40-60 cases, so 30-45 s);
+a fit of 150-300 evaluations takes 1.5-4 h on the laptop. Every evaluation appends `eval n J=... theta=[...]
+t=...s` to `fit.log` (the Compute tab parses it). Convergence: J change below 1e-3 over the last 20 evaluations
+and the simplex inside the tolerance; a restart from the best point confirms it. `fit.json`: theta, J, number of
+evaluations, clipped-residual count, wall time, code and config hashes, U3 run hash, case ids of CAL.
+
+## 7. Bounds (D5)
+
+- **Conditional profiles (laptop)**: for each free parameter, 7 points over its range with the other three held at
+  the optimum; J(theta_k); the bound is the interval where J <= J_min + 1 (one unit of the mean squared scaled
+  residual, i.e. the parameter shift that moves the typical residual by one sigma) [convention stated in the
+  README; it is a profile-likelihood-style band, not a posterior]. About 28 evaluations.
+- **Full profiles (cluster job)**: the same 7 points with the other three re-optimised (Nelder-Mead, maxfev 100):
+  about 4 x 7 x 100 evaluations, 25-40 h of laptop time, so `scripts/run_profiles.py --param S0 --point 3` runs
+  one point per job; `jobs/profiles.sh` writes the 28 job lines (SLURM array or GNU parallel); `--dry-run` checks
+  the arguments. Results merge with `scripts/merge_profiles.py`.
+- **Folds (cluster job)**: `scripts/run_folds.py --fold leave_out=HEFA` etc.; 5 refits; same job mechanism.
+- A parameter whose band reaches a range limit is reported as "at the limit" (D5), never as a value.
+
+## 8. Outputs
+
+`data/processed/calibration/<date>_<hash>/`: `morris.csv`, `morris.png`, `fit.log`, `fit.json`,
+`holdout.csv` (set, n, RMS r, median ratio, fraction inside the band, for NOx and CO), `profiles_conditional.csv`
+and `.png`, `folds.csv` (when run), `model_vs_measured_calibrated.png` (20-cell final run on all 256 cases at
+theta*, colour by set), `README.md` with the reading and the run times, `run.json`. A `docs/findings.md` row and
+a dashboard card on merge.
+
+## 9. Files and interfaces
+
+- `src/faa_emissions_analysis/calibration/targets.py` (join U3 output and cases, levels, modes, replicate
+  groups, sigma_ln, sets), `objective.py` (residuals, clipping, J; takes a `run_cases(theta, case_ids,
+  n_cells) -> DataFrame` callable so tests can inject a synthetic model), `fit.py` (Nelder-Mead wrapper, log,
+  restart), `profiles.py`, `folds.py`, `morris_setup.py` (ParameterSpec list from `configs/calibration.yaml`).
+- `scripts/run_morris.py`, `run_calibration.py`, `run_profiles.py`, `run_folds.py`, `merge_profiles.py`;
+  `jobs/profiles.sh`, `jobs/folds.sh` generated by `--write-jobs`.
+- `configs/calibration.yaml`: ranges, floors, level centres and tolerance, replicate tolerances, screening
+  subset rule, cells, workers, U3 run folder.
+- Model access through `run_crn_cases.py`'s Python entry (`run_many(case_ids, params, cfg, n_cells, workers)`);
+  the coder adds that entry if it does not exist, without changing the CLI.
+- `tests/test_calibration.py`: targets (levels, modes, replicate sigma on a toy table; set disjointness);
+  objective invariant to case order and to a permutation of NOx/CO columns; clipping counted; Nelder-Mead
+  recovers a planted optimum of a synthetic quadratic "model" within 1e-2; conditional profile band on a quadratic
+  equals the analytic +/- sqrt(1/curvature); Morris on a known additive function ranks the inputs correctly;
+  job-file writer and `--dry-run`; determinism of `morris.csv` with the fixed seed.
+
+## 10. Invariants
+
+1. No per-case parameter anywhere; theta has four entries.
+2. Measured targets come from the U3 run folder named in the config; the sheet's EI columns are never read.
+3. CAL and the hold-out sets are disjoint by case id; the folds' train and test sets are disjoint.
+4. Every evaluation is logged with theta and J; the fit is reproducible from the log's best point.
+5. Model runs at 10 cells for screening and fitting and 20 cells for the reported final run, both stated.
+6. Range limits are never silently clipped: a parameter at a limit is flagged in `fit.json` and the README.
+
+## 11. Acceptance
+
+Morris table and figure; fit converged per section 6 with the restart agreeing within tolerance; `holdout.csv`
+for all sets; conditional profiles with bands or "at the limit"; job files written and dry-run tested; the
+calibrated figure; tests green; README states the fraction of hold-out cases inside the band per set.
+
+Roles: architect owns this spec; coder (Sonnet, worktree, ~30 turns) implements sections 5-9 and runs Morris,
+the fit and the conditional profiles on the laptop (the fit may run overnight; the Compute tab shows it);
+verifier (Opus) checks sections 2-3 and 10 by measurement, re-derives J on two cases by hand, and reads the
+Morris ranking against the scan results of `crn_stage_a.md` sections 11-12; no merge without the pass. The
+cluster jobs are the user's to launch (D5).
