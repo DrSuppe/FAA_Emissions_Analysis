@@ -68,6 +68,7 @@ RESULT_COLS = {
 UNIT_SLUG = {"degF": "degf", "psia": "psia", "lbm/s": "lbm_s", "lbm/hr": "lbm_hr", "%": "pct", "BTU/s": "btu_s", "g/kg": "g_kg"}
 LII_FAMILY = {"LII": "is_lii_day", "PIV": "is_piv_day", "PLIF": "is_plif_day", "Mie": "is_mie_day"}
 TDMS_META_COLS = ("tdms_window", "tdms_status")
+FUEL_OVERRIDE = ROOT / "configs" / "fuel_days_override.csv"   # user-assigned fuel per day (T28); tests may point it elsewhere
 
 
 def slug(header: str) -> str:
@@ -227,7 +228,7 @@ def build(sheet: Path, metadata: Path | None) -> tuple[pd.DataFrame, dict, dict]
 
     # fuel
     fmap, warn = read_fuel_map(metadata)
-    override = ROOT / "configs" / "fuel_days_override.csv"   # days the user assigned directly (T28); wins over the metadata sheet
+    override = FUEL_OVERRIDE   # days the user assigned directly (T28); wins over the metadata sheet
     if override.is_file():
         ov = pd.read_csv(override, dtype=str)
         fmap.update({str(r.test_date): norm_fuel(r.fuel) for r in ov.itertuples()})

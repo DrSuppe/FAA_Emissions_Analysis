@@ -12,7 +12,7 @@ branch feat/gui-iteration @ e19d975). Same look, same file formats, so the two p
 |---|---|---|---|
 | What changed | `/` | dashboard_changes.py | `docs/dashboard/changes.yaml`, `docs/findings.md` |
 | Paper | `/paper` | fit_dashboard.paper_page | `docs/paper_sections/*.md` |
-| Paper diff | `/paper-diff` | paper_diff.py | `papers/FAA_emissions_paper` (clone, read-only, `origin/main`) vs `docs/paper_ideal/main.tex`; checks in `docs/paper_ideal/checks.json` |
+| Paper diff | `/paper-diff` | paper_diff.py | `papers/2027_TurboExpo_Kayser_Emissions` (Overleaf-linked clone since 2026-12-08, read-only, `origin/main`) vs `docs/paper_ideal/main.tex`; checks in `docs/paper_ideal/checks.json` |
 | Decisions | `/decisions` | decisions_page.py | `docs/paper_tracking/decisions.md` |
 | ToDo | `/todo` | todo_page.py | `docs/paper_tracking/todo.md` |
 | Compute (added 2026-12-07, user request) | `/compute` | compute_page.py + compute_control.sh (LNG port, FAA job names) | `ps` job table via `scripts/compute_control.sh status`; POST `/pause`, `/resume`; `logs/*.log` tails; newest result folders under `data/processed/*` in the main checkout and agent worktrees (README lead, run.json, PNG thumbs) |
@@ -27,7 +27,7 @@ and `/img` stay available (harmless) but the tab is hidden until a results folde
 2. `ROOT = Path(__file__).resolve().parents[1]` everywhere. Every `MAIN_CHECKOUT` constant becomes
    `/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/FAA_Emissions_Analysis` (the
    worktree-vs-main fallback logic stays as in LNG).
-3. `PAPER_REPO = ROOT / "papers/FAA_emissions_paper"`. The paper repo is only ever fetched and read, never
+3. `PAPER_REPO = ROOT / "papers/2027_TurboExpo_Kayser_Emissions"`. The paper repo is only ever fetched and read, never
    written, never pushed. The user edits the paper in Overleaf; the agent's version lives in
    `docs/paper_ideal/` in this repo.
 4. `/file` and `/img` confine paths to the repo (same tests as LNG).

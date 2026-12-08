@@ -11,7 +11,7 @@ Why this design: a hunk is identified by the hash of its *ideal-side* text, so a
 rebases as long as the proposed text is unchanged.  Pure deletions have no ideal text and hash the live text
 with a "del:" prefix.  The ideal's `% why:` / `% src:` / `% bib-add:` / `% known-undefined:` comment lines are
 metadata: they are removed before diffing and shown as the hunk note instead.
-Stdlib only.  The paper repo papers/FAA_emissions_paper is only ever read (fetch + show + archive), never written.
+Stdlib only.  The paper repo papers/2027_TurboExpo_Kayser_Emissions (Overleaf-linked) is only ever read (fetch + show + archive), never written.
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAPER_REPO = ROOT / "papers/FAA_emissions_paper"
+PAPER_REPO = ROOT / "papers/2027_TurboExpo_Kayser_Emissions"   # the Overleaf-linked repo (user, 2026-12-08); papers/FAA_emissions_paper was the earlier start
 IDEAL_DIR = ROOT / "docs/paper_ideal"
 META_RE = re.compile(r"^\s*%\s*(why|src|bib-add|known-undefined)\s*:", re.I)
 SECTION_RE = re.compile(r"\\(?:sub)*section\*?\s*\{(.*)\}")
@@ -350,7 +350,7 @@ _live_cache: dict = {}
 _latexdiff_cache: dict = {}
 
 
-NOT_INIT = "paper submodule not initialised: run git submodule update --init papers/FAA_emissions_paper"
+NOT_INIT = "paper clone missing: git clone https://github.com/DrSuppe/2027_TurboExpo_Kayser_Emissions.git papers/2027_TurboExpo_Kayser_Emissions"
 
 
 def _git(*args, repo: Path = PAPER_REPO, timeout=60) -> subprocess.CompletedProcess:

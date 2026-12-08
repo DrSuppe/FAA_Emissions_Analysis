@@ -62,7 +62,7 @@ Local project dashboard (spec: `docs/specs/dashboard.md`; ported from the LNG pr
 |---|---|---|
 | What changed | `/` | `docs/dashboard/changes.yaml` (curated cards) and `docs/findings.md` (auto card per row without a card) |
 | Paper | `/paper` | `docs/paper_sections/*.md` |
-| Paper diff | `/paper-diff` | `papers/FAA_emissions_paper` (git-ignored clone, `origin/main`, fetched and read only) vs `docs/paper_ideal/main.tex`; ticks stored in `docs/paper_ideal/checks.json` |
+| Paper diff | `/paper-diff` | `papers/2027_TurboExpo_Kayser_Emissions` (git-ignored clone of the Overleaf-linked repo, `origin/main`, fetched and read only) vs `docs/paper_ideal/main.tex`; ticks stored in `docs/paper_ideal/checks.json` |
 | Decisions | `/decisions` | `docs/paper_tracking/decisions.md` |
 | ToDo | `/todo` | `docs/paper_tracking/todo.md` |
 | Data | `/data` | `data/processed/cases.csv` (one card per test day; filters `?fuel=`, `?type=`) and `docs/figures/data/matrix_phi_vs_tfuel.png` |

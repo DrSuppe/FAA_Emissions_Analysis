@@ -86,6 +86,7 @@ def _synthetic_sheet(tmp_path: Path) -> tuple[Path, Path]:
 
 
 def test_build_cases_join_units_sentinel_fuel_schema(tmp_path: Path) -> None:
+    bc.FUEL_OVERRIDE = Path("/nonexistent/fuel_days_override.csv")   # the user's per-day overrides are not part of this fixture
     sheet, meta = _synthetic_sheet(tmp_path)
     out = tmp_path / "out" / "cases.csv"
     assert bc.main(["--sheet", str(sheet), "--metadata", str(meta), "--out", str(out)]) == 0
