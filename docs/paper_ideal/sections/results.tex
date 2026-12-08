@@ -44,10 +44,7 @@ Figure~\ref{fig:ei_tfuel} shows the three indices against fuel temperature for b
 
 \begin{figure}[t]
 \centering
-\fbox{\parbox{0.9\linewidth}{\centering\vspace{2em}
-EI\textsubscript{NOx}, EI\textsubscript{CO}, EI\textsubscript{UHC} vs $T_\mathrm{fuel}$ per fuel;
-pilot-and-main (matched $\phi$ band 0.47--0.51) and pilot-only; linear fits with standard errors. [U7]
-\vspace{2em}}}
+\includegraphics[width=\columnwidth]{Figures/ei_tfuel.pdf}
 \caption{Emission indices against fuel temperature for both operating modes.}
 \label{fig:ei_tfuel}
 \end{figure}
@@ -98,14 +95,12 @@ effect: every case at $\phi \le 0.41$ falls below 99.8~\%, and three quarters of
 there; the richest of them is at $\phi$ = 0.48.
 % src: abstract_number_check.md line 5 (1 MPa pilot-and-main: share 0.803; min 98.836 case 229 phi 0.366; 29 of 29 cases at phi <= 0.41 below 99.8 %; 75th percentile of phi among the low cases 0.411, max 0.482)
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\fbox{\parbox{0.9\linewidth}{\centering\vspace{2em}
-EI\textsubscript{NOx} and EI\textsubscript{CO} vs $\phi$ at 366, 478 and 589~K, one panel per level,
-fuels by colour, linear fits for NO\textsubscript{x}. [U7]\vspace{2em}}}
+\includegraphics[width=\textwidth]{Figures/ei_phi.pdf}
 \caption{Equivalence-ratio sweeps at the three fuel-temperature levels.}
 \label{fig:ei_phi}
-\end{figure}
+\end{figure*}
 
 \subsection{Model-Consistent Combustor-Exit Composition and the Sampling Train}
 \label{sec:results_model}
@@ -160,11 +155,9 @@ Measured vs model EI\textsubscript{NOx} and EI\textsubscript{CO}, calibrated, co
 \label{fig:model_meas}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\fbox{\parbox{0.9\linewidth}{\centering\vspace{2em}
-Carbon closure ($\beta_{N_2}$) and EI\textsubscript{metered}/EI\textsubscript{cb} per test day, grouped by
-campaign era and fuel. [U7]\vspace{2em}}}
+\includegraphics[width=\textwidth]{Figures/closure.pdf}
 \caption{Carbon closure and metered-to-carbon-balance EI ratio per campaign era.}
 \label{fig:closure}
-\end{figure}
+\end{figure*}
