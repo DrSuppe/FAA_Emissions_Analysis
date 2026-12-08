@@ -65,6 +65,9 @@ def stage_fit(ctx: Context, runner, a) -> None:
 
     write(None)  # theta* on disk before the (long) restart check
     print(f"fit done: J {r['J']:.4f}, {r['n_eval']} evals, converged {r['converged']} ({r['message']})", flush=True)
+    if not r["converged"] and "deadline" in r["message"]:
+        write({"skipped": "wall-time deadline reached before convergence; no restart check run"})
+        return
     rc = restart_check(obj, ctx.box, r, fc, log)
     write(rc)
     print(f"restart: J {rc['J']:.4f} (improvement {rc['J_improvement']:.4g}), max unit shift {rc['max_unit_shift']:.4f}, agrees {rc['agrees']}", flush=True)
