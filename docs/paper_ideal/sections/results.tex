@@ -1,0 +1,170 @@
+\section{Results and Discussion}
+\label{sec:results}
+
+All emission indices are on the carbon-balance basis. The data set has 262 reduced cases from 21 test days;
+257 carry a fuel temperature. The pilot-and-main comparisons below use the 203 cases at
+$P_4$ = 0.91--1.03~MPa, where $T_3$ = 758~$\pm$~7~K.
+% src: data/processed/emissions/2026-12-08_0f94eda/README.md (262 cases); emissions_cases.csv test_date (21 days);
+% src: abstract_number_check.md method M0 (join to data/processed/cases.csv on case; 5 cases lack t_fuel_avg_k; 1 MPa subset P4 8.5-11 bar -> n = 203, P4 9.06-10.27 bar, T3 758 +/- 7 K)
+Fuel-temperature levels are the nearest of 366, 478 and 589~K within 30~K. The equivalence ratio is the
+metered value $\phi$ from each fuel's H/C.
+% src: docs/specs/calibration.md sec. 3 (levels); emissions README (phi_metered)
+
+\subsection{Effect of Fuel Heating on the Pilot-and-Main Flame}
+\label{sec:results_pm}
+
+NO\textsubscript{x} rises with fuel temperature at fixed equivalence ratio. For $\phi$ within 0.02 of 0.49,
+a linear fit of EI\textsubscript{NOx} against $T_\mathrm{fuel}$ gives
+0.040~$\pm$~0.002~g\,kg$^{-1}$\,K$^{-1}$ for Jet~A (90 cases, 298--584~K),
+0.024~$\pm$~0.006~g\,kg$^{-1}$\,K$^{-1}$ for HEFA-SPK (20 cases) and
+0.016~$\pm$~0.005~g\,kg$^{-1}$\,K$^{-1}$ for GS190 (3 cases only).
+% src: abstract_number_check.md line 3 (OLS, 1 MPa subset, |phi - 0.49| <= 0.02, slope +/- standard error)
+For Jet~A this is a rise of about 11~g/kg over the 285~K heating range, against a median of 16.3~g/kg in the
+matched set. Adding $\phi$ as a covariate inside the band changes the Jet~A slope by less than 1\,\%.
+% src: abstract_number_check.md line 3 (0.0401 * 285 K = 11.4 g/kg; median 16.28; with phi covariate 0.0398)
+The rise is not a change of operating point. Within the 1~MPa subset $T_3$ varies by only 7~K (standard
+deviation), and a regression of $\ln$~EI\textsubscript{NOx} on standardised $\phi$, $T_3$, $T_\mathrm{fuel}$
+and $P_4$ gives coefficients of 0.18, 0.06, 0.16 and 0.01: fuel temperature is as strong a lever as
+equivalence ratio over the tested ranges, and inlet air temperature, barely varied here, is weak.
+% src: abstract_number_check.md line 2 (standardised OLS, n = 203, R2 = 0.80)
+McDonald et al.\ found that thermal NO alone cannot explain this rise; the network attributes it in
+Sec.~\ref{sec:results_model}.
+% CITE-NEEDED: McDonald et al. (unpublished manuscript, references/McDonald_EmissionSensitivity_FuelTemperature.txt) -- confirm citability
+
+CO falls with fuel temperature. In the same matched band, $\ln$~EI\textsubscript{CO} falls by 20~\% per 100~K
+for Jet~A (90 cases) and 18~\% per 100~K for HEFA-SPK (20 cases); pooled over the fuels with separate
+intercepts the fall is 19~$\pm$~3~\% per 100~K.
+% src: abstract_number_check.md line 4 (OLS of ln EI_CO on T_fuel; Jet A -19.6 %, HEFA -17.9 %, pooled -19.1 % +/- 2.6 log-points)
+Over all pilot-and-main cases at 1~MPa, with $\phi$, $T_3$, $P_4$ and fuel as covariates, the fall is
+15~\% per 100~K.
+% src: abstract_number_check.md line 4 (multivariate, n = 203: -14.9 %/100 K)
+UHC stays small: the level medians are 0.03--0.08~g/kg for all fuels.
+% src: abstract_number_check.md table B (pilot-and-main medians per fuel and level, 1 MPa)
+Figure~\ref{fig:ei_tfuel} shows the three indices against fuel temperature for both modes.
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.9\linewidth}{\centering\vspace{2em}
+EI\textsubscript{NOx}, EI\textsubscript{CO}, EI\textsubscript{UHC} vs $T_\mathrm{fuel}$ per fuel;
+pilot-and-main (matched $\phi$ band 0.47--0.51) and pilot-only; linear fits with standard errors. [U7]
+\vspace{2em}}}
+\caption{Emission indices against fuel temperature for both operating modes.}
+\label{fig:ei_tfuel}
+\end{figure}
+
+\subsection{Effect of Fuel Heating on the Pilot Flame}
+\label{sec:results_po}
+
+The pilot-only points run at a different operating point: $P_4$ = 0.48--0.57~MPa, $T_3$ = 600--732~K and
+$\phi$ = 0.26--0.31, 16 Jet~A and 22 HEFA-SPK cases on two injector configurations.
+% src: abstract_number_check.md table C (pilot-only ranges per fuel and config; full data set)
+NO\textsubscript{x} is lower and responds less: the median EI\textsubscript{NOx} is 5.5~g/kg for Jet~A and
+4.3~g/kg for HEFA-SPK, and the slope with fuel temperature is 0.6~$\pm$~0.3 and 0.4~$\pm$~0.1~g/kg per 100~K.
+% src: abstract_number_check.md table C (OLS over all pilot-only cases per fuel)
+CO is high, with medians of 15 and 21~g/kg. Its fuel-temperature slope is not resolved for Jet~A
+($-0.9 \pm 2.6$~g/kg per 100~K) and is $-2.6 \pm 1.3$~g/kg per 100~K for HEFA-SPK.
+% src: abstract_number_check.md table C
+Combustion efficiency in pilot-only operation is 99.54~\% at the median and 99.36~\% at the lowest; no pilot-only case reaches
+99.8~\%. $T_3$ co-varies across these points, so the pilot-only fuel-temperature trends are not separated from
+the inlet temperature.
+% src: abstract_number_check.md line 5 (eta_b by mode: pilot-only min 99.365, median 99.541, share >= 99.8 = 0)
+The measured NO\textsubscript{2}/NO\textsubscript{x} ratio is 0.35 in pilot-only operation against 0.08 in
+pilot-and-main operation (medians, ppm basis at the analyzer).
+% src: abstract_number_check.md table C (median no2_ppm_wet / nox_ppm_wet by mode)
+
+\subsection{Equivalence-Ratio Sweeps and Fuel Comparison}
+\label{sec:results_phi}
+
+EI\textsubscript{NOx} rises linearly with equivalence ratio at each fuel-temperature level
+(Fig.~\ref{fig:ei_phi}). The slopes per 0.1 in $\phi$ range from 4.2 to 6.6~g/kg over the nine fuel-level
+groups. With one slope per fuel and separate intercepts per level, they are 5.7~$\pm$~0.3 (Jet~A),
+6.1~$\pm$~0.3 (HEFA-SPK) and 4.6~$\pm$~0.5~g/kg (GS190); pooled, 5.5~$\pm$~0.2~g/kg per 0.1 in $\phi$
+(146 cases, $\phi$ 0.36--0.61).
+% src: abstract_number_check.md line 1 (OLS per fuel x level; common-slope fits with group intercepts; 1 MPa subset)
+The 478~K level gives the steepest slope for every fuel (5.7--6.6~g/kg).
+% src: abstract_number_check.md line 1 (GS190 5.65, HEFA 6.59, Jet A 6.63 at 478 K)
+
+CO falls steeply with $\phi$ and orders the fuels. At matched level and $\phi$ (bins of 0.04), GS190 gives
+the lowest CO: its median ratio to Jet~A is 0.83, and it is lower in 11 of 14 matched bins. HEFA-SPK gives
+the highest: its ratio to Jet~A is 1.30, and it is lower in only 1 of 12 bins.
+% src: abstract_number_check.md line 6 (cell medians, 1 MPa subset)
+The paraffinic GS190 thus emits less CO than Jet~A, while the paraffinic HEFA-SPK does not. The HEFA-SPK points
+come from two campaign eras with a carbon-closure residue of +0.02 to 0.05 relative to recent Jet~A and an
+H/C that awaits the lot certificate; the ordering is reported with that caveat.
+% src: docs/findings.md F6 (HEFA residue), F1/F7 (H/C open, D7)
+Combustion efficiency is 99.92~\% at the median in pilot-and-main operation; 80~\% of these cases reach
+99.8~\%, and the lowest value, 98.84~\%, is a Jet~A case at $\phi$ = 0.37. The shortfall is a lean-limit
+effect: every case at $\phi \le 0.41$ falls below 99.8~\%, and three quarters of the cases below 99.8~\% sit
+there; the richest of them is at $\phi$ = 0.48.
+% src: abstract_number_check.md line 5 (1 MPa pilot-and-main: share 0.803; min 98.836 case 229 phi 0.366; 29 of 29 cases at phi <= 0.41 below 99.8 %; 75th percentile of phi among the low cases 0.411, max 0.482)
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.9\linewidth}{\centering\vspace{2em}
+EI\textsubscript{NOx} and EI\textsubscript{CO} vs $\phi$ at 366, 478 and 589~K, one panel per level,
+fuels by colour, linear fits for NO\textsubscript{x}. [U7]\vspace{2em}}}
+\caption{Equivalence-ratio sweeps at the three fuel-temperature levels.}
+\label{fig:ei_phi}
+\end{figure}
+
+\subsection{Model-Consistent Combustor-Exit Composition and the Sampling Train}
+\label{sec:results_model}
+
+Before any calibration, the network reproduces the Jet~A pilot-and-main data within a factor of two at the
+median. With $S_0 = 0.2$, $S_1 = 0$, $q = 1$ and $L_e = 0.35$~m, the median model-to-measured ratio is 1.25
+for NO\textsubscript{x} (range 0.29--2.4) and 1.03 for CO (0.22--9.2) over 87 cases.
+% src: data/processed/crn_stage_a/2026-12-07_51080ff/README.md; docs/findings.md F4 (provisional)
+NO is made in the pilot banks and the recirculation zone; the main bins and the post-flame chain add none.
+% src: docs/specs/crn_stage_a.md sec. 13 (verifier: pilot banks and R 1530-2580 ppm, main bins 0-23 ppm, chain adds none)
+The NO\textsubscript{x} level is set mainly by the recirculation: lean main products returned to the pilot
+root lower it, and $S_0$ and $q$ move it by 10--20~\% only. CO is set by the film: $L_e$ moves the median CO
+ratio from 0.15 to 6 between 0.1 and 1~m while NO\textsubscript{x} stays within 2~\%.
+% src: docs/specs/crn_stage_a.md sec. 12 scan and 12.1 (L_e scan: CO 0.145 -> 6.1, NOx 1.17 -> 1.19)
+
+Calibrated on Jet~A at 366 and 589~K, the parameters are $S_0$ = [U6], $S_1$ = [U6]~K$^{-1}$, $q$ = [U6] and
+$L_e$ = [U6]~m, with profile bounds [U6]. Parameters at a range limit: [U6]. Flow-field inputs that rank above a
+free parameter in the screening: [U6].
+% src: pending U6 fit.json, profiles_conditional.csv, morris.csv
+Without refitting, the fraction of hold-out cases inside the pass band is [U6] for NO\textsubscript{x} and
+[U6] for CO at 478~K, [U6] and [U6] for HEFA-SPK, [U6] and [U6] for GS190, and [U6] for pilot-only
+NO\textsubscript{x}.
+% src: pending U6 holdout.csv
+The network's fuel-temperature attribution of the NO\textsubscript{x} rise (unmixedness through $S_1$ against
+flame temperature) is [U6].
+% src: pending U6 (S1 value and bound)
+
+Pilot-only CO is reported only as a bound. The pilot at $\phi$ near 2 makes 7--11~\% CO, and the volumeless
+mixer quenches it with the main air to about 1000~K, where it freezes; the uncalibrated model is 49 times the
+measured CO (44.5--76.9) and 0.35 times the measured NO\textsubscript{x}.
+% src: docs/specs/crn_stage_a.md ruling 13.4 (case 445); crn_stage_a/2026-12-07_51080ff/README.md (pilot-only n = 9)
+The excess is structural, not parametric: a finite-length quench mixer is the identified remedy. Exit CO in
+pilot-only operation is therefore a bound conditional on the quench representation.
+% src: PLAN.md claim C8; crn_stage_a.md 13.4 and 14.4 (Stage B trigger, T44)
+
+Two checks tie the measured index to the combustor exit. First, the probe sees the fully mixed stream: the
+metered-basis EI over the carbon-balance EI is 0.97 for Jet~A, 0.95 for HEFA-SPK and 1.01 for GS190 (medians);
+the spread follows the campaign era, not the fuel.
+% src: data/processed/emissions/2026-12-08_0f94eda/README.md (EI_metered/EI_cb medians 0.973, 0.954, 1.006); findings F6, F7
+Second, the sampling train: the model-consistent NO\textsubscript{2}/NO\textsubscript{x} at the probe tip is
+[U7] against the measured 0.08 (pilot-and-main), and the homogeneous change along the line is [U7].
+Wall reduction and PTFE uptake are outside the model, so the difference between the two is an upper bound on
+their combined effect only if the homogeneous change is small. [U7]
+% src: pending U5 sampling-train run; measured ratio from abstract_number_check.md table C
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.9\linewidth}{\centering\vspace{2em}
+Measured vs model EI\textsubscript{NOx} and EI\textsubscript{CO}, calibrated, coloured by set
+(calibration, 478~K, HEFA-SPK, GS190, pilot-only); factor-2 and $2\sigma_{\ln}$ bands. [U7]\vspace{2em}}}
+\caption{Model against measurement after calibration on Jet~A at 366 and 589~K.}
+\label{fig:model_meas}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.9\linewidth}{\centering\vspace{2em}
+Carbon closure ($\beta_{N_2}$) and EI\textsubscript{metered}/EI\textsubscript{cb} per test day, grouped by
+campaign era and fuel. [U7]\vspace{2em}}}
+\caption{Carbon closure and metered-to-carbon-balance EI ratio per campaign era.}
+\label{fig:closure}
+\end{figure}

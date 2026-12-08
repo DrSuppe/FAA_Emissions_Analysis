@@ -1,0 +1,64 @@
+\section{Data Reduction}
+\label{sec:reduction}
+
+\subsection{Steady Windows}
+
+Each case has its own rig log file of 54 to 143~s, recorded while the operating point was held; the file is the steady window of the rig data. The FTIR window is a range of spectrum numbers in the analyzer record. Mapped to wall-clock time, it starts 8 to 21~s (median 13~s) after the rig log file, that is, about one line transit time later, and overlaps the rig window. No re-cropping is needed. FTIR windows hold a median of 31 spectra. Means and sample standard deviations of every channel are taken over the window. A case is flagged as drifting when the least-squares trend over the window exceeds 2~\% of the mean for CO\textsubscript{2} or 5~\% for NO\textsubscript{x}.
+% src: docs/findings.md F2 (file lengths 54-143 s on the 2025-2026 days; 8-21 s lag, median 13 s, on 2025-10-29 only -> provisional for other days); emissions_cases.csv n_window median 31 (21-971); docs/specs/reduction.md section 3.2 (drift thresholds, [Guess], set from the campaign distribution)
+
+\subsection{Carbon-Balance Emission Index}
+
+The FTIR reports wet mole fractions $x_i$ of the hot sample. The emission index of species $i$ in grams per kilogram of fuel follows from the carbon balance in the form of SAE ARP1533,
+\begin{equation}
+Z = \frac{2 - x_{CO} - (2 - y/2)\,x_{UHC} + x_{NO_2}}{x_{CO_2} + x_{CO} + x_{UHC}},
+\label{eq:Z}
+\end{equation}
+\begin{equation}
+P_0 = \frac{2Z - H/C}{4\left(1 + h - x_{CO_2,a} Z/2\right)},
+\label{eq:P0}
+\end{equation}
+\begin{equation}
+EI_f = \frac{10^{-6}}{x_{CO_2} + x_{CO} + x_{UHC}}\;\frac{1000}{M_C + (H/C)\,M_H}\;\left(1 + x_{CO_2,a} P_0\right),
+\label{eq:EIf}
+\end{equation}
+and $EI_i = \mathrm{ppm}_i\, M_i\, EI_f$. Here $y = 4$ is the hydrogen-to-carbon ratio assigned to the UHC, $h$ the water mole fraction of the inlet air, $x_{CO_2,a} = 412$~ppm the ambient CO\textsubscript{2}, $M_C = 12.0107$ and $M_H = 1.00797$~g/mol. NO\textsubscript{x} is NO + NO\textsubscript{2} expressed as NO\textsubscript{2} ($M = 46.0055$~g/mol). UHC is the flame-ionization-equivalent sum of the FTIR hydrocarbons, expressed as CH\textsubscript{4} ($M = 16.04$~g/mol). Every term is normalized by the exhaust carbon, so the emission index does not depend on how much diluent the sample carries.
+% src: docs/specs/reduction.md section 3.5 (equations, constants y_UHC = 4, x_CO2,amb 412 ppm legacy constant, M_C, M_H, NO2 46.0055, CH4 16.04) and 3.4 (UHC = 1.1 CH4 + 2.0 C2H6 + 1.9 C2H4 + 2.4 C2H2 + 2.85 C3H6 + 1.35 Diesel; weights [unverified] in the legacy source)
+% CITE-NEEDED: SAE ARP1533 (equation numbers of Z, P0, EIf; the spec states the structure is the legacy script's, "equation numbers not verified against the standard text")
+
+\subsection{Dry Combustion Air}
+
+The rig burns facility compressed air with a dew point below $-40~^\circ$C, so $h = 0$ in Eq.~\eqref{eq:P0}. Evaluating $h$ from the ambient humidity instead changes the emission indices by less than 0.03~\%.
+% src: docs/specs/crn_stage_a.md line 202 (dew point below -40 C; user 2026-12-08, T45); docs/specs/reduction.md ruling 10.1; emissions_cases.csv ei_nox_g_kg_humid / ei_nox_g_kg - 1: median -0.008 %, range -0.03 to -0.002 % (same for CO)
+
+\subsection{The Nitrogen Film in the Balances}
+
+The film purge adds nitrogen equal to 0.47 times the air mass to the exhaust. Whether it reaches the probe, and as what, was tested against three hypotheses by predicting the major species from complete combustion of the metered fuel and air. With both film streams as fully mixed nitrogen, the median ratios of measured to predicted mole fraction are 1.000 for CO\textsubscript{2}, 1.04 for O\textsubscript{2} and 1.02 for H\textsubscript{2}O over 96 Jet~A cases, and 1.012 and 1.04 for CO\textsubscript{2} and O\textsubscript{2} with GS190. If the film were air, the O\textsubscript{2} ratio would be 0.56. If the film did not reach the probe, the CO\textsubscript{2} ratio would be 0.68. The film is therefore oxygen-free and fully mixed at the sampling plane.
+% src: docs/findings.md F1 (scripts/film_balance_check.py -> data/processed/film_balance/summary.csv; docs/figures/film_balance_check.png); film/air 0.473 median from data/processed/cases.csv (see experiment.tex)
+
+The carbon-balance emission index is unaffected by the film. Every balance that uses the metered flows or the O\textsubscript{2} channel must include it. An O\textsubscript{2}-based equivalence ratio that treats the exhaust as air-diluted only overstates $\phi$ by 27~\% (median). With the film included, the O\textsubscript{2}-based $\phi$ lies 9~\% below the metered value (median), because the measured O\textsubscript{2} exceeds the prediction. That excess is not yet explained, and the O\textsubscript{2} channel is not used as a constraint in this paper.
+% src: emissions_cases.csv phi_o2_without_film / phi_metered median 1.271 (1.184-1.801); phi_o2_with_film / phi_metered median 0.912 (0.725-0.994); docs/specs/reduction.md ruling 12.6 (O2 excess, open item T53)
+
+\subsection{Metered Basis and Probe Representativeness}
+
+The emission index can also be formed from the metered flows, $EI_{i,met} = x_i M_i \dot{N}_{exh} / \dot{m}_{fuel}$, with the exhaust molar flow $\dot{N}_{exh}$ from dry air, the three fuel streams, both film streams as nitrogen, complete combustion and the measured CO and UHC. Both bases are linear in $x_i$, so the ratio $EI_{i,met}/EI_{i}$ is the same for every species. It equals one when the probe samples the fully mixed stream and the metering is right. Its median is 0.973 for Jet~A (0.876 to 1.071), 0.954 for HEFA-SPK (0.942 to 1.001) and 1.006 for GS190 (0.987 to 1.038).
+% src: docs/specs/reduction.md section 3.6; data/processed/emissions/2026-12-08_0f94eda/README.md "EI_metered / EI_cb" table (n = 165 / 66 / 30); docs/findings.md F7
+
+The ratio drifts with the test campaign, not with the fuel. Expressed as the share $\beta$ of the metered film nitrogen that the measured carbon implies, the closure is 0.84 to 0.88 on three 2020--2021 days and 1.07 to 1.14 from October 2025 on, for Jet~A and HEFA-SPK alike, while the film-to-air ratio is the same for all fuels. $\beta$ is the facility carbon balance re-expressed (correlation $-0.95$); that balance averages 99.5~\% (standard deviation 2.9~\%). The drift is attributed to metering or analyzer span between campaigns, which remains to be confirmed; HEFA-SPK keeps a residue of 0.02 to 0.05 in $\beta$ relative to recent Jet~A. The emission indices are therefore reported on the carbon-balance basis, and the metered ratio, within 5~\% of one at the median for every fuel, is reported with its era as the statement of probe representativeness.
+% src: data/processed/emissions/2026-12-08_0f94eda/README.md per-day table (2020-11-13 0.843, 2021-04-01 0.881, 2021-05-13 0.877; 2025-10-29 to 2026-10-22 1.074-1.139); docs/findings.md F6 (film/air 0.48-0.49 all fuels; HEFA residue +0.02-0.05; r = -0.95), F7 (sheet carbon balance 99.5 %, sd 2.9 %); open item T51 (fuel-meter density calibration, FTIR CO2 span per era)
+
+\subsection{Equivalence Ratio}
+
+The equivalence ratio is computed from the metered flows as $\phi = (\dot{m}_{fuel}/\dot{m}_{air})/FAR_{st}$, with the stoichiometric fuel-air ratio $FAR_{st}$ from each fuel's $H/C$; the facility log's value differs from it by an era-dependent factor of 0.94 to 1.025.
+% src: docs/findings.md F5; data/processed/emissions/2026-12-08_0f94eda/README.md "phi_total (sheet) over phi_metered, per era" (1.025, 1.000, 0.940, 0.963); open item T52
+
+\subsection{Flags and Uncertainty}
+
+Cases are kept and flagged rather than removed. Of the 262 cases, 4 show condensed water and are re-wetted with the facility correction, 24 drift, 14 have a low signal-to-noise ratio, 87 have fewer than 30 valid spectra, 15 have a carbon closure outside 0.85 to 1.15, and 3 had an inverted window that was reduced after swapping its bounds. The within-case uncertainty is the standard deviation of the 1~Hz samples, propagated through Eq.~\eqref{eq:EIf}. The between-case uncertainty is taken from the scatter of replicate cases at matched fuel, mode, $\phi$ (within 0.01), $T_{fuel}$ (within 10~K) and combustor pressure (within 0.03~MPa): 123 cases in 27 groups, with a scatter of [U7] in the NO\textsubscript{x} and [U7] in the CO emission index.
+% src: data/processed/emissions/2026-12-08_0f94eda/README.md "Flags (counts)": water_condensing 4, drift_flag 24, snr_low 14, short_window 87, carbon_closure_out 15, window_inverted 3; docs/specs/reduction.md sections 3.9, 3.10 (group rule: |dphi| <= 0.01, |dT_fuel| <= 10 K, |dP4| <= 0.3 bar = 0.03 MPa, thresholds [Guess]), ruling 12.2; emissions_cases.csv line_test_group >= 0: 123 cases, 27 group ids (computed 2026-12-08)
+% placeholder [U7]: replicate-scatter numbers not yet computed; note the line_test groups were built on phi_metered per ruling 12.3
+% not stated: bad_scans (101 cases with > 0 bad scans in the window) - decide whether to report
+
+\subsection{Validation}
+
+The reduction is a re-implementation of the facility's processing code, extended by the film-aware balances, and reproduces it to a relative difference of $2 \times 10^{-14}$ in every species, emission index, efficiency and intermediate quantity on the 166 cases both reduce, with no flag or window mismatches. Against the facility log sheet, species agree within 0.65~\% and emission indices within 1.84~\%, except one 2020 NO\textsubscript{x} case at 6.5~\% that the facility reduction shares and H\textsubscript{2}O on one condensed-water case at 11~\%.
+% src: docs/findings.md F7 ("reproduces kaysert PerTest to 2e-14 relative on every mapped numeric column with 0 flag/window mismatches (166 shared cases)"); README.md validation table (PerTest max 1.82e-14, ch2o; sheet species 6.5e-3, EI 1.84e-2, ei_nox 6.54e-2 at case 7); docs/specs/reduction.md section 11 (2020-11-13 NOx case "inherited by PerTest too")
