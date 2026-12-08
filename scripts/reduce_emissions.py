@@ -133,8 +133,21 @@ def write_readme(red: pd.DataFrame, val: pd.DataFrame, cfg: dict, out: Path, mis
              "line_test_candidate", "sheet_has_ei", "window_inverted"]
     dev = red.assign(dev=red["beta_n2"] - red.groupby("test_date")["beta_n2"].transform("median"))
     chk = dev[dev["dev"].abs() > 0.2][["case", "test_date", "beta_n2", "dev"]]
-    steadiness_figure(red, out)
-    write_readme(red, val, cfg, out, missing, gh)
+    lines = [f"# Emissions reduction {out.name}", "", f"Code hash (git describe --always --dirty): {gh}.",
+             f"{len(red)} cases reduced, {len(missing)} skipped (PRN not found).", "", water, "",
+             "Equivalence ratio: phi_metered = (m_fuel / m_air) / FAR_st(H/C) is the reported phi; the sheet phi_total is echoed "
+             "as phi_total_sheet. beta_n2 uses all exhaust carbon (CO2 + CO + UHC); beta_n2_co2only is the CO2-only value.", "",
+             "## phi_total (sheet) over phi_metered, per era", "", t_era.to_string(), "",
+             "## EI_metered / EI_cb (identical for every species by construction; shown for NOx)", "", t_ratio.to_string(), "",
+             "## Per day: median beta_n2, EI_metered/EI_cb, sheet carbon balance", "", t_day.to_string(), "",
+             "## beta_n2 per fuel", "", red.groupby("fuel")["beta_n2"].describe(percentiles=[.1, .5, .9]).to_string(), "",
+             "## Window check items (beta_n2 more than 0.2 from its day median)", "",
+             chk.to_string(index=False) if len(chk) else "(none)", "",
+             "## Flags (counts)", "", red[flags].sum().to_string(), "",
+             "## Steadiness", "", "steadiness.png shows the histograms of |relative trend| for CO2 and NOx against the drift thresholds; "
+             "the table gives the same numbers.", "", red[["co2_trend_rel", "nox_trend_rel", "co_trend_rel"]].abs().describe().to_string(), "",
+             "## Validation", "", val.to_string(index=False) if len(val) else "(none)", ""]
+    (out / "README.md").write_text("\n".join(lines))
 
 
 def main() -> None:
@@ -171,15 +184,8 @@ def main() -> None:
         "config": str(cfg_path), "cases": str(args.cases), "n_reduced": len(red), "n_missing_prn": len(missing),
         "missing_cases": [int(m) for m in missing], "prn_dir": str(prn_dir),
     }, indent=2))
-    lines = [f"# Emissions reduction {out.name}", "", f"{len(red)} cases reduced, {len(missing)} skipped (PRN not found).", "",
-             "Water rule: FLAG ONLY. water_condensing cases carry uncorrected values; the legacy re-wetting (waterCorrection.m) is not ported until the kaysert volume is readable. Reported EI basis: dry facility air (x_H2O,amb = 0); *_humid columns are a sensitivity. See docs/specs/reduction.md.", "", "## beta_N2 and metered/cb ratios per fuel", "",
-             red.groupby("fuel")[["beta_n2", "ei_nox_ratio_metered_cb", "ei_co_ratio_metered_cb"]].describe().T.to_string(), "",
-             "## Flags", "", red[["water_condensing", "drift_flag", "snr_low", "bad_scans", "short_window",
-                                  "carbon_closure_out", "fuel_unmapped", "line_test_candidate"]].sum().to_string(), "",
-             "## Steadiness (trend over window, relative)", "",
-             red[["co2_trend_rel", "nox_trend_rel", "co_trend_rel"]].abs().describe().to_string(), "",
-             "## Validation", "", val.to_string(index=False) if len(val) else "(none)", ""]
-    (out / "README.md").write_text("\n".join(lines))
+    steadiness_figure(red, out)
+    write_readme(red, val, cfg, out, missing, gh)
     print(f"wrote {out}")
 
 
