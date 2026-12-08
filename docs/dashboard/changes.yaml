@@ -2,6 +2,20 @@
 # Fields: date, time, title, summary, numbers [ "label: value" ], table {columns, rows}, links [{label, path}],
 # finding (F-id, optional), status (done | running | draft | waiting). Newest first on the page (date, then time).
 - date: 2026-12-08
+  time: "19:30"
+  title: "Paper nucleus on the Overleaf template: six sections drafted from this project's findings, compiles to 8 pages"
+  status: draft
+  summary: "docs/paper_ideal/main.tex is now the Overleaf file (accepted abstract, authors, headings kept verbatim) with content assembled from sections/*.tex by scripts/assemble_paper.py, so the paper-diff shows content hunks only. Two writers drafted Introduction, Experiment Description, Data Reduction, Reactor-Network Model, Results and Discussion, Conclusion per docs/paper_ideal/PLAN.md: inspired by the McDonald manuscript's open question (thermal NO cannot explain the fuel-temperature NOx rise) but built on F1-F7, the U3 reduction and the Stage A network; every number carries a source comment; calibration numbers are [U6]/[U7] placeholders. The abstract's numbers were re-derived from the data: six of nine statements need correction (D20)."
+  numbers:
+    - "NOx vs fuel temperature at matched phi: Jet A 0.040 +/- 0.002 g/kg/K (abstract says 0.02); HEFA 0.024, GS190 0.016"
+    - "NOx vs phi: 5.5 +/- 0.2 g/kg per 0.1 (abstract: about 5)"
+    - "combustion efficiency >= 99.8 % in 68 % of cases, minimum 98.84 % (abstract: all cases)"
+    - "CO: GS190 0.83 x Jet A, HEFA 1.30 x Jet A at matched conditions (abstract: paraffinic fuels lower)"
+  links:
+    - {label: "section plan", path: "docs/paper_ideal/PLAN.md"}
+    - {label: "abstract number check", path: "docs/paper_ideal/abstract_number_check.md"}
+    - {label: "decision D20", path: "docs/paper_tracking/decisions.md"}
+- date: 2026-12-08
   time: "15:30"
   title: "U3 merged: emissions reduction reproduces the facility table to 2e-14 and adds the metered basis"
   status: done
