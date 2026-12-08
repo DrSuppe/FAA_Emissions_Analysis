@@ -236,3 +236,5 @@ Rulings 12.1-12.7:
 After the fixes: re-run from a clean commit, verifier re-checks B1, B2, 12.2-12.4 only, then merge (findings row
 renumbered at merge).
 
+Ruling 12.8 (2026-12-08): verifier second pass PASS on cc10a43 (B1, B2 fixed; selection 262 cases, phi_metered, beta with all carbon, PerTest 1.8e-14 on 166 cases). Merged into codex/init. Cosmetic follow-ups: groups.py docstring and the ei_vs_phi x-label still say phi_total.
+
