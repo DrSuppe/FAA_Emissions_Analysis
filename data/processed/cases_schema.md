@@ -12,7 +12,7 @@ Source sheet: `/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/
 | `test_name` |  | Inputs: Test Name | as given |
 | `test_type` |  | Inputs: Test Type | normalised spelling ('cold-flow' -> 'Cold-Flow'); raw kept as test_type_raw |
 | `config` |  | Inputs: CONFIG | as given |
-| `fuel` |  | kaysert FAA_TestMetadata.xlsx, sheet TestDays, by date | normalised spelling; day missing or blank in the sheet -> 'UNMAPPED' (no LHV guessing) |
+| `fuel` |  | kaysert FAA_TestMetadata.xlsx, sheet TestDays, by date; configs/fuel_days_override.csv wins (user-assigned days, with source) | normalised spelling; day missing or blank in the sheet -> 'UNMAPPED' (no LHV guessing) |
 | `has_ftir` | bool | Inputs: EmissionsIntervals + Results: NOx EI | EmissionsIntervals non-empty AND NOx EI populated (case carries reduced FTIR emissions) |
 | `basis` |  | inventory | 'wet' = FTIR hot undried; '' for cases without emissions |
 | `test_type_raw` |  | Inputs: Test Type | as given |
@@ -194,7 +194,7 @@ Source sheet: `/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/
 
 - rows: 657; with FTIR (`has_ftir`): 256 on 21 days; test days: 39
 - Results rows with blank `Case #` dropped: 103; sentinel cells (< -1e6) set to NaN: 26
-- UNMAPPED fuel days (19): 2021-06-08, 2021-06-15, 2021-07-30, 2021-08-05, 2021-08-26, 2021-09-13, 2022-01-14, 2022-01-19, 2022-02-11, 2022-03-15, 2022-04-25, 2022-08-29, 2024-03-29, 2024-04-04, 2024-04-15, 2025-09-18, 2026-10-15, 2026-10-19, 2026-10-22
+- UNMAPPED fuel days (16): 2021-06-08, 2021-06-15, 2021-07-30, 2021-08-05, 2021-08-26, 2021-09-13, 2022-01-14, 2022-01-19, 2022-02-11, 2022-03-15, 2022-04-25, 2022-08-29, 2024-03-29, 2024-04-04, 2024-04-15, 2025-09-18
 
 Cases per day per fuel:
 
@@ -236,9 +236,9 @@ Cases per day per fuel:
 | 2025-11-10 | HEFA | 22 | 15 |
 | 2025-11-12 | HEFA | 31 | 24 |
 | 2026-10-12 | Jet A | 5 | 0 |
-| 2026-10-15 | UNMAPPED | 44 | 34 |
-| 2026-10-19 | UNMAPPED | 33 | 26 |
-| 2026-10-22 | UNMAPPED | 41 | 33 |
+| 2026-10-15 | Jet A | 44 | 34 |
+| 2026-10-19 | HEFA | 33 | 26 |
+| 2026-10-22 | Jet A | 41 | 33 |
 
 File-name pitfalls hit:
 
@@ -249,70 +249,7 @@ File-name pitfalls hit:
 - Crop intervals with t1 < t0: 0 (treated as invalid -> whole file in the TDMS pass)
 - FTIR cases with empty CropIntervals: 164 of 256
 
-TDMS pass: 236 candidate cases; {'partial': 113, 'no_file': 5, 'ok': 118}.
-Missing TDMS files and channels:
-
-- 2026-10-12 DataLog_2026-1012-1819-55_COMRAD_Data_Wiring.tdms: file not found
-- 2026-10-12 DataLog_2026-1012-1828-53_COMRAD_Data_Wiring.tdms: file not found
-- 2026-10-12 DataLog_2026-1012-1842-00_COMRAD_Data_Wiring.tdms: file not found
-- 2026-10-12 DataLog_2026-1012-1843-45_COMRAD_Data_Wiring.tdms: file not found
-- FAA_20240930_MainIgnition: missing pt-ftir-104,tc-ftir-104
-- FAA_20240930_PPIgnition: missing pt-ftir-104,tc-ftir-104
-- FAA_20240930_PSIgnition: missing pt-ftir-104,tc-ftir-104
-- FAA_20240930_Ramp2: missing pt-ftir-104,tc-ftir-104
-- FAA_20240930_Ramp: missing pt-ftir-104,tc-ftir-104
-- FAA_20240930_Shutoff: missing pt-ftir-104,tc-ftir-104
-- FAA_20240930_Test001: missing pt-ftir-104,tc-ftir-104
-- FAA_20240930_Test002: missing pt-ftir-104,tc-ftir-104
-- FAA_20240930_Test003: missing pt-ftir-104,tc-ftir-104
-- FAA_20240930_Test004: missing pt-ftir-104,tc-ftir-104
-- FAA_20240930_Test005: missing pt-ftir-104,tc-ftir-104
-- FAA_20251007_MainIgnition: missing pt-ftir-104,tc-ftir-104
-- FAA_20251007_PPIgnition: missing pt-ftir-104,tc-ftir-104
-- FAA_20251007_PSIgnition: missing pt-ftir-104,tc-ftir-104
-- FAA_20251007_Ramp: missing pt-ftir-104,tc-ftir-104
-- FAA_20251007_RampShutoff: missing pt-ftir-104,tc-ftir-104
-- FAA_20251007_Test001: missing pt-ftir-104,tc-ftir-104
-- FAA_20251007_Test002: missing pt-ftir-104,tc-ftir-104
-- FAA_20251007_Test003: missing pt-ftir-104,tc-ftir-104
-- FAA_20251007_Test004: missing pt-ftir-104,tc-ftir-104
-- FAA_20251007_Test005: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_MainIgnition: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_PPIgnition: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_PP_Shutoff: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_PSIgnition: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_PS_Shutoff: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_Ramp001: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_Ramp002: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_Test001: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_Test002: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_Test003: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_Test004: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_Test005: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_Test006: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_Test007: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_Test008: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_Test009: missing pt-ftir-104,tc-ftir-104
-- FAA_20251022_Test010: missing pt-ftir-104,tc-ftir-104
-- FAA_20251029_MainIgnition: missing pt-ftir-104
-- FAA_20251029_MainShutoff: missing pt-ftir-104
-- FAA_20251029_PPIgnition: missing pt-ftir-104
-- FAA_20251029_PSIgnition: missing pt-ftir-104
-- FAA_20251029_PilotShutoff: missing pt-ftir-104
-- FAA_20251029_Ramp001: missing pt-ftir-104
-- FAA_20251029_Ramp002: missing pt-ftir-104
-- FAA_20251029_Test001: missing pt-ftir-104
-- FAA_20251029_Test002: missing pt-ftir-104
-- FAA_20251029_Test003: missing pt-ftir-104
-- FAA_20251029_Test004: missing pt-ftir-104
-- FAA_20251029_Test005: missing pt-ftir-104
-- FAA_20251029_Test006: missing pt-ftir-104
-- FAA_20251029_Test007: missing pt-ftir-104
-- FAA_20251029_Test008: missing pt-ftir-104
-- FAA_20251029_Test009: missing pt-ftir-104
-- FAA_20251029_Test010: missing pt-ftir-104
-- FAA_20251029_Test011: missing pt-ftir-104
-- ... 57 more
+TDMS pass: not run (sample-line columns are NaN). Run with `--tdms`.
 
 ## Assumptions
 

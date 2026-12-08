@@ -512,3 +512,14 @@ tolerance for O and N to 2e-8 (C/H stay 1e-6) and have the verifier re-measure a
 try a final `net.advance` with tighter tolerances after the steady-state solve to pull the drift down, then
 re-verify. Decision with the user (T40).
 
+### 13.7 Merge ruling (2026-12-08)
+
+User decision (T40): an element closure below what the FTIR can resolve is acceptable, with the error it buys
+tracked. Tolerance for O and N set to 2e-8; C and H stay 1e-6; every run writes the per-case closure columns
+(`closure_element_*_rel`, `closure_mass_*`) and the README reports the worst values, so the floor is carried as
+a stated model uncertainty (relative 1e-8 on exhaust composition, 1e-6 on the fuel-carbon species; negligible
+against the FTIR's ~1e-2). Verifier second pass on 03f4752: PASS under these tolerances (cases 18 / 45 / 228:
+plane mass 4e-16, O 1.45e-8 / 9.2e-9 / 1.13e-8, N 8.8e-9 / 5.7e-9 / 6.9e-9, C/H 3.5-4.4e-7; bin phi = node to
+2e-16; 26 network tests green). Two non-blocking test gaps to close after the merge: the 20-cell test asserts
+O/N at 1e-8 (should be 2e-8) and does not assert the per-reactor mass. Merged into codex/init.
+
