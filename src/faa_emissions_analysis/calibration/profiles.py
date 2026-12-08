@@ -70,6 +70,8 @@ def profile_bands(prof: pd.DataFrame, theta_star: Sequence[float], names: Sequen
     rows = []
     for i, n in enumerate(names):
         p = prof[prof.param == n]
+        if len(p) < 3:  # partial merge: not enough points yet
+            continue
         b = band(p.value.to_numpy(), p.J.to_numpy(), theta_star[i], j_min, box.lo[i], box.hi[i], width)
         txt = ("at the limit" if b["at_lower_limit"] and b["at_upper_limit"] else
                f"{'<' + format(box.lo[i], 'g') if b['at_lower_limit'] else format(b['lower'], '.4g')} to "

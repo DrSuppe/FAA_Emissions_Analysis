@@ -1,0 +1,224 @@
+"""Tests for the calibration package (spec docs/specs/calibration.md section 9). No Cantera: synthetic models only."""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from faa_emissions_analysis.calibration import morris_setup as ms
+from faa_emissions_analysis.calibration.fit import Box, at_limits, nelder_mead
+from faa_emissions_analysis.calibration.objective import Objective, j_value, n_clipped, residual_table
+from faa_emissions_analysis.calibration.overrides import apply_overrides
+from faa_emissions_analysis.calibration.profiles import band, conditional_profile, profile_bands
+from faa_emissions_analysis.calibration.targets import (
+    assert_disjoint, build_targets, level_of, load_cal_config, make_folds, make_sets, sigma_ln,
+)
+
+REPO = Path(__file__).resolve().parents[1]
+CFG = load_cal_config()
+
+
+def toy_cases() -> tuple[pd.DataFrame, pd.DataFrame]:
+    rows = []
+    # replicate pair (same day, mode, phi within 0.01, T within 10 K, P4 within 0.3 bar) with known ln scatter
+    spec = [  # case, date, fuel, mdot_main, t_fuel_k, p4_pa, phi, nox, co
+        (1, "2026-10-15", "Jet A", 0.01, 366.0, 1.0e6, 0.45, 10.0, 2.0),
+        (2, "2026-10-15", "Jet A", 0.01, 370.0, 1.0e6, 0.452, 10.0 * np.exp(0.1), 2.0 * np.exp(0.2)),
+        (3, "2026-10-15", "Jet A", 0.01, 589.0, 1.0e6, 0.45, 20.0, 1.0),     # far in T: its own group
+        (4, "2026-10-15", "Jet A", 0.01, 480.0, 1.0e6, 0.45, 15.0, 1.5),     # level 478
+        (5, "2026-10-15", "Jet A", 0.0, 366.0, 1.0e6, 0.30, 5.0, 40.0),      # pilot only
+        (6, "2026-10-15", "Jet A", 0.01, 530.0, 1.0e6, 0.45, 15.0, 1.5),     # 48 K from 478, 59 K from 589: off level
+        (7, "2025-10-07", "HEFA", 0.01, 366.0, 1.0e6, 0.45, 9.0, 2.0),
+        (8, "2022-08-05", "GS190", 0.01, 589.0, 1.0e6, 0.45, 9.0, 2.0),
+    ]
+    cases = pd.DataFrame([{
+        "case": c, "test_date": d, "fuel": f, "config": 8.0, "has_ftir": True, "p4_pa": p, "t_fuel_avg_k": t,
+        "mdot_fuel_main_kg_s": m, "ei_nox_g_kg": 999.0, "ei_co_g_kg": 999.0,  # sheet EI: must never be used
+    } for c, d, f, m, t, p, _, _, _ in spec])
+    u3 = pd.DataFrame([{"case": c, "ei_nox_g_kg": n, "ei_co_g_kg": co, "phi_metered": ph} for c, _, _, _, _, _, ph, n, co in spec])
+    return cases, u3
+
+
+def test_levels_modes_and_sets():
+    assert level_of(366.0) == "366" and level_of(395.0) == "366" and level_of(397.0) == "off_level" and level_of(450.0) == "478" and level_of(530.0) == "off_level"
+    assert level_of(float("nan")) == "off_level"
+    cases, u3 = toy_cases()
+    t = build_targets(cases, u3, CFG)
+    assert (t.ei_nox_meas < 100).all()  # measured from the U3 table, not the sheet's 999
+    assert t.set_index("case").loc[5, "mode"] == "pilot_only" and t.set_index("case").loc[1, "mode"] == "pilot_and_main"
+    s = make_sets(t, CFG)
+    assert list(s["CAL"]) == [1, 2, 3] and list(s["H-T"]) == [4] and list(s["H-HEFA"]) == [7] and list(s["H-GS190"]) == [8]
+    assert list(s["H-PO"]) == [5]
+    assert 6 not in set(np.concatenate(list(s.values())))  # off_level excluded from level-based sets
+    assert_disjoint({k: v for k, v in s.items() if k != "H-ERA"})
+    with pytest.raises(AssertionError):
+        assert_disjoint({"a": np.array([1.0, 2.0]), "b": np.array([2.0])})
+    for f in make_folds(t):
+        assert not set(f.train) & set(f.test)
+
+
+def test_replicate_groups_and_sigma():
+    cases, u3 = toy_cases()
+    t = build_targets(cases, u3, CFG)
+    g = t.set_index("case").rep_group
+    assert g[1] == g[2] and len({g[1], g[3], g[4], g[5]}) == 4
+    sg = sigma_ln(t, {"nox": 0.0, "co": 0.0})
+    # one pair: pooled std = |d| / sqrt(2) (one degree of freedom, sum of squares d^2 / 2)
+    assert sg["nox"] == pytest.approx(0.1 / np.sqrt(2)) and sg["co"] == pytest.approx(0.2 / np.sqrt(2))
+    fl = sigma_ln(t, {"nox": 0.5, "co": 0.5})
+    assert fl["nox"] == 0.5 and fl["co"] == 0.5  # floors apply when larger
+
+
+def targets_toy(n=12, seed=0):
+    rng = np.random.default_rng(seed)
+    return pd.DataFrame({
+        "case": np.arange(n, dtype=float), "fuel": "Jet A", "config": rng.choice([7.0, 8.0], n), "mode": "pilot_and_main",
+        "level": "366", "era": "2026", "t_fuel_k": 366.0, "phi_metered": 0.45,
+        "ei_nox_meas": rng.uniform(5, 20, n), "ei_co_meas": rng.uniform(1, 10, n),
+    })
+
+
+SIG = {"nox": 0.1, "co": 0.2}
+
+
+def synthetic_model(t, theta, wn=None, wc=None):
+    """ln(model/meas) = sigma * (w . (x - x0)) with a fixed unit-box optimum x0; per-case weights make theta identifiable."""
+    x = Box([0, -1, 0, 0], [1, 1, 3, 2]).to_unit(theta)
+    x0 = np.array([0.3, 0.6, 0.5, 0.2])
+    rng = np.random.default_rng(1)
+    wn = rng.normal(size=(len(t), 4)) if wn is None else wn
+    wc = rng.normal(size=(len(t), 4)) if wc is None else wc
+    return pd.DataFrame({
+        "case": t.case, "EI_NOx_model": t.ei_nox_meas * np.exp(SIG["nox"] * wn @ (x - x0)),
+        "EI_CO_model": t.ei_co_meas * np.exp(SIG["co"] * wc @ (x - x0)), "error": "",
+    })
+
+
+def test_objective_order_swap_and_clipping():
+    t = targets_toy()
+    theta = [0.4, 0.1, 1.0, 0.8]
+    m = synthetic_model(t, theta)
+    j = j_value(residual_table(m, t, SIG))
+    perm = np.random.default_rng(3).permutation(len(t))
+    assert j_value(residual_table(m.iloc[perm], t, SIG)) == pytest.approx(j, rel=1e-13)  # case order
+    ts, ms_ = t.rename(columns={"ei_nox_meas": "ei_co_meas", "ei_co_meas": "ei_nox_meas"}), m.rename(columns={"EI_NOx_model": "EI_CO_model", "EI_CO_model": "EI_NOx_model"})
+    assert j_value(residual_table(ms_, ts, {"nox": SIG["co"], "co": SIG["nox"]})) == pytest.approx(j, rel=1e-13)  # NOx <-> CO
+    m2 = m.copy()
+    m2.loc[0, "EI_NOx_model"] = t.ei_nox_meas[0] * np.exp(10 * SIG["nox"])  # r = +10 -> clipped at 4
+    m2.loc[1, "EI_CO_model"] = np.nan                                      # failed -> +clip
+    r = residual_table(m2, t, SIG, clip=4.0)
+    assert r.r_nox.max() <= 4.0 and r.r_co.max() <= 4.0 and r.r_nox_raw[0] == pytest.approx(10.0)
+    assert n_clipped(r) >= 2 and r.failed_co[1]
+
+
+def test_nelder_mead_recovers_planted_optimum(tmp_path):
+    t = targets_toy()
+    box = Box([0, -1, 0, 0], [1, 1, 3, 2])
+    obj = Objective(t, SIG, t.case, lambda th, ids, n: synthetic_model(t, th), 10, 4.0)
+    log = tmp_path / "fit.log"
+    r = nelder_mead(obj, box, [0.8, -0.5, 2.5, 1.5], xatol=1e-4, fatol=1e-8, maxfev=600, step=0.1, log_path=log, verbose=False)
+    x0 = np.array([0.3, 0.6, 0.5, 0.2])
+    assert np.max(np.abs(r["x"] - x0)) < 1e-2 and r["J"] < 1e-3
+    lines = log.read_text().splitlines()
+    assert lines[0].startswith("eval 1 J=") and "theta=[" in lines[0] and lines[0].split()[-1].endswith("s")
+    assert len(lines) == r["n_eval"]
+    assert at_limits([0.0, 0.5, 3.0, 1.0], Box([0, -1, 0, 0], [1, 1, 3, 2]), list("abcd")) == {"a": "at_low", "b": "", "c": "at_high", "d": ""}
+
+
+def test_conditional_profile_band_matches_analytic():
+    box = Box([0, -1, 0, 0], [1, 1, 3, 2])
+    c = np.array([8.0, 5.0, 2.0, 12.0])  # curvatures per unit-free physical coordinate
+    star = np.array([0.5, 0.0, 1.5, 1.0])
+    jmin = 0.7
+    fun = lambda th: jmin + float(np.sum(c * (th - star) ** 2))  # noqa: E731
+    names = list("abcd")
+    prof = conditional_profile(fun, star, names, box, 7)
+    assert len(prof) == 28
+    bands = profile_bands(prof, star, names, jmin, box)
+    for i, n in enumerate(names):
+        half = np.sqrt(1.0 / c[i])
+        b = bands.iloc[i]
+        inside = star[i] - half >= box.lo[i] and star[i] + half <= box.hi[i]
+        if inside:
+            assert b.band_lower == pytest.approx(star[i] - half, abs=2e-3) and b.band_upper == pytest.approx(star[i] + half, abs=2e-3)
+        else:  # band reaches the range end: reported as at the limit, never a value
+            assert (b.at_lower_limit and star[i] - half < box.lo[i]) or (b.at_upper_limit and star[i] + half > box.hi[i])
+    x = band(np.linspace(0, 1, 7), [1, 1, 1, 1, 1, 1, 1], 0.5, 1.0, 0.0, 1.0)
+    assert x["at_lower_limit"] and x["at_upper_limit"] and x["lower"] is None
+
+
+def test_morris_ranks_additive_function_and_is_deterministic():
+    cfg = {"morris": {"trajectories": 10, "levels": 4, "seed": 42, "inputs": [{"name": f"p{i}", "kind": "free", "low": 0.0, "high": 1.0} for i in range(5)]}}
+    a = np.array([5.0, 0.5, 3.0, 0.0, 1.0])
+
+    def fn(unit):
+        x = np.array([unit[f"x.p{i}"] for i in range(5)])
+        return np.array([a @ x, (a * x) @ x * 0.0 + x[1]])  # output 0 additive; output 1 depends on p1 only
+
+    from faa_emissions_analysis.sensitivity.morris import morris_screening
+    from faa_emissions_analysis.sensitivity.types import MorrisConfig
+
+    mc = MorrisConfig(n_trajectories=10, n_levels=4, random_seed=42)
+    raw1 = morris_screening(fn, ms.input_specs(cfg), mc, progress=False)
+    raw2 = morris_screening(fn, ms.input_specs(cfg), mc, progress=False)
+    pd.testing.assert_frame_equal(raw1, raw2)  # fixed seed: identical table
+    tidy = ms.tidy_morris(raw1, [f"p{i}" for i in range(5)], ["g"])
+    first = tidy[tidy.observable == ms.OBSERVABLES[0]].set_index("input")
+    assert first.mu_star.to_dict() == pytest.approx({f"p{i}": abs(a[i]) for i in range(5)}, rel=1e-9)  # additive: mu* = |a|
+    assert list(first.sort_values("rank").index[:3]) == ["p0", "p2", "p4"] and first.sigma.max() < 1e-9
+    second = tidy[tidy.observable == ms.OBSERVABLES[1]].set_index("input")
+    assert second.mu_star["p1"] > 0 and second.mu_star.drop("p1").max() == 0.0
+
+
+def test_overrides_apply_without_touching_defaults():
+    from faa_emissions_analysis.model.network_config import load_network_config
+
+    base = load_network_config(REPO / "configs" / "crn_stage_a.yaml")
+    c = apply_overrides(base, {"r_p": 0.3, "r_m": 0.1, "r_back_main": 0.9, "flame_zone_fraction_of_window": 0.6, "R_share": 0.2, "t_wall_u": 1.0}, 10)
+    assert c.defaults.recirculation_split["pilot_only"] == {"r_p": 0.3, "r_m": 0.1, "r_back_main": 0.9}
+    s = c.defaults.flame_zone_split
+    assert sum(s.values()) == pytest.approx(1.0) and s["R"] == 0.2 and s["PP"] <= s["M"] and s["PP"] == pytest.approx(0.8 * 0.25)
+    assert c.geometry.window_wall_temperature_k == 1100.0 and all(g.wall_temperature_k == 800.0 and g.n_cells == 10 for g in c.geometry.segments)
+    assert base.defaults.flame_zone_split["R"] == 0.40 and base.geometry.segments[0].n_cells == 20
+    with pytest.raises(KeyError):
+        apply_overrides(base, {"nope": 1.0})
+
+
+def test_job_writers_and_dry_run(tmp_path):
+    out = tmp_path / "cal"
+    out.mkdir()
+    (out / "fit.json").write_text('{"theta": {"S0": 0.2, "S1": 0.0, "q": 1.0, "L_e": 0.35}}')
+    jobs = tmp_path / "jobs"
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "run_profiles.py"), "--out", str(out), "--write-jobs", str(jobs / "profiles.sh")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    lines = [ln for ln in (jobs / "profiles.sh").read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+    assert len(lines) == 28 and "run_profiles.py --out" in lines[0] and "--param S0 --point 0" in lines[0] and "--param L_e --point 6" in lines[-1]
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "run_profiles.py"), "--out", str(out), "--param", "q", "--point", "3", "--dry-run"], capture_output=True, text=True)
+    assert r.returncode == 0 and "dry run" in r.stdout and "q = 1.5" in r.stdout
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "run_profiles.py"), "--out", str(out), "--param", "nope", "--point", "3", "--dry-run"], capture_output=True, text=True)
+    assert r.returncode != 0
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "run_folds.py"), "--out", str(out), "--write-jobs", str(jobs / "folds.sh")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    flines = [ln for ln in (jobs / "folds.sh").read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+    assert len(flines) == 6 and "--fold leave_out=fuel:HEFA" in flines[0]
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "run_folds.py"), "--out", str(out), "--fold", "leave_out=level:366", "--dry-run"], capture_output=True, text=True)
+    assert r.returncode == 0 and "dry run" in r.stdout
+
+
+def test_merge_profiles(tmp_path):
+    import json
+
+    d = tmp_path / "profiles_full"
+    d.mkdir()
+    (tmp_path / "fit.json").write_text(json.dumps({"theta": {"S0": 0.2, "S1": 0.0, "q": 1.5, "L_e": 0.35}, "J": 1.0}))
+    for k, v in enumerate(np.linspace(0, 3, 7)):
+        (d / f"q_{k}.json").write_text(json.dumps({"param": "q", "point": k, "value": float(v), "J": 1.0 + (v - 1.5) ** 2, "theta": [0.2, 0.0, float(v), 0.35]}))
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "merge_profiles.py"), "--out", str(tmp_path)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    b = pd.read_csv(tmp_path / "profiles_full_bands.csv")
+    assert b.set_index("param").loc["q", "band_lower"] == pytest.approx(0.5, abs=5e-3)

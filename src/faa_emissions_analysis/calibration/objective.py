@@ -35,7 +35,7 @@ def residual_table(model: pd.DataFrame, targets: pd.DataFrame, sigma: Mapping[st
         raw = np.where(bad, clip, raw)
         out[f"r_{key}_raw"] = raw
         out[f"r_{key}"] = np.clip(raw, -clip, clip)
-        out[f"clipped_{key}"] = np.abs(raw) > clip
+        out[f"clipped_{key}"] = (np.abs(raw) > clip) | bad
         out[f"failed_{key}"] = bad
     return out
 
