@@ -6,8 +6,7 @@ questions the data alone cannot: which part of the combustor sets the measured N
 and how much of the composition at the probe tip survives unchanged to the analyzer. Residence times and
 recirculation are fixed from the geometry and the literature. Four global parameters are calibrated on a
 Jet~A subset and tested without refitting on the remaining fuel temperatures, fuels and the pilot-only mode.
-The network is solved in Cantera.
-% CITE-NEEDED: Cantera (Goodwin et al., software, version used)
+The network is solved in Cantera~\cite{goodwinCantera2025}.
 
 \subsection{Network Structure}
 
@@ -28,7 +27,7 @@ the injector does not know which fuel it carries.
 % src: docs/specs/crn_stage_a.md sec. 3.1 (T_ref = 366 K, global S0, S1)
 The pilot and main zone equivalence ratios and the fuel split come from the metered flows of each circuit.
 Each fuel enters at its own measured circuit temperature.
-% CITE-NEEDED: Fletcher and Heywood 1971 AIAA 71-123; Rizk and Mongia 1993 (unmixedness parameter) -- not in bib
+% CITE-NEEDED: Fletcher and Heywood 1971 AIAA 71-123 -- no DOI, not in bib
 
 One recirculation PSR, R, stands for the inner and the corner recirculation zones together. It receives a
 fraction $r_p$ of every pilot bin's outflow and a fraction $r_m$ of every main bin's outflow. Its outflow is
@@ -91,20 +90,20 @@ merge at the probe. [U7]\vspace{2em}}}
 \hline
 Element & Precedent \\
 \hline
-PSR flame zone, PFR burnout & Novosselov et al.\ 2006 % CITE-NEEDED: Novosselov 2006 GT2006-90282 [Read]
+PSR flame zone, PFR burnout & Novosselov et al.~\cite{novosselovChemicalReactorNetwork2006}
 \\
-Zoning; recirculation PSR with recycle & Swithenbank et al.\ 1973; Innocenti et al.\ 2018 % CITE-NEEDED: Swithenbank 1973 [Record]; Innocenti 2018 Fuel [Read]
+Zoning; recirculation PSR with recycle & Swithenbank et al.~\cite{swithenbankCombustionDesignFundamentals1973}; Innocenti et al.~\cite{innocentiTurbulentFlowfieldEffects2018}
 \\
-PSR banks over $\phi$ (unmixedness) & Fletcher and Heywood 1971; Rizk and Mongia 1993 % CITE-NEEDED: both [Record]
+PSR banks over $\phi$ (unmixedness) & Fletcher and Heywood 1971; Rizk and Mongia~\cite{rizkSemianalyticalCorrelationsNOx1993} % CITE-NEEDED: Fletcher and Heywood 1971 [Record], no DOI, not in bib
 \\
-Separate pilot and main sections & Novosselov et al.\ 2006 % CITE-NEEDED: as above
+Separate pilot and main sections & Novosselov et al.~\cite{novosselovChemicalReactorNetwork2006}
 \\
 Recycle to the pilot root and the main reactants & \cite{philo100KHzPIV2021,philoEffectFuelTemperature2023} \\
-Post-flame chain as PSR cascade & Fichet et al.\ 2010 % CITE-NEEDED: Fichet 2010 Fuel [Record]
+Post-flame chain as PSR cascade & Fichet et al.~\cite{fichetReactorNetworkModel2010}
 \\
-Nitrogen wall film, entrainment $e_C(x)$ & Ballal and Lefebvre 1973 (film physics); network use is ours % CITE-NEEDED: Ballal & Lefebvre 1973 [Read]
+Nitrogen wall film, entrainment $e_C(x)$ & Ballal and Lefebvre 1973 (film physics); network use is ours % CITE-NEEDED: Ballal & Lefebvre 1973 [Read], Cranfield report, no DOI, not in bib
 \\
-Wall heat loss & Novosselov et al.\ 2006 % CITE-NEEDED: as above
+Wall heat loss & Novosselov et al.~\cite{novosselovChemicalReactorNetwork2006}
 \\
 \hline
 \end{tabular}
@@ -113,10 +112,9 @@ Wall heat loss & Novosselov et al.\ 2006 % CITE-NEEDED: as above
 
 \subsection{Chemistry and Fuel Representation}
 
-The mechanism is the HyChem A2 skeletal model for Jet~A (POSF10325) combined with the Glarborg
-NO\textsubscript{x} sub-mechanism: 71 species and 538 reactions.
+The mechanism is the HyChem A2 skeletal model for Jet~A (POSF10325)~\cite{wangPhysicsbasedApproachModeling2018} combined with the Glarborg
+NO\textsubscript{x} sub-mechanism~\cite{glarborgModelingNitrogenChemistry2018}: 71 species and 538 reactions.
 % src: docs/specs/crn_stage_a.md sec. 2.6; mechanisms/MECHANISM_PROVENANCE.md
-% CITE-NEEDED: HyChem (Wang et al. 2018 Combust. Flame); Glarborg et al. 2018 PECS NOx mechanism
 The fuel enters prevaporised, as the lumped gas-phase fuel species at its circuit temperature. The latent heat
 of vaporisation is omitted. It is about 250 to 300~kJ/kg against a lower heating value near 43~MJ/kg, i.e.
 0.6--0.7\,\% of the heat release, or of order 15~K on the flame temperature.
@@ -169,9 +167,8 @@ NO\textsubscript{x} and CO residuals. The pass band for a hold-out case is $2\si
 $\sigma_{\ln}$ = [U6] for NO\textsubscript{x} and [U6] for CO.
 % src: docs/specs/calibration.md sec. 2 (floors 0.05 NOx, 0.10 CO are [Guess]; pooled values replace them) -> numbers [U6]
 
-A Morris elementary-effects screening first ranks the free, flow-field and wall-temperature inputs together ([U6] trajectories on [U6] cases).
+A Morris elementary-effects screening~\cite{morrisFactorialSamplingPlans1991} first ranks the free, flow-field and wall-temperature inputs together ([U6] trajectories on [U6] cases).
 % src: docs/specs/calibration.md sec. 5 (planned r = 10, 20 cases); actual counts [U6]
-% CITE-NEEDED: Morris 1991 Technometrics (elementary effects)
 The four free parameters are then fitted by Nelder-Mead on the calibration set ([U6] cases, [U6] evaluations).
 Bounds come from profiles: each parameter is stepped over its range with the others at the optimum (and,
 for the full profiles, re-optimised), and the bound is the interval where the objective stays within one unit
