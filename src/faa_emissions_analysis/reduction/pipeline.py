@@ -29,6 +29,9 @@ def reduce_case(row: dict, prn: pd.DataFrame, prn_path: Path | None, cfg: dict, 
     """Reduce one case row of cases.csv against its parsed day PRN."""
     f = get_fuel(fuels, str(row.get("fuel")), _sheet(row, "fuel_lhv_mj_kg"))
     k1, k2 = row["emissions_k1"], row["emissions_k2"]
+    inverted = bool(k1 > k2)
+    if inverted:  # reduce on the swapped window and flag it (ruling 12.2)
+        k1, k2 = k2, k1
     out: dict = {"case": row["case"], "test_date": row["test_date"], "fuel": row["fuel"], "config": row["config"],
                  "prn_file": prn_path.name if prn_path else "", "emissions_k1": k1, "emissions_k2": k2,
                  "hc_used": f.hc, "lhv_used_mj_kg": f.lhv_mj_kg, "fuel_props_source": f.source, "lhv_source": f.lhv_source, "fuel_unmapped": f.unmapped}
@@ -97,12 +100,18 @@ def reduce_case(row: dict, prn: pd.DataFrame, prn_path: Path | None, cfg: dict, 
         out[f"ei_{k}_ratio_metered_cb"] = out[f"ei_{k}_g_kg_metered"] / cb if cb else np.nan
     # balances
     r_film = (m_film / ei.M_N2) / (m_air / ei.M_AIR)
-    out["beta_n2"] = bal.beta_n2(x["co2"], m_fuel, m_air, m_film, f.hc)
+    # beta with all exhaust carbon (CO2 + CO + UHC as C1, as the ARP carbon balance); CO2-only kept for F1 comparison
+    out["beta_n2"] = bal.beta_n2(x["co2"] + x["co"] + x["uhc"], m_fuel, m_air, m_film, f.hc)
+    out["beta_n2_co2only"] = bal.beta_n2(x["co2"], m_fuel, m_air, m_film, f.hc)
     fst = far_stoich(f.hc)
     out["far_metered"] = m_fuel / m_air
     out["far_cb"] = bal.far_carbon_balance(x["co2"], x["co"], x["uhc"], f.hc, r_film)
     out["phi_metered"] = out["far_metered"] / fst
     out["phi_cb"] = out["far_cb"] / fst
+    out["phi_total_sheet"] = _sheet(row, "phi_total")
+    out["phi_total_sheet_over_metered"] = out["phi_total_sheet"] / out["phi_metered"]
+    out["window_inverted"] = inverted
+    out["sheet_has_ei"] = bool(_sheet(row, "ei_co_g_kg") == _sheet(row, "ei_co_g_kg"))
     xo2 = out["o2_pct_wet"] / 100
     out["phi_o2_with_film"] = bal.phi_o2_balance(xo2, f.hc, r_film, fst)
     out["phi_o2_without_film"] = bal.phi_o2_balance(xo2, f.hc, 0.0, fst)
@@ -142,7 +151,7 @@ def reduce_cases(cases: pd.DataFrame, cfg: dict, fuels: dict, prn_dir: Path, cac
     """Reduce every FTIR case; cases whose PRN is not found are skipped (listed in ``attrs['missing']``)."""
     rows, missing = [], []
     index = index_prns(prn_dir, cache_dir)
-    sel = cases[(cases["has_ftir"] == True) & cases["emissions_k1"].notna()]  # noqa: E712
+    sel = cases[cases["emissions_k1"].notna() & cases["emissions_k2"].notna()]  # window present (ruling 12.2)
     for rec in sel.to_dict("records"):
         hit = index.get(str(rec["test_date"]))
         if hit is None:
@@ -158,8 +167,8 @@ def reduce_cases(cases: pd.DataFrame, cfg: dict, fuels: dict, prn_dir: Path, cac
         return out
     out["snr_low"] = snr_low_flags(out["snr_2500_mean"], cfg["flags"]["snr_percentile"])
     g = cfg["groups"]
-    aux = sel.set_index("case")[["phi_total", "t_fuel_avg_k", "p4_pa", "p_venturi_up_pa"]]
-    tmp = out[["case", "fuel", "config", "mode"]].join(aux, on="case")
+    aux = sel.set_index("case")[["t_fuel_avg_k", "p4_pa", "p_venturi_up_pa"]]
+    tmp = out[["case", "fuel", "config", "mode"]].assign(phi_total=out["phi_metered"]).join(aux, on="case")
     tmp = assign_line_test_groups(tmp, tuple(g["keys"]), g["phi_tol"], g["t_fuel_tol_k"], g["p4_tol_pa"], g["p_venturi_rel"])
     out["line_test_group"], out["line_test_candidate"] = tmp["line_test_group"].to_numpy(), tmp["line_test_candidate"].to_numpy()
     return out

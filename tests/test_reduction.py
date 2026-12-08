@@ -245,7 +245,8 @@ def test_pipeline_end_to_end_deterministic_and_cache_neutral(tmp_path: Path) -> 
     assert a.to_csv(index=False) == c.to_csv(index=False)
     assert len(a) == 2 and a["n_window"].tolist() == [8, 7]
     r = a.iloc[0]
-    assert r["beta_n2"] == pytest.approx(1.0, abs=2e-3)  # film_balance_check constants differ in the 4th digit
+    assert r["beta_n2_co2only"] == pytest.approx(1.0, abs=2e-3)
+    assert r["beta_n2"] == pytest.approx(1.0, abs=2e-2)  # PRN carries 50 ppm CO + UHC the mixed sample does not  # film_balance_check constants differ in the 4th digit
     assert r["phi_cb"] == pytest.approx(r["phi_metered"], rel=5e-3)  # 3 % of flow is CO2 here; small residual from 412 ppm etc.
     assert not r["water_condensing"] and not r["fuel_unmapped"]
     assert r["co2_pct_dry"] * (1 - r["h2o_pct_wet"] / 100) == pytest.approx(r["co2_pct_wet"], rel=1e-12)
@@ -292,3 +293,19 @@ def test_groups_split_by_mode() -> None:
                        "phi_total": [0.4, 0.4], "t_fuel_avg_k": [300.0] * 2, "p4_pa": [4e5] * 2,
                        "p_venturi_up_pa": [1e5, 1.2e5]})
     assert (assign_line_test_groups(df, ("fuel", "config", "mode"))["line_test_group"] == -1).all()
+
+
+def test_inverted_window_phi_metered_and_selection(tmp_path: Path) -> None:
+    sm = mixed_sample(RIG, HC)
+    write_prn(tmp_path / "20201113.PRN", list(range(1, 20)), {"CO2% 191C": sm["co2"] * 100})
+    cases, cfg = _toy_cases(), _cfg()
+    cases.loc[1, ["emissions_k1", "emissions_k2"]] = [18, 12]  # inverted
+    cases["has_ftir"] = False  # selection is by window present, not has_ftir (ruling 12.2)
+    cases["ei_co_g_kg"] = [5.0, np.nan]
+    out = reduce_cases(cases, cfg, load_fuels(ROOT / "configs" / "fuels.yaml"), tmp_path, None)
+    assert len(out) == 2
+    assert out["window_inverted"].tolist() == [False, True] and out["sheet_has_ei"].tolist() == [True, False]
+    assert out.loc[1, "emissions_k1"] == 12 and out.loc[1, "n_window"] == 7
+    r = out.iloc[0]
+    assert r["phi_metered"] == pytest.approx(RIG.mdot_fuel / RIG.mdot_air / far_stoich(HC), rel=1e-14)
+    assert r["phi_total_sheet_over_metered"] == pytest.approx(0.4 / r["phi_metered"], rel=1e-14)

@@ -14,7 +14,10 @@ M_C_FB, M_H_FB = 12.011, 1.008
 
 def beta_n2(x_co2: float, m_fuel: float, m_air: float, m_film: float, hc: float,
             m_c: float = M_C_FB, m_h: float = M_H_FB) -> float:
-    """Fraction of the metered film N2 present in the sampled gas, from the measured wet CO2.
+    """Fraction of the metered film N2 present in the sampled gas, from the measured wet carbon.
+
+    ``x_co2`` is the exhaust carbon mole fraction: pass CO2 + CO + UHC(C1) for the carbon balance (default in the
+    pipeline) or CO2 alone for the F1 value.
 
     Same formula as ``beta_from_co2`` in scripts/film_balance_check.py: complete combustion without film gives
     total moles n_C + n_H/2 + (X_O2 n_air - n_C - n_H/4) + (1 - X_O2) n_air; the measured total is n_C / x_CO2;

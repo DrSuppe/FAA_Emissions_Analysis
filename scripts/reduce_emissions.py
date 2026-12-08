@@ -41,8 +41,9 @@ SHEET_MAP = {
 
 
 def git_hash() -> str:
+    """`git describe --always --dirty` (suffix -dirty when tracked files have uncommitted changes)."""
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True,
+        return subprocess.run(["git", "describe", "--always", "--dirty"], cwd=ROOT, capture_output=True, text=True,
                               check=True).stdout.strip()
     except Exception:
         return "nogit"
@@ -95,15 +96,59 @@ def figures(red: pd.DataFrame, out: Path) -> None:
     plt.close(fig)
 
 
+def steadiness_figure(red: pd.DataFrame, out: Path) -> None:
+    fig, ax = plt.subplots(1, 2, figsize=(10, 3.5), constrained_layout=True)
+    for a, c, lim, lab in ((ax[0], "co2_trend_rel", 0.02, "CO2"), (ax[1], "nox_trend_rel", 0.05, "NOx")):
+        v = red[c].abs().dropna()
+        a.hist(v, bins=40)
+        a.axvline(lim, color="r", lw=1)
+        a.set(xlabel=f"|{lab} relative trend over window|", ylabel="cases", title=f"{lab}: red = drift threshold {lim}")
+    fig.savefig(out / "steadiness.png", dpi=150)
+    plt.close(fig)
+
+
+def era(row: pd.Series) -> str:
+    if row["fuel"] == "HEFA":
+        return "HEFA days"
+    y = int(str(row["test_date"])[:4])
+    return "Jet A 2026" if y >= 2026 else "2020-21" if y <= 2021 else "2022 to 2025-10 (Jet A, GS190)"
+
+
+def write_readme(red: pd.DataFrame, val: pd.DataFrame, cfg: dict, out: Path, missing: list, gh: str) -> None:
+    mode = str(cfg["water"]["mode"]).lower()
+    nflag = int(red["water_condensing"].sum())
+    ncorr = int((red["water_factor"] != 1.0).sum())
+    water = (f"Water rule: water.mode = {mode}; {nflag} cases flagged water_condensing, {ncorr} of them corrected by the legacy "
+             f"re-wetting (waterCorrection.m port), {nflag - ncorr} left uncorrected. Reported EI basis: dry facility air "
+             f"(x_H2O,amb = 0); *_humid columns are a sensitivity.")
+    red = red.assign(era=red.apply(era, axis=1))
+    order = ["2020-21", "2022 to 2025-10 (Jet A, GS190)", "HEFA days", "Jet A 2026"]
+    t_era = red.groupby("era").agg(n=("case", "size"), median_phi_sheet_over_metered=("phi_total_sheet_over_metered", "median"),
+                                   median_phi_metered=("phi_metered", "median")).reindex(order)
+    t_ratio = red.groupby("fuel")["ei_nox_ratio_metered_cb"].describe(percentiles=[.1, .5, .9])
+    t_day = red.groupby(["test_date", "fuel"]).agg(n=("case", "size"), median_beta_n2=("beta_n2", "median"),
+                                                   median_ei_metered_over_cb=("ei_nox_ratio_metered_cb", "median"),
+                                                   median_sheet_carbon_balance_pct=("carbon_balance_pct_sheet", "median"))
+    flags = ["water_condensing", "drift_flag", "snr_low", "bad_scans", "short_window", "carbon_closure_out", "fuel_unmapped",
+             "line_test_candidate", "sheet_has_ei", "window_inverted"]
+    dev = red.assign(dev=red["beta_n2"] - red.groupby("test_date")["beta_n2"].transform("median"))
+    chk = dev[dev["dev"].abs() > 0.2][["case", "test_date", "beta_n2", "dev"]]
+    steadiness_figure(red, out)
+    write_readme(red, val, cfg, out, missing, gh)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--cases", default="data/processed/cases.csv")
     ap.add_argument("--config", default="configs/reduction.yaml")
     ap.add_argument("--out", default=None, help="default data/processed/emissions/<date>_<githash>")
+    ap.add_argument("--allow-dirty", action="store_true", help="run on uncommitted changes; hash carries -dirty")
     args = ap.parse_args()
     cfg_path = Path(args.config)
     cfg = load_yaml(cfg_path)
     gh = git_hash()
+    if gh.endswith("-dirty") and not args.allow_dirty:
+        sys.exit(f"working tree is dirty ({gh}); commit first or pass --allow-dirty")
     out = Path(args.out) if args.out else Path("data/processed/emissions") / f"{dt.date.today().isoformat()}_{gh}"
     if "data/processed" not in out.resolve().as_posix():
         sys.exit("refusing to write outside data/processed/")
