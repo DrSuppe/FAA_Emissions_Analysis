@@ -27,13 +27,13 @@ films:
   - {name: set2, x_slot_m: 0.218694, segments: [F3]}   # 8.61 in
 
 defaults:
-  flame_zone_split: {R: 0.40, M: 0.40, PP: 0.10, PS: 0.10}   # must sum to 1
+  flame_zone_split: {R: 0.40, M: 0.30, PP: 0.15, PS: 0.15}   # must sum to 1; spec 14.2 (previous: R .4, M .4, PP .1, PS .1)
   recirculation_fraction: {pilot_and_main: 0.30, pilot_only: 0.40}
   recycle: split                       # split = r_p / r_m below; uniform = the single recirculation_fraction (first run)
   recirculation_split:
-    pilot_and_main: {r_p: 0.5, r_m: 0.05}
-    pilot_only: {r_p: 0.5, r_m: 0.05}
-  flame_zone_fraction_of_window: 1.0   # < 1: the rest of the window section becomes PFR cells before the contraction
+    pilot_and_main: {r_p: 0.5, r_m: 0.05, r_back_main: 0.5}
+    pilot_only: {r_p: 0.5, r_m: 0.05, r_back_main: 0.5}
+  flame_zone_fraction_of_window: 0.4   # spec 14.2 (previous 1.0); < 1: the rest of the window section becomes PFR cells before the contraction
   film_model: two_stream               # two_stream (spec 12) or distributed (cell-by-cell N2 mixing, L_mix)
   l_e_m: 0.35                          # film entrainment length of the two-stream model [m]
   l_mix_m: 0.05
@@ -43,8 +43,9 @@ defaults:
 tags:
   l_e_m: "from the 2026-12-07 L_e scan; U6 calibrates"
   recirculation_split: "[Guess] r_p = fraction of each pilot bank outflow to R, r_m = of the main bank; replace by PIV (T35)"
-  flame_zone_fraction_of_window: "[Guess] 1.0 = whole window section is flame zone"
-  flame_zone_split: "[Guess] to be replaced by OH*/PIV extents (T35)"
+  r_back_main: "[Guess] spec 14.1; Morris 0-1 (share of R outflow returned to the main banks, the IRZ path; key inside recirculation_split)"
+  flame_zone_fraction_of_window: "[Guess] spec 14.2 (literature brackets, docs/literature/comrad_flowfield_inputs.md); 1.0 = whole window section is flame zone (previous default)"
+  flame_zone_split: "[Guess] spec 14.2 (literature brackets, docs/literature/comrad_flowfield_inputs.md); previous default 0.1/0.1/0.4/0.4"
   recirculation_fraction: "[Guess] to be replaced by PIV reverse mass flux (T35)"
   l_mix_m: "[Guess] bounded above by 0.07 m via the measured carbon balance beta"
   h_ref_w_m2_k: "[Guess] sets the scale of q only"

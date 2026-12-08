@@ -90,6 +90,14 @@ def default_recycle(cfg: CombustorNetworkConfig, mode: str) -> tuple[float, floa
     return sp["r_p"], sp["r_m"]
 
 
+def default_r_back_main(cfg: CombustorNetworkConfig, mode: str) -> float:
+    """Fraction of R's outflow returned to the main banks (spec 14.1); 0 for `recycle: uniform` (first-run record)."""
+    d = cfg.defaults
+    if d.recycle == "uniform":
+        return 0.0
+    return float(d.recirculation_split[mode].get("r_back_main", 0.5))
+
+
 def _chain_segments(cfg: CombustorNetworkConfig):
     """PFR segments; with flame_zone_fraction_of_window < 1 the rest of the window section comes first as cells "W"."""
     from .network_types import PfrSegmentConfig
@@ -150,24 +158,35 @@ def _film_inflows(cfg: CombustorNetworkConfig, inputs: CaseInputs, l_mix: float)
 def solve_mass_flows(
     inputs: CaseInputs,
     cfg: CombustorNetworkConfig,
-    r: float | tuple[float, float] | None = None,
+    r: float | tuple[float, ...] | None = None,
     params: FreeParameters | None = None,
 ) -> dict[str, Any]:
     """Closed-form controller settings: every reactor satisfies in = out by construction.
 
-    Fresh flow f_i of every bank bin; R takes fraction r of every bank outflow, so with total fresh flow F
-    the R flow is m_R = r F / (1 - r) (R in = r (F + m_R) = m_R); R's outflow returns to the pilot bins in
-    proportion to their fresh flow; the (1 - r) remainder of every bank outflow goes to the PFR chain, whose
-    inflow is therefore F (plus the films).
+    Fresh flow f_i of every bank bin; P and M are the total fresh pilot and main flows. R takes fraction r_p of
+    each pilot bank's outflow and r_m of each main bank's outflow. R's outflow m_R returns the fraction b =
+    r_back_main to the three main-bank inlets (IRZ path, spec 14.1) and 1 - b to the pilot-bank inlets (CRZ path),
+    each in proportion to the bank's fresh flow. Bank outflows are pilot P + (1 - b) m_R and main M + b m_R, so
+    R in = r_p (P + (1 - b) m_R) + r_m (M + b m_R) = m_R, i.e.
+    m_R = (r_p P + r_m M) / (1 - r_p (1 - b) - r_m b)   (denominator > 0 for r_p, r_m < 1).
+    b = 0 recovers m_R = (r_p P + r_m M) / (1 - r_p) (the merged Stage A). The remainder of every bank outflow
+    goes to the PFR chain, whose inflow is therefore F = P + M (plus the films).
+    `r` is None (config), a float (uniform r), (r_p, r_m) or (r_p, r_m, r_back_main).
     """
+    r_back = default_r_back_main(cfg, inputs.mode)
     if r is None:
         r_p, r_m = default_recycle(cfg, inputs.mode)
     elif isinstance(r, (tuple, list)):
         r_p, r_m = float(r[0]), float(r[1])
+        if len(r) > 2:
+            r_back = float(r[2])
     else:
         r_p = r_m = float(r)
+        r_back = 0.0
     if not (0.0 <= r_p < 1.0 and 0.0 <= r_m < 1.0):
         raise ValueError("recirculation fractions must be in [0, 1)")
+    if not 0.0 <= r_back <= 1.0:
+        raise ValueError("r_back_main must be in [0, 1]")
     params = params or FreeParameters()
     d, geo = cfg.defaults, cfg.geometry
     split = d.flame_zone_split
@@ -204,12 +223,17 @@ def solve_mass_flows(
             total_fresh += b["fresh"]
     pilot = [n for n in ("pilot_primary", "pilot_secondary") if n in sections]
     pilot_fresh = sum(b["fresh"] for n in pilot for b in sections[n]["bins"])
-    # R in = r_p (P + m_R) + r_m M_fresh = m_R  =>  m_R = (r_p P + r_m M) / (1 - r_p); R returns to the pilot bins only
-    m_r = (r_p * pilot_fresh + r_m * (total_fresh - pilot_fresh)) / (1.0 - r_p)
+    main_fresh = total_fresh - pilot_fresh
+    m_r = (r_p * pilot_fresh + r_m * main_fresh) / (1.0 - (r_p * (1.0 - r_back) + r_m * r_back))
+    if r_back > 0.0 and main_fresh <= 0.0:
+        raise ValueError("r_back_main > 0 needs a main bank with fresh flow")
     frac_w = d.flame_zone_fraction_of_window
     for name, sec in sections.items():
         sec_fresh = sum(b["fresh"] for b in sec["bins"])
-        sec_rec = m_r * sec_fresh / pilot_fresh if name in pilot else 0.0
+        if name in pilot:
+            sec_rec = m_r * (1.0 - r_back) * sec_fresh / pilot_fresh
+        else:
+            sec_rec = m_r * r_back * sec_fresh / main_fresh
         sec["rec_in"] = sec_rec
         key = SECTION_KEYS[name]
         sec["volume"] = split[key] * frac_w * geo.window_volume_m3
@@ -233,6 +257,7 @@ def solve_mass_flows(
     return {
         "r_p": r_p,
         "r_m": r_m,
+        "r_back_main": r_back,
         "sections": sections,
         "m_R": m_r,
         "R_volume": split["R"] * frac_w * geo.window_volume_m3 if m_r > 0.0 else 0.0,
@@ -395,10 +420,10 @@ def build_network(
             cfg.geometry.window_wall_area_m2 * flows["R_volume"] / cfg.geometry.window_volume_m3,
             cfg.geometry.window_wall_temperature_k,
         )
-        pilot_bins = [(n, b, rc) for n, b, rc in bin_reactors if n.startswith(("PP", "PS"))]
+        back_bins = [(n, b, rc) for n, b, rc in bin_reactors if b["rec_in"] > 0.0]
         for i, (name, b, reac) in enumerate(bin_reactors):
             mass_edge(reac, reac_r, b["to_R"], f"{name}>R")
-        for i, (name, b, reac) in enumerate(pilot_bins):
+        for i, (name, b, reac) in enumerate(back_bins):
             if i == 0:
                 pressure_edge(reac_r, reac, b["rec_in"], f"R>{name}")
             else:
