@@ -81,7 +81,7 @@ ln NOx ratio, median ln CO ratio, T_sample, fraction of cases where M3 ignites):
 Nelder-Mead (scipy.optimize.minimize, xatol 1e-3 in scaled units, fatol 1e-3, maxfev 300) on theta = (S0, S1, q,
 L_e) in a scaled unit box, flow-field inputs at the section-14 defaults, starting from (0.2, 0, 1, 0.35). One J
 evaluation = the CAL set at 10 cells on 8 workers (about n_CAL x 6 s / 8; CAL is of order 40-60 cases, so 30-45 s);
-a fit of 150-300 evaluations takes 1.5-4 h on the laptop. Every evaluation appends `eval n J=... theta=[...]
+a fit of 150-300 evaluations takes 1.5-4 h on the laptop. **Measured 2026-12-08 (T59): one case costs about 21 s CPU at 10 cells (half in the coupled bank solve at RTOL 1e-9 / ATOL 1e-15, the rest in per-cell Cantera object construction), one CAL evaluation 280 s, so 300 evaluations would take 23 h; the first fit ran under a 4 h cap (about 52 evaluations) and is reported as unconverged; T61 holds the speed levers before the re-fit.** Every evaluation appends `eval n J=... theta=[...]
 t=...s` to `fit.log` (the Compute tab parses it). Convergence: J change below 1e-3 over the last 20 evaluations
 and the simplex inside the tolerance; a restart from the best point confirms it. `fit.json`: theta, J, number of
 evaluations, clipped-residual count, wall time, code and config hashes, U3 run hash, case ids of CAL.
