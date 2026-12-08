@@ -55,4 +55,5 @@
 | T51 | user | open | Carbon-balance era drift (F6): fuel flowmeter type and density calibration per fuel and campaign (2020-22 vs 2025-26), FTIR CO2 span checks per era; anything that changed on the metering between eras | 2026-12-08 | U3, D6 |
 | T52 | user | open | Which stoichiometric fuel-air ratio did the test summary use for phi per era (F5: 0.0666 / 0.0683 / 0.0709 back-calculated)? The paper will use phi from the fuel's H/C; the sheet value is echoed | 2026-12-08 | U3 |
 | T53 | CEO | open | O2 channel reads 3-7 % high against the metered O2 balance on every era (reduction.md 12.6, F1 ratios 1.03-1.11): FTIR O2 sensor type and calibration (MG2030 O2 is a separate sensor), or O2 in the film N2? Bound the effect; do not use O2 as a model constraint until resolved | 2026-12-08 | U5, U6 |
+| T54 | user | open | What do the sheet's CONFIG values 1-8 denote (test-article or injector configuration, optical/quench setup)? Pilot-only FTIR cases split 9 (config 7) / 7 (config 8); the sheet-implied pilot air share is identical across configs | 2026-12-08 | U6 sets |
 

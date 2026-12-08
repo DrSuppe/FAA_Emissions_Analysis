@@ -190,6 +190,7 @@
   },
   "active": "515f6d2c954bcf5c",
   "lastOpenFiles": [
+    "docs/specs/calibration.md",
     "src/faa_emissions_analysis/reduction/__pycache__/flags.cpython-311.pyc",
     "src/faa_emissions_analysis/reduction/__pycache__/pipeline.cpython-311.pyc",
     "src/faa_emissions_analysis/reduction/__pycache__/windows.cpython-311.pyc",
@@ -200,7 +201,6 @@
     "src/faa_emissions_analysis/reduction/__pycache__/emission_index.cpython-311.pyc",
     "src/faa_emissions_analysis/reduction/__pycache__/balances.cpython-311.pyc",
     "src/faa_emissions_analysis/reduction/__pycache__/__init__.cpython-311.pyc",
-    "src/faa_emissions_analysis/reduction/__pycache__",
     "data/processed/emissions/2026-12-08_0f94eda/steadiness.png",
     "data/processed/emissions/2026-12-08_0f94eda/ei_vs_phi.png",
     "data/processed/emissions/2026-12-08_0f94eda/carbon_closure.png",

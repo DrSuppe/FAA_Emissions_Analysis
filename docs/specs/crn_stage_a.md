@@ -559,3 +559,18 @@ T49 (user): the pilot injector exit diameter Dj in mm (every published length is
 2023's mean velocity fields (cases A-1 to E-2) can be obtained from the Slabaugh group: integrating the negative
 axial velocity would give the reverse flux, i.e. r_p and r_m, directly.
 
+### 14.4 U4b hand-back and rulings (coder branch worktree-agent-a000e463a6cffa781 @ 3e837e2, 81 tests)
+
+Closed form with b = r_back_main: m_R = (r_p P + r_m M) / (1 - r_p (1 - b) - r_m b), reducing to the section-11
+form at b = 0. Scan (12 pilot-and-main + 9 pilot-only of config 7, 2 cells): with the section-14.2 volumes,
+pilot-and-main NOx 0.92-0.96 and CO 0.90-0.93 of measured at every b (CO range 0.43-14 with one outlier case);
+with the old volumes 1.18-1.26 and 1.13-1.14. T_M3 rises 745 -> 987 K from b = 0 to 1 but never ignites (no
+PSR at phi 0.25 should); its fuel burns out in the core within three cells (section 13), so "M3 ignites" is
+dropped as a criterion. Pilot-only unchanged (NOx 0.45, CO 34-38x; T44). Rulings: 14.4.1 the section-14.2 volumes
+and b = 0.5 stay the defaults; b, r_p, r_m and the volumes go to Morris (U6) with the ranges of
+`calibration.md` section 4. 14.4.2 coder choices accepted: `recycle: uniform` and a float `r` imply b = 0; a YAML
+without the key gets 0.5; `r_back_main` > 0 without main fresh flow raises. 14.4.3 the pilot-only set has two
+injector configs (config 7: 9 cases; config 8: 7 cases); U6 carries `config` as a factor in every table and T54
+asks the user what CONFIG 1-8 denotes. 14.4.4 silence the `equilibrate("HP")` warning above 2000 K by
+initialising from a bounded guess (cosmetic; coder follow-up in U6's worktree).
+
