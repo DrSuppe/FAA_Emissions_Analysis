@@ -60,13 +60,13 @@ def parse_network_config(payload: Mapping[str, Any]) -> CombustorNetworkConfig:
         t_ref_k=float(d.get("t_ref_k", 366.0)),
         recycle=str(d.get("recycle", "split")),
         recirculation_split={
-            mode: {"r_p": float(v["r_p"]), "r_m": float(v["r_m"])}
+            mode: {"r_p": float(v["r_p"]), "r_m": float(v["r_m"]), "r_back_main": float(v.get("r_back_main", 0.5))}
             for mode, v in (
                 d.get("recirculation_split")
-                or {m: {"r_p": 0.5, "r_m": 0.05} for m in ("pilot_and_main", "pilot_only")}
+                or {m: {"r_p": 0.5, "r_m": 0.05, "r_back_main": 0.5} for m in ("pilot_and_main", "pilot_only")}
             ).items()
         },
-        flame_zone_fraction_of_window=float(d.get("flame_zone_fraction_of_window", 1.0)),
+        flame_zone_fraction_of_window=float(d.get("flame_zone_fraction_of_window", 0.4)),
         film_model=str(d.get("film_model", "two_stream")),
         l_e_m=float(d.get("l_e_m", 0.5)),
     )

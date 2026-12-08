@@ -66,15 +66,16 @@ class NetworkDefaults:
     h_ref_w_m2_k: float = 100.0
     t_ref_k: float = 366.0
     # amended recycle (spec 3.2): "split" uses r_p (pilot banks) and r_m (main bank) per mode; "uniform" uses the
-    # single recirculation_fraction for every bank (first-run definition)
+    # single recirculation_fraction for every bank (first-run definition). r_back_main (spec 14.1, per mode, default
+    # 0.5 [Guess]) = share of R's outflow returned to the main banks, the rest to the pilot banks
     recycle: str = "split"
     recirculation_split: Mapping[str, Mapping[str, float]] = field(
         default_factory=lambda: {
-            "pilot_and_main": {"r_p": 0.5, "r_m": 0.05},
-            "pilot_only": {"r_p": 0.5, "r_m": 0.05},
+            "pilot_and_main": {"r_p": 0.5, "r_m": 0.05, "r_back_main": 0.5},
+            "pilot_only": {"r_p": 0.5, "r_m": 0.05, "r_back_main": 0.5},
         }
     )
-    flame_zone_fraction_of_window: float = 1.0
+    flame_zone_fraction_of_window: float = 0.4  # spec 14.2 [Guess]
     # spec 12: "two_stream" (core + wall-film stream, one-way entrainment e_C(x), length l_e_m) or "distributed"
     film_model: str = "two_stream"
     l_e_m: float = 0.5
