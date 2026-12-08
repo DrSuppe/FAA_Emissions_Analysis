@@ -141,3 +141,36 @@ restrict the parser to the windows.
 Roles: one coder (Sonnet, worktree, ~25 turns) on sections 3-5 against this spec; verifier (Opus) on the
 invariants, the EI formulas against the MATLAB files by hand, and the validation table; `codex-review` second
 opinion. No merge without the verifier's pass.
+
+## 10. Rulings after the coder hand-back (architect, 2026-12-08; branch worktree-agent-a808897c35da6c229 @ d45a44e)
+
+Synthetic build accepted (13 tests; EI factor against a literal MATLAB restatement to 1e-13; dilution invariance;
+metered/carbon-balance identity on a mixed sample). The real run, the PerTest validation and the legacy water
+correction wait for the kaysert mount. Coder choices 1-12 accepted with these rulings:
+
+1. **Combustion air is dry.** The rig burns facility compressed air; the legacy reduction sets x_H2O,amb = 0
+   ("dried air", `emissionIndexFactor.m` header) [Medium: facility practice; confirm with the user, T45]. The
+   legacy (dry) mode is the REPORTED basis; the humid mode stays as a sensitivity column pair only
+   (`*_humid`), computed from the ambient RH, which is the right input only if the air were ambient. The
+   metered basis likewise uses dry air by default (`air.humid: false` in configs/reduction.yaml). The same
+   applies to the Stage A model (crn_stage_a.md 3.6): air water fraction defaults to zero; the Magnus branch
+   stays available (T45 decides).
+2. **PerTest mapping** (`results/FAA_EmissionsResults.xlsx`, sheet PerTest, key `caseNo` = `case`): CO2_pct,
+   CO2_pct_std, O2_pct, O2_pct_std, H2O_pct, H2O_pct_std, CO_ppm, CO_ppm_std, NO_ppm, NO_ppm_std, NO2_ppm,
+   NO2_ppm_std, NOx_ppm, NOx_ppm_std, UHC_ppm, UHC_ppm_std, CH4_ppm, C2H6_ppm, C2H4_ppm, C2H2_ppm, C3H6_ppm,
+   Diesel_ppm, CH2O_ppm, N2O_ppm, NH3_ppm, EI_CO, EI_CO_std, EI_NO, EI_NO_std, EI_NO2, EI_NO2_std, EI_NOx,
+   EI_NOx_std, EI_UHC, EI_UHC_std, etaB_pct, Z, P0, EIfactor, T_cell_C, P_cell_atm, SNR_2500, BadScans,
+   n_window, n_valid, H2O_ratio, waterCondensing, H2O_factor, HC, LHV_used_MJ_kg, Fuel, k1, k2. Compare the
+   legacy-mode columns of this unit against them to 1e-6 relative (means, stds, EIs, eta_B, Z, P0, EIf) and the
+   flags for equality; `pertest_map` in configs/reduction.yaml holds the pairs.
+3. **Mode** = pilot_only when `mdot_fuel_pilot_primary_kg_s + mdot_fuel_pilot_secondary_kg_s` equals the total fuel
+   (main fuel flow 0 within 1e-6 kg/s), else pilot_and_main; same rule as `model/case_inputs.py`. Group keys:
+   fuel, config, mode.
+4. PRN names: `<YYYYMMDD>_Test_001_FAA_HFC.prn` (case varies: `TEST`); the sheet's `ftir_prn_file` holds the stem
+   and several stems carry the wrong year, so the parser's first-row date decides the day and the stem only
+   finds the file. Prefix match accepted.
+5. Water correction: port `waterCorrection.m` once readable; until then `flag` is the only mode and every
+   flagged case carries `water_condensing = True` with uncorrected values (documented in the README).
+6. Cache as pickle accepted (no pyarrow); keyed by size and mtime.
+7. `pipeline.py` accepted.
+
