@@ -574,3 +574,12 @@ injector configs (config 7: 9 cases; config 8: 7 cases); U6 carries `config` as 
 asks the user what CONFIG 1-8 denotes. 14.4.4 silence the `equilibrate("HP")` warning above 2000 K by
 initialising from a bounded guess (cosmetic; coder follow-up in U6's worktree).
 
+Ruling 14.4.5 (verifier PASS on 3e837e2, 2026-12-08): closed form matched to 3e-16 on case 548 for three (r_p,
+r_m, b) triples; b = 1 routes all of m_R to M1-M3; shipped config closes at 20 cells (plane mass 1e-16, reactor
+5e-10, O 1.28e-8, N 7.9e-9, C/H 3.7e-7); 36 network tests green. Wording corrected per the verifier: the
+section-14.4 ratios are medians (per-case NOx 0.35-1.38, CO 0.43-14.8); "M3 never ignites" holds for the new
+volumes (5/12 with the old volumes at b = 0.5); the new volumes move pilot-only slightly (NOx 0.33 -> 0.45, CO
+39-44x -> 34-38x). Pre-existing defect for U6's coder: `solve_mass_flows` divides by a pilot section's fresh flow,
+so cases with zero pilot-secondary fuel (535, 540, 617, config 8, no FTIR) raise ZeroDivisionError; guard it
+(a section with no fresh flow gets no recycle and no bank). Merged into codex/init.
+
