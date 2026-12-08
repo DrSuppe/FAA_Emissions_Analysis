@@ -1,0 +1,34 @@
+# Emissions reduction config (spec docs/specs/reduction.md). Thresholds marked [Guess] are set by the
+# distributions in the run README, not by a standard.
+paths:
+  prn_dir: /Volumes/kaysert/Projects/EMISSIONS/FAA/Emissions_PRNs   # read-only
+  pertest_xlsx: /Volumes/kaysert/Projects/EMISSIONS/FAA/results/FAA_EmissionsResults.xlsx
+  pertest_sheet: PerTest
+  fuels: configs/fuels.yaml
+  cache_dir: data/processed/cache/prn
+
+ambient:
+  co2_ppm: 412          # legacy constant
+water:
+  mode: flag            # flag = detect and flag only (re-wetting not ported: waterCorrection.m unavailable)
+  ratio_limit: 0.25     # measured/expected H2O below this with CO2 > co2_min triggers the flag
+  co2_min: 0.005
+
+flags:
+  drift_co2_rel: 0.02   # [Guess]
+  drift_nox_rel: 0.05   # [Guess]
+  snr_percentile: 5     # [Guess]
+  min_valid: 30
+  closure_lo: 0.85
+  closure_hi: 1.15
+
+groups:                 # [Guess] thresholds
+  keys: [fuel, config]
+  phi_tol: 0.01
+  t_fuel_tol_k: 10.0
+  p4_tol_pa: 30000.0
+  p_venturi_rel: 0.05
+
+validation:
+  pertest_rel_tol: 1.0e-6
+  sheet_rel_tol: 0.05

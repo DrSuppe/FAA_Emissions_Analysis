@@ -60,3 +60,13 @@ Use this file as the first stop before opening code files.
 - Keep each file focused on one concern.
 - Prefer adding a module over growing an existing module beyond ~150 lines.
 - Keep `__init__.py` files as thin re-export layers only.
+
+## Emissions reduction (U3, spec docs/specs/reduction.md)
+- `src/faa_emissions_analysis/reduction/prn.py` PRN parser (canonical channels, first-NNNN-wins, NNNN=0 dropped) and per-day pickle cache.
+- `src/faa_emissions_analysis/reduction/windows.py` window means/stds by spectrum number [k1, k2], steadiness.
+- `src/faa_emissions_analysis/reduction/emission_index.py` carbon-balance EI (port of +faa/emissionIndexFactor.m, legacy and humid modes), UHC FID-equivalent, metered-basis EI.
+- `src/faa_emissions_analysis/reduction/balances.py` beta_N2 (as scripts/film_balance_check.py), FAR_cb, O2-balance phi with/without film, dry basis.
+- `src/faa_emissions_analysis/reduction/water.py` condensed-water rule, flag only (re-wetting not ported).
+- `src/faa_emissions_analysis/reduction/flags.py`, `groups.py`, `fuel_props.py` quality flags, line-test groups (D11), fuel properties.
+- `src/faa_emissions_analysis/reduction/pipeline.py` per-case driver used by `scripts/reduce_emissions.py`.
+- `configs/reduction.yaml`, `configs/fuels.yaml`, `tests/test_reduction.py`.

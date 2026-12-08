@@ -1,0 +1,28 @@
+# Fuel properties for the emissions reduction (spec docs/specs/reduction.md section 2).
+# Source: kaysert metadata/FAA_TestMetadata.xlsx, Fuels tab = legacy MATLAB script carbon counts and molar
+# masses. [Medium] "verify vs datasheet": provisional until the lot certificates arrive (decision D7).
+# H/C = (MW - 12.0107 C)/(1.00797 C) is the legacy relation; values below are the Fuels-tab numbers.
+# HEFA LHV is unknown here (null): the reduction uses the case's sheet LHV column fuel_lhv_mj_kg.
+# UNMAPPED = 2026 days whose fuel is not yet known (task T28): Jet A values, cases get the fuel_unmapped flag.
+source: "kaysert metadata/FAA_TestMetadata.xlsx Fuels tab (legacy script values), verify vs datasheet; D7, T28"
+fuels:
+  Jet A:
+    hc: 1.899522
+    mw: 158.6
+    c_atoms: 11.389
+    lhv_mj_kg: 43.18
+  HEFA:
+    hc: 2.162377
+    mw: 161.26
+    c_atoms: 11.3638
+    lhv_mj_kg: null
+  GS190:
+    hc: 2.152789
+    mw: 164.0
+    c_atoms: 11.565
+    lhv_mj_kg: 44.00
+  UNMAPPED:
+    hc: 1.899522
+    mw: 158.6
+    c_atoms: 11.389
+    lhv_mj_kg: 43.18

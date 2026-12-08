@@ -1,0 +1,129 @@
+"""Per-case reduction driver tying the modules together (spec section 3). Not in the spec's file list: added
+so that the script stays a thin CLI and the pipeline is testable."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from faa_emissions_analysis.reduction import balances as bal
+from faa_emissions_analysis.reduction import emission_index as ei
+from faa_emissions_analysis.reduction.flags import case_flags, snr_low_flags
+from faa_emissions_analysis.reduction.fuel_props import far_stoich, get_fuel
+from faa_emissions_analysis.reduction.groups import assign_line_test_groups
+from faa_emissions_analysis.reduction.prn import find_prn, load_prn, sha256_file
+from faa_emissions_analysis.reduction.water import water_check
+from faa_emissions_analysis.reduction.windows import window_stats
+
+INHG_PA = 3386.389
+_MM = {"co": ei.LEGACY.m_co, "no": ei.LEGACY.m_no, "no2": ei.LEGACY.m_no2, "uhc": ei.LEGACY.m_ch4}
+
+
+def _sheet(row, name):
+    v = row.get(name, np.nan)
+    return float(v) if v is not None and v == v else np.nan
+
+
+def reduce_case(row: dict, prn: pd.DataFrame, prn_path: Path | None, cfg: dict, fuels: dict) -> dict:
+    """Reduce one case row of cases.csv against its parsed day PRN."""
+    f = get_fuel(fuels, str(row.get("fuel")), _sheet(row, "fuel_lhv_mj_kg"))
+    k1, k2 = row["emissions_k1"], row["emissions_k2"]
+    out: dict = {"case": row["case"], "test_date": row["test_date"], "fuel": row["fuel"], "config": row["config"],
+                 "prn_file": prn_path.name if prn_path else "", "emissions_k1": k1, "emissions_k2": k2,
+                 "hc_used": f.hc, "lhv_used_mj_kg": f.lhv_mj_kg, "fuel_props_source": f.source, "lhv_source": f.lhv_source, "fuel_unmapped": f.unmapped}
+    s = window_stats(prn, k1, k2)
+    out.update({k: v for k, v in s.items() if k.endswith(("_trend_rel", "_halfdiff_std")) or k in
+                ("n_window", "n_valid", "t_start", "t_end")})
+    # window means/stds under the sheet's column names
+    col = {"co2_pct": "co2_pct_wet", "o2_pct": "o2_pct_wet", "h2o_pct": "h2o_pct_wet", "co_ppm": "co_ppm_wet",
+           "no_ppm": "no_ppm_wet", "no2_ppm": "no2_ppm_wet"}
+    for c, name in col.items():
+        out[name] = s.get(f"{c}_mean", np.nan)
+        out[f"{name}_std"] = s.get(f"{c}_std", np.nan)
+    for c in ("snr_2500", "bad_scans", "cell_t_c", "cell_p_atm"):
+        out[f"{c}_mean"] = s.get(f"{c}_mean", np.nan)
+    ppm = {k: s.get(f"{k}_mean", np.nan) for k in ("ch4_ppm", "c2h6_ppm", "c2h4_ppm", "c2h2_ppm", "c3h6_ppm", "diesel_ppm")}
+    uhc = ei.uhc_fid_equivalent(ppm)
+    uhc_sd = float(np.sqrt(sum((w * np.nan_to_num(s.get(f"{k}_std", 0.0))) ** 2 for k, w in ei.UHC_WEIGHTS.items())))
+    out["uhc_ppm_wet"], out["uhc_ppm_wet_std"] = uhc, uhc_sd
+    out["nox_ppm_wet"] = out["no_ppm_wet"] + out["no2_ppm_wet"]
+    out["nox_ppm_wet_std"] = float(np.hypot(out["no_ppm_wet_std"], out["no2_ppm_wet_std"]))
+    x = {"co2": out["co2_pct_wet"] / 100, "co": out["co_ppm_wet"] * 1e-6, "uhc": uhc * 1e-6,
+         "no": out["no_ppm_wet"] * 1e-6, "no2": out["no2_ppm_wet"] * 1e-6}
+    sd = {"co2": out["co2_pct_wet_std"] / 100, "co": out["co_ppm_wet_std"] * 1e-6, "uhc": uhc_sd * 1e-6,
+          "no": out["no_ppm_wet_std"] * 1e-6, "no2": out["no2_ppm_wet_std"] * 1e-6}
+    x_amb = cfg["ambient"]["co2_ppm"] * 1e-6
+    p_amb = _sheet(row, "patm_inhg") * INHG_PA
+    xw_amb = ei.humid_ambient_h2o(_sheet(row, "relhum_pct"), _sheet(row, "tamb_k"), p_amb)
+    out["x_h2o_amb"] = xw_amb
+    for tag, xw in (("legacy", 0.0), ("humid", xw_amb)):
+        r = ei.emission_index_cb(x["co2"], x["co"], x["uhc"], x["no"], x["no2"], f.hc, f.lhv_mj_kg, x_amb, xw, stds=sd)
+        sfx = "_legacy" if tag == "legacy" else ""
+        for k in ("ei_co", "ei_no", "ei_no2", "ei_nox", "ei_uhc"):
+            out[f"{k}_g_kg{sfx}"] = getattr(r, k)
+            out[f"{k}_g_kg{sfx}_std"] = r.std.get(k, np.nan)
+        out[f"eta_b_pct{sfx}"], out[f"z{sfx}"], out[f"p0{sfx}"], out[f"eif{sfx}"] = r.eta_b, r.z, r.p0, r.eif
+    # metered basis
+    m_fuel = sum(_sheet(row, k) for k in ("mdot_fuel_main_kg_s", "mdot_fuel_pilot_primary_kg_s", "mdot_fuel_pilot_secondary_kg_s"))
+    m_film = _sheet(row, "mdot_film_kg_s") + _sheet(row, "mdot_film_down_kg_s")
+    m_air = _sheet(row, "mdot_air_kg_s")
+    rig = ei.Rig(m_air, m_fuel, m_film, xw_amb)
+    met = ei.emission_index_metered({k: x[k] for k in _MM}, rig, f.hc, x["co2"], x["co"], x["uhc"], _MM)
+    nox_met = (x["no"] + x["no2"]) * _MM["no2"] * ei.exhaust_moles(rig, f.hc, x["co2"], x["co"], x["uhc"]) / m_fuel * 1000.0
+    for k, v in met.items():
+        out[f"ei_{k}_g_kg_metered"] = v
+    out["ei_nox_g_kg_metered"] = nox_met
+    for k, cb in (("co", out["ei_co_g_kg"]), ("no", out["ei_no_g_kg"]), ("no2", out["ei_no2_g_kg"]),
+                  ("nox", out["ei_nox_g_kg"]), ("uhc", out["ei_uhc_g_kg"])):
+        out[f"ei_{k}_ratio_metered_cb"] = out[f"ei_{k}_g_kg_metered"] / cb if cb else np.nan
+    # balances
+    r_film = (m_film / ei.M_N2) / (m_air / ei.M_AIR)
+    out["beta_n2"] = bal.beta_n2(x["co2"], m_fuel, m_air, m_film, f.hc)
+    fst = far_stoich(f.hc)
+    out["far_metered"] = m_fuel / m_air
+    out["far_cb"] = bal.far_carbon_balance(x["co2"], x["co"], x["uhc"], f.hc, r_film)
+    out["phi_metered"] = out["far_metered"] / fst
+    out["phi_cb"] = out["far_cb"] / fst
+    xo2 = out["o2_pct_wet"] / 100
+    out["phi_o2_with_film"] = bal.phi_o2_balance(xo2, f.hc, r_film, fst)
+    out["phi_o2_without_film"] = bal.phi_o2_balance(xo2, f.hc, 0.0, fst)
+    # water + dry basis
+    xh = out["h2o_pct_wet"] / 100
+    exp_h2o, ratio, cond = water_check(x["co2"], xh, f.hc, x_amb, cfg["water"]["ratio_limit"], cfg["water"]["co2_min"])
+    out["h2o_expected_pct"], out["h2o_ratio_meas_expected"], out["water_condensing"] = exp_h2o * 100, ratio, cond
+    wet = {"co2_pct": out["co2_pct_wet"], "o2_pct": out["o2_pct_wet"], "co_ppm": out["co_ppm_wet"],
+           "no_ppm": out["no_ppm_wet"], "no2_ppm": out["no2_ppm_wet"], "nox_ppm": out["nox_ppm_wet"],
+           "uhc_ppm": out["uhc_ppm_wet"]}
+    for k, v in bal.dry_basis(wet, xh).items():
+        out[f"{k}_dry"] = v
+    out["carbon_balance_pct_sheet"] = _sheet(row, "carbon_balance_pct")
+    out.update(case_flags(out, cfg))
+    out["prn_sha256"] = sha256_file(prn_path) if prn_path else ""
+    return out
+
+
+def reduce_cases(cases: pd.DataFrame, cfg: dict, fuels: dict, prn_dir: Path, cache_dir: Path | None) -> pd.DataFrame:
+    """Reduce every FTIR case; cases whose PRN is not found are skipped (listed in ``attrs['missing']``)."""
+    rows, missing = [], []
+    cache: dict = {}
+    sel = cases[(cases["has_ftir"] == True) & cases["emissions_k1"].notna()]  # noqa: E712
+    for rec in sel.to_dict("records"):
+        p = find_prn(prn_dir, str(rec["ftir_prn_file"]))
+        if p is None:
+            missing.append(rec["case"])
+            continue
+        if p not in cache:
+            cache[p] = load_prn(p, cache_dir)
+        rows.append(reduce_case(rec, cache[p], p, cfg, fuels))
+    out = pd.DataFrame(rows)
+    out.attrs["missing"] = missing
+    if out.empty:
+        return out
+    out["snr_low"] = snr_low_flags(out["snr_2500_mean"], cfg["flags"]["snr_percentile"])
+    g = cfg["groups"]
+    aux = sel.set_index("case")[["phi_total", "t_fuel_avg_k", "p4_pa", "p_venturi_up_pa"]]
+    tmp = out[["case", "fuel", "config"]].join(aux, on="case")
+    tmp = assign_line_test_groups(tmp, tuple(g["keys"]), g["phi_tol"], g["t_fuel_tol_k"], g["p4_tol_pa"], g["p_venturi_rel"])
+    out["line_test_group"], out["line_test_candidate"] = tmp["line_test_group"].to_numpy(), tmp["line_test_candidate"].to_numpy()
+    return out
