@@ -160,24 +160,17 @@ Several quantities, measured air and fuel flow rates, inlet conditions, and samp
 Aviation must cut its emissions while traffic grows. Sustainable aviation fuels (SAF) are the near-term lever, and hydroprocessed esters and fatty acids synthetic paraffinic kerosene (HEFA-SPK) is the most mature pathway~\cite{rosalescalderonSustainableAviationFuel2024}. Certification limits the oxides of nitrogen (NO\textsubscript{x}), carbon monoxide (CO) and unburned hydrocarbons (UHC) that an engine may emit per landing and take-off cycle~\cite{CFR14-34-31}. A drop-in fuel must therefore meet these limits in a combustor designed for petroleum Jet~A. HEFA-SPK and Fischer-Tropsch solvents carry almost no aromatics and more hydrogen per carbon than Jet~A. How this changes the gaseous products of a lean, piloted aero-engine injector at engine pressure is not well documented.
 % CITE-NEEDED: source for "almost no aromatics" of HEFA-SPK and GS190 (fuel certificates, D7; Murdock GT2026 Table 1 for HEFA)
 
-A second change is coming on the fuel side. Fuel is the natural heat sink of an advanced engine, and fuel-cooled thermal management raises the fuel temperature at the injector~\cite{huangFuelCooledThermalManagement2004}. The limit is thermal-oxidative and pyrolytic decomposition of the fuel~\cite{widegrenThermalDecompositionKinetics2008}. Elevated fuel temperature also changes atomization, vaporization and mixing, and with them the flame~\cite{wiestExperimentalStudyGas2014}. On the injector studied here, fuel heating moves the main flame downstream and inward~\cite{philoEffectFuelTemperature2023}, damps a self-excited instability~\cite{hodgeFuelTemperatureEffects2025}, and shifts the soot field measured by laser-induced incandescence~\cite{mcleanLaserInducedIncandescenceMeasurements2025}; HEFA-SPK nearly removes the soot in pilot-and-main operation.
-% CITE-NEEDED: Murdock et al., GT2026 / JEGTP 148(11):111028, DOI 10.1115/1.4072536 (soot vs fuel temperature, Jet A and HEFA-SPK); not in references_overleaf.bib
+A second change is coming on the fuel side. Fuel is the natural heat sink of an advanced engine, and fuel-cooled thermal management raises the fuel temperature at the injector~\cite{huangFuelCooledThermalManagement2004}. The limit is thermal-oxidative and pyrolytic decomposition of the fuel~\cite{widegrenThermalDecompositionKinetics2008}. Elevated fuel temperature also changes atomization, vaporization and mixing, and with them the flame~\cite{wiestExperimentalStudyGas2014}. On the injector studied here, fuel heating moves the main flame downstream and inward~\cite{philoEffectFuelTemperature2023}, damps a self-excited instability~\cite{hodgeFuelTemperatureEffects2025}, and shifts the soot field measured by laser-induced incandescence~\cite{mcleanLaserInducedIncandescenceMeasurements2025}; HEFA-SPK nearly removes the soot in pilot-and-main operation~\cite{murdockFuelTemperatureSoot2026}.
 % src: docs/literature/comrad_library.md rows philo2023fuel, hodge2025jpp, murdock2026jegtp
 
-McDonald et al.\ measured the gaseous emissions of this injector with heated fuel. NO\textsubscript{x} rose with fuel temperature for Shell GTL GS190 at 1 and 2~MPa, and the adiabatic flame temperature rose by only about 5~K per 100~K of fuel heating, so thermal NO alone could not explain the increase. The authors called for chemical-kinetics modelling to close the question.
+McDonald et al.~\cite{mcdonaldEffectFuelTemperature2021} measured the gaseous emissions of this injector with heated fuel. NO\textsubscript{x} rose with fuel temperature for Shell GTL GS190 at 1 and 2~MPa, and the adiabatic flame temperature rose by only about 5~K per 100~K of fuel heating, so thermal NO alone could not explain the increase. The authors called for chemical-kinetics modelling to close the question.
 % src: docs/literature/mcdonald_prior_work.md section 1a (AIAA 2021-3480 text: "the thermal NOX mechanism alone cannot be responsible"; ~5 K per 100 K fuel T)
-% CITE-NEEDED: McDonald et al., AIAA 2021-3480, DOI 10.2514/6.2021-3480; not in references_overleaf.bib
 A follow-on study with Jet~A and GS190 at 10 and 20~bar reported up to 72~\% higher NO\textsubscript{x} emission index between 366 and 589~K and attributed most of it to the main circuit and to changes in the spray. That attribution rests on argument, not on a model of the combustor.
 % src: references/McDonald_EmissionSensitivity_FuelTemperature.txt abstract (72 %, 366-589 K, main circuit); docs/literature/mcdonald_prior_work.md section 1b
 % CITE-NEEDED: McDonald et al., manuscript "Emission Sensitivity of a Gas Turbine Combustor to Fuel Temperature" (unpublished; venue/DOI from the authors before citing, or cite ASCENT 067 report)
 
-Extractive sampling adds its own question. The gas is quenched in a probe and carried through heated lines to the analyzer. The standards fix probe, line temperature and the carbon-balance reduction, and give guidance on the sample train, but they do not quantify what the train does to a particular combustor's sample. In regulatory particle measurement, line losses are corrected explicitly~\cite{kinseyAssessmentRegulatoryMeasurement2021}; for gaseous species such corrections are rarely reported.
-% [Medium] reasoned from the literature scouted in docs/literature/comrad_library.md section 3 and mcdonald_prior_work.md section 3 (no line treatment found); not a systematic review Chemical reactor networks offer a way to connect the sample to the flame. A network represents the combustor by a few well-stirred and plug-flow reactors whose sizes and exchanges follow the flow field, with an unmixedness distribution for the spray flame, and it has reproduced NO\textsubscript{x} and CO of aero-engine combustors at pressure.
-% CITE-NEEDED: SAE ARP1256 (gas sampling), SAE ARP1533 (carbon-balance reduction), SAE AIR5917 (sampling-train guidance)
-% CITE-NEEDED: Swithenbank et al. 1973, Proc. Combust. Inst. 14, DOI 10.1016/s0082-0784(73)80059-1 (zoning, recirculation PSR)
-% CITE-NEEDED: Rizk and Mongia 1993, DOI 10.1115/1.2906750 (unmixedness parameter)
-% CITE-NEEDED: Novosselov et al. 2006, GT2006-90282, DOI 10.1115/gt2006-90282 (pilot/main CRN, burnout PFR)
-% CITE-NEEDED: Innocenti et al. 2018, Fuel, DOI 10.1016/j.fuel.2017.11.097 (Jet A-1 lean-burn spray swirl CRN, 5-22 bar)
+Extractive sampling adds its own question. The gas is quenched in a probe and carried through heated lines to the analyzer. The standards~\cite{saeARP1256,saeARP1533,saeAIR5917} fix probe, line temperature and the carbon-balance reduction, and give guidance on the sample train, but they do not quantify what the train does to a particular combustor's sample. In regulatory particle measurement, line losses are corrected explicitly~\cite{kinseyAssessmentRegulatoryMeasurement2021}; for gaseous species such corrections are rarely reported.
+% [Medium] reasoned from the literature scouted in docs/literature/comrad_library.md section 3 and mcdonald_prior_work.md section 3 (no line treatment found); not a systematic review Chemical reactor networks offer a way to connect the sample to the flame. A network~\cite{swithenbankCombustionDesignFundamentals1973,novosselovChemicalReactorNetwork2006} represents the combustor by a few well-stirred and plug-flow reactors whose sizes and exchanges follow the flow field, with an unmixedness distribution~\cite{rizkSemianalyticalCorrelationsNOx1993} for the spray flame, and it has reproduced NO\textsubscript{x} and CO of aero-engine combustors at pressure~\cite{innocentiTurbulentFlowfieldEffects2018}.
 % src: docs/literature/crn_architecture_citations.md section B (tags [Record]/[Read] as listed there)
 
 This paper measures and models the gaseous emissions of the same piloted, partially premixed injector with three fuels and two operating modes. It makes three contributions. First, a test matrix of Jet~A, HEFA-SPK and GS190 over fuel temperatures from ambient to about 590~K, equivalence ratios from 0.26 to 0.61, and pilot-and-main and pilot-only operation, reduced on the carbon-balance basis, which is invariant to dilution. Second, a reduction that carries the nitrogen film purge in every balance and reports each emission index on both the carbon-balance and the metered basis; their ratio is a direct check of how well the probe represents the combustor exit. Third, a reactor network with four global parameters, calibrated on Jet~A and tested without refitting on held-out fuel temperatures, fuels and operating mode, with the sampling train treated explicitly and the limits of that treatment stated.
@@ -190,13 +183,11 @@ The combustor, fuels, sampling train and test matrix are described first, follow
 \section{Experiment Description}
 \subsection{Combustor}
 
-Experiments were conducted in the Combustion Rig for Advanced Diagnostics (COMRAD) at Purdue University~\cite{slabaughDevelopmentOpticallyAccessible2014,meyerDesignDevelopmentHigh2017}. The rig operates at steady state with inlet air pressure and temperature up to 4~MPa and 1000~K. The combustion chamber is rectangular, water cooled and windowed on four sides. Preheated, unvitiated air is supplied from a common manifold and metered with a critical-flow venturi.
+Experiments were conducted in the Combustion Rig for Advanced Diagnostics (COMRAD) at Purdue University~\cite{slabaughDevelopmentOpticallyAccessible2014,meyerDesignDevelopmentHigh2017,murdockFuelTemperatureSoot2026}. The rig operates at steady state with inlet air pressure and temperature up to 4~MPa and 1000~K. The combustion chamber is rectangular, water cooled and windowed on four sides. Preheated, unvitiated air is supplied from a common manifold and metered with a critical-flow venturi.
 % src: references/2026_TurboExpo_Murdock_LII.txt section 2.1 (4 MPa, 1000 K, windows, CFV air metering)
-% CITE-NEEDED: Murdock et al. GT2026 / JEGTP 148(11):111028 for the COMRAD description as used with this injector
 
-The injector is a piloted, partially premixed, liquid-fueled swirl injector. Pilot and main flows mix separately within the injector and enter the chamber as concentric swirling streams separated by a bluff body. Its flow field at 1~MPa has been characterized by particle image velocimetry~\cite{zhangStructureConditionedVelocity2019,philo100KHzPIV2021}. Fuel is delivered through three independently metered sections: the pilot primary, the pilot secondary and the main circuit. Each section has its own Coriolis flow meter, heater and fuel thermocouple. The fuel temperature $T_{fuel}$ is the mass-flow-weighted average of the three.
+The injector is a piloted, partially premixed, liquid-fueled swirl injector. Pilot and main flows mix separately within the injector and enter the chamber as concentric swirling streams separated by a bluff body~\cite{murdockFuelTemperatureSoot2026}. Its flow field at 1~MPa has been characterized by particle image velocimetry~\cite{zhangStructureConditionedVelocity2019,philo100KHzPIV2021}. Fuel is delivered through three independently metered sections: the pilot primary, the pilot secondary and the main circuit. Each section has its own Coriolis flow meter, heater and fuel thermocouple. The fuel temperature $T_{fuel}$ is the mass-flow-weighted average of the three.
 % src: references/2026_TurboExpo_Murdock_LII.txt section 2.1 (concentric swirl, bluff body, Coriolis meters); data/processed/cases.csv columns mdot_fuel_{main,pilot_primary,pilot_secondary}_lbm_hr, t_fuel_{main,pilot_primary,pilot_secondary}_k, t_fuel_avg_k
-% CITE-NEEDED: Murdock GT2026 for the injector description
 
 Two modes were run. In pilot-and-main operation the inlet pressure was 1.02~MPa (median; 0.94 to 2.08~MPa, with 16 cases near 2~MPa), the inlet temperature 758~K (713 to 786~K), the air flow 0.59~kg/s (1.2~kg/s at 2~MPa), and the pilot carried 30.0~\% of the fuel (28.8 to 31.5~\%). In pilot-only operation the main circuit was off; the inlet pressure was 0.54~MPa (0.50 to 0.60~MPa), the inlet temperature 648~K (600 to 732~K) and the air flow 0.41~kg/s.
 % src: data/processed/emissions/2026-12-08_0f94eda/emissions_cases.csv joined to data/processed/cases.csv on case (p3_psia x 0.00689476, t3_k, mdot_air_lbm_s x 0.453592, pilot share from the three fuel flows), medians and ranges per mode, computed 2026-12-08
@@ -254,9 +245,8 @@ GS190 & 2.153 & 164.0 & 44.00 \\
 % src: configs/fuels.yaml hc, mw, lhv_mj_kg; HEFA lhv null in the yaml, reduction uses the sheet column fuel_lhv_mj_kg: lhv_used_mj_kg 44.02-44.108 in emissions_cases.csv
 % CAVEAT (do not drop): values are the legacy Fuels-tab numbers, "verify vs datasheet" (D7); update when the certificates arrive
 
-The pilot and main fuel flows are heated independently by an 81~kW electric heat exchanger rated to 700~K. The fuel tanks are sparged with nitrogen before a test and the ullage is kept under nitrogen to limit dissolved oxygen. The residence time from heater to injector is kept short to avoid thermal decomposition~\cite{widegrenThermalDecompositionKinetics2008}. In this data set the main-heater exit reached 689~K, and $T_{fuel}$ spanned 291 to 596~K.
+The pilot and main fuel flows are heated independently by an 81~kW electric heat exchanger rated to 700~K~\cite{murdockFuelTemperatureSoot2026}. The fuel tanks are sparged with nitrogen before a test and the ullage is kept under nitrogen to limit dissolved oxygen. The residence time from heater to injector is kept short to avoid thermal decomposition~\cite{widegrenThermalDecompositionKinetics2008}. In this data set the main-heater exit reached 689~K, and $T_{fuel}$ spanned 291 to 596~K.
 % src: references/2026_TurboExpo_Murdock_LII.txt section 2.1 (81 kW, 700 K, sparging, ullage, residence time); data/processed/cases.csv main_fuel_heater_exit_temperature_k max 689.3 K and t_fuel_avg_k 291.1-596.3 K over the reduced cases
-% CITE-NEEDED: Murdock GT2026 for the heater and fuel-handling description
 
 \subsection{Diagnostics}
 
@@ -390,8 +380,7 @@ questions the data alone cannot: which part of the combustor sets the measured N
 and how much of the composition at the probe tip survives unchanged to the analyzer. Residence times and
 recirculation are fixed from the geometry and the literature. Four global parameters are calibrated on a
 Jet~A subset and tested without refitting on the remaining fuel temperatures, fuels and the pilot-only mode.
-The network is solved in Cantera.
-% CITE-NEEDED: Cantera (Goodwin et al., software, version used)
+The network is solved in Cantera~\cite{goodwinCantera2025}.
 
 \subsection{Network Structure}
 
@@ -412,7 +401,7 @@ the injector does not know which fuel it carries.
 % src: docs/specs/crn_stage_a.md sec. 3.1 (T_ref = 366 K, global S0, S1)
 The pilot and main zone equivalence ratios and the fuel split come from the metered flows of each circuit.
 Each fuel enters at its own measured circuit temperature.
-% CITE-NEEDED: Fletcher and Heywood 1971 AIAA 71-123; Rizk and Mongia 1993 (unmixedness parameter) -- not in bib
+% CITE-NEEDED: Fletcher and Heywood 1971 AIAA 71-123 -- no DOI, not in bib
 
 One recirculation PSR, R, stands for the inner and the corner recirculation zones together. It receives a
 fraction $r_p$ of every pilot bin's outflow and a fraction $r_m$ of every main bin's outflow. Its outflow is
@@ -475,20 +464,20 @@ merge at the probe. [U7]\vspace{2em}}}
 \hline
 Element & Precedent \\
 \hline
-PSR flame zone, PFR burnout & Novosselov et al.\ 2006 % CITE-NEEDED: Novosselov 2006 GT2006-90282 [Read]
+PSR flame zone, PFR burnout & Novosselov et al.~\cite{novosselovChemicalReactorNetwork2006}
 \\
-Zoning; recirculation PSR with recycle & Swithenbank et al.\ 1973; Innocenti et al.\ 2018 % CITE-NEEDED: Swithenbank 1973 [Record]; Innocenti 2018 Fuel [Read]
+Zoning; recirculation PSR with recycle & Swithenbank et al.~\cite{swithenbankCombustionDesignFundamentals1973}; Innocenti et al.~\cite{innocentiTurbulentFlowfieldEffects2018}
 \\
-PSR banks over $\phi$ (unmixedness) & Fletcher and Heywood 1971; Rizk and Mongia 1993 % CITE-NEEDED: both [Record]
+PSR banks over $\phi$ (unmixedness) & Fletcher and Heywood 1971; Rizk and Mongia~\cite{rizkSemianalyticalCorrelationsNOx1993} % CITE-NEEDED: Fletcher and Heywood 1971 [Record], no DOI, not in bib
 \\
-Separate pilot and main sections & Novosselov et al.\ 2006 % CITE-NEEDED: as above
+Separate pilot and main sections & Novosselov et al.~\cite{novosselovChemicalReactorNetwork2006}
 \\
 Recycle to the pilot root and the main reactants & \cite{philo100KHzPIV2021,philoEffectFuelTemperature2023} \\
-Post-flame chain as PSR cascade & Fichet et al.\ 2010 % CITE-NEEDED: Fichet 2010 Fuel [Record]
+Post-flame chain as PSR cascade & Fichet et al.~\cite{fichetReactorNetworkModel2010}
 \\
-Nitrogen wall film, entrainment $e_C(x)$ & Ballal and Lefebvre 1973 (film physics); network use is ours % CITE-NEEDED: Ballal & Lefebvre 1973 [Read]
+Nitrogen wall film, entrainment $e_C(x)$ & Ballal and Lefebvre 1973 (film physics); network use is ours % CITE-NEEDED: Ballal & Lefebvre 1973 [Read], Cranfield report, no DOI, not in bib
 \\
-Wall heat loss & Novosselov et al.\ 2006 % CITE-NEEDED: as above
+Wall heat loss & Novosselov et al.~\cite{novosselovChemicalReactorNetwork2006}
 \\
 \hline
 \end{tabular}
@@ -497,10 +486,9 @@ Wall heat loss & Novosselov et al.\ 2006 % CITE-NEEDED: as above
 
 \subsection{Chemistry and Fuel Representation}
 
-The mechanism is the HyChem A2 skeletal model for Jet~A (POSF10325) combined with the Glarborg
-NO\textsubscript{x} sub-mechanism: 71 species and 538 reactions.
+The mechanism is the HyChem A2 skeletal model for Jet~A (POSF10325)~\cite{wangPhysicsbasedApproachModeling2018} combined with the Glarborg
+NO\textsubscript{x} sub-mechanism~\cite{glarborgModelingNitrogenChemistry2018}: 71 species and 538 reactions.
 % src: docs/specs/crn_stage_a.md sec. 2.6; mechanisms/MECHANISM_PROVENANCE.md
-% CITE-NEEDED: HyChem (Wang et al. 2018 Combust. Flame); Glarborg et al. 2018 PECS NOx mechanism
 The fuel enters prevaporised, as the lumped gas-phase fuel species at its circuit temperature. The latent heat
 of vaporisation is omitted. It is about 250 to 300~kJ/kg against a lower heating value near 43~MJ/kg, i.e.
 0.6--0.7\,\% of the heat release, or of order 15~K on the flame temperature.
@@ -553,9 +541,8 @@ NO\textsubscript{x} and CO residuals. The pass band for a hold-out case is $2\si
 $\sigma_{\ln}$ = [U6] for NO\textsubscript{x} and [U6] for CO.
 % src: docs/specs/calibration.md sec. 2 (floors 0.05 NOx, 0.10 CO are [Guess]; pooled values replace them) -> numbers [U6]
 
-A Morris elementary-effects screening first ranks the free, flow-field and wall-temperature inputs together ([U6] trajectories on [U6] cases).
+A Morris elementary-effects screening~\cite{morrisFactorialSamplingPlans1991} first ranks the free, flow-field and wall-temperature inputs together ([U6] trajectories on [U6] cases).
 % src: docs/specs/calibration.md sec. 5 (planned r = 10, 20 cases); actual counts [U6]
-% CITE-NEEDED: Morris 1991 Technometrics (elementary effects)
 The four free parameters are then fitted by Nelder-Mead on the calibration set ([U6] cases, [U6] evaluations).
 Bounds come from profiles: each parameter is stepped over its range with the others at the optimum (and,
 for the full profiles, re-optimised), and the bound is the interval where the objective stays within one unit

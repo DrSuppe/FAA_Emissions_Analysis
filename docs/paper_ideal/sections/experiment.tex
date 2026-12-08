@@ -1,13 +1,11 @@
 \section{Experiment Description}
 \subsection{Combustor}
 
-Experiments were conducted in the Combustion Rig for Advanced Diagnostics (COMRAD) at Purdue University~\cite{slabaughDevelopmentOpticallyAccessible2014,meyerDesignDevelopmentHigh2017}. The rig operates at steady state with inlet air pressure and temperature up to 4~MPa and 1000~K. The combustion chamber is rectangular, water cooled and windowed on four sides. Preheated, unvitiated air is supplied from a common manifold and metered with a critical-flow venturi.
+Experiments were conducted in the Combustion Rig for Advanced Diagnostics (COMRAD) at Purdue University~\cite{slabaughDevelopmentOpticallyAccessible2014,meyerDesignDevelopmentHigh2017,murdockFuelTemperatureSoot2026}. The rig operates at steady state with inlet air pressure and temperature up to 4~MPa and 1000~K. The combustion chamber is rectangular, water cooled and windowed on four sides. Preheated, unvitiated air is supplied from a common manifold and metered with a critical-flow venturi.
 % src: references/2026_TurboExpo_Murdock_LII.txt section 2.1 (4 MPa, 1000 K, windows, CFV air metering)
-% CITE-NEEDED: Murdock et al. GT2026 / JEGTP 148(11):111028 for the COMRAD description as used with this injector
 
-The injector is a piloted, partially premixed, liquid-fueled swirl injector. Pilot and main flows mix separately within the injector and enter the chamber as concentric swirling streams separated by a bluff body. Its flow field at 1~MPa has been characterized by particle image velocimetry~\cite{zhangStructureConditionedVelocity2019,philo100KHzPIV2021}. Fuel is delivered through three independently metered sections: the pilot primary, the pilot secondary and the main circuit. Each section has its own Coriolis flow meter, heater and fuel thermocouple. The fuel temperature $T_{fuel}$ is the mass-flow-weighted average of the three.
+The injector is a piloted, partially premixed, liquid-fueled swirl injector. Pilot and main flows mix separately within the injector and enter the chamber as concentric swirling streams separated by a bluff body~\cite{murdockFuelTemperatureSoot2026}. Its flow field at 1~MPa has been characterized by particle image velocimetry~\cite{zhangStructureConditionedVelocity2019,philo100KHzPIV2021}. Fuel is delivered through three independently metered sections: the pilot primary, the pilot secondary and the main circuit. Each section has its own Coriolis flow meter, heater and fuel thermocouple. The fuel temperature $T_{fuel}$ is the mass-flow-weighted average of the three.
 % src: references/2026_TurboExpo_Murdock_LII.txt section 2.1 (concentric swirl, bluff body, Coriolis meters); data/processed/cases.csv columns mdot_fuel_{main,pilot_primary,pilot_secondary}_lbm_hr, t_fuel_{main,pilot_primary,pilot_secondary}_k, t_fuel_avg_k
-% CITE-NEEDED: Murdock GT2026 for the injector description
 
 Two modes were run. In pilot-and-main operation the inlet pressure was 1.02~MPa (median; 0.94 to 2.08~MPa, with 16 cases near 2~MPa), the inlet temperature 758~K (713 to 786~K), the air flow 0.59~kg/s (1.2~kg/s at 2~MPa), and the pilot carried 30.0~\% of the fuel (28.8 to 31.5~\%). In pilot-only operation the main circuit was off; the inlet pressure was 0.54~MPa (0.50 to 0.60~MPa), the inlet temperature 648~K (600 to 732~K) and the air flow 0.41~kg/s.
 % src: data/processed/emissions/2026-12-08_0f94eda/emissions_cases.csv joined to data/processed/cases.csv on case (p3_psia x 0.00689476, t3_k, mdot_air_lbm_s x 0.453592, pilot share from the three fuel flows), medians and ranges per mode, computed 2026-12-08
@@ -65,9 +63,8 @@ GS190 & 2.153 & 164.0 & 44.00 \\
 % src: configs/fuels.yaml hc, mw, lhv_mj_kg; HEFA lhv null in the yaml, reduction uses the sheet column fuel_lhv_mj_kg: lhv_used_mj_kg 44.02-44.108 in emissions_cases.csv
 % CAVEAT (do not drop): values are the legacy Fuels-tab numbers, "verify vs datasheet" (D7); update when the certificates arrive
 
-The pilot and main fuel flows are heated independently by an 81~kW electric heat exchanger rated to 700~K. The fuel tanks are sparged with nitrogen before a test and the ullage is kept under nitrogen to limit dissolved oxygen. The residence time from heater to injector is kept short to avoid thermal decomposition~\cite{widegrenThermalDecompositionKinetics2008}. In this data set the main-heater exit reached 689~K, and $T_{fuel}$ spanned 291 to 596~K.
+The pilot and main fuel flows are heated independently by an 81~kW electric heat exchanger rated to 700~K~\cite{murdockFuelTemperatureSoot2026}. The fuel tanks are sparged with nitrogen before a test and the ullage is kept under nitrogen to limit dissolved oxygen. The residence time from heater to injector is kept short to avoid thermal decomposition~\cite{widegrenThermalDecompositionKinetics2008}. In this data set the main-heater exit reached 689~K, and $T_{fuel}$ spanned 291 to 596~K.
 % src: references/2026_TurboExpo_Murdock_LII.txt section 2.1 (81 kW, 700 K, sparging, ullage, residence time); data/processed/cases.csv main_fuel_heater_exit_temperature_k max 689.3 K and t_fuel_avg_k 291.1-596.3 K over the reduced cases
-% CITE-NEEDED: Murdock GT2026 for the heater and fuel-handling description
 
 \subsection{Diagnostics}
 
