@@ -524,3 +524,38 @@ plane mass 4e-16, O 1.45e-8 / 9.2e-9 / 1.13e-8, N 8.8e-9 / 5.7e-9 / 6.9e-9, C/H 
 2e-16; 26 network tests green). Two non-blocking test gaps to close after the merge: the 20-cell test asserts
 O/N at 1e-8 (should be 2e-8) and does not assert the per-reactor mass. Merged into codex/init.
 
+## 14. Recirculation return split and zone volumes from the literature (architect, 2026-12-08; scout T46)
+
+Source: `docs/literature/comrad_flowfield_inputs.md` (Philo et al. 2023 Fuel 354:129142 [Read]; Hodge 2025;
+McDonald 2021; Murdock GT2026). No reverse mass flux, no Dj in mm, no swirl number exists in the user's library;
+Philo 2021 PCI and the Philo thesis are not in Zotero (T49).
+
+Two statements with model consequences [Read, Philo 2023 section 4.1]: "In the IRZ, combustion products from the
+pilot flame mix with the reactants for the main flame, which pre-heats the main reactants and helps ignite and
+stabilize the main flame"; the CRZ "supplies high-temperature combustion products to the base of the pilot
+flame". The spec's R returned only to the pilot banks (CRZ path); the IRZ path to the main reactants was
+missing, which is why the lean main bin (phi 0.25) never ignites (verifier, section 13) and its fuel reaches the
+mixer unburnt.
+
+Ruling 14.1 (topology): R's outflow is split: fraction `r_back_main` to the three main-bank inlets in
+proportion to their fresh mass flow (IRZ path), the remainder to the pilot banks as before (CRZ path).
+Default r_back_main = 0.5 [Guess; Morris range 0-1]. Closed-form mass balance extended accordingly; the
+equivalence test (r_p = r_m = 0) is unchanged; a new test checks that with r_back_main = 1 the pilot banks receive
+no recycle and the main banks receive all of it.
+
+Ruling 14.2 (volumes; scout's geometric brackets with Dj = 20-30 mm as the unknown): pilot + main flame
+0.04-0.15 of the window section, IRZ 0.01-0.03, CRZ inside the window 0.02-0.14, so flame zone + recirculation
+together 0.07-0.32 of the window and the rest is post-flame within the window with the film still entraining.
+New defaults: `flame_zone_fraction_of_window` 0.4 [Guess], `flame_zone_split` PP 0.15, PS 0.15, M 0.30, R 0.40
+of that (i.e. PP 0.06, PS 0.06, M 0.12, R 0.16 of the window). Morris ranges: fraction 0.2-0.8; R share 0.1-0.5;
+V_PP <= V_M. The old defaults (fraction 1.0; 0.1/0.1/0.4/0.4) stay reachable for the record.
+
+Ruling 14.3 (scan after the change, 12 Jet A pilot-and-main cases + the 9 pilot-only, 2 cells): new defaults;
+r_back_main 0, 0.25, 0.75, 1.0; old volumes with the new topology; report NOx and CO ratios per mode, the main-bin
+temperatures (does M3 ignite), T_R, beta. The architect sets the hand-back defaults from it and U6 takes the
+ranges.
+
+T49 (user): the pilot injector exit diameter Dj in mm (every published length is x/Dj), and whether Philo
+2023's mean velocity fields (cases A-1 to E-2) can be obtained from the Slabaugh group: integrating the negative
+axial velocity would give the reverse flux, i.e. r_p and r_m, directly.
+
