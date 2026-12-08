@@ -25,6 +25,7 @@ from faa_emissions_analysis.model.case_inputs import (  # noqa: E402
     water_mole_fraction,
 )
 from faa_emissions_analysis.model.network import (  # noqa: E402
+    bank_bins,
     build_network,
     gauss_hermite,
     get_gas,
@@ -157,7 +158,7 @@ def test_invariants_1_to_5(case, cfg_small, base_result):
     assert cl["mass_sampling_rel"] < 1e-10  # inv 1, sampling plane
     # inv 2. Measured: O and N close to ~1e-8; C and H to ~4e-7 (Cantera's steady-state solve leaves sum(Y)
     # off by ~1e-8, which is 4e-7 of the 1.3 % fuel-carbon share). The spec's 1e-8 is NOT met for C and H.
-    assert cl["element_O_rel"] < 1e-7 and cl["element_N_rel"] < 1e-7
+    assert cl["element_O_rel"] < 1e-8 and cl["element_N_rel"] < 1e-8
     assert cl["element_C_rel"] < 1e-6 and cl["element_H_rel"] < 1e-6
     f = solve_mass_flows(case, cfg_small)
     assert total_volume(f) == pytest.approx(cfg_small.geometry.total_volume_m3, rel=1e-12)  # inv 3
@@ -365,3 +366,26 @@ def test_two_stream_default_runs_and_round_trip(case, cfg0, tmp_path):
     assert res.closure["converged"] == 1.0 and 0.0 < res.beta_model["total"] < 1.0
     assert res.closure["mass_sampling_rel"] < 1e-10
     assert res.extra["T_film_probe"] < res.extra["T_core_probe"]
+
+
+def test_bank_bins_weights_on_air_nodes_exact():
+    far, air, fuel, phi, s = 0.068, 0.3, 0.0, 0.8, 0.2
+    fuel = phi * air * far
+    bins = bank_bins(phi, s, 3, fuel, air, far)
+    z = [math.sqrt(3.0), 0.0, -math.sqrt(3.0)]
+    for b, zk in zip(bins, z):
+        assert b["phi"] == pytest.approx(phi * (1 + s * zk), abs=1e-12)
+        assert b["fuel"] / b["air"] / far == pytest.approx(b["phi"], abs=1e-12)  # bin phi == node
+    assert sum(b["air"] for b in bins) == pytest.approx(air, rel=1e-14)
+    assert sum(b["fuel"] for b in bins) == pytest.approx(fuel, rel=1e-12)
+
+
+def test_invariants_1_2_at_20_cells(case, cfg0):
+    """Spec values at the production cell count (two-stream default): carry closed-form flows (ruling 13.1)."""
+    res = run_case(case, cfg0)
+    cl = res.closure
+    print("closure at 20 cells:", {k: cl[k] for k in ("mass_sampling_rel", "mass_reactor_worst_rel", "element_O_rel", "element_N_rel", "element_C_rel", "element_H_rel")})
+    assert cl["converged"] == 1.0
+    assert cl["mass_sampling_rel"] < 1e-10
+    assert cl["element_O_rel"] < 1e-8 and cl["element_N_rel"] < 1e-8
+    assert cl["element_C_rel"] < 1e-6 and cl["element_H_rel"] < 1e-6

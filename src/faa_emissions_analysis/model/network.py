@@ -38,14 +38,15 @@ STEADY_RESIDUAL = 0.0  # advance_to_steady_state residual threshold (0 = Cantera
 _GAS_CACHE: dict[str, Any] = {}
 
 
-def get_gas(mechanism: str):
+def get_gas(mechanism: str, slot: str = ""):
     """Process-wide cached Solution (loading the mechanism is the expensive part); reactors clone it."""
     import cantera as ct
 
     path = resolve_mechanism(mechanism)
-    if path not in _GAS_CACHE:
-        _GAS_CACHE[path] = ct.Solution(path)
-    return _GAS_CACHE[path]
+    key = path + "#" + slot
+    if key not in _GAS_CACHE:
+        _GAS_CACHE[key] = ct.Solution(path)
+    return _GAS_CACHE[key]
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -62,16 +63,19 @@ def gauss_hermite(n_bins: int) -> tuple[np.ndarray, np.ndarray]:
 
 
 def bank_bins(phi_mean: float, s: float, n_bins: int, fuel: float, air: float, far: float) -> list[dict[str, float]]:
-    """Bins of one section. Fuel is split by the quadrature weights; air_k is proportional to w_k / phi_k (so each
-    bin sits at its node phi) and renormalised so the section totals of fuel and air are conserved (spec 3.1)."""
+    """Bins of one section (spec 3.1, ruling 13.2). The quadrature weights go on AIR mass: air_k = w_k air,
+    fuel_k = w_k phi_k air FAR_st, so every bin sits exactly at its node phi and the air total is exact. The fuel
+    total is conserved to rounding (sum w_k phi_k = phi_mean for the symmetric rule); if the phi floor clipped a
+    node the fuel is rescaled to the section total."""
     if fuel <= 0.0:
         return [{"w": 1.0, "phi": 0.0, "fuel": 0.0, "air": air}]
     z, w = gauss_hermite(n_bins)
     phi_k = np.maximum(phi_mean * (1.0 + s * z), PHI_FLOOR)
-    a = w / phi_k
-    air_k = air * a / a.sum()
+    fuel_k = w * phi_k * air * far
+    if np.any(phi_mean * (1.0 + s * z) < PHI_FLOOR):
+        fuel_k = fuel_k * (fuel / fuel_k.sum())
     return [
-        {"w": float(w[k]), "phi": float(phi_k[k]), "fuel": float(w[k] * fuel), "air": float(air_k[k])}
+        {"w": float(w[k]), "phi": float(phi_k[k]), "fuel": float(fuel_k[k]), "air": float(w[k] * air)}
         for k in range(len(w))
     ]
 
@@ -491,12 +495,8 @@ def march_chain(inputs: CaseInputs, cfg: CombustorNetworkConfig, params: FreePar
         st = [(m_in, t_in, y_in)] + [(m, film_T[f], reg["y_n2"]) for f, m in c["film"].items() if m > 0.0]
         _mix_hp(gas, p4, st)
         t_mix, y_mix = gas.T, gas.Y.copy()
-        gas.equilibrate("HP") if last is None else None
-        gas.TPY = (gas.T if last is None else t_mix), p4, (gas.Y if last is None else y_mix)
         up = ct.Reservoir(gas, clone=True)
-        gas.TPY = t_mix, p4, y_mix
-        up = ct.Reservoir(gas, clone=True)
-        reac = ct.IdealGasReactor(gas if last is None else gas, volume=c["volume"], clone=True, name=c["name"])
+        reac = ct.IdealGasReactor(gas, volume=c["volume"], clone=True, name=c["name"])
         mdot = c["out"]
         ct.MassFlowController(up, reac, mdot=mdot)
         gas.TPY = 300.0, p4, reg["y_air"]
@@ -512,15 +512,15 @@ def march_chain(inputs: CaseInputs, cfg: CombustorNetworkConfig, params: FreePar
         net.rtol, net.atol = RTOL, ATOL
         net.advance_to_steady_state(residual_threshold=STEADY_RESIDUAL)
         ph = reac.phase
-        m_i, m_o = up.thermo and mdot, out.mass_flow_rate
-        worst = max(worst, abs(m_i - m_o) / m_i)
+        m_o = out.mass_flow_rate
+        worst = max(worst, abs(mdot - m_o) / mdot)  # diagnostic; the closed-form flow is what is carried on
         states.append(
-            ReactorState(c["name"], float(ph.T), float(ph.P), float(reac.volume), float(reac.mass / m_o), float(m_o), _tracked_x(reac, gas))
+            ReactorState(c["name"], float(ph.T), float(ph.P), float(reac.volume), float(reac.mass / mdot), float(mdot), _tracked_x(reac, gas))
         )
-        t_in, y_in, m_in = float(ph.T), ph.Y.copy(), m_o
+        t_in, y_in, m_in = float(ph.T), ph.Y.copy(), mdot
         last = (reac, out)
         keep.append((net, sink, a_, b_, prim, up))
-    return {"states": states, "worst": worst, "last": last, "mdot_out": last[1].mass_flow_rate}
+    return {"states": states, "worst": worst, "last": last, "mdot_out": flows["cells"][-1]["out"]}
 
 
 def _cell_steady(gas, p4, volume, stream, wall, u_wall, name, y_air):
@@ -546,8 +546,8 @@ def _cell_steady(gas, p4, volume, stream, wall, u_wall, name, y_air):
     net.advance_to_steady_state(residual_threshold=STEADY_RESIDUAL)
     m_o = out.mass_flow_rate
     ph = reac.phase
-    state = ReactorState(name, float(ph.T), float(ph.P), float(volume), float(reac.mass / m_o), float(m_o), _tracked_x(reac, gas))
-    return (float(m_o), float(ph.T), ph.Y.copy()), state, abs(m - m_o) / m
+    state = ReactorState(name, float(ph.T), float(ph.P), float(volume), float(reac.mass / m), float(m), _tracked_x(reac, gas))
+    return (float(m), float(ph.T), ph.Y.copy()), state, abs(m - m_o) / m  # carries the closed-form flow m (13.1)
 
 
 def march_two_stream(inputs: CaseInputs, cfg: CombustorNetworkConfig, params: FreeParameters, reg: dict) -> dict[str, Any]:
@@ -591,7 +591,7 @@ def march_two_stream(inputs: CaseInputs, cfg: CombustorNetworkConfig, params: Fr
             add.setdefault(idx, []).append((film_m[f.name], film_t[f.name], y_n2))
             gas.TPY = film_t[f.name], p4, y_n2
             h_in += film_m[f.name] * gas.enthalpy_mass
-    x_slot = cfg.films[0].x_slot_m
+    x_slot = next(f for f in cfg.films if f.name == "set1").x_slot_m
 
     def e(x):
         return 1.0 - math.exp(-max(x - x_slot, 0.0) / l_e)
@@ -632,7 +632,7 @@ def march_two_stream(inputs: CaseInputs, cfg: CombustorNetworkConfig, params: Fr
     parts = [s for s in (core, film) if s is not None]
     _mix_hp(gas, p4, parts)
     m_tot = sum(s[0] for s in parts)
-    out_gas = ct.Solution(resolve_mechanism(cfg.mechanism))
+    out_gas = get_gas(cfg.mechanism, slot="out")
     out_gas.HPY = gas.enthalpy_mass, p4, gas.Y
     h_out = m_tot * out_gas.enthalpy_mass
     scale = m_tot * out_gas.cp_mass * out_gas.T
