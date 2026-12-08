@@ -2,6 +2,20 @@
 # Fields: date, time, title, summary, numbers [ "label: value" ], table {columns, rows}, links [{label, path}],
 # finding (F-id, optional), status (done | running | draft | waiting). Newest first on the page (date, then time).
 - date: 2026-12-08
+  time: "17:00"
+  title: "Paper figures 1-4 and 6 in the draft (U7)"
+  status: done
+  summary: "Five of the six paper figures are built from the U3 run by scripts/paper_figures/*.py and compiled into the draft (10 pages): test matrix on phi_metered, EI vs fuel temperature at matched phi 0.47-0.51 with fits on the 1 MPa band, EI vs phi per level, the reactor-network schematic, and carbon closure with the metered-to-carbon-balance ratio per test day. Every annotated number is written to docs/figures/paper/<name>_numbers.csv; SOURCES.md maps each figure to script, inputs and run hash. Figure 5 (model vs measured after calibration) waits for the U6 fit."
+  numbers:
+    - "NOx slope at matched phi, 1 MPa: Jet A 0.040 +/- 0.002 g/kg/K (n 90), HEFA 0.024 +/- 0.006 (n 20), GS190 0.016 +/- 0.005 (n 3)"
+    - "NOx vs phi, pooled 1 MPa: 5.54 +/- 0.21 g/kg per 0.1 phi (n 146)"
+    - "EI_metered/EI_cb medians: Jet A 0.973, HEFA 0.954, GS190 1.006"
+  links:
+    - {label: "spec", path: "docs/specs/figures.md"}
+    - {label: "figure sources", path: "docs/figures/paper/SOURCES.md"}
+    - {label: "EI vs fuel temperature", path: "docs/paper_ideal/Figures/ei_tfuel.png"}
+    - {label: "network schematic", path: "docs/paper_ideal/Figures/crn.png"}
+- date: 2026-12-08
   time: "19:30"
   title: "Paper nucleus on the Overleaf template: six sections drafted from this project's findings, compiles to 8 pages"
   status: draft
