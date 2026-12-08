@@ -69,11 +69,11 @@ def test_shipped_changes_yaml_has_the_seed_cards():
     assert all(c.get("date") and c.get("title") and c.get("summary") for c in cards)
 
 
-def test_nav_bar_has_exactly_the_six_tabs():
+def test_nav_bar_has_exactly_the_seven_tabs():
     bar = rg.nav_bar("changes")
-    for label in ("What changed", "Paper", "Paper diff", "Decisions", "ToDo", "Data"):
+    for label in ("What changed", "Paper", "Paper diff", "Decisions", "ToDo", "Data", "Compute"):
         assert f">{label}</a>" in bar
-    assert bar.count("<a ") == 6 and "FAA" in bar
+    assert bar.count("<a ") == 7 and "FAA" in bar
 
 
 def test_markdown_renderer_sample():
@@ -142,7 +142,7 @@ def test_file_route_confinement_and_suffixes(server):
 
 
 def test_removed_routes_are_gone(server):
-    for path in ("/compute", "/board", "/plot.png"):
+    for path in ("/board", "/plot.png"):
         assert _get(server + path)[0] == 404, path
 
 
@@ -188,3 +188,19 @@ def test_data_tab_with_and_without_cases_csv(server, tmp_path):
     body = _get(server + "/data?fuel=HEFA")[1]
     assert "2026-10-15" in body and "FAA_20251007_Test001" not in body
     assert "FAA_20261015_Test004" in _get(server + "/data?type=LII")[1]
+
+
+def test_compute_tab_renders_with_and_without_results(server, tmp_path):
+    code, body = _get(server + "/compute")
+    assert code == 200 and "Compute control" in body and "none yet" in body and "no logs/*.log" in body
+    root = fd.ROOT
+    (root / "logs").mkdir(exist_ok=True)
+    (root / "logs/job.log").write_text("line one\nline two\n", encoding="utf-8")
+    run = root / "data/processed/crn_stage_a/2026-12-07_abc1234"
+    run.mkdir(parents=True)
+    (run / "README.md").write_text("# Run\n\nFirst paragraph of the reading.\n\nMore.\n", encoding="utf-8")
+    (run / "run.json").write_text('{"code_hash": "abc1234", "args": {"S0": 0.2}}', encoding="utf-8")
+    code, body = _get(server + "/compute")
+    assert code == 200 and "job.log" in body and "line two" in body
+    assert "First paragraph of the reading." in body and "code_hash=abc1234" in body and "More." not in body
+    assert "2026-12-07_abc1234/README.md" in body

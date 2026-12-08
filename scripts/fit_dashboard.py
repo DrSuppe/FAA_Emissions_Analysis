@@ -15,6 +15,8 @@ Spec: docs/specs/dashboard.md.  Pages (all rebuilt from files on every load):
   /todo        docs/paper_tracking/todo.md grouped by owner (scripts/todo_page.py).
   /data        one card per test day from data/processed/cases.csv (scripts/data_page.py; build it with scripts/build_cases.py).
   /file?path=<repo-relative .md/.csv/.json/.yaml/.txt> serves text (.md rendered), confined to the repo.
+  /compute     compute jobs (status, pause, resume via scripts/compute_control.sh), newest logs and result folders (scripts/compute_page.py);
+               POST /pause and /resume act on every matched job.
   /results     results gallery of scripts/results_gallery.py (route kept, tab hidden until a results folder exists);
                /img?path=<repo-relative png> serves PNGs under the repo only.
 """
@@ -31,6 +33,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import compute_page  # noqa: E402
 import dashboard_changes  # noqa: E402
 import dashboard_md  # noqa: E402
 import data_page  # noqa: E402
@@ -63,6 +66,10 @@ table.ct,.md table{border-collapse:collapse;margin:6px 0;font-size:12.5px} table
 .md{font-size:13.5px;line-height:1.5;max-width:960px} .md pre{background:#f4f4f4;padding:8px;border-radius:6px;overflow:auto;font-size:12px}
 .md h1{font-size:20px} .md h2{font-size:17px;color:#222} .md h3{font-size:15px} .md code{background:#f1f1f1;padding:0 3px;border-radius:3px}
 .note{color:var(--mute);font-size:12px;margin:8px 0 0}
+.state{font-weight:700;padding:3px 10px;border-radius:9px;font-size:12px} .state.paused{background:#fde2e2;color:#9b1c1c}
+.state.running{background:#e3f4e8;color:#1e6b34} .state.idle{background:#eee;color:#555}
+button.pause,button.resume{font-size:14px;padding:7px 18px;border-radius:8px;border:1px solid #888;cursor:pointer;margin-right:10px}
+.pause{background:#f6d6c8} .resume{background:#cfe8d5} .card pre{background:#f4f4f4;padding:8px;border-radius:6px;font-size:12px;white-space:pre-wrap}
 """
 
 
@@ -71,7 +78,7 @@ def shell(title: str, active: str, body: str, refresh: int | None, extra: str = 
     meta = f'<meta http-equiv="refresh" content="{refresh}">' if refresh else ""
     return (f'<!doctype html><html><head><meta charset="utf-8"><title>FAA {html.escape(title)}</title>{meta}'
             f"<style>{results_gallery.STYLE}{PAGE_CSS}</style></head><body>"
-            f'{results_gallery.nav_bar(active, extra)}<div class="page{" wide" if active in ("paperdiff", "decisions", "todo", "data") else ""}">{body}</div></body></html>')
+            f'{results_gallery.nav_bar(active, extra)}<div class="page{" wide" if active in ("paperdiff", "decisions", "todo", "data", "compute") else ""}">{body}</div></body></html>')
 
 
 def changes_page(refresh: int | None) -> str:
@@ -124,6 +131,11 @@ class Handler(BaseHTTPRequestHandler):
                 q = parse_qs(urlparse(self.path).query)
                 body = data_page.page_body(ROOT, q.get("fuel", [""])[0], q.get("type", [""])[0])
                 self._send(shell("data", "data", body, None).encode(), "text/html; charset=utf-8")
+            except Exception as e:  # noqa: BLE001
+                self._send(f"page failed: {e}".encode(), "text/plain", 500)
+        elif path == "/compute":
+            try:
+                self._send(shell("compute", "compute", compute_page.page_body(ROOT), 30).encode(), "text/html; charset=utf-8")
             except Exception as e:  # noqa: BLE001
                 self._send(f"page failed: {e}".encode(), "text/plain", 500)
         elif path == "/paper-diff/latexdiff.pdf":
@@ -179,7 +191,15 @@ class Handler(BaseHTTPRequestHandler):
             self._send(text.encode(), FILE_SUFFIXES[target.suffix.lower()])
 
     def do_POST(self):  # noqa: N802
-        if urlparse(self.path).path == "/paper-diff/check":
+        path = urlparse(self.path).path
+        if path in ("/pause", "/resume"):
+            compute_page.control(path[1:], ROOT)
+            self.send_response(303)
+            self.send_header("Location", "/compute")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if path == "/paper-diff/check":
             try:
                 req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
                 hid = str(req["hunk_id"])

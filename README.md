@@ -70,3 +70,5 @@ Local project dashboard (spec: `docs/specs/dashboard.md`; ported from the LNG pr
 Every page is rebuilt from the files on each load, so editing a file and reloading is enough; no restart is needed for content changes. `/file?path=` and `/img?path=` serve repo files only (allowed suffixes; paths outside the repo are refused).
 
 Restart (needed only after editing `scripts/*.py`): find the process with `lsof -nP -iTCP:8771 -sTCP:LISTEN`, `kill <PID>`, then start it again from the main checkout with the command above. Tests: `python3 -m pytest tests/test_dashboard.py`.
+
+Compute tab: `/compute` lists the running compute jobs (`scripts/compute_control.sh status|pause|resume|auto`), the newest logs and result folders. Pause before closing the laptop only if no job reads from a network volume.

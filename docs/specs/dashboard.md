@@ -15,8 +15,9 @@ branch feat/gui-iteration @ e19d975). Same look, same file formats, so the two p
 | Paper diff | `/paper-diff` | paper_diff.py | `papers/FAA_emissions_paper` (clone, read-only, `origin/main`) vs `docs/paper_ideal/main.tex`; checks in `docs/paper_ideal/checks.json` |
 | Decisions | `/decisions` | decisions_page.py | `docs/paper_tracking/decisions.md` |
 | ToDo | `/todo` | todo_page.py | `docs/paper_tracking/todo.md` |
+| Compute (added 2026-12-07, user request) | `/compute` | compute_page.py + compute_control.sh (LNG port, FAA job names) | `ps` job table via `scripts/compute_control.sh status`; POST `/pause`, `/resume`; `logs/*.log` tails; newest result folders under `data/processed/*` in the main checkout and agent worktrees (README lead, run.json, PNG thumbs) |
 
-Dropped for now (not ported): Compute, Results gallery tab, Board (science board), `/plot.png`, the running
+Dropped for now (not ported): Results gallery tab, Board (science board), `/plot.png`, the running
 strip (`dashboard_running.py`, `watch_fits.py`), `compute_control.sh`. `results_gallery.py` is ported only as a
 library because `dashboard_changes` imports `load_findings`, `lead_sentence`, `nav_bar`; its `/results` route
 and `/img` stay available (harmless) but the tab is hidden until a results folder exists.
