@@ -1,11 +1,20 @@
-"""Condensed-water rule (spec section 3.3).
+"""Condensed-water rule and legacy re-wetting (spec section 3.3).
 
-Expected x_H2O = (H/C / 2) (x_CO2 - x_CO2,amb) for complete combustion. When x_CO2 > 0.5 % and
-measured / expected < 0.25 the legacy reduction re-wets the sample (``+faa/waterCorrection.m``).
+Port of the MATLAB ``+faa/waterCorrection.m`` (kaysert package) and of the water block of
+``+faa/computeEmissions.m``. All quantities are mole fractions. Relations (legacy script
+COMRAD_EmissionsRedux.m lines 157-185, stoichiometry CH_y + air -> CO2 + (y/2) H2O):
 
-NOT IMPLEMENTED: the re-wetting correction itself. The kaysert volume with ``waterCorrection.m`` was not
-mounted when this module was written, and the correction is not invented here. The rule is therefore
-flag-only: the case is flagged ``water_condensing`` and its values are left uncorrected.
+    x_H2O,prod = (x_CO2 - x_CO2,amb) HC / 2                                (1)
+    x_CO2,new  = x_CO2,old (1 - (x_H2O,new - x_H2O,old))                   (2)
+
+iterated from the measured values until |x_CO2,new - x_CO2,old| < 1e-12 (max 1000 passes). Outputs:
+x_H2O,est, x_CO2,est and factor = x_CO2,est / x_CO2,meas, applied to every species mean and std except H2O.
+Ambient humidity is zero (dried facility air). Auto rule (computeEmissions.m): ratio = x_H2O,meas /
+[(HC/2)(x_CO2 - x_CO2,amb)] < 0.25 and x_CO2 > 0.5 % -> condensing. When corrected, the reported
+H2O = 100 x_H2O,est and its std = 0.5 x CO2 std (legacy estimate).
+
+Modes: ``legacy`` (apply the correction when the rule or the per-day override says so) and ``flag``
+(detect and flag only, values uncorrected).
 """
 from __future__ import annotations
 
@@ -25,6 +34,14 @@ def water_check(
     return expected, ratio, flag
 
 
-def apply_rewetting(*_args, **_kwargs):
-    """Placeholder for the port of waterCorrection.m; raises until the MATLAB source has been read."""
-    raise NotImplementedError("waterCorrection.m was not available; water rule is flag-only (see module doc)")
+def rewet(x_co2_meas: float, x_h2o_meas: float, hc: float, x_co2_amb: float = 412e-6) -> tuple[float, float, float, int]:
+    """Port of waterCorrection.m: returns (factor, x_H2O_est, x_CO2_est, n_iter); equations (1), (2) in the module doc."""
+    x_co2, x_h2o = x_co2_meas, x_h2o_meas
+    delta, n = 1.0, 0
+    while delta > 1e-12 and n < 1000:
+        x_h2o_new = (x_co2 - x_co2_amb) / 2.0 * hc
+        x_co2_new = x_co2 * (1.0 - (x_h2o_new - x_h2o))
+        delta = abs(x_co2_new - x_co2)
+        x_co2, x_h2o = x_co2_new, x_h2o_new
+        n += 1
+    return x_co2 / x_co2_meas, x_h2o, x_co2, n

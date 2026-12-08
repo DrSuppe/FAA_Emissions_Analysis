@@ -4,6 +4,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from faa_emissions_analysis.reduction.emission_index import UHC_WEIGHTS
+
 
 def _trend(y: np.ndarray, t: np.ndarray) -> tuple[float, float]:
     """(slope x window length) / mean from a least-squares line; first-half minus second-half mean over std."""
@@ -37,6 +39,10 @@ def window_stats(df: pd.DataFrame, k1: float, k2: float) -> dict:
     for c in chans:
         out[f"{c}_mean"] = float(w[c].mean()) if len(w) else np.nan
         out[f"{c}_std"] = float(w[c].std(ddof=1)) if len(w) > 1 else np.nan
+    # computeEmissions.m: UHC is formed per spectrum (a missing channel makes the row, or the whole window, NaN)
+    uhc = sum(w[k] * wt if k in w else np.nan * w["nnnn"] for k, wt in UHC_WEIGHTS.items()) if len(w) else pd.Series(dtype=float)
+    out["uhc_ppm_mean"] = float(uhc.mean()) if len(w) else np.nan
+    out["uhc_ppm_std"] = float(uhc.std(ddof=1)) if len(w) > 1 else np.nan
     t = (w["timestamp"] - w["timestamp"].min()).dt.total_seconds().to_numpy() if len(w) else np.array([])
     series = {
         "co2": w["co2_pct"] if "co2_pct" in w else None,

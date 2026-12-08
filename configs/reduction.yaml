@@ -12,7 +12,8 @@ air:
 ambient:
   co2_ppm: 412          # legacy constant
 water:
-  mode: flag            # flag = detect and flag only (re-wetting not ported: waterCorrection.m unavailable)
+  mode: legacy          # legacy = port of waterCorrection.m (what PerTest used); flag = detect and flag only
+  day_modes: {}         # per-day override on/off (metadata TestDays.WaterCondensing); default auto rule
   ratio_limit: 0.25     # measured/expected H2O below this with CO2 > co2_min triggers the flag
   co2_min: 0.005
 

@@ -13,11 +13,11 @@ from faa_emissions_analysis.reduction.fuel_props import far_stoich, get_fuel, lo
 from faa_emissions_analysis.reduction.groups import assign_line_test_groups
 from faa_emissions_analysis.reduction.pipeline import reduce_cases
 from faa_emissions_analysis.reduction.prn import canonical_channel, parse_prn
-from faa_emissions_analysis.reduction.water import apply_rewetting, water_check
+from faa_emissions_analysis.reduction.water import water_check
 from faa_emissions_analysis.reduction.windows import window_stats
 
 ROOT = Path(__file__).resolve().parents[1]
-HC = 1.899522
+HC = 1.8995216248761346
 
 CHANNELS = [  # (header, default value)
     ("CO2% 191C", 3.0), ("CO ppm 191C (1of2)", 50.0), ("H2O% 191C", 2.8), ("O2 (%)", 15.0), ("NO 191C", 40.0),
@@ -95,10 +95,18 @@ def test_humid_ambient_water() -> None:
     assert 0.0112 < xw < 0.0118
 
 
-def test_std_propagation_is_first_order() -> None:
-    r = ei.emission_index_cb(0.03, 1e-4, 1e-5, 4e-5, 5e-6, HC, 43.18, stds={"co": 1e-5})
-    r2 = ei.emission_index_cb(0.03, 1.1e-4, 1e-5, 4e-5, 5e-6, HC, 43.18)
-    assert r.std["ei_co"] == pytest.approx(r2.ei_co - r.ei_co, rel=0.02)
+def test_std_legacy_convention() -> None:
+    r = ei.emission_index_cb(0.03, 1e-4, 1e-5, 4e-5, 5e-6, HC, 43.18, stds={"co": 1e-5, "nox": 2e-6})
+    assert r.std["ei_co"] == pytest.approx(10 * 28.01 * r.eif, rel=1e-13)
+    assert r.std["ei_nox"] == pytest.approx(2 * 46.0055 * r.eif, rel=1e-13)
+
+
+def test_rewet_matches_matlab_fixed_point() -> None:
+    from faa_emissions_analysis.reduction.water import rewet
+    fac, xh, xc, n = rewet(0.035, 0.003, HC)
+    assert xc == pytest.approx(fac * 0.035, rel=1e-14) and n > 1
+    assert xh == pytest.approx((xc - 412e-6) / 2 * HC, rel=1e-9)  # converged: eq (1) holds at the fixed point
+    assert 0.9 < fac < 1.0
 
 
 # ---------------------------------------------------------------- synthetic fully mixed sample
@@ -174,8 +182,6 @@ def test_water_rule_flag_on_and_off() -> None:
     assert not flag
     _, _, flag = water_check(0.045, 0.005, HC, ratio_limit=0.0)  # rule effectively off
     assert not flag
-    with pytest.raises(NotImplementedError):
-        apply_rewetting()
 
 
 # ---------------------------------------------------------------- groups
@@ -196,7 +202,7 @@ def test_group_assignment_toy_table() -> None:
 def test_fuels_yaml() -> None:
     fuels = load_fuels(ROOT / "configs" / "fuels.yaml")
     jet = get_fuel(fuels, "Jet A")
-    assert jet.hc == pytest.approx(1.899522) and jet.lhv_mj_kg == 43.18 and not jet.unmapped
+    assert jet.hc == pytest.approx(1.899522, abs=1e-6) and jet.lhv_mj_kg == 43.18 and not jet.unmapped
     hefa = get_fuel(fuels, "HEFA", sheet_lhv=44.1)
     assert hefa.lhv_mj_kg == 44.1 and hefa.lhv_source == "sheet"
     un = get_fuel(fuels, "UNMAPPED")
@@ -246,7 +252,7 @@ def test_pipeline_end_to_end_deterministic_and_cache_neutral(tmp_path: Path) -> 
     assert a.attrs["missing"] == []
     assert (a["line_test_group"] == 1).all()
     # raw/other cases: missing PRN is reported, not fatal
-    miss = reduce_cases(cases.assign(ftir_prn_file="19990101"), cfg, fuels, tmp_path, None)
+    miss = reduce_cases(cases.assign(ftir_prn_file="19990101", test_date="1999-01-01"), cfg, fuels, tmp_path, None)
     assert miss.empty and miss.attrs["missing"] == [1, 2]
 
 

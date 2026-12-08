@@ -90,26 +90,17 @@ def emission_index_cb(
 ) -> EIResult:
     """Carbon-balance EI [g/kg fuel] (formulas in the module docstring). Dilution-invariant by construction.
 
-    ``stds``: optional window stds (mole fractions) keyed co2, co, uhc, no, no2; propagated to the EIs by
-    first-order quadrature with a numerical Jacobian (covariances ignored).
+    ``stds``: optional window stds (mole fractions) keyed co, uhc, no, no2, nox; EI std follows the legacy
+    convention std_ppm x M x EIf.
     """
     args = dict(x_co2=x_co2, x_co=x_co, x_uhc=x_uhc, x_no=x_no, x_no2=x_no2)
     base = _ei_core(**args, hc=hc, lhv=lhv, x_co2_amb=x_co2_amb, x_h2o_amb=x_h2o_amb, c=const)
     std: dict = {}
-    if stds:
-        keys = {"co2": "x_co2", "co": "x_co", "uhc": "x_uhc", "no": "x_no", "no2": "x_no2"}
-        var = {k: 0.0 for k in ("ei_co", "ei_no", "ei_no2", "ei_nox", "ei_uhc", "eta_b")}
-        for short, arg in keys.items():
-            sd = stds.get(short)
-            if sd is None or not np.isfinite(sd) or sd == 0:
-                continue
-            h = max(abs(args[arg]) * 1e-6, 1e-12)
-            pert = dict(args)
-            pert[arg] = args[arg] + h
-            up = _ei_core(**pert, hc=hc, lhv=lhv, x_co2_amb=x_co2_amb, x_h2o_amb=x_h2o_amb, c=const)
-            for k in var:
-                var[k] += ((up[k] - base[k]) / h * sd) ** 2
-        std = {k: float(np.sqrt(v)) for k, v in var.items()}
+    if stds:  # legacy convention (computeEmissions.m): EI_i_std = ppm_i_std * M_i * EIf, no covariance, no EIf variation
+        mm = {"co": const.m_co, "no": const.m_no, "no2": const.m_no2, "nox": const.m_no2, "uhc": const.m_ch4}
+        for k, m in mm.items():
+            if stds.get(k) is not None:
+                std[f"ei_{k}"] = stds[k] * 1e6 * m * base["eif"]
     return EIResult(**base, std=std)
 
 
