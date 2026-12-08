@@ -11,6 +11,9 @@ channels:
   - {channel: tc-em-cd-005, column: t_line_down_k,   meaning: "emissions sample downstream venturi temperature (channel description)"}
   - {channel: pt-ftir-104,  column: p_ftir_pa,       meaning: "FTIR sample line pressure [Medium; absent before 2025-11-12]"}
   - {channel: tc-ftir-104,  column: t_ftir_k,        meaning: "FTIR sample line inlet temperature (channel description; absent before 2025-10-29)"}
+# CAVEAT (F3, 2026-12-07): the pt-* channels carry RAW transducer signals although their 'Unit' property says psia
+# (main air reads 1.4-2.3 where the sheet has 74-148 psia); the psia conversion below is therefore WRONG for them until
+# the calibration arrives (T42). Temperature channels ('f') are physical. See docs/findings.md F3.
 # Unit is taken from each channel's 'Unit' TDMS property (seen: psia, psi, f); unit_si converts to Pa / K:  SI = value*scale + offset.
 # 'psi' is treated as absolute like 'psia' (gauge vs absolute is a question for the rig owner; recorded in cases_schema.md).
 unit_si:

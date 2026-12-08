@@ -249,7 +249,70 @@ File-name pitfalls hit:
 - Crop intervals with t1 < t0: 0 (treated as invalid -> whole file in the TDMS pass)
 - FTIR cases with empty CropIntervals: 164 of 256
 
-TDMS pass: not run (sample-line columns are NaN). Run with `--tdms`.
+TDMS pass: 236 candidate cases; {'partial': 113, 'no_file': 5, 'ok': 118}.
+Missing TDMS files and channels:
+
+- 2026-10-12 DataLog_2026-1012-1819-55_COMRAD_Data_Wiring.tdms: file not found
+- 2026-10-12 DataLog_2026-1012-1828-53_COMRAD_Data_Wiring.tdms: file not found
+- 2026-10-12 DataLog_2026-1012-1842-00_COMRAD_Data_Wiring.tdms: file not found
+- 2026-10-12 DataLog_2026-1012-1843-45_COMRAD_Data_Wiring.tdms: file not found
+- FAA_20240930_MainIgnition: missing pt-ftir-104,tc-ftir-104
+- FAA_20240930_PPIgnition: missing pt-ftir-104,tc-ftir-104
+- FAA_20240930_PSIgnition: missing pt-ftir-104,tc-ftir-104
+- FAA_20240930_Ramp2: missing pt-ftir-104,tc-ftir-104
+- FAA_20240930_Ramp: missing pt-ftir-104,tc-ftir-104
+- FAA_20240930_Shutoff: missing pt-ftir-104,tc-ftir-104
+- FAA_20240930_Test001: missing pt-ftir-104,tc-ftir-104
+- FAA_20240930_Test002: missing pt-ftir-104,tc-ftir-104
+- FAA_20240930_Test003: missing pt-ftir-104,tc-ftir-104
+- FAA_20240930_Test004: missing pt-ftir-104,tc-ftir-104
+- FAA_20240930_Test005: missing pt-ftir-104,tc-ftir-104
+- FAA_20251007_MainIgnition: missing pt-ftir-104,tc-ftir-104
+- FAA_20251007_PPIgnition: missing pt-ftir-104,tc-ftir-104
+- FAA_20251007_PSIgnition: missing pt-ftir-104,tc-ftir-104
+- FAA_20251007_Ramp: missing pt-ftir-104,tc-ftir-104
+- FAA_20251007_RampShutoff: missing pt-ftir-104,tc-ftir-104
+- FAA_20251007_Test001: missing pt-ftir-104,tc-ftir-104
+- FAA_20251007_Test002: missing pt-ftir-104,tc-ftir-104
+- FAA_20251007_Test003: missing pt-ftir-104,tc-ftir-104
+- FAA_20251007_Test004: missing pt-ftir-104,tc-ftir-104
+- FAA_20251007_Test005: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_MainIgnition: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_PPIgnition: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_PP_Shutoff: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_PSIgnition: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_PS_Shutoff: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_Ramp001: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_Ramp002: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_Test001: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_Test002: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_Test003: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_Test004: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_Test005: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_Test006: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_Test007: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_Test008: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_Test009: missing pt-ftir-104,tc-ftir-104
+- FAA_20251022_Test010: missing pt-ftir-104,tc-ftir-104
+- FAA_20251029_MainIgnition: missing pt-ftir-104
+- FAA_20251029_MainShutoff: missing pt-ftir-104
+- FAA_20251029_PPIgnition: missing pt-ftir-104
+- FAA_20251029_PSIgnition: missing pt-ftir-104
+- FAA_20251029_PilotShutoff: missing pt-ftir-104
+- FAA_20251029_Ramp001: missing pt-ftir-104
+- FAA_20251029_Ramp002: missing pt-ftir-104
+- FAA_20251029_Test001: missing pt-ftir-104
+- FAA_20251029_Test002: missing pt-ftir-104
+- FAA_20251029_Test003: missing pt-ftir-104
+- FAA_20251029_Test004: missing pt-ftir-104
+- FAA_20251029_Test005: missing pt-ftir-104
+- FAA_20251029_Test006: missing pt-ftir-104
+- FAA_20251029_Test007: missing pt-ftir-104
+- FAA_20251029_Test008: missing pt-ftir-104
+- FAA_20251029_Test009: missing pt-ftir-104
+- FAA_20251029_Test010: missing pt-ftir-104
+- FAA_20251029_Test011: missing pt-ftir-104
+- ... 57 more
 
 ## Assumptions
 
