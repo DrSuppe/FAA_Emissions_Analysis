@@ -192,3 +192,47 @@ a window but no sheet EI), with `sheet_has_ei` as a flag; the 256-case `has_ftir
 as a probe effect until the correlation test is read. (3) The run folder is named by the code hash at start
 (1de8862) while the final code is 209951c: re-run after the verifier so the folder, run.json and the commit agree.
 
+## 12. Verifier report and rulings (architect, 2026-12-08; verifier on 209951c)
+
+Verdict FAIL on two provenance items, numerics pass: PerTest reproduced by an independent join to 9.4e-16 (EIf
+6.6e-14) on all 163 cases; metered basis re-derived to 2e-16 (3e-6 only from molar-mass constants); beta, phi_cb,
+the O2-balance phis, the dry basis and the water port (line by line against `waterCorrection.m`; the 4 flagged
+cases equal PerTest) all confirmed; the reducer re-run at 209951c is bit-identical.
+
+Blocking, both cheap: B1 the CLI README hard-codes "water rule: flag only" while the run applied the legacy
+re-wetting; B2 the folder and every row carry the code hash of the pre-change commit (1de8862) because the run
+was made from a dirty tree.
+
+Rulings 12.1-12.7:
+1. README text generated from the config and the flag counts (B1); the writer records `git describe --always
+   --dirty` and refuses to run with uncommitted changes unless `--allow-dirty` is given, in which case the hash
+   carries the `-dirty` suffix (B2). Commit first, then re-run, so folder, run.json and commit agree.
+2. Case selection by window present (`emissions_k1` not null; ruling 11.1), with flags `sheet_has_ei` and
+   `window_inverted` (k1 > k2, e.g. case 449; reduce on the swapped window and flag it).
+3. **phi basis.** The sheet's `phi_total` divided by (m_fuel / m_air) / FAR_st(H/C) is constant within an era and
+   differs between eras: 1.025 (2020-21), 1.000 (2022 to 2025-10), 0.940 (HEFA days), 0.963 (Jet A 2026)
+   [verifier; back-calculated FAR_st 0.0666-0.0709]. The reduction therefore reports `phi_metered` =
+   (m_fuel / m_air) / FAR_st(H/C of the fuel) as THE equivalence ratio, computed here, and echoes the sheet's
+   `phi_total` for reference; `ei_vs_phi.png` and the line-test groups use `phi_metered`. The model (U4) already
+   runs on mass flows. Data question T52: which FAR_st the sheet used per era.
+4. **beta with all exhaust carbon** (CO2 + CO + UHC, as the ARP carbon balance), not CO2 alone: removes the 3.7 %
+   bias on low-efficiency pilot-only cases; the CO2-only value stays as `beta_n2_co2only` for comparison with F1.
+5. **Reading of beta.** beta is the sheet's carbon balance re-expressed (r = -0.95); it does not measure film
+   mixing independently (the F1 conclusion that the film is O2-free and fully mixed stands on the O2 and CO2
+   levels, not on beta's scatter). The per-fuel differences are an era drift of the carbon balance: 2020-22 days
+   0.85-0.98, days from 2025-10-29 on 1.10-1.14 for Jet A and HEFA alike; the HEFA-specific residue is +0.02 to
+   0.05 (carbon balance 96.7 vs 98.5 % for recent Jet A). The README gets a per-day table of beta and
+   EI_metered/EI_cb, and the paper reports EI on the carbon-balance basis (D6) with the metered ratio per era as
+   the probe-representativeness statement. Data question T51: fuel-meter density calibration per fuel and era,
+   FTIR CO2 span checks per era.
+6. **O2 excess.** The O2-balance phi with the film is 3-7 % below phi_metered on every era (F1: measured/predicted
+   O2 1.03-1.11): the O2 channel reads high, or the film carries some O2, or the sampled stream is not fully mixed
+   in O2. It does not enter the carbon-balance EI. Recorded as an open uncertainty (T53); U5/U6 do not use the O2
+   channel as a constraint until it is understood.
+7. Housekeeping: one ratio table in the README (identical by construction), the steadiness histogram the spec
+   asked for (or state that describe() replaces it), flag the day 2025-10-22 beta spread (case 457 at 1.40,
+   450/451 at 0.85) for a window check.
+
+After the fixes: re-run from a clean commit, verifier re-checks B1, B2, 12.2-12.4 only, then merge (findings row
+renumbered at merge).
+
