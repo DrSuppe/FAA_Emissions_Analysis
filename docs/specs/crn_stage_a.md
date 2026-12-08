@@ -500,3 +500,15 @@ count the convergence test allows and in parallel.
 After the fixes: tests green at 20 cells for invariants 1-2, hand-back run (6.4) repeated on the 96 Jet A cases,
 verifier re-measures invariants 1 and 2 only, then merge (T40).
 
+### 13.6 Closure floor, measured (coder, 2026-12-08; nothing committed, HEAD 03f4752)
+
+Renormalising every bank, R, mixer and cell state (Y / sum Y, closed-form flows kept, closure computed on the
+raw flows) changes the element closure by < 1 % (case 18: O 1.45e-8 -> 1.44e-8). The residue sits in the
+flame-zone banks: after `advance_to_steady_state` each reactor's mass-fraction sum is off by 2.3-3.1e-8 (pilot
+bins), 0.7-1.6e-8 (main bins), 2.4e-8 (R); the flow-weighted mean, 1.4e-8, equals the O and N error, and the
+same absolute drift on the fuel-carbon share gives the 4e-7 on C and H. It is one solver floor, not a model
+error; NO and CO at the probe are unchanged to five digits by the renormalisation. Options: (a) rule the
+tolerance for O and N to 2e-8 (C/H stay 1e-6) and have the verifier re-measure and pass; (b) have the coder
+try a final `net.advance` with tighter tolerances after the steady-state solve to pull the drift down, then
+re-verify. Decision with the user (T40).
+
