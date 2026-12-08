@@ -28,15 +28,15 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from faa_emissions_analysis._yaml import load_yaml  # noqa: E402
 from faa_emissions_analysis.reduction.fuel_props import load_fuels  # noqa: E402
-from faa_emissions_analysis.reduction.pipeline import reduce_cases  # noqa: E402
+from faa_emissions_analysis.reduction.pipeline import compare_pertest, reduce_cases  # noqa: E402
 
 # our legacy-mode column -> sheet column of cases.csv
 SHEET_MAP = {
     "co2_pct_wet": "co2_pct_wet", "o2_pct_wet": "o2_pct_wet", "h2o_pct_wet": "h2o_pct_wet",
     "co_ppm_wet": "co_ppm_wet", "no_ppm_wet": "no_ppm_wet", "no2_ppm_wet": "no2_ppm_wet",
-    "uhc_ppm_wet": "uhc_ppm_wet", "ei_co_g_kg_legacy": "ei_co_g_kg", "ei_no_g_kg_legacy": "ei_no_g_kg",
-    "ei_no2_g_kg_legacy": "ei_no2_g_kg", "ei_nox_g_kg_legacy": "ei_nox_g_kg", "ei_uhc_g_kg_legacy": "ei_uhc_g_kg",
-    "eta_b_pct_legacy": "eta_b_pct",
+    "uhc_ppm_wet": "uhc_ppm_wet", "ei_co_g_kg": "ei_co_g_kg", "ei_no_g_kg": "ei_no_g_kg",
+    "ei_no2_g_kg": "ei_no2_g_kg", "ei_nox_g_kg": "ei_nox_g_kg", "ei_uhc_g_kg": "ei_uhc_g_kg",
+    "eta_b_pct": "eta_b_pct",
 }
 
 
@@ -63,22 +63,8 @@ def validate(red: pd.DataFrame, cases: pd.DataFrame, cfg: dict) -> pd.DataFrame:
                      "worst_case": err.idxmax(), "tolerance": cfg["validation"]["sheet_rel_tol"]})
     pt = Path(cfg["paths"]["pertest_xlsx"])
     if pt.exists():
-        # PerTest column names are not known to this code (volume was unmounted at write time): columns
-        # shared by name with our table are compared on the case key; extend SHEET_MAP/pertest_map when seen.
         per = pd.read_excel(pt, sheet_name=cfg["paths"]["pertest_sheet"])
-        key = next((c for c in per.columns if str(c).lower() in ("case", "case_id", "caseid")), None)
-        if key is not None:
-            per = per.set_index(key)
-            for c in [c for c in red.columns if c in per.columns and c != "case"]:
-                a = red.set_index("case")[c].reindex(per.index)
-                b = per[c]
-                ok = a.notna() & pd.to_numeric(b, errors="coerce").notna()
-                if ok.any():
-                    bb = pd.to_numeric(b[ok])
-                    err = ((a[ok] - bb) / bb.replace(0, np.nan)).abs()
-                    rows.append({"reference": "PerTest", "column": c, "n": int(ok.sum()),
-                                 "max_rel_err": float(err.max()), "worst_case": err.idxmax(),
-                                 "tolerance": cfg["validation"]["pertest_rel_tol"]})
+        rows += compare_pertest(red, per, cfg).to_dict("records")
     return pd.DataFrame(rows)
 
 
@@ -141,7 +127,7 @@ def main() -> None:
         "missing_cases": [int(m) for m in missing], "prn_dir": str(prn_dir),
     }, indent=2))
     lines = [f"# Emissions reduction {out.name}", "", f"{len(red)} cases reduced, {len(missing)} skipped (PRN not found).", "",
-             "Water rule: flag only (re-wetting not ported). See docs/specs/reduction.md.", "", "## beta_N2 and metered/cb ratios per fuel", "",
+             "Water rule: FLAG ONLY. water_condensing cases carry uncorrected values; the legacy re-wetting (waterCorrection.m) is not ported until the kaysert volume is readable. Reported EI basis: dry facility air (x_H2O,amb = 0); *_humid columns are a sensitivity. See docs/specs/reduction.md.", "", "## beta_N2 and metered/cb ratios per fuel", "",
              red.groupby("fuel")[["beta_n2", "ei_nox_ratio_metered_cb", "ei_co_ratio_metered_cb"]].describe().T.to_string(), "",
              "## Flags", "", red[["water_condensing", "drift_flag", "snr_low", "bad_scans", "short_window",
                                   "carbon_closure_out", "fuel_unmapped", "line_test_candidate"]].sum().to_string(), "",

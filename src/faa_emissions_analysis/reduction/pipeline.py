@@ -56,10 +56,13 @@ def reduce_case(row: dict, prn: pd.DataFrame, prn_path: Path | None, cfg: dict, 
     x_amb = cfg["ambient"]["co2_ppm"] * 1e-6
     p_amb = _sheet(row, "patm_inhg") * INHG_PA
     xw_amb = ei.humid_ambient_h2o(_sheet(row, "relhum_pct"), _sheet(row, "tamb_k"), p_amb)
-    out["x_h2o_amb"] = xw_amb
+    out["x_h2o_amb"] = xw_amb  # sensitivity only: the reported basis uses dry facility air (ruling 10.1)
+    for k in ("ch4_ppm", "c2h6_ppm", "c2h4_ppm", "c2h2_ppm", "c3h6_ppm", "diesel_ppm", "ch2o_ppm", "n2o_ppm", "nh3_ppm"):
+        out[f"{k}_mean"] = s.get(f"{k}_mean", np.nan)
+    out["mode"] = "pilot_only" if abs(_sheet(row, "mdot_fuel_main_kg_s")) < 1e-6 else "pilot_and_main"
     for tag, xw in (("legacy", 0.0), ("humid", xw_amb)):
         r = ei.emission_index_cb(x["co2"], x["co"], x["uhc"], x["no"], x["no2"], f.hc, f.lhv_mj_kg, x_amb, xw, stds=sd)
-        sfx = "_legacy" if tag == "legacy" else ""
+        sfx = "_humid" if tag == "humid" else ""
         for k in ("ei_co", "ei_no", "ei_no2", "ei_nox", "ei_uhc"):
             out[f"{k}_g_kg{sfx}"] = getattr(r, k)
             out[f"{k}_g_kg{sfx}_std"] = r.std.get(k, np.nan)
@@ -68,7 +71,7 @@ def reduce_case(row: dict, prn: pd.DataFrame, prn_path: Path | None, cfg: dict, 
     m_fuel = sum(_sheet(row, k) for k in ("mdot_fuel_main_kg_s", "mdot_fuel_pilot_primary_kg_s", "mdot_fuel_pilot_secondary_kg_s"))
     m_film = _sheet(row, "mdot_film_kg_s") + _sheet(row, "mdot_film_down_kg_s")
     m_air = _sheet(row, "mdot_air_kg_s")
-    rig = ei.Rig(m_air, m_fuel, m_film, xw_amb)
+    rig = ei.Rig(m_air, m_fuel, m_film, xw_amb if str(cfg.get("air", {}).get("humid", False)).lower() == "true" else 0.0)  # project YAML loader keeps bools as strings
     met = ei.emission_index_metered({k: x[k] for k in _MM}, rig, f.hc, x["co2"], x["co"], x["uhc"], _MM)
     nox_met = (x["no"] + x["no2"]) * _MM["no2"] * ei.exhaust_moles(rig, f.hc, x["co2"], x["co"], x["uhc"]) / m_fuel * 1000.0
     for k, v in met.items():
@@ -123,7 +126,37 @@ def reduce_cases(cases: pd.DataFrame, cfg: dict, fuels: dict, prn_dir: Path, cac
     out["snr_low"] = snr_low_flags(out["snr_2500_mean"], cfg["flags"]["snr_percentile"])
     g = cfg["groups"]
     aux = sel.set_index("case")[["phi_total", "t_fuel_avg_k", "p4_pa", "p_venturi_up_pa"]]
-    tmp = out[["case", "fuel", "config"]].join(aux, on="case")
+    tmp = out[["case", "fuel", "config", "mode"]].join(aux, on="case")
     tmp = assign_line_test_groups(tmp, tuple(g["keys"]), g["phi_tol"], g["t_fuel_tol_k"], g["p4_tol_pa"], g["p_venturi_rel"])
     out["line_test_group"], out["line_test_candidate"] = tmp["line_test_group"].to_numpy(), tmp["line_test_candidate"].to_numpy()
     return out
+
+
+def compare_pertest(red: pd.DataFrame, per: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """Compare this unit's (dry, legacy) columns with the kaysert PerTest frame via ``cfg['pertest_map']``.
+
+    Numeric pairs: max relative error vs ``validation.pertest_rel_tol``; pairs listed in ``pertest_equal``
+    (flags, strings, integers): number of mismatches. Key: PerTest ``caseNo`` = ``case``.
+    """
+    per = per.set_index(cfg["pertest_key"])
+    mine = red.set_index("case")
+    idx = mine.index.intersection(per.index)
+    rows = []
+    for pcol, ocol in cfg["pertest_map"].items():
+        if pcol not in per.columns or ocol not in mine.columns:
+            continue
+        a, b = mine.loc[idx, ocol], per.loc[idx, pcol]
+        if pcol in cfg.get("pertest_equal", []):
+            bad = a.astype(str).str.lower() != b.astype(str).str.lower()
+            rows.append({"reference": "PerTest", "column": ocol, "n": len(idx), "max_rel_err": float(bad.sum()),
+                         "worst_case": bad.idxmax() if bad.any() else "", "tolerance": 0.0})
+            continue
+        bn = pd.to_numeric(b, errors="coerce")
+        ok = a.notna() & bn.notna()
+        if not ok.any():
+            continue
+        denom = bn[ok].abs().where(bn[ok] != 0, 1.0)
+        err = (a[ok] - bn[ok]).abs() / denom
+        rows.append({"reference": "PerTest", "column": ocol, "n": int(ok.sum()), "max_rel_err": float(err.max()),
+                     "worst_case": err.idxmax(), "tolerance": cfg["validation"]["pertest_rel_tol"]})
+    return pd.DataFrame(rows)

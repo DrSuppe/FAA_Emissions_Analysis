@@ -248,3 +248,41 @@ def test_pipeline_end_to_end_deterministic_and_cache_neutral(tmp_path: Path) -> 
     # raw/other cases: missing PRN is reported, not fatal
     miss = reduce_cases(cases.assign(ftir_prn_file="19990101"), cfg, fuels, tmp_path, None)
     assert miss.empty and miss.attrs["missing"] == [1, 2]
+
+
+def test_reported_basis_dry_and_humid_is_sensitivity(tmp_path: Path) -> None:
+    sm = mixed_sample(RIG, HC)
+    write_prn(tmp_path / "20201113.PRN", list(range(1, 20)), {"CO2% 191C": sm["co2"] * 100})
+    cfg = _cfg()
+    out = reduce_cases(_toy_cases(), cfg, load_fuels(ROOT / "configs" / "fuels.yaml"), tmp_path, None)
+    assert str(cfg["air"]["humid"]).lower() == "false"
+    r = out.iloc[0]
+    assert r["p0"] != r["p0_humid"] and r["ei_nox_g_kg"] != r["ei_nox_g_kg_humid"]
+    legacy = ei.emission_index_cb(r["co2_pct_wet"] / 100, r["co_ppm_wet"] * 1e-6, r["uhc_ppm_wet"] * 1e-6,
+                                  r["no_ppm_wet"] * 1e-6, r["no2_ppm_wet"] * 1e-6, HC, 43.18, 412e-6, 0.0)
+    assert r["ei_nox_g_kg"] == pytest.approx(legacy.ei_nox, rel=1e-12)
+    assert set(out["mode"]) == {"pilot_and_main"}
+
+
+def test_pertest_mapping_synthetic_frame(tmp_path: Path) -> None:
+    from faa_emissions_analysis.reduction.pipeline import compare_pertest
+    sm = mixed_sample(RIG, HC)
+    write_prn(tmp_path / "20201113.PRN", list(range(1, 20)), {"CO2% 191C": sm["co2"] * 100})
+    cfg = _cfg()
+    red = reduce_cases(_toy_cases(), cfg, load_fuels(ROOT / "configs" / "fuels.yaml"), tmp_path, None)
+    per = pd.DataFrame({"caseNo": red["case"], "CO2_pct": red["co2_pct_wet"] * (1 + 1e-9), "EI_NOx": red["ei_nox_g_kg"],
+                        "etaB_pct": red["eta_b_pct"], "Z": red["z"], "waterCondensing": red["water_condensing"],
+                        "Fuel": red["fuel"], "k1": red["emissions_k1"]})
+    res = compare_pertest(red, per, cfg).set_index("column")
+    assert res.loc["co2_pct_wet", "max_rel_err"] < 1e-6 and res.loc["ei_nox_g_kg", "max_rel_err"] == 0
+    assert res.loc["water_condensing", "max_rel_err"] == 0 and "p0" not in res.index
+    per.loc[0, "EI_NOx"] *= 1.01
+    assert compare_pertest(red, per, cfg).set_index("column").loc["ei_nox_g_kg", "max_rel_err"] > 1e-3
+    assert set(cfg["pertest_map"].values()) <= set(red.columns)
+
+
+def test_groups_split_by_mode() -> None:
+    df = pd.DataFrame({"fuel": ["Jet A"] * 2, "config": [1, 1], "mode": ["pilot_only", "pilot_and_main"],
+                       "phi_total": [0.4, 0.4], "t_fuel_avg_k": [300.0] * 2, "p4_pa": [4e5] * 2,
+                       "p_venturi_up_pa": [1e5, 1.2e5]})
+    assert (assign_line_test_groups(df, ("fuel", "config", "mode"))["line_test_group"] == -1).all()
