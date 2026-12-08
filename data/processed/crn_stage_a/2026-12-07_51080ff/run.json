@@ -1,0 +1,39 @@
+{
+  "args": {
+    "cases": "/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/FAA_Emissions_Analysis/data/processed/cases.csv",
+    "ftir_only": true,
+    "cases_list": null,
+    "fuel": "Jet A",
+    "config": "configs/crn_stage_a.yaml",
+    "S0": 0.2,
+    "S1": 0.0,
+    "q": 1.0,
+    "L_e": null,
+    "out": null,
+    "workers": 8,
+    "limit": null,
+    "note": "Hand-back run 2 (spec 6.4, after rulings 13.1-13.3): 96 Jet A FTIR cases, config defaults (r_p 0.5, r_m 0.05, two-stream film L_e 0.35 m, 20 cells per segment), S0=0.2 S1=0 q=1, no fitting."
+  },
+  "code_hash": "51080ff",
+  "git_dirty": false,
+  "config_hash_sha256": "b89eae871701a9f8d191c2fe7024c1210823764b23786961ecb0ed43e29a8dbb",
+  "cases_sha256": "580eeef72b849ba20dd8086bfc73f58a441d09e5b886177b2bce1c6d8a7d3699",
+  "tags": {
+    "l_e_m": "from the 2026-12-07 L_e scan; U6 calibrates",
+    "recirculation_split": "[Guess] r_p = fraction of each pilot bank outflow to R, r_m = of the main bank; replace by PIV (T35)",
+    "flame_zone_fraction_of_window": "[Guess] 1.0 = whole window section is flame zone",
+    "flame_zone_split": "[Guess] to be replaced by OH*/PIV extents (T35)",
+    "recirculation_fraction": "[Guess] to be replaced by PIV reverse mass flux (T35)",
+    "l_mix_m": "[Guess] bounded above by 0.07 m via the measured carbon balance beta",
+    "h_ref_w_m2_k": "[Guess] sets the scale of q only",
+    "window_wall_temperature_k": "[Guess] quartz window wall",
+    "segment_wall_temperature_k": "[Guess] water-cooled metal sections, 600 K",
+    "a_pilot": "[Verified] sheet, spec 2.2",
+    "pilot_air_split": "[Guess] D19 default, pilot air split in proportion to pilot fuel flow",
+    "geometry": "[derived from user's drawings, from memory]; confirm before the paper",
+    "t_ref_k": "[Guess] reference fuel temperature of the S law"
+  },
+  "total_run_time_s": 387.32231941598,
+  "n_cases": 96,
+  "n_failed": 0
+}

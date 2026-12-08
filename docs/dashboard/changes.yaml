@@ -1,6 +1,36 @@
 # Curated "What changed" cards, one per merge or result; the architect appends a card on every merge.
 # Fields: date, time, title, summary, numbers [ "label: value" ], table {columns, rows}, links [{label, path}],
 # finding (F-id, optional), status (done | running | draft | waiting). Newest first on the page (date, then time).
+- date: 2026-12-08
+  time: "15:30"
+  title: "U3 merged: emissions reduction reproduces the facility table to 2e-14 and adds the metered basis"
+  status: done
+  finding: F7
+  summary: "Python port of the facility carbon-balance reduction (SAE ARP1533 form) run on all 262 FTIR windows in 40 s; validated against the kaysert PerTest table on 166 cases to 1.8e-14 relative with zero flag mismatches, and against the sheet within 1.8 % except the known 2020-11-13 NOx case. New: EI on the metered basis, beta (film-N2 share) with all exhaust carbon, phi from each fuel's H/C (the sheet's phi steps by up to 6 % between eras, F5), dry basis, steadiness and quality flags, line-test groups. Verifier: numerics pass by independent recomputation; two provenance fixes (README text, dirty-tree hash) applied before merge. Reported basis is dry combustion air (T45)."
+  numbers:
+    - "EI_metered / EI_cb per fuel: Jet A 0.973, HEFA 0.954, GS190 1.006 (era drift, not fuel: F6)"
+    - "beta_N2 (all carbon): Jet A 1.03 +/- 0.09, HEFA 1.10 +/- 0.05, GS190 0.95 +/- 0.03"
+    - "flags: 4 water-condensing, 24 drift, 14 low SNR, 15 carbon closure out, 3 inverted windows, 39 line-test candidates (pending T42)"
+  links:
+    - {label: "run README", path: "data/processed/emissions/2026-12-08_0f94eda/README.md"}
+    - {label: "carbon closure", path: "data/processed/emissions/2026-12-08_0f94eda/carbon_closure.png"}
+    - {label: "EI vs phi", path: "data/processed/emissions/2026-12-08_0f94eda/ei_vs_phi.png"}
+    - {label: "spec", path: "docs/specs/reduction.md"}
+- date: 2026-12-08
+  time: "12:30"
+  title: "U4 merged: Stage A combustor network runs every Jet A case inside a factor 2 on NOx and CO before calibration"
+  status: done
+  finding: F4
+  summary: "Three fuelled-section PSR banks (Gauss-Hermite bins in phi, weights on air mass), a shared recirculation PSR with closed-form recycle split into pilot and main fractions, and a two-stream post-flame chain in which the cold nitrogen film entrains the core and quenches CO, merging at the probe. Four global parameters (S0, S1, q, L_e). Hand-back on 96 Jet A cases at defaults: pilot-and-main NOx 1.25 and CO 1.03 of measured (medians); pilot-only is structurally off (NOx 0.35, CO 49x: volumeless quench mixer, Stage B trigger T44). Verifier: closure floor from Cantera's steady-state solver (O 1.45e-8) accepted at 2e-8 by the user with the error tracked per case; bins exact; physics checked per reactor. Film shown O2-free and fully mixed from the FTIR majors (F1) before the model was built."
+  numbers:
+    - "run time: 11 s per case at 20 cells; 96 cases in 6.4 min on 8 workers"
+    - "closure: plane mass 5e-16, O 1.45e-8, N 8.8e-9, C/H 4e-7 (solver floor, spec 13.7)"
+    - "L_e scan: CO crosses measured between 0.25 and 0.5 m; default 0.35 m"
+  links:
+    - {label: "measured vs model", path: "data/processed/crn_stage_a/2026-12-07_51080ff/model_vs_measured.png"}
+    - {label: "film balance check", path: "docs/figures/film_balance_check.png"}
+    - {label: "spec", path: "docs/specs/crn_stage_a.md"}
+    - {label: "flow-field inputs from the literature", path: "docs/literature/comrad_flowfield_inputs.md"}
 - date: 2026-12-07
   time: "20:30"
   title: "Case table and Data tab live: 657 cases, 256 with FTIR on 21 days"
