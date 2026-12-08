@@ -1,0 +1,196 @@
+% !TEX encoding = UTF-8 Unicode
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
+%%
+%%  This file is asmeconf-template.tex, a LaTeX template to format ASME Conference papers according to
+%%  the requirements on ASME's conference web pages, and including hypertext support for the pdf.
+%%
+%%  This file is version 1.43 dated 2025/04/21
+%%  
+%%  As of version 1.11, this template defaults to ASME's newer conference guidelines first posted July 2019.
+%% 			Those guidelines changed the author block formatting to be inline. 
+%%			If you need the traditional grid format, use the class option [grid].
+%%			Nomenclature now follows the abstract, and abstract text is set in italics.
+%%
+%%  Author: John H. Lienhard, V
+%%          Department of Mechanical Engineering
+%%          Massachusetts Institute of Technology
+%%          Cambridge, MA 02139-4307 USA
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
+\ifdefined\DocumentMetadata
+\DocumentMetadata{
+    pdfstandard=A-3u,
+    pdfversion=1.7,
+    lang=en-US,
+}
+\fi
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[colorlinks,upint,subscriptcorrection,varvw,hyphenate,balance,nofoot]{asmeconf}
+% remvoe the "nofoot" to get the asme footnote back
+
+%%%%%  pdf metadata  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\hypersetup{%
+	pdfauthor={Tim J. Kayser},									  % <=== change to YOUR name
+	pdftitle={Fuel type and temperature effects on combustion products in  high-pressure swirl stabilized flames},                  % <=== change to YOUR pdf file title
+	pdfkeywords={Swirl stabilized flames, high-pressure flames, sustainable aviation fuels, heated fuels, emissions, reaction mechanism, cantera, modeling},% <=== change to YOUR pdf keywords
+}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\allowdisplaybreaks
+\usepackage{multirow}
+\usepackage{siunitx}
+\usepackage{epsfig} %% for loading postscript figures
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{helvet}
+\usepackage{gensymb}
+\usepackage{placeins}
+\usepackage{comment}
+
+\newcommand{\TODO}[1]{\textbf{[TODO: #1]}}
+\sisetup{range-phrase = { to }, range-units = single, per-mode = symbol}
+
+\begin{document}
+
+% Change these fields to the right content for your conference.
+% You can comment these out if for some reason you don't want a header.
+% Use title case for the conference name (first letters capitalized), not all capitals
+
+\ConfName{Proceedings of the ASME Turbo Expo 2027\linebreak Turbomachinery Technical Conference and Exposition}
+\ConfAcronym{GT2027}
+\ConfDate{June 21–25, 2027} 
+\ConfCity{Calgary, Canada}
+\PaperNo{GT2027-203162}
+
+\title{Effect of Fuel Type and Temperature on Emissions in High- Pressure Swirl Stabilized Flames}
+
+\SetAuthors{%
+    Tim Kayser\affil{1}\CorrespondingAuthor{kaysert@purdue.edu},
+    Benjamin K. Murdock\affil{2},
+    Alexander J. Hodge\affil{1},
+    Tristan T. Shahin\affil{1},
+    Rohan Gejji\affil{1},
+    Carson D. Slabaugh\affil{1},
+    Robert P. Lucht\affil{2}
+	}
+
+\SetAffiliation{1}{School of Aeronautics and Astronautics, Purdue University, West Lafayette, IN}
+\SetAffiliation{2}{School of Mechanical Engineering, Purdue University, West Lafayette, IN}
+%   Note: You can force a line break in the address using \\ 
+
+\maketitle
+
+%%% Use this footnote for tracking various versions of your draft. Change text to suit your own needs. 
+%%% \date{..} calls the same command. 
+% \versionfootnote{\textit{Compiled: \today.}}% <=== Delete before final submission.
+
+%%% Change the following to your keywords.  Keywords are automatically printed at the end of the abstract.
+%%% This command MUST COME BEFORE the end of the abstract.
+%%% If you don't want keywords, leave the argument of \keywords{} empty (or use the abstract* environment)
+
+\keywords{Swirl stabilized flames, high-pressure flames, sustainable aviation fuels, heated fuels, soot formation, LII}
+
+%%%%%  End of fields to be completed. Now write your paper. %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%  ABSTRACT  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% Abstract should be 200 words or less
+\begin{abstract}
+
+Product gas emissions were characterized for three fuels, Jet~A, HEFA-SPK, and a Shell gas-to-liquid solvent GS190, in a piloted, partially premixed, liquid-fueled swirl combustor operating at 1 MPa. gas emissions samples were extractively sampled per SAE ARP1256D standard, and their quantification was based on Fourier-transform infrared (FTIR) spectroscopy. Exhaust gas first passed through a water-cooled blunt-body probe, then along a heated sample line and through a flow-control venturi, before entering the analyzer. At the analyzer, CO\textsubscript{2}, CO, H\textsubscript{2}O, NO, NO\textsubscript{2}, and unburned hydrocarbons were recorded at a rate of 1~Hz.
+
+Two combustor operating regimes were examined. The first, pilot-and-main operation, is taken as representative of cruise; here the overall equivalence ratio was held fixed while fuel temperature was varied from approximately 290~K to 590~K. The second, pilot-only operation, stands in for taxiing and approach. In addition, equivalence-ratio sweeps spanning 0.26 to 0.61 were performed at fuel temperatures of 366~K, 478~K, and 589~K. Taken together, these data reveal how NO\textsubscript{x}, CO, and unburned-hydrocarbon emissions respond to changes in fuel temperature, overall equivalence ratio, and fuel aromatic content.
+
+To determine the sensitivity of the product to the sampling system a physics-based chemical-reactor-network model was constructed. This model represents both the combustor and the entire sampling train, is implemented in Cantera, and employs a skeletal Jet~A mechanism (HyChem~A2) that has been extended with NO\textsubscript{x} chemistry. The sampling configuration is in accordance with SAE ARP 1256 and 1533 and follows AIR5917 guidelines.
+
+The data collected over 166 steady state points show an overall combustion efficiency of 99.8\% and higher for all cases. The strongest indicator for NO\textsubscript{x} emissions is the air temperature and equivalence ratio. The NO\textsubscript{x} emissions index is increasing by about 5 g/kg per for each 0.1 step in equivalence ratio. The impact of fuel temperature at matched equivalence ratios exhibits a 0.02 g/kg increase in NO\textsubscript{x} emissions index per degree $^\circ C$. The CO emissions index falls in that same range with about 14\% per $100^\circ C$. Between the different fuels a lower CO emissions index can be observed for the paraffinic fuels.
+
+Several quantities, measured air and fuel flow rates, inlet conditions, and sample-line temperatures, serve to constrain the model. By combining extractive measurements with reactor-network inference, the resulting emission indices are referenced to the combustor rather than to the analyzer. This enables direct comparison among fuels, fuel temperatures, and equivalence ratios.
+
+
+
+
+\end{abstract}
+
+
+%%%%%%%%%  NOMENCLATURE (OPTIONAL) %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% To change space between the symbols and  definitions, use \begin{nomenclature}[Xcm] where X is a number 
+%% The unit cm can be replaced by any LaTeX unit of dimension: pt, in, ex, em, pc, etc.
+%% Default is 2em.
+%%
+%% \EntryHeading{..} produces an italicized subheading in the nomenclature list, e.g., \EntryHeading{Greek letters}
+
+\begin{nomenclature}
+\entry{\textit{HEFA-SPK}}{hydroprocessed esters and fatty acids-synthetic paraffinic kerosene}
+\entry{$\dot{m}_{air}$}{combustor air mass flow rate [kg/s]}
+\entry{$\frac{\dot{m}_{f,pilot}}{\dot{m}_{f,total}}$}{pilot to total fuel mass flow ratio [\%]}
+\entry{\textit{nvPM}}{non-volatile particulate matter}
+\entry{$P_3$}{inlet air pressure [MPa]}
+\entry{\textit{PAHs}}{polycyclic aromatic hydrocarbons}
+\entry{$T_3$}{inlet air temperature [K]}
+\entry{$T_{fuel}$}{mass-fraction-weighted average fuel temperature [K]}
+\entry{$\phi_{total}$}{global equivalence ratio}
+%% BEGIN section:nomenclature_add
+%% END section:nomenclature_add
+\end{nomenclature}
+
+%%%%%%%%%  BODY OF PAPER %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% BEGIN section:introduction
+\section{Introduction}
+%% END section:introduction
+
+%% BEGIN section:experiment
+\section{Experiment Description}
+\subsection{Combustor}
+\subsection{Diagnostics}
+%% END section:experiment
+
+%% BEGIN section:reduction
+%% END section:reduction
+
+%% BEGIN section:model
+%% END section:model
+
+%% BEGIN section:results
+\section{Results and Discussion}
+\subsection{Effect of Fuel Heating on the Pilot-and-Main Flame}
+\subsection{Effect of Fuel Heating on the Pilot Flame}
+%% END section:results
+
+%%%%% Conclusions %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% BEGIN section:conclusion
+\section{Conclusion}
+%% END section:conclusion
+
+\section*{Acknowledgments}
+
+%%%  References  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% Put your references into your .bib file in the usual way. Run latex once, bibtex once, then latex twice.
+%% The asmeconf.bst style allows @inproceedings and @proceedings to include: 
+%%		venue = {Location of Conference}, 
+%%		eventdate = {Month, days},
+
+\bibliographystyle{asmeconf}  %% .bst file following ASME conference format. Do not change.
+\bibliography{references}
+
+
+%%%  APPENDICES  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \appendix
+
+% %% Note that appendices will be "numbered" A, B, C, ... etc. Use \section, not \section*
+% %% Equations will be numbered sequentially following those in the paper. Do not reset the equation counter.
+
+% %% Here we use the optional argument of section to control the pdf bookmark and prevent errors.
+% \section[The Vector Product A\times B]{The vector product $\vec{A}\times\vec{B}$}\label{appendix:a}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\end{document}
