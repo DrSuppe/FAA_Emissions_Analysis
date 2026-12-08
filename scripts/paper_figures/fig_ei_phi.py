@@ -69,7 +69,10 @@ def main(argv=None) -> int:
             if i == 1:
                 ax.set_xlabel(r"equivalence ratio $\phi$ (-)")
     n = {f: int((d.fuel == f).sum()) for f in S.FUELS}
-    axs[1, 2].legend(handles=S.fuel_handles(S.FUELS, n), loc="upper right", fontsize=6.5)
+    from matplotlib.lines import Line2D
+    h = S.fuel_handles(S.FUELS, n) + [Line2D([], [], marker="o", ls="none", ms=4, mfc="none", mec="0.4", mew=0.6,
+                                              label="p$_4$ outside 0.9-1.1 MPa, not fitted")]
+    axs[1, 1].legend(handles=h, loc="upper right", fontsize=6.5, title="fits on filled points", title_fontsize=6.5)
     fig.tight_layout()
     return S.finish(a, NAME, num, fig)
 
