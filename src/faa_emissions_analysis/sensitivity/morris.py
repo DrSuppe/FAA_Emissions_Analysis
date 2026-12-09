@@ -60,7 +60,9 @@ def _morris_trajectories(
         order = rng.permutation(k)
         for j, param_idx in enumerate(order):
             x = x.copy()
-            sign = rng.choice([-1.0, 1.0])
+            # a feasible direction only: a clipped (zero) step carries no elementary effect and would bias mu* low
+            feasible = [sg for sg in (-1.0, 1.0) if -1e-12 <= x[param_idx] + sg * delta <= 1.0 + 1e-12]
+            sign = rng.choice(feasible)
             x[param_idx] = np.clip(x[param_idx] + sign * delta, 0.0, 1.0)
             trajectories[i, j + 1] = x.copy()
 

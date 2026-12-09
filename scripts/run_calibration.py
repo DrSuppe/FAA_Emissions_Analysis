@@ -1,0 +1,240 @@
+#!/usr/bin/env python
+"""Calibration driver (docs/specs/calibration.md 6-8): fit on CAL, restart check, conditional profiles, final 20-cell run.
+
+    python scripts/run_calibration.py --out data/processed/calibration/<run> --stage fit        # Nelder-Mead + restart check
+    python scripts/run_calibration.py --out <run> --stage recover                               # fit.json from fit.log after an interrupted fit
+    python scripts/run_calibration.py --out <run> --stage profiles                              # conditional profiles (28 evals)
+    python scripts/run_calibration.py --out <run> --stage final                                 # 20 cells, all FTIR cases, holdout.csv
+    python scripts/run_calibration.py --out <run> --stage readme
+    python scripts/run_calibration.py --dry-run                                                 # plan only
+
+Environment: set OMP_NUM_THREADS=1 (and VECLIB_MAXIMUM_THREADS=1) so the 8 worker processes do not oversubscribe the cores.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+
+from faa_emissions_analysis.calibration import morris_setup as ms  # noqa: E402
+from faa_emissions_analysis.calibration.context import Context, make_context  # noqa: E402
+from faa_emissions_analysis.calibration.fit import at_limits, nelder_mead, restart_check  # noqa: E402
+from faa_emissions_analysis.calibration.objective import Objective, j_value, n_clipped, residual_table  # noqa: E402
+from faa_emissions_analysis.calibration.profiles import conditional_profile, profile_bands  # noqa: E402
+from faa_emissions_analysis.calibration.report import final_figure, holdout_table  # noqa: E402
+
+
+def load_fit(ctx: Context) -> dict:
+    return json.loads((ctx.out / "fit.json").read_text())
+
+
+def theta_star(ctx: Context, fit: dict) -> list[float]:
+    return [fit["theta"][n] for n in ctx.names]
+
+
+def stage_fit(ctx: Context, runner, a) -> None:
+    cfg, fc = ctx.cfg, ctx.cfg["fit"]
+    cal = ctx.sets["CAL"]
+    obj = Objective(ctx.targets, ctx.sigma, cal, runner, cfg["cells"]["fit"], cfg["clip"])
+    log = ctx.out / "fit.log"
+    t0 = time.perf_counter()
+    print(f"fit on CAL: n = {len(cal)}, {cfg['cells']['fit']} cells, start {cfg['start']}, maxfev {fc['maxfev']}; log {log}", flush=True)
+    r = nelder_mead(obj, ctx.box, cfg["start"], fc["xatol"], fc["fatol"], fc["maxfev"], fc["simplex_step"], fc["window"], log, deadline_s=a.max_hours * 3600)
+
+    def write(restart: dict | None) -> None:
+        th = r["theta"]
+        res = obj.residuals(th)
+        fit = {
+            "theta": dict(zip(ctx.names, map(float, th))), "J": r["J"], "J_recomputed": j_value(res), "n_eval": r["n_eval"],
+            "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"],
+            "converged": r["converged"], "simplex_converged": r["simplex_converged"], "j_change_last_window": r["j_change_last_window"],
+            "message": r["message"], "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma,
+            "restart": restart, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
+        }
+        (ctx.out / "fit.json").write_text(json.dumps(fit, indent=2, default=float))
+        pd.DataFrame([{"eval": i + 1, "J": j, **dict(zip(ctx.names, t))} for i, (t, j) in enumerate(r["history"])]).to_csv(ctx.out / "fit_trace.csv", index=False)
+        res.to_csv(ctx.out / "residuals_cal_fit.csv", index=False)
+
+    write(None)  # theta* on disk before the (long) restart check
+    print(f"fit done: J {r['J']:.4f}, {r['n_eval']} evals, converged {r['converged']} ({r['message']})", flush=True)
+    if not r["converged"] and "deadline" in r["message"]:
+        write({"skipped": "wall-time deadline reached before convergence; no restart check run"})
+        return
+    rc = restart_check(obj, ctx.box, r, fc, log)
+    write(rc)
+    print(f"restart: J {rc['J']:.4f} (improvement {rc['J_improvement']:.4g}), max unit shift {rc['max_unit_shift']:.4f}, agrees {rc['agrees']}", flush=True)
+
+
+def parse_fit_log(log: Path) -> list[tuple[list[float], float]]:
+    """``eval n J=<J> theta=[...] t=...s`` lines of the main fit (restart lines carry a trailing tag and are skipped)."""
+    hist = []
+    for line in log.read_text().splitlines():
+        m = re.match(r"eval \d+ J=([-\d.eE+]+) theta=\[([^\]]*)\] t=[\d.]+s$", line.strip())
+        if m:
+            hist.append(([float(v) for v in m.group(2).split(",")], float(m.group(1))))
+    return hist
+
+
+def stage_recover(ctx: Context, runner, a) -> None:
+    """Write fit.json from the best point of fit.log after an interrupted fit (spec invariant 4). One model evaluation
+    for the residual table; converged is False and the message says the file was reconstructed."""
+    cfg, fc = ctx.cfg, ctx.cfg["fit"]
+    log = ctx.out / "fit.log"
+    hist = parse_fit_log(log)
+    if not hist:
+        raise SystemExit(f"no evaluations in {log}")
+    js = np.array([h[1] for h in hist])
+    best = int(np.argmin(js))
+    th = np.array(hist[best][0])
+    best_so_far = np.minimum.accumulate(js)
+    w = fc["window"]
+    d_last = float(best_so_far[-w - 1] - best_so_far[-1]) if len(js) > w else float("inf")
+    cal = ctx.sets["CAL"]
+    obj = Objective(ctx.targets, ctx.sigma, cal, runner, cfg["cells"]["fit"], cfg["clip"])
+    t0 = time.perf_counter()
+    res = obj.residuals(th)
+    fit = {
+        "theta": dict(zip(ctx.names, map(float, th))), "J": float(js[best]), "J_recomputed": j_value(res), "n_eval": len(hist),
+        "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"],
+        "converged": False, "simplex_converged": False, "j_change_last_window": d_last,
+        "message": f"reconstructed from fit.log (best of {len(hist)} evaluations) after the fit process was interrupted; not converged",
+        "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "restart": None, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
+    }
+    (ctx.out / "fit.json").write_text(json.dumps(fit, indent=2, default=float))
+    pd.DataFrame([{"eval": i + 1, "J": j, **dict(zip(ctx.names, t))} for i, (t, j) in enumerate(hist)]).to_csv(ctx.out / "fit_trace.csv", index=False)
+    res.to_csv(ctx.out / "residuals_cal_fit.csv", index=False)
+    print(f"recovered: J {js[best]:.4f} (recomputed {j_value(res):.4f}) at eval {best + 1} of {len(hist)}; theta {fit['theta']}; clipped {n_clipped(res)}", flush=True)
+
+
+def stage_profiles(ctx: Context, runner, a) -> None:
+    fit = load_fit(ctx)
+    th = theta_star(ctx, fit)
+    obj = Objective(ctx.targets, ctx.sigma, ctx.sets["CAL"], runner, ctx.cfg["cells"]["fit"], ctx.cfg["clip"])
+    t0 = time.perf_counter()
+    prof = conditional_profile(obj, th, ctx.names, ctx.box, ctx.cfg["profiles"]["points"])
+    prof.to_csv(ctx.out / "profiles_conditional.csv", index=False)
+    j_min = min(fit["J"], float(prof.J.min()))
+    bands = profile_bands(prof, th, ctx.names, fit["J"], ctx.box, ctx.cfg["profiles"]["band"])
+    bands["J_profile_min"] = float(prof.J.min())
+    bands.to_csv(ctx.out / "profiles_conditional_bands.csv", index=False)
+    plot_profiles(prof, bands, ctx, ctx.out / "profiles_conditional.png", fit["J"])
+    print(bands.to_string(index=False), f"\nprofiles: {time.perf_counter() - t0:.0f} s; lowest profile J {j_min:.4f} vs fit J {fit['J']:.4f}")
+
+
+def plot_profiles(prof: pd.DataFrame, bands: pd.DataFrame, ctx: Context, path: Path, j_min: float) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, axes = plt.subplots(1, len(ctx.names), figsize=(4 * len(ctx.names), 3.6), sharey=True)
+    for ax, n in zip(axes, ctx.names):
+        p = prof[prof.param == n]
+        ax.plot(p.value, p.J, "o-")
+        ax.axhline(j_min + ctx.cfg["profiles"]["band"], c="k", ls="--", lw=0.8)
+        ax.axvline(float(bands[bands.param == n].theta_star.iloc[0]), c="tab:red", lw=0.8)
+        ax.set(xlabel=n, title=bands[bands.param == n].reading.iloc[0])
+    axes[0].set_ylabel("J (others at theta*)")
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def stage_final(ctx: Context, runner, a) -> None:
+    fit = load_fit(ctx)
+    th = theta_star(ctx, fit)
+    ids = ctx.targets.case.tolist()
+    t0 = time.perf_counter()
+    cells = ctx.cfg["cells"]["final"]
+    model = runner(th, ids, cells)
+    wall = time.perf_counter() - t0
+    model.to_csv(ctx.out / "model_final.csv", index=False)
+    res = residual_table(model, ctx.targets, ctx.sigma, ctx.cfg["clip"])
+    res["set"] = res.case.map(lambda c: ";".join(n for n, v in ctx.sets.items() if c in set(v)))
+    res.to_csv(ctx.out / "residuals_final.csv", index=False)
+    ho = holdout_table(res, ctx.sets, ctx.sigma)
+    ho.to_csv(ctx.out / "holdout.csv", index=False)
+    final_figure(res, ctx.sets, ctx.out / "model_vs_measured_calibrated.png", ctx.sigma)
+    cal = res[res.case.isin(ctx.sets["CAL"])]
+    (ctx.out / "final_run.json").write_text(json.dumps({
+        "cells": cells, "n_cases": len(ids), "wall_s": wall, "theta": dict(zip(ctx.names, th)),
+        "J_cal_20_cells": j_value(cal), "n_failed": int((model.error.fillna("") != "").sum()), "clipped_all": n_clipped(res),
+    }, indent=2))
+    print(ho.to_string(index=False))
+
+
+def stage_readme(ctx: Context, a) -> None:
+    o = ctx.out
+    fit = load_fit(ctx) if (o / "fit.json").exists() else None
+    ho = pd.read_csv(o / "holdout.csv") if (o / "holdout.csv").exists() else None
+    bands = pd.read_csv(o / "profiles_conditional_bands.csv") if (o / "profiles_conditional_bands.csv").exists() else None
+    morris = pd.read_csv(o / "morris.csv") if (o / "morris.csv").exists() else None
+    fin = json.loads((o / "final_run.json").read_text()) if (o / "final_run.json").exists() else None
+    L = [f"# Calibration run {o.name}", "",
+         "Spec `docs/specs/calibration.md`. Measured EI: U3 run `" + str(ctx.u3.get("u3_run")) + f"` (code {ctx.u3.get('u3_code_hash')}), carbon-balance basis. "
+         f"Model: 10 cells per segment for screening and fitting, {ctx.cfg['cells']['final']} cells for the final reported run. "
+         "Run in the 8-worker laptop configuration; `fit.log` lines read `eval n J=... theta=[S0, S1, q, L_e] t=<s since start>s`.", ""]
+    L += [f"sigma_ln: NOx {ctx.sigma['nox']:.4f} (pooled {ctx.sigma['nox_pooled']:.4f}, floor {ctx.cfg['sigma_floor']['nox']}), "
+          f"CO {ctx.sigma['co']:.4f} (pooled {ctx.sigma['co_pooled']:.4f}, floor {ctx.cfg['sigma_floor']['co']}); {ctx.sigma['n_groups_ge2']} replicate groups with >= 2 cases. "
+          f"Hold-out pass band = 2 sigma_ln = x{np.exp(2 * ctx.sigma['nox']):.3f} NOx, x{np.exp(2 * ctx.sigma['co']):.3f} CO.", ""]
+    d = fit.get("drops") if fit and fit.get("drops") else ctx.drops
+    if d:
+        L += [f"Targets: {len(ctx.targets)} of the {len(ctx.targets) + sum(len(v) for v in d.values())} U3 cases used; "
+              f"dropped: {len(d.get('u3_cases_without_has_ftir', []))} cases not flagged has_ftir in cases.csv (ids {d.get('u3_cases_without_has_ftir', [])}), "
+              f"{len(d.get('has_ftir_without_t_fuel', []))} cases without fuel temperature (ids {d.get('has_ftir_without_t_fuel', [])}).", ""]
+    if morris is not None:
+        t = morris[morris.config == "all"].pivot(index="input", columns="observable", values="mu_star").round(4)
+        L += ["## Morris (mu* per full input range, 20-case subset, all configs)", "", t.to_markdown(), "",
+              "Ranks per observable and per rig config are in `morris.csv`; mu* vs sigma in `morris.png`.", ""]
+    if fit:
+        L += ["## Fit", "", f"theta* = {fit['theta']}, J = {fit['J']:.4f} (CAL n = {fit['n_cal']}), {fit['n_eval']} evaluations, "
+              f"{fit['wall_time_s'] / 3600:.2f} h wall, clipped residuals {fit['clipped_residuals']}, converged: {fit['converged']} ({fit['message']}; "
+              f"best-J change over the last {ctx.cfg['fit']['window']} evals {fit['j_change_last_window']:.3g}).",
+              f"Range limits: {', '.join(f'{k} {v}' for k, v in fit['at_limit'].items() if v) or 'none reached'}. "
+              "A parameter flagged at_low/at_high is at the limit of its range: the optimum may lie beyond the range (D5); the profile confirms or not.", f"Restart check: {fit['restart']}", ""]
+    if bands is not None:
+        L += ["## Conditional bands (J <= J_min + 1; profile-likelihood-style, not a posterior)", "", bands[["param", "theta_star", "reading"]].to_markdown(index=False), ""]
+    if ho is not None:
+        L += [f"## Hold-out (final run, {fin['cells'] if fin else '?'} cells, no refit)", "", ho[ho.config == "all"].round(3).to_markdown(index=False), "",
+              "Fraction inside the band is the share of cases with |ln(model/measured)| <= 2 sigma_ln. H-ERA is an era check on matched Jet A pairs and overlaps CAL by construction. "
+              "H-PO CO is a bound only (crn 13.4). Per-config rows are in `holdout.csv`. "
+              "`rms_r` in holdout.csv is computed on the unclipped residual, while J uses residuals clipped at |r| <= 4.", ""]
+    (o / "README.md").write_text("\n".join(L) + "\n")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out")
+    ap.add_argument("--config")
+    ap.add_argument("--stage", choices=["fit", "recover", "profiles", "final", "readme"], default="fit")
+    ap.add_argument("--workers", type=int)
+    ap.add_argument("--max-hours", type=float, default=4.0)
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    ctx = make_context(a.config, a.out)
+    print(f"stage {a.stage}; CAL n = {len(ctx.sets['CAL'])}; sets { {k: len(v) for k, v in ctx.sets.items()} }; out {ctx.out}")
+    if a.dry_run:
+        print("dry run: nothing executed")
+        return
+    if a.stage == "readme":
+        stage_readme(ctx, a)
+        return
+    runner = ms.ModelRunner(ctx.cases, a.workers or ctx.cfg["workers"])
+    try:
+        {"fit": stage_fit, "recover": stage_recover, "profiles": stage_profiles, "final": stage_final}[a.stage](ctx, runner, a)
+    finally:
+        runner.close()
+
+
+if __name__ == "__main__":
+    main()

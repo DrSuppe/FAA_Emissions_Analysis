@@ -51,8 +51,13 @@ def _git(*args: str) -> str:
 
 def _worker(job):
     """One case in one process (maxtasksperchild=1). Returns a flat dict."""
-    row, config_path, params = job
+    row, config_path, params = job[:3]
+    overrides, n_cells = (job[3], job[4]) if len(job) > 3 else (None, None)
     cfg = load_network_config(Path(config_path))
+    if overrides or n_cells:
+        from faa_emissions_analysis.calibration.overrides import apply_overrides
+
+        cfg = apply_overrides(cfg, overrides, n_cells)
     ci = build_case_inputs(row, cfg)
     t0 = time.perf_counter()
     out = {k: getattr(ci, k) for k in CASE_KEYS + INPUT_ECHO}
@@ -81,6 +86,42 @@ def _worker(job):
         out[f"tau_{st.name}"] = st.tau_s
     out["wall_clock_s"] = res.wall_clock_s
     out["error"] = ""
+    return out
+
+
+def make_pool(workers: int, maxtasks: int | None = 200):
+    """Persistent spawn pool for repeated run_many calls (the mechanism is cached per process)."""
+    return mp.get_context("spawn").Pool(workers, maxtasksperchild=maxtasks)
+
+
+def run_many(
+    case_ids,
+    params: dict | None = None,
+    cfg_overrides: dict | None = None,
+    n_cells: int | None = None,
+    workers: int = 4,
+    cases: pd.DataFrame | None = None,
+    config_path: str | Path | None = None,
+    pool=None,
+) -> pd.DataFrame:
+    """Python entry for the calibration (spec calibration.md 9): one model run per case id, flat table like model_cases.csv.
+
+    params: dict with S0, S1, q, L_e (defaults as the CLI); cfg_overrides: see calibration/overrides.py;
+    n_cells: cells per PFR segment (None = config). Pass ``pool`` (see make_pool) to reuse worker processes.
+    """
+    cases = cases if cases is not None else pd.read_csv(REPO / "data" / "processed" / "cases.csv")
+    ids = [float(c) for c in case_ids]
+    sub = cases.set_index(cases.case.astype(float)).loc[ids].reset_index(drop=True)
+    p = {"S0": 0.2, "S1": 0.0, "q": 1.0, "L_e": None, **(params or {})}
+    cfgp = str(config_path or REPO / "configs" / "crn_stage_a.yaml")
+    jobs = [(r.to_dict(), cfgp, p, dict(cfg_overrides or {}), n_cells) for _, r in sub.iterrows()]
+    if pool is not None:
+        rows = pool.map(_worker, jobs, chunksize=1)
+    else:
+        with make_pool(workers, 1) as tmp:
+            rows = tmp.map(_worker, jobs, chunksize=1)
+    out = pd.DataFrame(rows)
+    out["case"] = out["case"].astype(float)
     return out
 
 

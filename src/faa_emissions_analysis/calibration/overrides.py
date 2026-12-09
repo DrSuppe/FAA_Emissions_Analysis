@@ -1,0 +1,51 @@
+"""Apply flow-field / hardware overrides and the cell count to a network config (spec calibration.md section 4).
+
+The four free parameters (S0, S1, q, L_e) go to ``FreeParameters``; everything else the Morris screening varies is
+a config override handled here. Keys of ``overrides``:
+
+    r_p, r_m, r_back_main            recirculation split (both modes)
+    flame_zone_fraction_of_window    fraction of the window section that is flame zone
+    R_share                          share of the flame zone that is the recirculation PSR; PP, PS, M keep the
+                                     default proportions among themselves (so PP <= M is preserved)
+    t_wall_u                         one factor u in [0, 1] moving BOTH wall temperatures together:
+                                     window wall 700 + 400 u K, metal segments 450 + 350 u K
+"""
+
+from __future__ import annotations
+
+import dataclasses
+from typing import Mapping
+
+WINDOW_WALL_K = (700.0, 1100.0)
+METAL_WALL_K = (450.0, 800.0)
+
+
+def apply_overrides(cfg, overrides: Mapping[str, float] | None = None, n_cells: int | None = None):
+    ov = dict(overrides or {})
+    d = cfg.defaults
+    geo = cfg.geometry
+    kw: dict = {}
+    split_keys = {k: ov.pop(k) for k in ("r_p", "r_m", "r_back_main") if k in ov}
+    if split_keys:
+        kw["recirculation_split"] = {m: {**sp, **split_keys} for m, sp in d.recirculation_split.items()}
+    if "flame_zone_fraction_of_window" in ov:
+        kw["flame_zone_fraction_of_window"] = float(ov.pop("flame_zone_fraction_of_window"))
+    if "R_share" in ov:
+        r = float(ov.pop("R_share"))
+        s = dict(d.flame_zone_split)
+        rest = s["PP"] + s["PS"] + s["M"]
+        kw["flame_zone_split"] = {"R": r, **{k: (1.0 - r) * s[k] / rest for k in ("PP", "PS", "M")}}
+    if "t_wall_u" in ov:
+        u = float(ov.pop("t_wall_u"))
+        segs = tuple(
+            dataclasses.replace(sg, wall_temperature_k=METAL_WALL_K[0] + u * (METAL_WALL_K[1] - METAL_WALL_K[0]))
+            for sg in geo.segments
+        )
+        geo = dataclasses.replace(
+            geo, segments=segs, window_wall_temperature_k=WINDOW_WALL_K[0] + u * (WINDOW_WALL_K[1] - WINDOW_WALL_K[0])
+        )
+    if ov:
+        raise KeyError(f"unknown override(s): {sorted(ov)}")
+    if n_cells is not None:
+        geo = dataclasses.replace(geo, segments=tuple(dataclasses.replace(sg, n_cells=int(n_cells)) for sg in geo.segments))
+    return dataclasses.replace(cfg, defaults=dataclasses.replace(d, **kw), geometry=geo)

@@ -205,6 +205,8 @@ def solve_mass_flows(
     air = section_air_flows(cfg, inputs.mdot_air_kg_s, fuel)
     sections: dict[str, dict] = {}
     for sc in cfg.sections:
+        if fuel[sc.name] <= 0.0 and air[sc.name] <= 0.0:
+            continue  # a section with no fresh flow (e.g. zero pilot-secondary fuel) gets no bank and no recycle
         phi_mean = (fuel[sc.name] / air[sc.name]) / inputs.far_stoich if air[sc.name] > 0 else 0.0
         s_val = max(params.S0 + params.S1 * (t_fuel[sc.name] - d.t_ref_k), 0.0)
         bins = bank_bins(phi_mean, s_val, sc.n_bins, fuel[sc.name], air[sc.name], inputs.far_stoich)
@@ -279,6 +281,16 @@ def total_volume(flows: Mapping[str, Any]) -> float:
 # ----------------------------------------------------------------------------------------------------------
 # Cantera network
 # ----------------------------------------------------------------------------------------------------------
+def _equilibrate_hp(gas) -> None:
+    """HP equilibrium for the initial guess only; silences Cantera's UserWarning "Temperature ... outside valid range
+    of 300 K to 2000 K" locally (cosmetic, spec crn 14.4.4; the state, hence every result, is unchanged)."""
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="ChemEquil::equilibrate")
+        gas.equilibrate("HP")
+
+
 def _mix_hp(gas, p: float, streams: list[tuple[float, float, np.ndarray]]) -> None:
     """Set *gas* to the adiabatic constant-p mix of (mdot, T, Y) streams."""
     mtot = sum(m for m, _, _ in streams)
@@ -365,7 +377,7 @@ def build_network(
             if b["fuel"] > 0.0:
                 st.append((b["fuel"], sec["fuel_T"], y_fuel))
             _mix_hp(gas, p4, st)
-            gas.equilibrate("HP")
+            _equilibrate_hp(gas)
             reac = ct.IdealGasReactor(gas, volume=b["volume"], clone=True, name=f"{key}{k + 1}")
             reactors[f"{key}{k + 1}"] = reac
             ct.MassFlowController(res_air, reac, mdot=b["air"])
@@ -380,7 +392,7 @@ def build_network(
 
     # equilibrium of the whole fresh stream: initial guess for R and the PFR cells
     _mix_hp(gas, p4, [s for s in streams_all if s[0] > 0.0])
-    gas.equilibrate("HP")
+    _equilibrate_hp(gas)
     y_eq, t_eq = gas.Y.copy(), gas.T
     res_a = reservoir(300.0, y_air)  # dummy endpoints for the "primary" mass-flow controller of each pressure controller
     res_b = reservoir(300.0, y_air)

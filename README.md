@@ -72,3 +72,13 @@ Every page is rebuilt from the files on each load, so editing a file and reloadi
 Restart (needed only after editing `scripts/*.py`): find the process with `lsof -nP -iTCP:8771 -sTCP:LISTEN`, `kill <PID>`, then start it again from the main checkout with the command above. Tests: `python3 -m pytest tests/test_dashboard.py`.
 
 Compute tab: `/compute` lists the running compute jobs (`scripts/compute_control.sh status|pause|resume|auto`), the newest logs and result folders. Pause before closing the laptop only if no job reads from a network volume.
+
+## Screening, calibration and hold-out (U6, spec `docs/specs/calibration.md`)
+
+Code in `src/faa_emissions_analysis/calibration/`, settings in `configs/calibration.yaml`. Run with `OMP_NUM_THREADS=1` so the 8 worker processes do not oversubscribe the cores.
+
+1. `python scripts/run_morris.py --out data/processed/calibration/<run>`: Morris elementary effects (10 trajectories, 4 levels, 10 inputs, 20-case subset, 10 cells). Inputs are screened in the unit box, so `mu*` is the mean absolute change of the observable per full input range.
+2. `python scripts/run_calibration.py --out <run> --stage fit|profiles|final|readme`: Nelder-Mead on CAL (Jet A, pilot and main, 366 and 589 K), restart check, conditional profiles (band `J <= J_min + 1`), final 20-cell run on all FTIR cases with `holdout.csv`.
+3. Cluster jobs: `python scripts/run_profiles.py --out <run> --write-jobs jobs/profiles.sh` (28 lines), `python scripts/run_folds.py --out <run> --write-jobs jobs/folds.sh` (6 lines); `--dry-run` prints a job's arguments; merge with `scripts/merge_profiles.py` and `run_folds.py --merge`.
+
+Measured EI come from the U3 run folder named in the config (carbon-balance basis), never from the sheet's EI columns.
