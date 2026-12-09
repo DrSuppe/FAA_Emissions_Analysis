@@ -50,14 +50,21 @@ def inventory(cases: pd.DataFrame) -> pd.DataFrame:
             .round(4).reset_index())
 
 
-def make_pairs(targets: pd.DataFrame, cases: pd.DataFrame, tol: dict | None = None,
-               ei_col: str = "ei_nox_g_kg") -> pd.DataFrame:
-    """Match each high-pressure case in `targets` to one low-pressure partner in `cases` (spec 2).
+RULES = ("all", "metric", "file_order", "config_day_metric")
 
-    Candidates: same fuel, P4 in tol['p_lo_bar'], |dphi|, |dT_fuel|, |dT3| within tolerance.  Choice: same config first,
-    then smallest |day difference|, then smallest dphi/0.015 + dT_fuel/20 + dT3/40 (the metric is the final tie-break;
-    the spec lists config, then day as the preferences).  Each target has at most one partner; a low case may serve many.
-    Returns one row per target; unmatched targets have matched=False and NaN partner fields (listed, not dropped).
+
+def make_pairs(targets: pd.DataFrame, cases: pd.DataFrame, tol: dict | None = None,
+               ei_col: str = "ei_nox_g_kg", rule: str = "all") -> pd.DataFrame:
+    """Match each high-pressure case in `targets` to its eligible low-pressure partners in `cases` (spec 2).
+
+    Eligible: same fuel, P4 in tol['p_lo_bar'], |dphi|, |dT_fuel|, |dT3| within tolerance.  Partner rule:
+      'all' (canonical): every eligible partner; the low side is the mean of ln EI and of ln P over the k partners.
+      'metric': one partner, nearest in dphi/0.015 + dT_fuel/20 + dT3/40.
+      'file_order': one partner, same config first, then nearest day, ties by file order (the scout's rule).
+      'config_day_metric': one partner, same config, then nearest day, then the metric.
+    One row per target.  The low side is stored as geometric-mean EI (`ei_lo`) and pressure (`p_lo`), so that
+    ln(ei_hi/ei_lo)/ln(p_hi/p_lo) is the all-partners formula; `k` is the partner count and `case_lo` a ';' list.
+    Unmatched targets have matched=False and k=0 (listed, not dropped).
     """
     t = {**TOL, **(tol or {})}
     lo_min, lo_max = t["p_lo_bar"]
@@ -71,26 +78,39 @@ def make_pairs(targets: pd.DataFrame, cases: pd.DataFrame, tol: dict | None = No
         base = dict(case_hi=h.case, fuel=h.fuel, config_hi=h.config, date_hi=h.test_date, phi_hi=h.phi_metered,
                     p_hi=h.p_bar, t3_hi=h.t3_k, tfuel_hi=h.t_fuel_avg_k, ei_hi=h[ei_col])
         if c.empty:
-            rows.append({**base, "matched": False})
+            rows.append({**base, "matched": False, "k": 0})
             continue
         c["k_cfg"] = (c.config != h.config).astype(int)
         c["k_day"] = (pd.to_datetime(c.test_date) - pd.to_datetime(h.test_date)).abs().dt.days
         c["k_met"] = ((c.phi_metered - h.phi_metered).abs() / t["dphi"] + (c.t_fuel_avg_k - h.t_fuel_avg_k).abs()
                       / t["dtfuel"] + (c.t3_k - h.t3_k).abs() / t["dt3"])
-        low = c.sort_values(["k_cfg", "k_day", "k_met"], kind="stable").iloc[0]
-        rows.append({**base, "matched": True, "case_lo": low.case, "config_lo": low.config, "date_lo": low.test_date,
-                     "phi_lo": low.phi_metered, "p_lo": low.p_bar, "t3_lo": low.t3_k, "tfuel_lo": low.t_fuel_avg_k,
-                     "ei_lo": low[ei_col], "dphi": h.phi_metered - low.phi_metered, "dt3": h.t3_k - low.t3_k,
-                     "dtfuel": h.t_fuel_avg_k - low.t_fuel_avg_k, "dday": int(low.k_day)})
+        if rule == "metric":
+            c = c.sort_values("k_met", kind="stable").iloc[:1]
+        elif rule == "file_order":
+            c = c.sort_values(["k_cfg", "k_day"], kind="stable").iloc[:1]
+        elif rule == "config_day_metric":
+            c = c.sort_values(["k_cfg", "k_day", "k_met"], kind="stable").iloc[:1]
+        elif rule != "all":
+            raise ValueError(f"unknown rule {rule!r}")
+        m = lambda col: float(c[col].mean())  # noqa: E731
+        rows.append({**base, "matched": True, "k": len(c), "case_lo": ";".join(str(int(x)) for x in c.case),
+                     "config_lo": ";".join(sorted(set(map(str, c.config)))),
+                     "date_lo": ";".join(sorted(set(map(str, c.test_date)))),
+                     "phi_lo": m("phi_metered"), "p_lo": float(np.exp(np.log(c.p_bar).mean())),
+                     "t3_lo": m("t3_k"), "tfuel_lo": m("t_fuel_avg_k"),
+                     "ei_lo": float(np.exp(np.log(c[ei_col]).mean())),
+                     "dphi": h.phi_metered - m("phi_metered"), "dt3": h.t3_k - m("t3_k"),
+                     "dtfuel": h.t_fuel_avg_k - m("t_fuel_avg_k"), "dday": m("k_day")})
     return pd.DataFrame(rows)
 
 
 def pair_exponents(pairs: pd.DataFrame, sigma: float) -> pd.DataFrame:
-    """Matched pairs only, with n, sigma_n = sqrt(2) sigma / ln(P_hi/P_lo) and mean phi."""
+    """Matched rows with n = [ln EI_hi - mean ln EI_lo] / mean ln(P_hi/P_lo) and
+    sigma_n = sigma sqrt(1 + 1/k) / mean ln(P_hi/P_lo) (k=1 gives sqrt(2) sigma / ln(P_hi/P_lo))."""
     q = pairs[pairs["matched"]].copy()
     r = np.log(q.p_hi / q.p_lo)
     q["n"] = np.log(q.ei_hi / q.ei_lo) / r
-    q["sigma_n"] = np.sqrt(2.0) * sigma / r
+    q["sigma_n"] = sigma * np.sqrt(1.0 + 1.0 / q.k) / r
     q["phi"] = (q.phi_hi + q.phi_lo) / 2
     return q.reset_index(drop=True)
 

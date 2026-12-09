@@ -36,25 +36,25 @@ def load() -> pd.DataFrame:
     return pe.prepare(d)
 
 
-def pair_table(d: pd.DataFrame, col: str, sigma: float):
+def pair_table(d: pd.DataFrame, col: str, sigma: float, rule: str = "all"):
     v = d[(d["mode"] == "pilot_and_main") & (d.tf_level == 589) & (d[col] > 0) & np.isfinite(d[col])]
     hi = v[v.p_bar > pe.TOL["p_hi_min_bar"]]
-    pairs = pe.make_pairs(hi, v, ei_col=col)
+    pairs = pe.make_pairs(hi, v, ei_col=col, rule=rule)
     return pairs, pe.pair_exponents(pairs, sigma)
 
 
 def figure(pn: pd.DataFrame, pf: pd.DataFrame, path: Path) -> None:
-    cfgs = sorted(set(pn.config_hi) | set(pn.config_lo))
+    cfgs = sorted(set(pn.config_hi))
     mk = dict(zip(cfgs, "osD^vP*X"))
     fig, (a, b) = plt.subplots(1, 2, figsize=(S.COL2, 3.2), constrained_layout=True)
     for _, r in pn.iterrows():
         c = S.FUEL_COLOURS.get(r.fuel, "k")
         a.plot(np.log([r.p_lo, r.p_hi]), np.log([r.ei_lo, r.ei_hi]), "-", color=c, lw=0.8, alpha=0.7)
-        a.plot(np.log(r.p_lo), np.log(r.ei_lo), mk[r.config_lo], color=c, ms=4)
+        a.plot(np.log(r.p_lo), np.log(r.ei_lo), mk[r.config_hi], color=c, ms=4, mfc="none")
         a.plot(np.log(r.p_hi), np.log(r.ei_hi), mk[r.config_hi], color=c, ms=4)
     a.set_xlabel("ln (P4 / bar)")
     a.set_ylabel(r"ln (EI$_\mathrm{NOx}$ / g kg$^{-1}$)")
-    a.set_title("matched pairs (colour: fuel, marker: config)")
+    a.set_title("matched pairs (colour: fuel, marker: config, open: low-P mean)")
     for f, q in pn.groupby("fuel"):
         c = S.FUEL_COLOURS.get(f, "k")
         b.errorbar(q.phi, q.n, yerr=q.sigma_n, fmt="o", color=c, ms=4, capsize=2, label=f"{f} (N={len(q)})")
@@ -83,6 +83,14 @@ def main() -> int:
     pn.round(5).to_csv(out / "pairs_nox.csv", index=False)
     pc.round(5).to_csv(out / "pairs_co.csv", index=False)
     pfn, pfc = pe.per_fuel(pn), pe.per_fuel(pc)
+    sens = []
+    for rule in pe.RULES:
+        pf_r = pe.per_fuel(pn if rule == "all" else pair_table(d, "ei_nox_g_kg", pe.SIGMA_LN_NOX, rule)[1])
+        sens += [dict(rule=rule, fuel=m.fuel, n_pairs=int(m.n_pairs), n_wmean=m.n_wmean, se_formal=m.se_formal)
+                 for _, m in pf_r.iterrows()]
+    sens = pd.DataFrame(sens)
+    sens.round(4).to_csv(out / "method_sensitivity.csv", index=False)
+    spread = sens.groupby("fuel").n_wmean.agg(lambda x: x.max() - x.min())
     pfn.assign(species="NOx").pipe(lambda x: pd.concat([x, pfc.assign(species="CO")])).round(4).to_csv(out / "per_fuel.csv", index=False)
     r = d[(d["mode"] == "pilot_and_main") & (d.tf_level == 589) & d.fuel.isin(["Jet A", "GS190"])
           & (d.ei_nox_g_kg > 0)]
@@ -94,7 +102,8 @@ def main() -> int:
     lines = [f"NOx pairs: {len(pn)} matched, {int((~pn_all.matched).sum())} unmatched of {len(pn_all)} high-P cases"]
     for _, m in pfn.iterrows():
         lines.append(f"  {m.fuel}: pairs={int(m.n_pairs)} n_wmean={m.n_wmean:.3f} se_formal={m.se_formal:.3f} sd={m['sd']:.3f} "
-                     f"sem={m['sem']:.3f} quoted_unc={m.quoted_unc:.3f}")
+                     f"sem={m['sem']:.3f} quoted_unc={m.quoted_unc:.3f} "
+                     f"method_spread={spread[m.fuel]:.3f} (max-min over {len(pe.RULES)} partner rules)")
     lines.append("CO pairs (sigma_ln 0.10): " + "; ".join(f"{m.fuel} N={int(m.n_pairs)} n={m.n_wmean:.3f}+/-{m.quoted_unc:.3f}" for _, m in pfc.iterrows()))
     for k in ("no_interaction", "interaction"):
         g = reg[k]
@@ -105,6 +114,7 @@ def main() -> int:
         + "\n".join(lines) + "\n```\n\n## Limits\n"
         "- Pairs are different days; the residual T3 difference (up to 40 K), day-to-day drift and the config difference are not "
         "corrected, only bounded by the pairing tolerances (|dphi|<=0.015, |dT_fuel|<=20 K, |dT3|<=40 K).\n"
+        "- Canonical pairing: all eligible partners per high-pressure case (k_i reported); the method spread above is the max-min of the weighted mean over the four partner rules in method_sensitivity.csv.\n"
         "- sigma_n uses the replicate scatter sigma_ln (NOx 0.05, CO 0.10; calibration.md section 2) and is formal; "
         "the quoted uncertainty is the larger of the formal SE and sd/sqrt(N).\n"
         "- The pairs are not independent: one low-pressure case can serve several high-pressure cases.\n"

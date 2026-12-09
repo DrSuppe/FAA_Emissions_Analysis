@@ -41,14 +41,14 @@ def test_pair_path_recovers_planted_exponent():
 
 def test_pairing_prefers_same_config_then_nearest_day():
     d = toy()
-    p = pe.make_pairs(targets_of(d), d)
-    assert p[p.case_hi == 1].case_lo.iloc[0] == 2  # same config beats nearer-in-phi other config; 2 d beats 10 d
+    p = pe.make_pairs(targets_of(d), d, rule="config_day_metric")
+    assert p[p.case_hi == 1].case_lo.iloc[0] == "2"  # same config beats nearer-in-phi other config; 2 d beats 10 d
     d2 = d[d.case != 2]
-    p2 = pe.make_pairs(targets_of(d2), d2)
-    assert p2[p2.case_hi == 1].case_lo.iloc[0] == 4  # still same config (A, 10 d) over config B (0 d)
+    p2 = pe.make_pairs(targets_of(d2), d2, rule="file_order")
+    assert p2[p2.case_hi == 1].case_lo.iloc[0] == "4"  # still same config (A, 10 d) over config B (0 d)
     d3 = d[~d.case.isin([2, 4])]
-    p3 = pe.make_pairs(targets_of(d3), d3)
-    assert p3[p3.case_hi == 1].case_lo.iloc[0] == 3  # only the other config left
+    p3 = pe.make_pairs(targets_of(d3), d3, rule="metric")
+    assert p3[p3.case_hi == 1].case_lo.iloc[0] == "3"  # only the other config left
 
 
 def test_out_of_tolerance_case_unmatched_and_listed():
@@ -78,3 +78,16 @@ def test_regression_recovers_planted_exponent():
         assert abs(g["coef"]["n"] - N_TRUE) < 1e-9 and g["resid_sd"] < 1e-9
     assert "phi_x_lnP" in pe.pooled_regression(d, True)["coef"]
     assert abs(pe.pooled_regression(d, False)["coef"]["b_phi"] - 3.5) < 1e-9
+
+
+def test_all_partners_uses_mean_ln_ei_and_four_rules():
+    d = pd.DataFrame([row(1, "Jet A", "A", "2022-01-10", 20.0, ei=30.0),
+                      row(2, "Jet A", "A", "2022-01-11", 10.0, ei=10.0),
+                      row(3, "Jet A", "A", "2022-01-12", 10.0, ei=14.0)])
+    q = pe.pair_exponents(pe.make_pairs(targets_of(d), d), 0.05)
+    assert q.k.iloc[0] == 2 and q.case_lo.iloc[0] == "2;3"
+    assert np.isclose(q.n.iloc[0], (np.log(30.0) - (np.log(10.0) + np.log(14.0)) / 2) / np.log(2))
+    assert np.isclose(q.sigma_n.iloc[0], 0.05 * np.sqrt(1.5) / np.log(2))
+    assert len(pe.RULES) == 4
+    for r in pe.RULES:  # every rule runs and matches the target
+        assert pe.make_pairs(targets_of(d), d, rule=r).matched.all()
