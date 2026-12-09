@@ -14,7 +14,7 @@
 # Jobs are found by their script name in the python command line; the whole process tree (worker pool,
 # caffeinate child) is paused together. Add new long-running scripts to PATTERNS.
 set -u
-PATTERNS='build_cases|run_crn_cases|scan_stage_a|reduce_emissions|run_morris|run_sampler|film_balance_check'
+PATTERNS='build_cases|run_crn_cases|run_calibration|run_profiles|run_folds|scan_stage_a|reduce_emissions|run_morris|run_sampler|film_balance_check'
 LOG="${TMPDIR:-/tmp}/faa_compute_control.log"
 
 roots() {  # python main processes of our jobs (not shell wrappers, not caffeinate)

@@ -1,0 +1,24 @@
+#!/bin/zsh
+# Run the calibration stages in order, skipping the ones whose outputs exist (safe to re-run after an interruption;
+# spec docs/specs/calibration.md 2b, 2c, 3b). Every stage gets the SAME --config, because make_context falls back to
+# configs/calibration.yaml when none is given (the D21 run must not silently use the default weights or sets).
+#   nohup scripts/run_calibration_chain.sh <run folder> <config> [max hours for the fit, default 12] > /dev/null 2>&1 &
+#   e.g. nohup scripts/run_calibration_chain.sh data/processed/calibration/2026-12-09_d21 configs/calibration_d21.yaml 12 &
+# Pause/resume: scripts/compute_control.sh pause|resume. Progress: tail -f <run folder>/fit.log and chain.log.
+set -u
+cd "$(dirname "$0")/.." || exit 1
+OUT=${1:?run folder}; CFG=${2:?config yaml}; MAXH=${3:-12}
+export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+PY=.venv/bin/python
+mkdir -p "$OUT"; LOG="$OUT/chain.log"
+caffeinate -i -w $$ &   # keep the laptop awake while this script runs; ends with it
+run() { echo "=== stage $1 start $(date)" | tee -a "$LOG"; $PY scripts/run_calibration.py --config "$CFG" --out "$OUT" --stage "$1" "${@:2}" 2>&1 | tee -a "$OUT/stage_$1.out"; echo "=== stage $1 exit ${pipestatus[1]} $(date)" | tee -a "$LOG"; }
+if pgrep -f "run_calibration.py --config $CFG --out $OUT --stage fit" >/dev/null; then echo "fit still running (tail -f $OUT/fit.log)" | tee -a "$LOG"; exit 0; fi
+if [[ ! -f $OUT/fit.json ]]; then
+  if [[ -f $OUT/fit.log ]]; then run recover; else run fit --max-hours "$MAXH"; fi
+fi
+[[ -f $OUT/fit.json ]] || { echo "no fit.json after the fit stage; stopping" | tee -a "$LOG"; exit 1; }
+[[ -f $OUT/profiles_conditional_bands.csv ]] || run profiles
+[[ -f $OUT/holdout.csv ]] || run final
+run readme
+echo "chain done $(date); outputs in $OUT" | tee -a "$LOG"

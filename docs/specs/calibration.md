@@ -43,7 +43,10 @@ figure; a `docs/findings.md` row stating which parameters are pinned and which s
   `sigma_model: {nox: 0.2, co: 0.2}`; `free` S1 range [-5.0e-3, 2.0e-3]; `start` = theta* of the first fit
   (0.353, -0.002, 2.289, 0.524); it is used only after the user decides D21. Run:
   `OMP_NUM_THREADS=1 .venv/bin/python scripts/run_calibration.py --config configs/calibration_d21.yaml --out data/processed/calibration/<date>_<hash>_d21 --stage fit --max-hours 12`
-  (then profiles, final, readme). The Morris run is not repeated (it does not depend on the weights).
+  (then profiles, final, readme, each WITH the same --config: without it make_context falls back to calibration.yaml).
+  `scripts/run_calibration_chain.sh <out> <config> [hours]` runs the four stages in order, skipping existing outputs,
+  under caffeinate; `compute_control.sh` can pause and resume it. The 10-input Morris run is not repeated; the
+  11-input re-screen with a_pilot is section 5b.
 
 ## 2c. Loss function (D21 decided 2026-12-09 = option B; task T70; implemented 2026-12-09, branch worktree-agent-af482907be9562076)
 
