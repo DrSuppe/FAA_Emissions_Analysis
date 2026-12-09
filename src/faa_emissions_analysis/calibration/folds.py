@@ -13,11 +13,11 @@ from .objective import Objective, residual_table
 from .targets import Fold
 
 
-def run_fold(fold: Fold, targets: pd.DataFrame, sigma: Mapping[str, float], run_cases, box: Box, start, fit_cfg: Mapping, cells: int, clip: float, log_path=None) -> pd.DataFrame:
+def run_fold(fold: Fold, targets: pd.DataFrame, sigma: Mapping[str, float], run_cases, box: Box, start, fit_cfg: Mapping, cells: int, clip: float, log_path=None, loss=None) -> pd.DataFrame:
     """One refit on fold.train, then the test cases at theta_fold. Returns one row per config of the test set plus 'all'."""
-    obj = Objective(targets, sigma, fold.train, run_cases, cells, clip)
+    obj = Objective(targets, sigma, fold.train, run_cases, cells, clip, loss)
     r = nelder_mead(obj, box, start, fit_cfg["xatol"], fit_cfg["fatol"], fit_cfg["maxfev"], fit_cfg["simplex_step"], fit_cfg["window"], log_path, tag=fold.name)
-    test = Objective(targets, sigma, fold.test, run_cases, cells, clip).residuals(r["theta"])
+    test = Objective(targets, sigma, fold.test, run_cases, cells, clip, loss).residuals(r["theta"])
     return fold_rows(fold.name, r, test, len(fold.train))
 
 
