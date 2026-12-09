@@ -2,6 +2,7 @@
 """Calibration driver (docs/specs/calibration.md 6-8): fit on CAL, restart check, conditional profiles, final 20-cell run.
 
     python scripts/run_calibration.py --out data/processed/calibration/<run> --stage fit        # Nelder-Mead + restart check
+    python scripts/run_calibration.py --out <run> --stage recover                               # fit.json from fit.log after an interrupted fit
     python scripts/run_calibration.py --out <run> --stage profiles                              # conditional profiles (28 evals)
     python scripts/run_calibration.py --out <run> --stage final                                 # 20 cells, all FTIR cases, holdout.csv
     python scripts/run_calibration.py --out <run> --stage readme
@@ -14,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -71,6 +73,47 @@ def stage_fit(ctx: Context, runner, a) -> None:
     rc = restart_check(obj, ctx.box, r, fc, log)
     write(rc)
     print(f"restart: J {rc['J']:.4f} (improvement {rc['J_improvement']:.4g}), max unit shift {rc['max_unit_shift']:.4f}, agrees {rc['agrees']}", flush=True)
+
+
+def parse_fit_log(log: Path) -> list[tuple[list[float], float]]:
+    """``eval n J=<J> theta=[...] t=...s`` lines of the main fit (restart lines carry a trailing tag and are skipped)."""
+    hist = []
+    for line in log.read_text().splitlines():
+        m = re.match(r"eval \d+ J=([-\d.eE+]+) theta=\[([^\]]*)\] t=[\d.]+s$", line.strip())
+        if m:
+            hist.append(([float(v) for v in m.group(2).split(",")], float(m.group(1))))
+    return hist
+
+
+def stage_recover(ctx: Context, runner, a) -> None:
+    """Write fit.json from the best point of fit.log after an interrupted fit (spec invariant 4). One model evaluation
+    for the residual table; converged is False and the message says the file was reconstructed."""
+    cfg, fc = ctx.cfg, ctx.cfg["fit"]
+    log = ctx.out / "fit.log"
+    hist = parse_fit_log(log)
+    if not hist:
+        raise SystemExit(f"no evaluations in {log}")
+    js = np.array([h[1] for h in hist])
+    best = int(np.argmin(js))
+    th = np.array(hist[best][0])
+    best_so_far = np.minimum.accumulate(js)
+    w = fc["window"]
+    d_last = float(best_so_far[-w - 1] - best_so_far[-1]) if len(js) > w else float("inf")
+    cal = ctx.sets["CAL"]
+    obj = Objective(ctx.targets, ctx.sigma, cal, runner, cfg["cells"]["fit"], cfg["clip"])
+    t0 = time.perf_counter()
+    res = obj.residuals(th)
+    fit = {
+        "theta": dict(zip(ctx.names, map(float, th))), "J": float(js[best]), "J_recomputed": j_value(res), "n_eval": len(hist),
+        "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"],
+        "converged": False, "simplex_converged": False, "j_change_last_window": d_last,
+        "message": f"reconstructed from fit.log (best of {len(hist)} evaluations) after the fit process was interrupted; not converged",
+        "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "restart": None, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
+    }
+    (ctx.out / "fit.json").write_text(json.dumps(fit, indent=2, default=float))
+    pd.DataFrame([{"eval": i + 1, "J": j, **dict(zip(ctx.names, t))} for i, (t, j) in enumerate(hist)]).to_csv(ctx.out / "fit_trace.csv", index=False)
+    res.to_csv(ctx.out / "residuals_cal_fit.csv", index=False)
+    print(f"recovered: J {js[best]:.4f} (recomputed {j_value(res):.4f}) at eval {best + 1} of {len(hist)}; theta {fit['theta']}; clipped {n_clipped(res)}", flush=True)
 
 
 def stage_profiles(ctx: Context, runner, a) -> None:
@@ -166,7 +209,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out")
     ap.add_argument("--config")
-    ap.add_argument("--stage", choices=["fit", "profiles", "final", "readme"], default="fit")
+    ap.add_argument("--stage", choices=["fit", "recover", "profiles", "final", "readme"], default="fit")
     ap.add_argument("--workers", type=int)
     ap.add_argument("--max-hours", type=float, default=4.0)
     ap.add_argument("--dry-run", action="store_true")
@@ -181,7 +224,7 @@ def main() -> None:
         return
     runner = ms.ModelRunner(ctx.cases, a.workers or ctx.cfg["workers"])
     try:
-        {"fit": stage_fit, "profiles": stage_profiles, "final": stage_final}[a.stage](ctx, runner, a)
+        {"fit": stage_fit, "recover": stage_recover, "profiles": stage_profiles, "final": stage_final}[a.stage](ctx, runner, a)
     finally:
         runner.close()
 
