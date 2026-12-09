@@ -583,3 +583,44 @@ volumes (5/12 with the old volumes at b = 0.5); the new volumes move pilot-only 
 so cases with zero pilot-secondary fuel (535, 540, 617, config 8, no FTIR) raise ZeroDivisionError; guard it
 (a section with no fresh flow gets no recycle and no bank). Merged into codex/init.
 
+
+## 15. Solver cost (T61)
+
+Setup: the 20 cases of `calibration/2026-12-08_c1fc4e6/morris_subset.csv`, 10 cells per segment, S0 0.353, S1 -0.002, q 2.289, L_e 0.524, `configs/crn_stage_a.yaml`, one fresh process per case, OMP_NUM_THREADS=1, CPU = `time.process_time` (machine loaded, so wall times are not used). Raw per-case CSVs: t61_before.csv, t61_after.csv, t61_tol8.csv, t61_tol7.csv (job tmp dir, not in the repo).
+
+**Refactor.** `_cell_steady` built about 7 Cantera objects per cell (upstream, 3 sink reservoirs, reactor, wall reservoir, `ReactorNet`; Solution clones about 18 ms each). `_CellStream` now builds them once per stream (core C, film F) and resets TPY, volume, flow and pressure coefficients and wall area per cell. A fresh `ReactorNet([reac])` is still created per cell (reusing the net via `reinitialize` carried solver history and gave larger differences). Equations and integration are unchanged.
+
+**Result.** Median CPU per case 21.3 s before, 13.3 s after (median speed-up 1.61x, range 1.34-1.93x). Max relative difference before vs after over the 20 cases: EI_NOx 5.8e-10, EI_CO 2.2e-9, T_sample 3.6e-10, T_M3 0; the largest of any non-closure column is tau_F1_05_C at 3.9e-7 (the cell residence time mass/mdot, converged only to the steady-state tolerance). The criterion 1e-10 is NOT met: the reused objects start from the same state, yet results differ at the integrator tolerance level (rtol 1e-9); the cause was not isolated. The `closure_*` diagnostics (values 1e-9 to 1e-11, round-off) change by up to 35 % relative and are excluded.
+
+| case | CPU before [s] | CPU after [s] | speed-up |
+|---|---|---|---|
+| 65 | 20.2 | 13.3 | 1.52 |
+| 34 | 22.5 | 14.5 | 1.56 |
+| 47 | 21.5 | 13.4 | 1.60 |
+| 50 | 19.5 | 11.3 | 1.73 |
+| 428 | 20.9 | 12.5 | 1.68 |
+| 628 | 22.2 | 13.8 | 1.61 |
+| 569 | 20.4 | 12.2 | 1.67 |
+| 624 | 21.4 | 14.5 | 1.47 |
+| 563 | 21.1 | 12.8 | 1.64 |
+| 654 | 20.1 | 10.5 | 1.93 |
+| 621 | 21.7 | 14.4 | 1.51 |
+| 18 | 21.2 | 12.6 | 1.69 |
+| 527 | 23.2 | 13.3 | 1.74 |
+| 596 | 20.5 | 13.9 | 1.48 |
+| 593 | 22.1 | 13.7 | 1.61 |
+| 494 | 21.3 | 13.1 | 1.63 |
+| 445 | 24.9 | 18.6 | 1.34 |
+| 478 | 21.4 | 14.0 | 1.53 |
+| 577 | 20.9 | 12.8 | 1.63 |
+| 581 | 20.5 | 12.8 | 1.60 |
+
+**Tolerance study (bank solve only; per-cell solves keep 1e-9/1e-15).** New optional config block `solver: {rtol, atol}` (defaults 1e-9, 1e-15; defaults NOT changed). Differences are against the default-tolerance refactored run.
+
+| rtol, atol | max abs d ln EI_NOx | max abs d ln EI_CO | max abs dT_sample [K] | T_M3 > 1200 K flips | median CPU [s] |
+|---|---|---|---|---|---|
+| 1e-9, 1e-15 (default) | 0.00e+00 | 0.00e+00 | 0.00e+00 | 0 | 13.3 |
+| 1e-8, 1e-13 | 4.26e-08 | 1.46e-08 | 4.68e-07 | 0 | 10.6 |
+| 1e-7, 1e-12 | 6.54e-08 | 2.74e-08 | 1.44e-06 | 0 | 8.8 |
+
+Three of the 20 cases have T_M3 > 1200 K at the default; none flips. Loosening to 1e-7/1e-12 changes EI by less than 7e-8 (log) and T_sample by 1.4e-6 K and saves about a third of the CPU; the decision on the default is the architect's.

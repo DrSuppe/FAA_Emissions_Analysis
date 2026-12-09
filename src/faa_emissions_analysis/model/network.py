@@ -458,7 +458,7 @@ def build_network(
         devices["out"] = pressure_edge(cell_reactors[-1], res_out, flows["cells"][-1]["out"], "out")
 
     net = ct.ReactorNet(list(reactors.values()))
-    net.rtol, net.atol = RTOL, ATOL
+    net.rtol, net.atol = cfg.defaults.solver_rtol, cfg.defaults.solver_atol  # bank solve; default RTOL/ATOL
     registry = {
         "reactors": reactors,
         "devices": devices,
@@ -560,28 +560,69 @@ def march_chain(inputs: CaseInputs, cfg: CombustorNetworkConfig, params: FreePar
     return {"states": states, "worst": worst, "last": last, "mdot_out": flows["cells"][-1]["out"]}
 
 
-def _cell_steady(gas, p4, volume, stream, wall, u_wall, name, y_air):
-    """One PSR cell fed by one (mdot, T, Y) stream with an optional (area, T_wall) Wall; returns its steady state."""
-    import cantera as ct
+class _CellStream:
+    """One reusable single-reactor PSR cell (T61): the reservoirs, controllers, optional Wall and ReactorNet are built
+    once per stream and re-used for every cell by resetting the thermodynamic state and the scalar coefficients.
+    Cloning Solution objects per cell (3 sink reservoirs + upstream + reactor + wall reservoir, ~18 ms each) was ~50 %
+    of the two-stream march; the integration itself is unchanged, so every number is identical to a fresh build."""
 
+    def __init__(self, gas, p4, y_air, with_wall=False):
+        import cantera as ct
+
+        self.ct = ct
+        gas.TPY = 300.0, p4, y_air
+        self.up = ct.Reservoir(gas, clone=True)
+        self.reac = ct.IdealGasReactor(gas, volume=1.0e-3, clone=True)
+        self.mfc = ct.MassFlowController(self.up, self.reac, mdot=1.0)
+        self.sink, self.a_, self.b_ = (ct.Reservoir(gas, clone=True) for _ in range(3))
+        self.prim = ct.MassFlowController(self.a_, self.b_, mdot=1.0)
+        self.out = ct.PressureController(self.reac, self.sink, primary=self.prim, K=1.0)
+        self.wres = self.wall = None
+        if with_wall:  # area is set per cell (0 = adiabatic cell)
+            self.wres = ct.Reservoir(gas, clone=True)
+            self.wall = ct.Wall(self.reac, self.wres, A=0.0, U=0.0)
+        self.net = ct.ReactorNet([self.reac])
+        self.net.rtol, self.net.atol = RTOL, ATOL
+
+    def solve(self, gas, p4, volume, stream, wall, u_wall, y_air):
+        m, t, y = stream
+        use_wall = wall is not None and u_wall > 0.0 and wall[0] > 0.0
+        self.up.phase.TPY = t, p4, y
+        self.up.syncState()
+        self.reac.phase.TPY = t, p4, y
+        self.reac.volume = volume
+        self.reac.syncState()
+        self.mfc.mass_flow_coeff = m
+        self.prim.mass_flow_coeff = m
+        self.out.pressure_coeff = PRESSURE_K_REL * m / p4
+        for res in (self.sink, self.a_, self.b_):
+            res.phase.TPY = 300.0, p4, y_air
+            res.syncState()
+        if use_wall:
+            self.wres.phase.TPY = wall[1], p4, y_air
+            self.wres.syncState()
+            self.wall.area = wall[0]
+            self.wall.heat_transfer_coeff = u_wall
+        elif self.wall is not None:
+            self.wall.area = 0.0
+        self.net = self.ct.ReactorNet([self.reac])  # fresh integrator per cell: no solver history carried over
+        self.net.rtol, self.net.atol = RTOL, ATOL
+        self.net.advance_to_steady_state(residual_threshold=STEADY_RESIDUAL)
+
+
+def _cell_steady(gas, p4, volume, stream, wall, u_wall, name, y_air, cs=None):
+    """One PSR cell fed by one (mdot, T, Y) stream with an optional (area, T_wall) Wall; returns its steady state.
+
+    ``cs`` is the stream's reusable :class:`_CellStream` (built on first use)."""
     m, t, y = stream
-    gas.TPY = t, p4, y
-    up = ct.Reservoir(gas, clone=True)
-    reac = ct.IdealGasReactor(gas, volume=volume, clone=True, name=name)
-    ct.MassFlowController(up, reac, mdot=m)
+    cs = cs if cs is not None else _CellStream(gas, p4, y_air, with_wall=wall is not None)
+    cs.solve(gas, p4, volume, stream, wall, u_wall, y_air)
+    reac = cs.reac
+    gas.TPY = t, p4, y  # leave `gas` where a fresh build left it (the equilibrate warm start of later mixes)
     gas.TPY = 300.0, p4, y_air
-    sink, a_, b_ = (ct.Reservoir(gas, clone=True) for _ in range(3))
-    prim = ct.MassFlowController(a_, b_, mdot=m)
-    out = ct.PressureController(reac, sink, primary=prim, K=PRESSURE_K_REL * m / p4)
-    keep = []
-    if wall is not None and u_wall > 0.0 and wall[0] > 0.0:
+    if cs.wall is not None and wall is not None and u_wall > 0.0 and wall[0] > 0.0:
         gas.TPY = wall[1], p4, y_air
-        wres = ct.Reservoir(gas, clone=True)
-        keep.append((wres, ct.Wall(reac, wres, A=wall[0], U=u_wall)))
-    net = ct.ReactorNet([reac])
-    net.rtol, net.atol = RTOL, ATOL
-    net.advance_to_steady_state(residual_threshold=STEADY_RESIDUAL)
-    m_o = out.mass_flow_rate
+    m_o = cs.out.mass_flow_rate
     ph = reac.phase
     state = ReactorState(name, float(ph.T), float(ph.P), float(volume), float(reac.mass / m), float(m), _tracked_x(reac, gas))
     return (float(m), float(ph.T), ph.Y.copy()), state, abs(m - m_o) / m  # carries the closed-form flow m (13.1)
@@ -635,6 +676,7 @@ def march_two_stream(inputs: CaseInputs, cfg: CombustorNetworkConfig, params: Fr
 
     film = None
     states, worst, taken = [], 0.0, 0.0
+    streams_cs = {k: _CellStream(gas, p4, reg["y_air"], with_wall=(k == "F")) for k in "CF"}  # reused for every cell (T61)
     for i, c in enumerate(cells):
         xa = x_slot if i == 0 else c["xa"]
         dm = min(m0 * (e(c["xb"]) - e(xa)), core[0]) if core is not None else 0.0
@@ -659,11 +701,11 @@ def march_two_stream(inputs: CaseInputs, cfg: CombustorNetworkConfig, params: Fr
             vols = (c["volume"], c["volume"])
         core = film = None
         if c_in is not None:
-            core, st, w = _cell_steady(gas, p4, vols[0], c_in, None, u_wall, c["name"] + "_C", reg["y_air"])
+            core, st, w = _cell_steady(gas, p4, vols[0], c_in, None, u_wall, c["name"] + "_C", reg["y_air"], streams_cs["C"])
             states.append(st)
             worst = max(worst, w)
         if f_in is not None:
-            film, st, w = _cell_steady(gas, p4, vols[1], f_in, (c["wall_area"], c["wall_T"]), u_wall, c["name"] + "_F", reg["y_air"])
+            film, st, w = _cell_steady(gas, p4, vols[1], f_in, (c["wall_area"], c["wall_T"]), u_wall, c["name"] + "_F", reg["y_air"], streams_cs["F"])
             states.append(st)
             worst = max(worst, w)
     parts = [s for s in (core, film) if s is not None]

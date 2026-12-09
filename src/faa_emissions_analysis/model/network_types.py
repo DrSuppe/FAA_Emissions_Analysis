@@ -79,6 +79,9 @@ class NetworkDefaults:
     # spec 12: "two_stream" (core + wall-film stream, one-way entrainment e_C(x), length l_e_m) or "distributed"
     film_model: str = "two_stream"
     l_e_m: float = 0.5
+    # tolerances of the coupled flame-zone bank solve (T61; the per-cell PSR solves keep network.RTOL/ATOL)
+    solver_rtol: float = 1.0e-9
+    solver_atol: float = 1.0e-15
 
 
 @dataclass(frozen=True)
