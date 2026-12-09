@@ -66,7 +66,7 @@ def main() -> None:
         d = out / "folds"
         d.mkdir(exist_ok=True)
         name = f.name.replace(":", "_")
-        df = run_fold(f, ctx.targets, ctx.sigma_fit, runner, ctx.box, cfg["start"], cfg["fit"], cfg["cells"]["fit"], cfg["clip"], d / f"{name}.log")
+        df = run_fold(f, ctx.targets, ctx.sigma_fit, runner, ctx.box, cfg["start"], cfg["fit"], cfg["cells"]["fit"], cfg["clip"], d / f"{name}.log", cfg.get("loss"))
         df.to_csv(d / f"{name}.csv", index=False)
         print(df.to_string(index=False))
     finally:

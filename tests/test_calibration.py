@@ -297,10 +297,56 @@ def test_holdout_frac_inside_factor2_hand_count():
     assert row.frac_inside_nox == 0.25  # 2 sigma_ln band unchanged: |ln r| <= 0.2 -> only ratio 1.0
 
 
-def test_d21_config_differs_in_three_keys_only():
+def test_d21_config_differs_in_four_keys_only():
     a, b = load_cal_config(), load_cal_config(Path(__file__).resolve().parents[1] / "configs" / "calibration_d21.yaml")
     assert a["sigma_model"] == {"nox": 0.0, "co": 0.0} and b["sigma_model"] == {"nox": 0.2, "co": 0.2}
-    assert {k for k in a if a[k] != b[k]} == {"sigma_model", "free", "start"} and set(a) == set(b)
+    assert {k for k in set(a) | set(b) if a.get(k) != b.get(k)} == {"sigma_model", "free", "start", "loss"} and set(b) - set(a) == {"loss"}  # base config has no loss key = clip
     assert [p for p in a["free"] if p["name"] != "S1"] == [p for p in b["free"] if p["name"] != "S1"]
     assert next(p for p in b["free"] if p["name"] == "S1") == {"name": "S1", "low": -5.0e-3, "high": 2.0e-3}
     assert b["start"] == [0.353, -0.002, 2.289, 0.524]
+    assert "loss" not in a and b["loss"] == {"kind": "huber", "delta": 2.0, "r_fail": 4.0}
+
+
+def _loss_toy():
+    t = targets_toy()
+    m = synthetic_model(t, [0.4, 0.1, 1.0, 0.8])
+    m.loc[0, "EI_NOx_model"] = t.ei_nox_meas[0] * np.exp(10 * SIG["nox"])  # r = +10
+    m.loc[1, "EI_CO_model"] = np.nan                                      # failed
+    return t, m
+
+
+def test_loss_clip_explicit_is_bit_identical_to_absent():
+    t, m = _loss_toy()
+    a, b = residual_table(m, t, SIG), residual_table(m, t, SIG, 4.0, {"kind": "clip"})
+    for c in a.columns:
+        np.testing.assert_array_equal(a[c].to_numpy(), b[c].to_numpy())
+    assert j_value(a) == j_value(b) and n_clipped(a) == n_clipped(b)
+    assert j_value(a) == float(np.mean((a.r_nox**2 + a.r_co**2) / 2.0))  # the pre-2c formula
+
+
+def test_loss_huber_shape_and_bookkeeping():
+    from faa_emissions_analysis.calibration.objective import huber_rho
+    d = 2.0
+    r = np.array([-3.0, -1.5, 0.0, 0.7, 1.9, 2.0])
+    np.testing.assert_allclose(huber_rho(r, d)[1:5], r[1:5] ** 2, rtol=1e-15)  # quadratic inside delta
+    np.testing.assert_allclose(huber_rho(np.array([3.0, 5.0]), d), [2 * d * 3 - d**2, 2 * d * 5 - d**2])  # linear outside
+    h = 1e-6
+    lo, hi = huber_rho(np.array([d - h, d + h]), d)
+    assert lo == pytest.approx(d**2, abs=1e-5) and hi == pytest.approx(d**2, abs=1e-5)  # continuous
+    sl_lo = (huber_rho(np.array([d]), d) - huber_rho(np.array([d - h]), d)) / h
+    sl_hi = (huber_rho(np.array([d + h]), d) - huber_rho(np.array([d]), d)) / h
+    assert sl_lo[0] == pytest.approx(2 * d, abs=1e-4) and sl_hi[0] == pytest.approx(2 * d, abs=1e-4)  # continuous derivative
+
+    t, m = _loss_toy()
+    loss = {"kind": "huber", "delta": d, "r_fail": 4.0}
+    hub, clp = residual_table(m, t, SIG, 4.0, loss), residual_table(m, t, SIG)
+    for k in ("nox", "co"):
+        np.testing.assert_array_equal(hub[f"r_{k}"], hub[f"r_{k}_raw"])
+        np.testing.assert_array_equal(hub[f"clipped_{k}"], (hub[f"r_{k}_raw"].abs() > d) | hub[f"failed_{k}"])
+        inside = hub[f"r_{k}_raw"].abs() <= d
+        np.testing.assert_array_equal(hub.loc[inside, f"rho_{k}"], clp.loc[inside, f"rho_{k}"])  # same as clip inside delta
+    assert hub.r_nox_raw[0] == pytest.approx(10.0) and hub.rho_nox[0] == pytest.approx(2 * d * 10.0 - d**2)
+    assert hub.failed_co[1] and hub.r_co_raw[1] == 4.0 and hub.clipped_co[1]
+    assert j_value(hub) == float(np.mean((hub.rho_nox + hub.rho_co) / 2.0)) and j_value(hub) > j_value(clp)
+    with pytest.raises(ValueError):
+        residual_table(m, t, SIG, 4.0, {"kind": "l2"})

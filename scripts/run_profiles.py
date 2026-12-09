@@ -68,7 +68,7 @@ def main() -> None:
     ctx = make_context(out=str(out))
     runner = ms.ModelRunner(ctx.cases, a.workers, stage="fit", solver=ctx.cfg.get("solver"))
     try:
-        obj = Objective(ctx.targets, ctx.sigma_fit, ctx.sets["CAL"], runner, cfg["cells"]["fit"], cfg["clip"])
+        obj = Objective(ctx.targets, ctx.sigma_fit, ctx.sets["CAL"], runner, cfg["cells"]["fit"], cfg["clip"], cfg.get("loss"))
         d = out / "profiles_full"
         d.mkdir(exist_ok=True)
         r = full_profile_point(obj, Box(ctx.box.lo, ctx.box.hi), theta, i, value, cfg["profiles"]["maxfev_full"], cfg["fit"]["simplex_step"], cfg["fit"]["xatol"], cfg["fit"]["fatol"], d / f"{a.param}_{a.point}.log")

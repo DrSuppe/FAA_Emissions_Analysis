@@ -29,7 +29,7 @@ sys.path.insert(0, str(REPO / "src"))
 from faa_emissions_analysis.calibration import morris_setup as ms  # noqa: E402
 from faa_emissions_analysis.calibration.context import Context, make_context  # noqa: E402
 from faa_emissions_analysis.calibration.fit import at_limits, nelder_mead, restart_check  # noqa: E402
-from faa_emissions_analysis.calibration.objective import Objective, j_value, n_clipped, residual_table  # noqa: E402
+from faa_emissions_analysis.calibration.objective import Objective, j_value, loss_kind, n_clipped, residual_table  # noqa: E402
 from faa_emissions_analysis.calibration.profiles import conditional_profile, profile_bands  # noqa: E402
 from faa_emissions_analysis.calibration.report import final_figure, holdout_table  # noqa: E402
 
@@ -40,6 +40,14 @@ def md_table(df: pd.DataFrame, index: bool = False) -> str:
     cols = [str(c) for c in d.columns]
     rows = [["" if pd.isna(v) else (f"{v:.4g}" if isinstance(v, float) else str(v)) for v in r] for r in d.itertuples(index=False)]
     return "\n".join(["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)] + ["| " + " | ".join(r) + " |" for r in rows])
+
+
+def loss_record(ctx: Context) -> dict:
+    """Loss settings as used (spec 2c): kind, delta and r_fail for huber, clip for the clip objective."""
+    loss = ctx.cfg.get("loss")
+    if loss_kind(loss) == "huber":
+        return {"kind": "huber", "delta": float(loss["delta"]), "r_fail": float(loss.get("r_fail", 4.0))}
+    return {"kind": "clip", "clip": float(ctx.cfg["clip"])}
 
 
 def load_fit(ctx: Context) -> dict:
@@ -53,7 +61,7 @@ def theta_star(ctx: Context, fit: dict) -> list[float]:
 def stage_fit(ctx: Context, runner, a) -> None:
     cfg, fc = ctx.cfg, ctx.cfg["fit"]
     cal = ctx.sets["CAL"]
-    obj = Objective(ctx.targets, ctx.sigma_fit, cal, runner, cfg["cells"]["fit"], cfg["clip"])
+    obj = Objective(ctx.targets, ctx.sigma_fit, cal, runner, cfg["cells"]["fit"], cfg["clip"], cfg.get("loss"))
     log = ctx.out / "fit.log"
     t0 = time.perf_counter()
     print(f"fit on CAL: n = {len(cal)}, {cfg['cells']['fit']} cells, start {cfg['start']}, maxfev {fc['maxfev']}; log {log}", flush=True)
@@ -66,7 +74,7 @@ def stage_fit(ctx: Context, runner, a) -> None:
             "theta": dict(zip(ctx.names, map(float, th))), "J": r["J"], "J_recomputed": j_value(res), "n_eval": r["n_eval"],
             "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"], "solver": runner.tolerance,
             "converged": r["converged"], "simplex_converged": r["simplex_converged"], "j_change_last_window": r["j_change_last_window"],
-            "message": r["message"], "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit,
+            "message": r["message"], "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx),
             "restart": restart, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
         }
         (ctx.out / "fit.json").write_text(json.dumps(fit, indent=2, default=float))
@@ -108,7 +116,7 @@ def stage_recover(ctx: Context, runner, a) -> None:
     w = fc["window"]
     d_last = float(best_so_far[-w - 1] - best_so_far[-1]) if len(js) > w else float("inf")
     cal = ctx.sets["CAL"]
-    obj = Objective(ctx.targets, ctx.sigma_fit, cal, runner, cfg["cells"]["fit"], cfg["clip"])
+    obj = Objective(ctx.targets, ctx.sigma_fit, cal, runner, cfg["cells"]["fit"], cfg["clip"], cfg.get("loss"))
     t0 = time.perf_counter()
     res = obj.residuals(th)
     fit = {
@@ -116,7 +124,7 @@ def stage_recover(ctx: Context, runner, a) -> None:
         "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"], "solver": runner.tolerance,
         "converged": False, "simplex_converged": False, "j_change_last_window": d_last,
         "message": f"reconstructed from fit.log (best of {len(hist)} evaluations) after the fit process was interrupted; not converged",
-        "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "restart": None, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
+        "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx), "restart": None, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
     }
     (ctx.out / "fit.json").write_text(json.dumps(fit, indent=2, default=float))
     pd.DataFrame([{"eval": i + 1, "J": j, **dict(zip(ctx.names, t))} for i, (t, j) in enumerate(hist)]).to_csv(ctx.out / "fit_trace.csv", index=False)
@@ -127,7 +135,7 @@ def stage_recover(ctx: Context, runner, a) -> None:
 def stage_profiles(ctx: Context, runner, a) -> None:
     fit = load_fit(ctx)
     th = theta_star(ctx, fit)
-    obj = Objective(ctx.targets, ctx.sigma_fit, ctx.sets["CAL"], runner, ctx.cfg["cells"]["fit"], ctx.cfg["clip"])
+    obj = Objective(ctx.targets, ctx.sigma_fit, ctx.sets["CAL"], runner, ctx.cfg["cells"]["fit"], ctx.cfg["clip"], ctx.cfg.get("loss"))
     t0 = time.perf_counter()
     prof = conditional_profile(obj, th, ctx.names, ctx.box, ctx.cfg["profiles"]["points"])
     prof.to_csv(ctx.out / "profiles_conditional.csv", index=False)
@@ -167,7 +175,7 @@ def stage_final(ctx: Context, runner, a) -> None:
     model = runner(th, ids, cells)
     wall = time.perf_counter() - t0
     model.to_csv(ctx.out / "model_final.csv", index=False)
-    res = residual_table(model, ctx.targets, ctx.sigma_fit, ctx.cfg["clip"])
+    res = residual_table(model, ctx.targets, ctx.sigma_fit, ctx.cfg["clip"], ctx.cfg.get("loss"))
     res["set"] = res.case.map(lambda c: ";".join(n for n, v in ctx.sets.items() if c in set(v)))
     res.to_csv(ctx.out / "residuals_final.csv", index=False)
     ho = holdout_table(res, ctx.sets, ctx.sigma, sigma_fit=ctx.sigma_fit)
@@ -176,7 +184,7 @@ def stage_final(ctx: Context, runner, a) -> None:
     cal = res[res.case.isin(ctx.sets["CAL"])]
     (ctx.out / "final_run.json").write_text(json.dumps({
         "cells": cells, "solver": runner.tolerance, "n_cases": len(ids), "wall_s": wall, "theta": dict(zip(ctx.names, th)),
-        "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit,
+        "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx),
         "J_cal_20_cells": j_value(cal), "n_failed": int((model.error.fillna("") != "").sum()), "clipped_all": n_clipped(res),
     }, indent=2))
     print(ho.to_string(index=False))
@@ -196,6 +204,8 @@ def stage_readme(ctx: Context, a) -> None:
     L += [f"sigma_ln: NOx {ctx.sigma['nox']:.4f} (pooled {ctx.sigma['nox_pooled']:.4f}, floor {ctx.cfg['sigma_floor']['nox']}), "
           f"CO {ctx.sigma['co']:.4f} (pooled {ctx.sigma['co_pooled']:.4f}, floor {ctx.cfg['sigma_floor']['co']}); {ctx.sigma['n_groups_ge2']} replicate groups with >= 2 cases. "
           f"Hold-out pass band = 2 sigma_ln = x{np.exp(2 * ctx.sigma['nox']):.3f} NOx, x{np.exp(2 * ctx.sigma['co']):.3f} CO.", ""]
+    lr = fit["loss"] if fit and fit.get("loss") else loss_record(ctx)  # the loss the fit was run with (fit.json), not the current --config
+    L += [f"loss: {lr['kind']}" + (f", delta {lr['delta']} (units of sigma_fit), r_fail {lr['r_fail']}." if lr["kind"] == "huber" else f", clip {lr['clip']:g}."), ""]
     L += [f"fit weights: sigma_fit = sqrt(sigma_ln^2 + sigma_model^2) with sigma_model nox {ctx.sigma_model['nox']}, co {ctx.sigma_model['co']} "
           f"(sigma_fit nox {ctx.sigma_fit['nox']:.4f}, co {ctx.sigma_fit['co']:.4f}).", ""]
     d = fit.get("drops") if fit and fit.get("drops") else ctx.drops
@@ -209,7 +219,7 @@ def stage_readme(ctx: Context, a) -> None:
               "Ranks per observable and per rig config are in `morris.csv`; mu* vs sigma in `morris.png`.", ""]
     if fit:
         L += ["## Fit", "", f"theta* = {fit['theta']}, J = {fit['J']:.4f} (CAL n = {fit['n_cal']}), {fit['n_eval']} evaluations, "
-              f"{fit['wall_time_s'] / 3600:.2f} h wall, clipped residuals {fit['clipped_residuals']}, converged: {fit['converged']} ({fit['message']}; "
+              f"{fit['wall_time_s'] / 3600:.2f} h wall, {'residuals beyond delta' if lr['kind'] == 'huber' else 'clipped residuals'} {fit['clipped_residuals']}, converged: {fit['converged']} ({fit['message']}; "
               f"best-J change over the last {ctx.cfg['fit']['window']} evals {fit['j_change_last_window']:.3g}).",
               f"Range limits: {', '.join(f'{k} {v}' for k, v in fit['at_limit'].items() if v) or 'none reached'}. "
               "A parameter flagged at_low/at_high is at the limit of its range: the optimum may lie beyond the range (D5); the profile confirms or not.", f"Restart check: {fit['restart']}", ""]
@@ -219,7 +229,9 @@ def stage_readme(ctx: Context, a) -> None:
         L += [f"## Hold-out (final run, {fin['cells'] if fin else '?'} cells, no refit)", "", md_table(ho[ho.config == "all"].round(3)), "",
               "Fraction inside the band is the share of cases with |ln(model/measured)| <= 2 sigma_ln. H-ERA is an era check on matched Jet A pairs and overlaps CAL by construction. "
               "H-PO CO is a bound only (crn 13.4). Per-config rows are in `holdout.csv`. "
-              "`rms_r` in holdout.csv is computed on the unclipped residual, while J uses residuals clipped at |r| <= 4.", ""]
+              "`rms_r` in holdout.csv is computed on the raw residual, " + (
+                  f"while J uses the Huber loss (quadratic for |r| <= {lr['delta']}, linear beyond; failed cases r = {lr['r_fail']}); `n_clipped` counts residuals beyond delta."
+                  if lr["kind"] == "huber" else f"while J uses residuals clipped at |r| <= {lr['clip']:g}."), ""]
     (o / "README.md").write_text("\n".join(L) + "\n")
 
 

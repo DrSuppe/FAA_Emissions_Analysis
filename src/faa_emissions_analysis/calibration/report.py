@@ -13,7 +13,7 @@ from .objective import residual_table
 def holdout_table(res: pd.DataFrame, sets: Mapping[str, np.ndarray], sigma: Mapping[str, float], band_sigmas: float = 2.0, sigma_fit: Mapping[str, float] | None = None) -> pd.DataFrame:
     """Per set and per rig config ('all' first): n, RMS r, median model/measured ratio, fraction inside the band
     |ln ratio| <= band_sigmas * sigma_ln (`sigma` is sigma_ln of the measurement, unchanged by sigma_model), and the fraction
-    inside a factor 2 (frac_inside_factor2_*); sigma_fit_nox / sigma_fit_co record the fit weights (spec 2b; = sigma_ln if not given). RMS r uses the unclipped residual; clipped counts are given."""
+    inside a factor 2 (frac_inside_factor2_*); sigma_fit_nox / sigma_fit_co record the fit weights (spec 2b; = sigma_ln if not given). RMS r uses the raw residual; `n_clipped_*` counts residuals beyond the clip (clip loss) or beyond delta (Huber loss, spec 2c)."""
     rows = []
     for name, ids in sets.items():
         g_all = res[res.case.isin(ids)]
