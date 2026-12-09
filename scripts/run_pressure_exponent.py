@@ -101,9 +101,14 @@ def main() -> int:
 
     lines = [f"NOx pairs: {len(pn)} matched, {int((~pn_all.matched).sum())} unmatched of {len(pn_all)} high-P cases"]
     for _, m in pfn.iterrows():
-        lines.append(f"  {m.fuel}: pairs={int(m.n_pairs)} n_wmean={m.n_wmean:.3f} se_formal={m.se_formal:.3f} sd={m['sd']:.3f} "
-                     f"sem={m['sem']:.3f} quoted_unc={m.quoted_unc:.3f} "
+        sub = pn if m.fuel == "ALL" else pn[pn.fuel == m.fuel]
+        n_days = sub.date_hi.nunique()  # verifier 2026-12-09: the +/- assumes independent pairs; the day count says how many independent high-P days stand behind it
+        lines.append(f"  {m.fuel}: pairs={int(m.n_pairs)} on {n_days} high-P day(s) n_wmean={m.n_wmean:.3f} se_formal={m.se_formal:.3f} sd={m['sd']:.3f} "
+                     f"sem={m['sem']:.3f} quoted_unc={m.quoted_unc:.3f} (formal; pairs share partners and days, so the realistic uncertainty is larger) "
                      f"method_spread={spread[m.fuel]:.3f} (max-min over {len(pe.RULES)} partner rules)")
+    um = pn_all[~pn_all.matched]
+    if len(um):
+        lines.append("unmatched high-P cases (no low-P case inside every tolerance): " + "; ".join(f"{int(r.case_hi)} ({r.fuel}, phi {r.phi_hi:.3f}, {r.date_hi})" for _, r in um.iterrows()))
     lines.append("CO pairs (sigma_ln 0.10): " + "; ".join(f"{m.fuel} N={int(m.n_pairs)} n={m.n_wmean:.3f}+/-{m.quoted_unc:.3f}" for _, m in pfc.iterrows()))
     for k in ("no_interaction", "interaction"):
         g = reg[k]
