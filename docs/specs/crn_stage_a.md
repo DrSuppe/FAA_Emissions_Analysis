@@ -676,3 +676,35 @@ the processed data. Open to the user: is there a probe-inlet or combustor-exit t
 channels (`configs/tdms_channels.yaml` is the place to look first)?
 
 **Records.** Results go into subsection 16.1 below (coder), a `docs/findings.md` row F9, and the T65 todo row.
+
+### 16.1 Results (coder, 2026-12-09)
+
+Run folder `data/processed/diagnostics/2026-12-09_t65/` (one run folder per variant, `summary.csv`, `summary.md`, `lean_co_by_variant.png`; not in git, `data/processed/` is ignored). All numbers below are from `summary.csv` / `summary.md` there. Measured EI from the U3 run `data/processed/emissions/2026-12-08_0f94eda/emissions_cases.csv`. Parameters theta*: S0 0.353, S1 -0.002 per K, q 2.289; L_e 0.524 m except entrain_fast 0.262 m and entrain_slow 1.048 m (command line `--L_e`).
+
+Cells and tolerances (same for every variant, the `run_crn_cases.py` / config defaults, no override): 20 cells per PFR segment (F1, F2, F3), 3 bins per flame-zone section, solver rtol 1e-9, atol 1e-15 (`network.py` RTOL, ATOL and the config default). 17 cases, 8 workers, 0 failed cases in every variant. Wall time is the total for the 17 cases; the longest single case is in `summary.csv` (`wall_s`): baseline 33 s, mech_detailed 196 s (well below the 30 min limit, no variant stopped).
+
+Medians of model/measured (groups: lean = 10 cases, nominal = 4, pilot-only = 3):
+
+| variant | wall time [s] | lean CO | lean NOx | nominal CO | nominal NOx | pilot-only CO | pilot-only NOx | failed cases |
+|---|---|---|---|---|---|---|---|---|
+| baseline | 59 | 3.37 | 0.737 | 0.924 | 1.03 | 19.2 | 0.59 | 0 |
+| mech_detailed | 387 | 3.56 | 0.722 | 0.958 | 1.02 | 19.3 | 0.482 | 0 |
+| single_stream | 108 | 4.51 | 0.719 | 0.00345 | 1.02 | 96 | 0.405 | 0 |
+| adiabatic_duct | 47 | 3.42 | 0.737 | 0.842 | 1.03 | 19.2 | 0.59 | 0 |
+| entrain_fast | 45 | 5.25 | 0.734 | 0.0989 | 1.03 | 35.6 | 0.588 | 0 |
+| entrain_slow | 44 | 0.875 | 0.739 | 1.79 | 1.04 | 10 | 0.591 | 0 |
+
+CO change relative to baseline (median co_ratio of variant / median co_ratio of baseline - 1):
+
+Detailed mechanism (variant 1): `mechanisms/A2NOx_detailed.yaml`, 201 species, 1589 reactions, provenance in `mechanisms/MECHANISM_PROVENANCE.md`.
+
+Decision rule applied literally:
+
+- (a) mechanism excluded if |lean CO change| < 20 % and |nominal CO change| < 20 %: lean +5.7%, nominal +3.7% -> MET.
+- (b) single_stream: lean median CO ratio 4.51 (within factor 1.5 of 1: False); nominal median CO ratio 0.00345 (within factor 1.5: False) -> not a lever.
+- (b) adiabatic_duct: lean median CO ratio 3.42 (within factor 1.5 of 1: False); nominal median CO ratio 0.842 (within factor 1.5: True) -> not a lever.
+- (b) entrain_fast: lean median CO ratio 5.25 (within factor 1.5 of 1: False); nominal median CO ratio 0.0989 (within factor 1.5: False) -> not a lever.
+- (b) entrain_slow: lean median CO ratio 0.875 (within factor 1.5 of 1: True); nominal median CO ratio 1.79 (within factor 1.5: False) -> not a lever.
+- (c) applies if no variant qualifies under (b).
+
+Reading of the rule: for (b) the nominal criterion was applied to the nominal-group median CO ratio (the rule says "the nominal median"; CO is the quantity the lean criterion uses). The nominal NOx medians (1.02-1.04 in all variants) are inside a factor 1.5 in every variant, so the result does not depend on that choice. **Outcome: (a) is met (mechanism excluded as the lever), no network variant meets (b), so (c) applies** (missing structure: local extinction and strain near blow-off, spec 13.4; D21 fallback (D); T44 Stage B). Closest to (b) on the lean group: entrain_slow (lean CO median 0.875) but it moves the nominal CO median to 1.79.

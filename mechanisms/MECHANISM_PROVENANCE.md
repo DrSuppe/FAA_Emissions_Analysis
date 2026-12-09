@@ -48,3 +48,11 @@
   species** and reactions hidden in an AVBP `.f90` subroutine — not importable in Cantera 3.2.
 - HyChem `A2NOx_reduced.txt` (advertised 51-species reduced): the file at the official URL is a
   header-only stub with an **empty REACTIONS block** — not usable as downloaded.
+
+## Diagnostic use: `A2NOx_detailed.yaml`  (HyChem A2 + NOx, detailed; T65, 2026-12-09)
+- **Used for:** variant 1 (`mech_detailed`) of the mechanism-vs-network diagnostic, spec `docs/specs/crn_stage_a.md` section 16.
+- **Downloaded 2026-12-09 (curl, into `mechanisms/_download/`, not committed):**
+  - `https://web.stanford.edu/group/haiwanglab/HyChem/download/A2NOx.txt`, 290690 bytes, sha256 `122aa5b982319195242b170580f0841306172f8581eaebdcff44bda0802b5068`
+  - `https://web.stanford.edu/group/haiwanglab/HyChem/download/therm.txt`, 99400 bytes, sha256 `e3dbdb17813a5546d02ae86df723896e8760aadba82611bd43933ea86c22f937`
+- **Converted with** (Cantera 3.2.0, no transport file, as the skeletal one): `python -m cantera.ck2yaml --permissive --input A2NOx.txt --thermo therm.txt --output mechanisms/A2NOx_detailed.yaml`; ck2yaml validation PASSED (it prints NASA-polynomial discontinuity warnings at Tmid for several species, e.g. CH2OCH, C4H5-2, iC4H7-1; not acted on).
+- **Counts (verified by loading in Cantera 3.2.0):** 201 species, 1589 reactions; `POSF10325` is a species. Output sha256 `03e17dbc231da2366e226f40184d6984aa569973f5c38167aebc7d140b3eca59`.

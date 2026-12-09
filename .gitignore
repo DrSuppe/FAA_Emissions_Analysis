@@ -27,3 +27,6 @@ data/processed/*
 # sponsor-private injector data (T4)
 configs/private/*
 !configs/private/README.md
+
+# raw Chemkin downloads (sha256 recorded in mechanisms/MECHANISM_PROVENANCE.md)
+mechanisms/_download/
