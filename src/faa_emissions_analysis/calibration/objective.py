@@ -34,6 +34,8 @@ def residual_table(model: pd.DataFrame, targets: pd.DataFrame, sigma: Mapping[st
     """`sigma` is the fit weight sigma_fit (= sigma_ln when sigma_model is 0; spec 2b). Joined on case id, so independent of row order. Returns one row per target case in `model`'s case list. `loss` per spec 2c (None = clip)."""
     huber = loss_kind(loss) == "huber"
     if huber:
+        if "delta" not in loss:
+            raise ValueError("loss kind huber needs `delta` (units of sigma_fit; spec calibration.md 2c)")
         delta, r_fail = float(loss["delta"]), float(loss.get("r_fail", 4.0))
     m = model.copy()
     m["case"] = m["case"].astype(float)

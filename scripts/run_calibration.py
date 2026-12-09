@@ -204,7 +204,7 @@ def stage_readme(ctx: Context, a) -> None:
     L += [f"sigma_ln: NOx {ctx.sigma['nox']:.4f} (pooled {ctx.sigma['nox_pooled']:.4f}, floor {ctx.cfg['sigma_floor']['nox']}), "
           f"CO {ctx.sigma['co']:.4f} (pooled {ctx.sigma['co_pooled']:.4f}, floor {ctx.cfg['sigma_floor']['co']}); {ctx.sigma['n_groups_ge2']} replicate groups with >= 2 cases. "
           f"Hold-out pass band = 2 sigma_ln = x{np.exp(2 * ctx.sigma['nox']):.3f} NOx, x{np.exp(2 * ctx.sigma['co']):.3f} CO.", ""]
-    lr = loss_record(ctx)
+    lr = fit["loss"] if fit and fit.get("loss") else loss_record(ctx)  # the loss the fit was run with (fit.json), not the current --config
     L += [f"loss: {lr['kind']}" + (f", delta {lr['delta']} (units of sigma_fit), r_fail {lr['r_fail']}." if lr["kind"] == "huber" else f", clip {lr['clip']:g}."), ""]
     L += [f"fit weights: sigma_fit = sqrt(sigma_ln^2 + sigma_model^2) with sigma_model nox {ctx.sigma_model['nox']}, co {ctx.sigma_model['co']} "
           f"(sigma_fit nox {ctx.sigma_fit['nox']:.4f}, co {ctx.sigma_fit['co']:.4f}).", ""]
@@ -219,7 +219,7 @@ def stage_readme(ctx: Context, a) -> None:
               "Ranks per observable and per rig config are in `morris.csv`; mu* vs sigma in `morris.png`.", ""]
     if fit:
         L += ["## Fit", "", f"theta* = {fit['theta']}, J = {fit['J']:.4f} (CAL n = {fit['n_cal']}), {fit['n_eval']} evaluations, "
-              f"{fit['wall_time_s'] / 3600:.2f} h wall, clipped residuals {fit['clipped_residuals']}, converged: {fit['converged']} ({fit['message']}; "
+              f"{fit['wall_time_s'] / 3600:.2f} h wall, {'residuals beyond delta' if lr['kind'] == 'huber' else 'clipped residuals'} {fit['clipped_residuals']}, converged: {fit['converged']} ({fit['message']}; "
               f"best-J change over the last {ctx.cfg['fit']['window']} evals {fit['j_change_last_window']:.3g}).",
               f"Range limits: {', '.join(f'{k} {v}' for k, v in fit['at_limit'].items() if v) or 'none reached'}. "
               "A parameter flagged at_low/at_high is at the limit of its range: the optimum may lie beyond the range (D5); the profile confirms or not.", f"Restart check: {fit['restart']}", ""]
