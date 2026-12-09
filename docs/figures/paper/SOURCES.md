@@ -7,9 +7,9 @@ Script hash = short hash of the last commit touching the script at generation ti
 |---|---|---|---|---|---|
 | fig:matrix | docs/paper_ideal/Figures/matrix.pdf | scripts/paper_figures/fig_matrix.py | data/processed/emissions/2026-12-08_0f94eda/emissions_cases.csv (run 2026-12-08_0f94eda); data/processed/cases.csv (t_fuel_avg_k) | 2026-12-08 | 02d2213 |
 | fig:ei_tfuel | docs/paper_ideal/Figures/ei_tfuel.pdf | scripts/paper_figures/fig_ei_tfuel.py | data/processed/emissions/2026-12-08_0f94eda/emissions_cases.csv (run 2026-12-08_0f94eda); data/processed/cases.csv (t_fuel_avg_k) | 2026-12-08 | 0ec265e |
-| fig:ei_phi | docs/paper_ideal/Figures/ei_phi.pdf | scripts/paper_figures/fig_ei_phi.py | data/processed/emissions/2026-12-08_0f94eda/emissions_cases.csv (run 2026-12-08_0f94eda); data/processed/cases.csv (t_fuel_avg_k) | 2026-12-08 | 0ec265e |
+| fig:ei_phi | docs/paper_ideal/Figures/ei_phi.pdf | scripts/paper_figures/fig_ei_phi.py | data/processed/emissions/2026-12-08_0f94eda/emissions_cases.csv (run 2026-12-08_0f94eda); data/processed/cases.csv (t_fuel_avg_k) | 2026-12-08 | ef6527f |
 | fig:crn | docs/paper_ideal/Figures/crn.pdf | scripts/paper_figures/fig_crn.py | docs/specs/crn_stage_a.md (sections 12-14), configs/crn_stage_a.yaml (no data) | 2026-12-08 | 02d2213 |
-| fig:model_meas | not produced (waits for T58) | scripts/paper_figures/fig_model_meas.py | data/processed/calibration/<run>/residuals_final.csv, fit.json | - | - |
+| fig:model_meas | docs/paper_ideal/Figures/model_meas.pdf | scripts/paper_figures/fig_model_meas.py | data/processed/calibration/<run>/residuals_final.csv, fit.json (run 2026-12-08_c1fc4e6, first fit, unconverged) | 2026-12-08 | uncommitted |
 | fig:closure | docs/paper_ideal/Figures/closure.pdf | scripts/paper_figures/fig_closure.py | data/processed/emissions/2026-12-08_0f94eda/emissions_cases.csv (run 2026-12-08_0f94eda); data/processed/cases.csv (t_fuel_avg_k) | 2026-12-08 | 02d2213 |
 
 Selections not fixed by the spec (coder choices, reported to the architect):
@@ -18,4 +18,5 @@ Selections not fixed by the spec (coder choices, reported to the architect):
 - Fig. 3: pilot-and-main only; levels by the nearest-of-366/478/589 K rule (30 K).
 - Figs. 2 and 3 (architect decision): pilot-and-main fit lines use only cases with p4 between 0.9 and 1.1 MPa (`p4_pa` from data/processed/cases.csv, in Pa). Off-band pilot-and-main points are still plotted, as hollow markers in the fuel colour. The numbers CSVs carry `n_fit` and `p4_band`.
 - Fig. 6: era boundary = a gap of more than 180 days between consecutive test days; error bars 16-84 % of cases per day and fuel.
+- Fig. 5: run 2026-12-08_c1fc4e6 is the first fit and is unconverged (fit.json converged false, S1 at the lower limit); regenerate after the re-fit (D21). Colour = first non-H-ERA set membership (report.py rule); H-ERA-only and no-set cases are grey 'other'. Numbers CSV agrees with holdout.csv (n, median ratio, fraction inside).
 - Level rule is implemented in `_style.py` (calibration/targets.py not yet merged); the test compares them once it is.

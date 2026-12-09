@@ -18,7 +18,7 @@ FIGS = [("fig:matrix", "matrix", "fig_matrix"), ("fig:ei_tfuel", "ei_tfuel", "fi
         ("fig:ei_phi", "ei_phi", "fig_ei_phi"), ("fig:crn", "crn", "fig_crn"),
         ("fig:model_meas", "model_meas", "fig_model_meas"), ("fig:closure", "closure", "fig_closure")]
 INPUTS = {"crn": "docs/specs/crn_stage_a.md (sections 12-14), configs/crn_stage_a.yaml (no data)",
-          "model_meas": "data/processed/calibration/<run>/residuals_final.csv, fit.json"}
+          "model_meas": "data/processed/calibration/<run>/residuals_final.csv, fit.json (run 2026-12-08_c1fc4e6, first fit, unconverged)"}
 
 
 def main(argv=None) -> int:
@@ -34,6 +34,8 @@ def main(argv=None) -> int:
                 rows.append((label, "not produced (waits for T58)", f"scripts/paper_figures/{mod}.py", INPUTS[name], "-", "-"))
                 continue
         args = ["--emissions", str(a.emissions), "--out", str(a.out), "--numbers", str(a.numbers)]
+        if name == "model_meas":
+            args += ["--calibration", str(S.find_data_root() / "data/processed/calibration/2026-12-08_c1fc4e6")]
         importlib.import_module(mod).main(args)
         inp = INPUTS.get(name, f"data/processed/emissions/{run}/emissions_cases.csv (run {run}); data/processed/cases.csv (t_fuel_avg_k)")
         rows.append((label, f"docs/paper_ideal/Figures/{name}.pdf", f"scripts/paper_figures/{mod}.py", inp,
@@ -49,6 +51,7 @@ def main(argv=None) -> int:
               "- Fig. 3: pilot-and-main only; levels by the nearest-of-366/478/589 K rule (30 K).",
               "- Figs. 2 and 3 (architect decision): pilot-and-main fit lines use only cases with p4 between 0.9 and 1.1 MPa (`p4_pa` from data/processed/cases.csv, in Pa). Off-band pilot-and-main points are still plotted, as hollow markers in the fuel colour. The numbers CSVs carry `n_fit` and `p4_band`.",
               "- Fig. 6: era boundary = a gap of more than 180 days between consecutive test days; error bars 16-84 % of cases per day and fuel.",
+              "- Fig. 5: run 2026-12-08_c1fc4e6 is the first fit and is unconverged (fit.json converged false, S1 at the lower limit); regenerate after the re-fit (D21). Colour = first non-H-ERA set membership (report.py rule); H-ERA-only and no-set cases are grey 'other'. Numbers CSV agrees with holdout.csv (n, median ratio, fraction inside).",
               "- Level rule is implemented in `_style.py` (calibration/targets.py not yet merged); the test compares them once it is."]
     out.write_text("\n".join(lines) + "\n")
     print("wrote", out)
