@@ -145,7 +145,7 @@ options: writer B's check (docs/paper_ideal/abstract_number_check.md, script scr
 recommendation: (a) for the final; the December draft text already states the measured values with their methods [High: computed from the data; the HEFA CO ordering needs the D7 certificate before it is called a fuel effect].
 
 ## D21 Fit weights, the lean-CO branch, and whether the misfit is mechanism or network
-status: open (user asked 2026-12-09 for a briefing; recommendation below)
+status: decided 2026-12-09: **(B)** model-form term sigma_model 0.2 plus Huber loss (delta 2 sigma_fit), lean cases stay in the calibration set, T65 runs in parallel, (D) is the fallback if T65 shows a structural network limit. Code: T70 (spec calibration.md 2c); re-fit: T64.
 owner: user
 
 **Situation.** The first calibration fit ran under a 4 h cap and did not converge (51 evaluations, J 12.2 -> 8.34, best point S0 0.353, S1 -2e-3 per K at its range limit, q 2.29, L_e 0.524 m). Terms: the residual of a case is r = ln(model / measured) / sigma, so r = 1 means the model misses by one standard deviation of the replicate scatter; J is the mean of r squared over the 77 calibration cases; "clipping" means that any |r| above 4 is counted as 4, so a single case the model cannot represent at all does not steer the whole fit. With sigma taken from the replicate scatter floors (5 % NOx, 10 % CO), the clip starts at a factor 1.22 (NOx) and 1.49 (CO): 54 of the 154 calibration residuals (35 %) were clipped, and 249 of 504 over all cases. The profiles confirm the picture: S0 and L_e have bands (0.22-0.45; 0.47-0.65 m), q runs to its upper limit, S1 is unidentified over its range, and a profile point found J 8.12, below the fit's 8.34.
@@ -164,7 +164,7 @@ Also in the re-fit regardless: S1 range widened to [-5e-3, +2e-3] per K (the lim
 **Recommendation.** (B), lean cases kept in the calibration set, T65 run first or in parallel (it changes the wording, not the fit), (D) as the fallback. The first fit stays in its run README as "unconverged, S1 at the limit" and is not quoted as a result. Decision requested: B (recommended), D, or A.
 
 ## D22 Injector air split without the sponsor's effective areas (T4)
-status: open (recommendation below)
+status: decided 2026-12-09: **(B)** no sponsor Cd's; a_p stays at the sheet-implied 0.1362 and enters the Morris re-screen with +/- 20 % (T71); T4 closes; (C) PIV-derived split is a journal-version item (T69).
 owner: user
 
 **Situation.** The network needs how the air divides between the pilot and main passages (it sets the zone equivalence ratios, which drive NOx). Today it uses the test summary's implied pilot share a_p = 0.1362 of the air [Verified: back-calculated from the sheet], the same for every case and configuration. The sponsor's effective discharge coefficients (Cd) would give a split that follows the pressure drop and differs per configuration.

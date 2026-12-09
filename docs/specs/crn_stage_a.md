@@ -626,3 +626,53 @@ Setup: the 20 cases of `calibration/2026-12-08_c1fc4e6/morris_subset.csv`, 10 ce
 Three of the 20 cases have T_M3 > 1200 K at the default; none flips. Loosening to 1e-7/1e-12 changes EI by less than 7e-8 (log) and T_sample by 1.4e-6 K and saves about a third of the CPU; the decision on the default is the architect's.
 
 **Per-stage calibration tolerances.** `configs/calibration.yaml` `solver:` sets rtol/atol per stage (screening 1e-7/1e-12, fit 1e-7/1e-12, final 1e-9/1e-15; spec calibration.md section 6). `ModelRunner(stage=..., solver=...)` passes them as the config overrides `solver_rtol`/`solver_atol` (`calibration/overrides.py`); the used values are recorded in `fit.json`, `final_run.json` and the screening `run.json`. Outside the calibration the network default is unchanged. The `solver` block of the network config applies to the net built in `build_network`: the bank solve when staged=True, the whole coupled chain when staged=False.
+
+## 16. Mechanism-vs-network diagnostic (T65; architect 2026-12-09; D21 decided B)
+
+**Question.** The lean pilot-and-main branch (phi <= 0.41: model CO 3-11x the measurement, NOx 0.3-0.9x) and
+pilot-only (CO 20-50x, NOx 0.2-0.7x) are structurally wrong (D21). Is the lever the skeletal mechanism or the
+network's quench structure? The answer decides the Results 4 wording, the D21 fallback (D) and the Stage B scope (T44).
+
+**Cases (17, fixed by the architect from `residuals_final.csv` of run 2026-12-08_c1fc4e6, spanning fuel, config
+and fuel-temperature level).** Lean P+M: 65, 60, 260, 229, 45, 236, 313, 271, 527, 33. Nominal (phi 0.45-0.6, model
+within a factor 2): 561, 245, 601, 429. Pilot-only: 445, 502, 576. Parameters fixed at theta* of the first fit for
+every variant: S0 0.353, S1 -0.002 per K, q 2.289, L_e 0.524 m. Cells and tolerances: the same for every variant
+(the `run_crn_cases.py` defaults; the coder records which), and the baseline is re-run under them, so each
+comparison is like with like.
+
+**Variants.** One config file each under `configs/diagnostics/t65_<name>.yaml`, differing from
+`configs/crn_stage_a.yaml` only in the named keys (no code change anywhere in `src/`):
+
+| # | name | change | tests |
+|---|------|--------|-------|
+| 0 | baseline | none | reference |
+| 1 | mech_detailed | `mechanism: mechanisms/A2NOx_detailed.yaml`: the detailed HyChem A2 NOx model (201 species, 1589 reactions; A2NOx.txt + therm.txt from the Stanford site, URLs in `mechanisms/MECHANISM_PROVENANCE.md`), converted with `ck2yaml --permissive` as the skeletal one was; provenance appended (date, URLs, sha256 of the downloads, command, counts); fuel species stays `POSF10325` | mechanism |
+| 2 | single_stream | `defaults.film_model: distributed`, `l_mix_m: 0.001` (the film N2 mixes into the core in its first cell: no separate cold film stream) | quench structure |
+| 3 | adiabatic_duct | segments F1-F3 `wall_area_m2: 0.0` (window wall unchanged) | heat loss |
+| 4 | entrain_fast | L_e 0.262 m (half: twice the entrainment rate) | film entrainment |
+| 5 | entrain_slow | L_e 1.048 m (double) | film entrainment |
+
+If one case of variant 1 runs longer than 30 min, stop that variant, record the wall time and report; do not
+loosen tolerances to make it fit.
+
+**Outputs** under `data/processed/diagnostics/<date>_t65/`: one run folder per variant (as `run_crn_cases.py`
+writes it), `summary.csv` (case, variant, mode, phi_metered, t_fuel_k, ei_co_meas, EI_CO_model, co_ratio,
+ei_nox_meas, EI_NOx_model, nox_ratio, wall_s), `summary.md` with the per-group medians (lean, nominal, pilot-only)
+of co_ratio and nox_ratio per variant and each variant's CO change relative to the baseline per group, and
+`lean_co_by_variant.png` (CO model/measured per case, one line per variant, log axis). Measured EI from the
+U3 run named in `configs/calibration.yaml` (`u3_run`), never the sheet.
+
+**Decision rule (fixed before the run).** (a) The mechanism is excluded as the lever if the lean-group median CO
+moves by less than 20 % from variant 0 to 1 while the nominal group also stays within 20 %. (b) A network variant is
+"the lever" if it brings the lean median CO ratio within a factor 1.5 of 1 without pushing the nominal median
+outside a factor 1.5. (c) If no variant does, the missing structure (local extinction and strain near blow-off,
+spec 13.4) is the candidate: D21 fallback (D) and T44 Stage B apply, and Results 4 states the lean branch as a
+model limit.
+
+**Exit temperature (iii).** `cases.csv` has `exit_temperature_k` at 340-400 K for all 17 cases, with the
+quench-stage mass flows populated: it is the post-quench exhaust temperature and cannot check the combustor exit;
+`t4_adiabatic_k` is computed, not measured. No usable measured combustor-exit or probe-inlet temperature exists in
+the processed data. Open to the user: is there a probe-inlet or combustor-exit thermocouple among the raw TDMS
+channels (`configs/tdms_channels.yaml` is the place to look first)?
+
+**Records.** Results go into subsection 16.1 below (coder), a `docs/findings.md` row F9, and the T65 todo row.

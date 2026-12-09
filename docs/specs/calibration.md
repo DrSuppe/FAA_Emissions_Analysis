@@ -45,6 +45,31 @@ figure; a `docs/findings.md` row stating which parameters are pinned and which s
   `OMP_NUM_THREADS=1 .venv/bin/python scripts/run_calibration.py --config configs/calibration_d21.yaml --out data/processed/calibration/<date>_<hash>_d21 --stage fit --max-hours 12`
   (then profiles, final, readme). The Morris run is not repeated (it does not depend on the weights).
 
+## 2c. Loss function (D21 decided 2026-12-09 = option B; task T70)
+
+- Config key `loss: {kind: clip | huber, delta: 2.0, r_fail: 4.0}`. An absent key means `{kind: clip}` with the
+  existing `clip` value, and reproduces today's objective bit-identically (regression test on the toy table).
+- `clip` (today): rho(r) = min(|r|, clip)^2; a failed or non-positive model value has r = +clip.
+- `huber`: rho(r) = r^2 for |r| <= delta, and 2 delta |r| - delta^2 for |r| > delta (continuous with a continuous
+  first derivative at delta; inside delta identical to the clip objective, so J values compare across the two losses
+  where the model fits). delta is in units of sigma_fit; D21 fixes delta = 2.0. A failed or non-positive model
+  value is assigned r = r_fail (default 4.0, the old clip magnitude) and counted as failed.
+  J = mean over the calibration cases of (rho(r_NOx) + rho(r_CO)) / 2.
+- Why Huber: the hard clip makes J flat beyond the clip, so a badly missed case exerts no pull at all; plain least
+  squares lets the pull grow with the miss (r^2), so one unrepresentable case dominates. Huber grows linearly beyond
+  delta, so every case keeps a constant, bounded pull. Huber, P.J. (1964), Robust estimation of a location
+  parameter, Ann. Math. Statist. 35(1) 73-101, doi:10.1214/aoms/1177703732 [High: standard reference, recalled].
+- Residual table: `r_<key>_raw` unchanged; `r_<key>` is the residual that enters J (clip: clipped; huber: equal to
+  raw, nothing is cut off); new column `rho_<key>`; `clipped_<key>` keeps its name and under huber means
+  "|r_raw| > delta or failed" (the linear branch), which `n_clipped`, `holdout.csv` and the README then report as
+  "beyond delta". `fit.json`, `final_run.json` and the README state the loss kind, delta and r_fail; the README
+  sentence on clipping is written per loss kind.
+- Unchanged: hold-out bands (2 sigma_ln and factor 2 do not use the loss); the conditional-profile band (J within one
+  unit of its minimum) keeps its definition, and its "one typical case shifted by one sigma_fit" reading holds inside
+  delta; `fit.py`, `profiles.py`, the network.
+- `configs/calibration_d21.yaml` gains `loss: {kind: huber, delta: 2.0, r_fail: 4.0}`; the test that counts the keys
+  in which the D21 config differs from `calibration.yaml` moves from three to four.
+
 ## 3. Sets (D10)
 
 Fuel-temperature levels: nearest of {366, 478, 589} K within +/- 30 K, else `off_level` (reported, excluded
