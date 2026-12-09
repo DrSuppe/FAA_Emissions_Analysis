@@ -62,6 +62,13 @@ paragraph exist, each number traceable to a run folder, and a verifier has recom
 
 ## 5. Paper
 
+Prior art on this rig (docs/literature/mcdonald_prior_work.md): McDonald et al. AIAA 2021-3480 report a NOx pressure
+exponent of 0.4-0.8 (GS190, 10 vs 20 bar at 584 K), and the journal draft about 0.5 for Jet A. U8 therefore does not
+claim the first measurement; its contribution is (a) a matched-pair exponent with a stated uncertainty and the
+day/T3 confounds made explicit (Jet A 0.54 +/- 0.03, GS190 0.43 +/- 0.06, scout F10), (b) the phi dependence, and
+(c) the calibrated network's extension over fuel temperature and fuel with the pathway attribution. The text cites
+McDonald for the earlier range and states the improvement in those terms.
+
 Results subsection "Pressure scaling of NOx" (one figure, one table row per fuel) and one sentence in the abstract
 only if D20's data-only rule is met (the pair result is data). Claims at 366/478 K and for HEFA are labelled model
 predictions. Literature values for comparison come from the D26 survey (T76), cited, never recalled.
