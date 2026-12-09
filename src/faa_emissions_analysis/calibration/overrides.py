@@ -9,6 +9,9 @@ a config override handled here. Keys of ``overrides``:
                                      default proportions among themselves (so PP <= M is preserved)
     t_wall_u                         one factor u in [0, 1] moving BOTH wall temperatures together:
                                      window wall 700 + 400 u K, metal segments 450 + 350 u K
+    a_pilot                          pilot air share of the total air (spec calibration.md 5b); every section with
+                                     an explicit air_fraction (main) gets 1 - a_pilot, pilot sections stay None
+                                     (D19 fuel-proportional split), so the air still sums to 1
 """
 
 from __future__ import annotations
@@ -47,8 +50,15 @@ def apply_overrides(cfg, overrides: Mapping[str, float] | None = None, n_cells: 
         geo = dataclasses.replace(
             geo, segments=segs, window_wall_temperature_k=WINDOW_WALL_K[0] + u * (WINDOW_WALL_K[1] - WINDOW_WALL_K[0])
         )
+    secs = None
+    if "a_pilot" in ov:
+        a = float(ov.pop("a_pilot"))
+        secs = tuple(dataclasses.replace(sc, air_fraction=1.0 - a) if sc.air_fraction is not None else sc for sc in cfg.sections)
     if ov:
         raise KeyError(f"unknown override(s): {sorted(ov)}")
     if n_cells is not None:
         geo = dataclasses.replace(geo, segments=tuple(dataclasses.replace(sg, n_cells=int(n_cells)) for sg in geo.segments))
-    return dataclasses.replace(cfg, defaults=dataclasses.replace(d, **kw), geometry=geo)
+    new = dataclasses.replace(cfg, defaults=dataclasses.replace(d, **kw), geometry=geo)
+    if secs is not None:
+        new = dataclasses.replace(new, a_pilot=a, sections=secs)
+    return new

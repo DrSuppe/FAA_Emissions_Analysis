@@ -147,6 +147,8 @@ ln NOx ratio, median ln CO ratio, T_sample, fraction of cases where M3 ignites):
 
 ## 5b. Morris re-screen with the pilot air share (D22 decided 2026-12-09 = option B; task T71)
 
+Status: implemented 2026-12-09, branch worktree-agent-a5a838f0ea09f0b5b (code and unit test; Morris run pending).
+
 - New override key `a_pilot` in `calibration/overrides.py`: sets `cfg.a_pilot = v` and, for every section whose
   `air_fraction` is not None (today only `main`), `air_fraction = 1 - v`, so pilot plus main air stays the whole air
   (invariant); pilot sections stay None (D19 proportional split). The sheet check in `build_case_inputs` (a_pilot

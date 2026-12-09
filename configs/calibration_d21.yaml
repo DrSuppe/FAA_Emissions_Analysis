@@ -49,3 +49,4 @@ morris:
     - {name: flame_zone_fraction_of_window, kind: override, low: 0.2, high: 0.8}
     - {name: R_share, kind: override, low: 0.1, high: 0.5}
     - {name: t_wall_u, kind: override, low: 0.0, high: 1.0}   # window 700-1100 K and metal 450-800 K moved together
+    - {name: a_pilot, kind: override, low: 0.10898, high: 0.16347}   # 0.13622 x 0.8 and x 1.2 (spec calibration.md 5b)

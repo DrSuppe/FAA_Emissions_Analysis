@@ -233,6 +233,22 @@ def test_overrides_apply_without_touching_defaults():
         apply_overrides(base, {"nope": 1.0})
 
 
+def test_a_pilot_override_keeps_air_closed_and_other_fields():
+    import dataclasses
+    from faa_emissions_analysis.model.network_config import load_network_config
+
+    base = load_network_config(REPO / "configs" / "crn_stage_a.yaml")
+    same = apply_overrides(base)
+    assert same == base and same.a_pilot == base.a_pilot and same.sections == base.sections
+    c = apply_overrides(base, {"a_pilot": 0.15})
+    assert c.a_pilot == 0.15
+    main = [s for s in c.sections if s.name == "main"]
+    assert len(main) == 1 and main[0].air_fraction == pytest.approx(0.85, abs=1e-12)
+    assert all(s.air_fraction is None for s in c.sections if s.name.startswith("pilot"))
+    assert c.a_pilot + sum(s.air_fraction for s in c.sections if s.air_fraction is not None) == pytest.approx(1.0, abs=1e-12)
+    assert dataclasses.replace(c, a_pilot=base.a_pilot, sections=base.sections) == base
+
+
 def test_job_writers_and_dry_run(tmp_path):
     out = tmp_path / "cal"
     out.mkdir()
@@ -319,10 +335,10 @@ def test_holdout_frac_inside_factor2_hand_count():
     assert row.frac_inside_nox == 0.25  # 2 sigma_ln band unchanged: |ln r| <= 0.2 -> only ratio 1.0
 
 
-def test_d21_config_differs_in_five_keys_only():
+def test_d21_config_differs_in_six_keys_only():
     a, b = load_cal_config(), load_cal_config(Path(__file__).resolve().parents[1] / "configs" / "calibration_d21.yaml")
     assert a["sigma_model"] == {"nox": 0.0, "co": 0.0} and b["sigma_model"] == {"nox": 0.2, "co": 0.2}
-    assert {k for k in set(a) | set(b) if a.get(k) != b.get(k)} == {"sigma_model", "free", "start", "loss", "cal_phi_min"} and set(b) - set(a) == {"loss", "cal_phi_min"}  # base config has no loss key = clip
+    assert {k for k in set(a) | set(b) if a.get(k) != b.get(k)} == {"sigma_model", "free", "start", "loss", "cal_phi_min", "morris"} and set(b) - set(a) == {"loss", "cal_phi_min"}  # base config has no loss key = clip
     assert [p for p in a["free"] if p["name"] != "S1"] == [p for p in b["free"] if p["name"] != "S1"]
     assert next(p for p in b["free"] if p["name"] == "S1") == {"name": "S1", "low": -5.0e-3, "high": 2.0e-3}
     assert b["start"] == [0.353, -0.002, 2.289, 0.524]
