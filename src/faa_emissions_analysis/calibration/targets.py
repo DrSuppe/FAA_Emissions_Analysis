@@ -117,6 +117,18 @@ def sigma_ln(t: pd.DataFrame, floors: Mapping[str, float]) -> dict[str, float]:
     return out
 
 
+def sigma_model_of(cfg: Mapping) -> dict[str, float]:
+    """Model-form term per observable from the config block `sigma_model` (ln units, default 0.0; spec 2b)."""
+    sm = cfg.get("sigma_model") or {}
+    return {"nox": float(sm.get("nox", 0.0)), "co": float(sm.get("co", 0.0))}
+
+
+def sigma_fit(sigma: Mapping[str, float], sigma_model: Mapping[str, float]) -> dict[str, float]:
+    """Fit weight sigma_fit = sqrt(sigma_ln^2 + sigma_model^2) per observable (spec 2b). With sigma_model = 0 it returns
+    sigma_ln unchanged (bit-identical, no sqrt round trip)."""
+    return {k: (float(sigma[k]) if not sigma_model[k] else float(np.sqrt(sigma[k] ** 2 + sigma_model[k] ** 2))) for k in ("nox", "co")}
+
+
 def era_pairs(t: pd.DataFrame, m: Mapping) -> pd.DataFrame:
     """H-ERA: each Jet A pilot_and_main 2026 case matched to the nearest 2025 case within the era_match tolerances."""
     jp = t[(t.fuel == "Jet A") & (t["mode"] == "pilot_and_main")]

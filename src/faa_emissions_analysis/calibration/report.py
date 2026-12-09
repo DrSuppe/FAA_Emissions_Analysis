@@ -10,9 +10,10 @@ import pandas as pd
 from .objective import residual_table
 
 
-def holdout_table(res: pd.DataFrame, sets: Mapping[str, np.ndarray], sigma: Mapping[str, float], band_sigmas: float = 2.0) -> pd.DataFrame:
+def holdout_table(res: pd.DataFrame, sets: Mapping[str, np.ndarray], sigma: Mapping[str, float], band_sigmas: float = 2.0, sigma_fit: Mapping[str, float] | None = None) -> pd.DataFrame:
     """Per set and per rig config ('all' first): n, RMS r, median model/measured ratio, fraction inside the band
-    |ln ratio| <= band_sigmas * sigma_ln, for NOx and CO. RMS r uses the unclipped residual; clipped counts are given."""
+    |ln ratio| <= band_sigmas * sigma_ln (`sigma` is sigma_ln of the measurement, unchanged by sigma_model), and the fraction
+    inside a factor 2 (frac_inside_factor2_*); sigma_fit_nox / sigma_fit_co record the fit weights (spec 2b; = sigma_ln if not given). RMS r uses the unclipped residual; clipped counts are given."""
     rows = []
     for name, ids in sets.items():
         g_all = res[res.case.isin(ids)]
@@ -26,6 +27,8 @@ def holdout_table(res: pd.DataFrame, sets: Mapping[str, np.ndarray], sigma: Mapp
                 row[f"rms_r_{key}"] = float(np.sqrt(np.mean(g[f"r_{key}_raw"] ** 2)))
                 row[f"median_ratio_{key}"] = float(np.exp(np.median(lnr)))
                 row[f"frac_inside_{key}"] = float(np.mean(np.abs(lnr) <= band_sigmas * sigma[key]))
+                row[f"frac_inside_factor2_{key}"] = float(np.mean(np.abs(lnr) <= np.log(2.0)))
+                row[f"sigma_fit_{key}"] = float((sigma_fit or sigma)[key])
                 row[f"n_clipped_{key}"] = int(g[f"clipped_{key}"].sum())
             row["note"] = "CO reported as a bound only (crn 13.4)" if name == "H-PO" else ""
             rows.append(row)

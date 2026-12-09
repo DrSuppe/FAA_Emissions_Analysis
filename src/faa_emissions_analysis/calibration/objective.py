@@ -1,6 +1,6 @@
 """Scaled log residuals, clipping and the objective J (spec calibration.md 2).
 
-r_i = ln(EI_model,i / EI_meas,i) / sigma_ln, clipped at |r| <= clip; J = mean over cases of (r_NOx^2 + r_CO^2) / 2.
+r_i = ln(EI_model,i / EI_meas,i) / sigma_fit, sigma_fit = sqrt(sigma_ln^2 + sigma_model^2) (spec 2b; sigma_model default 0), clipped at |r| <= clip; J = mean over cases of (r_NOx^2 + r_CO^2) / 2.
 A failed or non-positive model value is assigned r = +clip and counted (clipped and failed).
 `run_cases(theta, case_ids, n_cells) -> DataFrame` (columns case, EI_NOx_model, EI_CO_model, optional error) is injected,
 so tests can use a synthetic model. theta = (S0, S1, q, L_e).
@@ -17,7 +17,7 @@ RunCases = Callable[[Sequence[float], Sequence[float], int], pd.DataFrame]
 
 
 def residual_table(model: pd.DataFrame, targets: pd.DataFrame, sigma: Mapping[str, float], clip: float = 4.0) -> pd.DataFrame:
-    """Joined on case id, so independent of row order. Returns one row per target case in `model`'s case list."""
+    """`sigma` is the fit weight sigma_fit (= sigma_ln when sigma_model is 0; spec 2b). Joined on case id, so independent of row order. Returns one row per target case in `model`'s case list."""
     m = model.copy()
     m["case"] = m["case"].astype(float)
     cols = ["case", "EI_NOx_model", "EI_CO_model"] + (["error"] if "error" in m else [])

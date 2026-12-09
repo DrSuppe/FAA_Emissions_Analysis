@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from .fit import Box
-from .targets import REPO, load_cal_config, load_targets, make_sets, sigma_ln
+from .targets import REPO, load_cal_config, load_targets, make_sets, sigma_fit, sigma_ln, sigma_model_of
 
 
 def git_head() -> str:
@@ -39,6 +39,8 @@ class Context:
     cases: pd.DataFrame
     hashes: dict
     drops: dict = field(default_factory=dict)
+    sigma_model: dict = field(default_factory=lambda: {"nox": 0.0, "co": 0.0})
+    sigma_fit: dict = field(default_factory=dict)  # weights used in residuals, clipping and J (spec 2b); ctx.sigma stays sigma_ln
 
 
 def make_context(config_path: str | None = None, out: str | None = None) -> Context:
@@ -57,4 +59,5 @@ def make_context(config_path: str | None = None, out: str | None = None) -> Cont
         "cases_sha256": sha256(REPO / cfg["cases"]),
         **{f"u3_{k}": v for k, v in u3.items()},
     }
-    return Context(cfg, t, u3, sigma_ln(t, cfg["sigma_floor"]), make_sets(t, cfg), box, names, out_dir, cases, hashes, dict(t.attrs.get("drops", {})))
+    s_ln, s_model = sigma_ln(t, cfg["sigma_floor"]), sigma_model_of(cfg)
+    return Context(cfg, t, u3, s_ln, make_sets(t, cfg), box, names, out_dir, cases, hashes, dict(t.attrs.get("drops", {})), s_model, sigma_fit(s_ln, s_model))

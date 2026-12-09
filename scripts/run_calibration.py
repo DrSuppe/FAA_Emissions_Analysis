@@ -45,7 +45,7 @@ def theta_star(ctx: Context, fit: dict) -> list[float]:
 def stage_fit(ctx: Context, runner, a) -> None:
     cfg, fc = ctx.cfg, ctx.cfg["fit"]
     cal = ctx.sets["CAL"]
-    obj = Objective(ctx.targets, ctx.sigma, cal, runner, cfg["cells"]["fit"], cfg["clip"])
+    obj = Objective(ctx.targets, ctx.sigma_fit, cal, runner, cfg["cells"]["fit"], cfg["clip"])
     log = ctx.out / "fit.log"
     t0 = time.perf_counter()
     print(f"fit on CAL: n = {len(cal)}, {cfg['cells']['fit']} cells, start {cfg['start']}, maxfev {fc['maxfev']}; log {log}", flush=True)
@@ -58,7 +58,7 @@ def stage_fit(ctx: Context, runner, a) -> None:
             "theta": dict(zip(ctx.names, map(float, th))), "J": r["J"], "J_recomputed": j_value(res), "n_eval": r["n_eval"],
             "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"], "solver": runner.tolerance,
             "converged": r["converged"], "simplex_converged": r["simplex_converged"], "j_change_last_window": r["j_change_last_window"],
-            "message": r["message"], "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma,
+            "message": r["message"], "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit,
             "restart": restart, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
         }
         (ctx.out / "fit.json").write_text(json.dumps(fit, indent=2, default=float))
@@ -100,7 +100,7 @@ def stage_recover(ctx: Context, runner, a) -> None:
     w = fc["window"]
     d_last = float(best_so_far[-w - 1] - best_so_far[-1]) if len(js) > w else float("inf")
     cal = ctx.sets["CAL"]
-    obj = Objective(ctx.targets, ctx.sigma, cal, runner, cfg["cells"]["fit"], cfg["clip"])
+    obj = Objective(ctx.targets, ctx.sigma_fit, cal, runner, cfg["cells"]["fit"], cfg["clip"])
     t0 = time.perf_counter()
     res = obj.residuals(th)
     fit = {
@@ -108,7 +108,7 @@ def stage_recover(ctx: Context, runner, a) -> None:
         "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"], "solver": runner.tolerance,
         "converged": False, "simplex_converged": False, "j_change_last_window": d_last,
         "message": f"reconstructed from fit.log (best of {len(hist)} evaluations) after the fit process was interrupted; not converged",
-        "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "restart": None, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
+        "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "restart": None, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
     }
     (ctx.out / "fit.json").write_text(json.dumps(fit, indent=2, default=float))
     pd.DataFrame([{"eval": i + 1, "J": j, **dict(zip(ctx.names, t))} for i, (t, j) in enumerate(hist)]).to_csv(ctx.out / "fit_trace.csv", index=False)
@@ -119,7 +119,7 @@ def stage_recover(ctx: Context, runner, a) -> None:
 def stage_profiles(ctx: Context, runner, a) -> None:
     fit = load_fit(ctx)
     th = theta_star(ctx, fit)
-    obj = Objective(ctx.targets, ctx.sigma, ctx.sets["CAL"], runner, ctx.cfg["cells"]["fit"], ctx.cfg["clip"])
+    obj = Objective(ctx.targets, ctx.sigma_fit, ctx.sets["CAL"], runner, ctx.cfg["cells"]["fit"], ctx.cfg["clip"])
     t0 = time.perf_counter()
     prof = conditional_profile(obj, th, ctx.names, ctx.box, ctx.cfg["profiles"]["points"])
     prof.to_csv(ctx.out / "profiles_conditional.csv", index=False)
@@ -159,15 +159,16 @@ def stage_final(ctx: Context, runner, a) -> None:
     model = runner(th, ids, cells)
     wall = time.perf_counter() - t0
     model.to_csv(ctx.out / "model_final.csv", index=False)
-    res = residual_table(model, ctx.targets, ctx.sigma, ctx.cfg["clip"])
+    res = residual_table(model, ctx.targets, ctx.sigma_fit, ctx.cfg["clip"])
     res["set"] = res.case.map(lambda c: ";".join(n for n, v in ctx.sets.items() if c in set(v)))
     res.to_csv(ctx.out / "residuals_final.csv", index=False)
-    ho = holdout_table(res, ctx.sets, ctx.sigma)
+    ho = holdout_table(res, ctx.sets, ctx.sigma, sigma_fit=ctx.sigma_fit)
     ho.to_csv(ctx.out / "holdout.csv", index=False)
     final_figure(res, ctx.sets, ctx.out / "model_vs_measured_calibrated.png", ctx.sigma)
     cal = res[res.case.isin(ctx.sets["CAL"])]
     (ctx.out / "final_run.json").write_text(json.dumps({
         "cells": cells, "solver": runner.tolerance, "n_cases": len(ids), "wall_s": wall, "theta": dict(zip(ctx.names, th)),
+        "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit,
         "J_cal_20_cells": j_value(cal), "n_failed": int((model.error.fillna("") != "").sum()), "clipped_all": n_clipped(res),
     }, indent=2))
     print(ho.to_string(index=False))
@@ -187,6 +188,8 @@ def stage_readme(ctx: Context, a) -> None:
     L += [f"sigma_ln: NOx {ctx.sigma['nox']:.4f} (pooled {ctx.sigma['nox_pooled']:.4f}, floor {ctx.cfg['sigma_floor']['nox']}), "
           f"CO {ctx.sigma['co']:.4f} (pooled {ctx.sigma['co_pooled']:.4f}, floor {ctx.cfg['sigma_floor']['co']}); {ctx.sigma['n_groups_ge2']} replicate groups with >= 2 cases. "
           f"Hold-out pass band = 2 sigma_ln = x{np.exp(2 * ctx.sigma['nox']):.3f} NOx, x{np.exp(2 * ctx.sigma['co']):.3f} CO.", ""]
+    L += [f"fit weights: sigma_fit = sqrt(sigma_ln^2 + sigma_model^2) with sigma_model nox {ctx.sigma_model['nox']}, co {ctx.sigma_model['co']} "
+          f"(sigma_fit nox {ctx.sigma_fit['nox']:.4f}, co {ctx.sigma_fit['co']:.4f}).", ""]
     d = fit.get("drops") if fit and fit.get("drops") else ctx.drops
     if d:
         L += [f"Targets: {len(ctx.targets)} of the {len(ctx.targets) + sum(len(v) for v in d.values())} U3 cases used; "

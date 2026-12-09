@@ -263,3 +263,44 @@ def test_model_runner_passes_stage_tolerances_into_network_config():
         assert cfg.defaults.recirculation_split["pilot_and_main"]["r_p"] == 0.4  # caller's overrides kept
     plain = ms.ModelRunner(pd.DataFrame(), workers=1)
     assert plain.tolerance is None and plain.effective_overrides({"r_p": 0.4}) == {"r_p": 0.4}
+
+
+def test_sigma_model_zero_is_identical_and_positive_shrinks_residuals():
+    from faa_emissions_analysis.calibration.targets import sigma_fit
+    t = targets_toy()
+    m = synthetic_model(t, [0.4, 0.1, 1.0, 0.8])
+    m.loc[0, "EI_NOx_model"] = t.ei_nox_meas[0] * np.exp(10 * SIG["nox"])  # one clipped residual
+    base = residual_table(m, t, SIG)
+    zero = residual_table(m, t, sigma_fit(SIG, {"nox": 0.0, "co": 0.0}))
+    assert j_value(zero) == j_value(base)  # exactly, not approx
+    sf = sigma_fit(SIG, {"nox": 0.2, "co": 0.2})
+    assert sf["nox"] == pytest.approx(np.sqrt(SIG["nox"] ** 2 + 0.04))
+    big = residual_table(m, t, sf)
+    for k in ("nox", "co"):
+        fac = SIG[k] / np.sqrt(SIG[k] ** 2 + 0.04)
+        np.testing.assert_allclose(big[f"r_{k}_raw"], base[f"r_{k}_raw"] * fac, rtol=1e-12)
+    assert n_clipped(big) <= n_clipped(base) and n_clipped(base) >= 1
+    assert j_value(big) < j_value(base)
+
+
+def test_holdout_frac_inside_factor2_hand_count():
+    from faa_emissions_analysis.calibration.report import holdout_table
+    ratios = [1.5, 0.4, 2.5, 1.0]  # model/meas; factor 2 holds for 1.5 and 1.0 (0.4 < 0.5, 2.5 > 2)
+    res = pd.DataFrame({"case": [0.0, 1.0, 2.0, 3.0], "config": 7.0, "ei_nox_meas": 10.0, "ei_co_meas": 5.0,
+                        "EI_NOx_model": [10.0 * r for r in ratios], "EI_CO_model": [5.0 * r for r in ratios[::-1]]})
+    for k in ("nox", "co"):
+        res[f"r_{k}_raw"], res[f"clipped_{k}"] = 0.0, False
+    ho = holdout_table(res, {"S": np.array([0.0, 1.0, 2.0, 3.0])}, SIG, sigma_fit={"nox": 0.3, "co": 0.4})
+    row = ho[ho.config == "all"].iloc[0]
+    assert row.frac_inside_factor2_nox == 0.5 and row.frac_inside_factor2_co == 0.5
+    assert row.sigma_fit_nox == 0.3 and row.sigma_fit_co == 0.4
+    assert row.frac_inside_nox == 0.25  # 2 sigma_ln band unchanged: |ln r| <= 0.2 -> only ratio 1.0
+
+
+def test_d21_config_differs_in_three_keys_only():
+    a, b = load_cal_config(), load_cal_config(Path(__file__).resolve().parents[1] / "configs" / "calibration_d21.yaml")
+    assert a["sigma_model"] == {"nox": 0.0, "co": 0.0} and b["sigma_model"] == {"nox": 0.2, "co": 0.2}
+    assert {k for k in a if a[k] != b[k]} == {"sigma_model", "free", "start"} and set(a) == set(b)
+    assert [p for p in a["free"] if p["name"] != "S1"] == [p for p in b["free"] if p["name"] != "S1"]
+    assert next(p for p in b["free"] if p["name"] == "S1") == {"name": "S1", "low": -5.0e-3, "high": 2.0e-3}
+    assert b["start"] == [0.353, -0.002, 2.289, 0.524]

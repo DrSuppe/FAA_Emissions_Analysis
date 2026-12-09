@@ -8,6 +8,8 @@ levels_k: [366.0, 478.0, 589.0]   # fuel-temperature level centres (D10)
 level_tol_k: 30.0                 # else "off_level"
 replicate: {dphi: 0.01, dt_fuel_k: 10.0, dp4_bar: 0.3}   # same day and mode (spec 2, S-O2)
 sigma_floor: {nox: 0.05, co: 0.10}    # [Guess] floors on sigma_ln; pooled values replace them when larger
+# model-form term in the fit weights, ln units: sigma_fit = sqrt(sigma_ln^2 + sigma_model^2); 0.0 = off (spec calibration.md 2b)
+sigma_model: {nox: 0.0, co: 0.0}
 clip: 4.0                             # |r| clipped at this value
 era_match: {dphi: 0.02, dt_fuel_k: 10.0, dp4_bar: 0.3}   # H-ERA: Jet A 2026 case matched to nearest 2025 case [choice]
 

@@ -81,4 +81,6 @@ Code in `src/faa_emissions_analysis/calibration/`, settings in `configs/calibrat
 2. `python scripts/run_calibration.py --out <run> --stage fit|profiles|final|readme`: Nelder-Mead on CAL (Jet A, pilot and main, 366 and 589 K), restart check, conditional profiles (band `J <= J_min + 1`), final 20-cell run on all FTIR cases with `holdout.csv`.
 3. Cluster jobs: `python scripts/run_profiles.py --out <run> --write-jobs jobs/profiles.sh` (28 lines), `python scripts/run_folds.py --out <run> --write-jobs jobs/folds.sh` (6 lines); `--dry-run` prints a job's arguments; merge with `scripts/merge_profiles.py` and `run_folds.py --merge`.
 
+The optional config key `sigma_model: {nox, co}` (default 0.0) adds a model-form term to the fit weights, `sigma_fit = sqrt(sigma_ln^2 + sigma_model^2)` (spec 2b); `configs/calibration_d21.yaml` is the D21 re-fit configuration (sigma_model 0.2, wider S1 range, start at the first fit's theta*), used only after the user decides D21.
+
 Measured EI come from the U3 run folder named in the config (carbon-balance basis), never from the sheet's EI columns.
