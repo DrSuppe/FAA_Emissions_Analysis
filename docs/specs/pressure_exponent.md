@@ -16,12 +16,17 @@ paragraph exist, each number traceable to a run folder, and a verifier has recom
 
 - Pair: one high-pressure (P4 > 15 bar) pilot-and-main case with a valid carbon-balance EI and one low-pressure case
   (P4 8-11 bar) of the same fuel with |dphi_metered| <= 0.015, |dT_fuel| <= 20 K, |dT3| <= 40 K, nearest in
-  (dphi/0.015 + dT_fuel/20 + dT3/40), same config preferred over different, nearest day second. Each high-pressure
-  case has at most one partner; a low-pressure case may serve several. Measured EI from the U3 run named in
-  `configs/calibration.yaml` (`u3_run`), never the sheet.
+  (dphi/0.015 + dT_fuel/20 + dT3/40). **Ruling 2026-12-09 (after the part 1 hand-back):** a single-partner rule
+  makes the Jet A exponent depend on the tie-break (0.54 with file order, 0.57 with the metric, 0.60 with config
+  first), so the canonical estimate uses ALL eligible low-pressure partners of each high-pressure case:
+  n_i = [ln EI_hi - mean_j ln EI_lo,j] / mean_j ln(P_hi/P_lo,j) over the k_i partners (k_i reported), sigma_n,i =
+  sigma_ln sqrt(1 + 1/k_i) / ln(P_hi/P_lo). The single-partner variants are kept as a method-sensitivity table
+  (`method_sensitivity.csv`: n per fuel under all-partners, nearest-by-metric, nearest-by-file-order, config-first)
+  and the paper quotes the all-partners value with the formal uncertainty AND the method spread. Measured EI from
+  the U3 run named in `configs/calibration.yaml` (`u3_run`), never the sheet.
 - n_pair = ln(EI_hi/EI_lo) / ln(P_hi/P_lo); sigma_n = sqrt(2) sigma_ln / ln(P_hi/P_lo) with sigma_ln the replicate
-  scatter of the observable (NOx 0.05, CO 0.10; calibration.md 2). Per fuel: inverse-variance weighted mean, the
-  standard error, and the sample scatter (the larger of the two is quoted).
+  scatter of the observable (NOx 0.05, CO 0.10; calibration.md 2). Per fuel: inverse-variance weighted mean, its standard error, and the sample standard deviation of the n_i;
+  the quoted uncertainty is the larger of the standard error and sd/sqrt(N).
 - Pooled regression on the 589 K pilot-and-main cases of Jet A and GS190: ln EI = a + n ln(P/10 bar) + b (phi - 0.45)
   + c (T3 - 760 K)/100 + d_fuel, and the same with an (phi - 0.45) ln(P/10) interaction; report n, its standard error,
   the interaction and the residual standard deviation. The two forms are both reported; the paper quotes the pair
