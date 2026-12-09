@@ -74,7 +74,7 @@ def stage_fit(ctx: Context, runner, a) -> None:
             "theta": dict(zip(ctx.names, map(float, th))), "J": r["J"], "J_recomputed": j_value(res), "n_eval": r["n_eval"],
             "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"], "solver": runner.tolerance,
             "converged": r["converged"], "simplex_converged": r["simplex_converged"], "j_change_last_window": r["j_change_last_window"],
-            "message": r["message"], "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx),
+            "message": r["message"], "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx), "cal_phi_min": ctx.cfg.get("cal_phi_min"),
             "restart": restart, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
         }
         (ctx.out / "fit.json").write_text(json.dumps(fit, indent=2, default=float))
@@ -124,7 +124,7 @@ def stage_recover(ctx: Context, runner, a) -> None:
         "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"], "solver": runner.tolerance,
         "converged": False, "simplex_converged": False, "j_change_last_window": d_last,
         "message": f"reconstructed from fit.log (best of {len(hist)} evaluations) after the fit process was interrupted; not converged",
-        "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx), "restart": None, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
+        "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx), "cal_phi_min": ctx.cfg.get("cal_phi_min"), "restart": None, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
     }
     (ctx.out / "fit.json").write_text(json.dumps(fit, indent=2, default=float))
     pd.DataFrame([{"eval": i + 1, "J": j, **dict(zip(ctx.names, t))} for i, (t, j) in enumerate(hist)]).to_csv(ctx.out / "fit_trace.csv", index=False)
@@ -184,7 +184,7 @@ def stage_final(ctx: Context, runner, a) -> None:
     cal = res[res.case.isin(ctx.sets["CAL"])]
     (ctx.out / "final_run.json").write_text(json.dumps({
         "cells": cells, "solver": runner.tolerance, "n_cases": len(ids), "wall_s": wall, "theta": dict(zip(ctx.names, th)),
-        "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx),
+        "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx), "cal_phi_min": ctx.cfg.get("cal_phi_min"),
         "J_cal_20_cells": j_value(cal), "n_failed": int((model.error.fillna("") != "").sum()), "clipped_all": n_clipped(res),
     }, indent=2))
     print(ho.to_string(index=False))
@@ -208,6 +208,10 @@ def stage_readme(ctx: Context, a) -> None:
     L += [f"loss: {lr['kind']}" + (f", delta {lr['delta']} (units of sigma_fit), r_fail {lr['r_fail']}." if lr["kind"] == "huber" else f", clip {lr['clip']:g}."), ""]
     L += [f"fit weights: sigma_fit = sqrt(sigma_ln^2 + sigma_model^2) with sigma_model nox {ctx.sigma_model['nox']}, co {ctx.sigma_model['co']} "
           f"(sigma_fit nox {ctx.sigma_fit['nox']:.4f}, co {ctx.sigma_fit['co']:.4f}).", ""]
+    fl = fit["cal_phi_min"] if fit and "cal_phi_min" in fit else ctx.cfg.get("cal_phi_min")  # the floor the fit was run with
+    if fl is not None:
+        L += [f"calibration phi floor: cal_phi_min = {fl} (strict phi_metered < floor is lean, pilot_and_main only); CAL n = {len(ctx.sets['CAL'])}. "
+              f"H-LEAN (n = {len(ctx.sets.get('H-LEAN', []))}) holds the lean cases of all fuels and levels: it is a prediction outside the calibration range and a model limit (crn 16), not a fit target.", ""]
     d = fit.get("drops") if fit and fit.get("drops") else ctx.drops
     if d:
         L += [f"Targets: {len(ctx.targets)} of the {len(ctx.targets) + sum(len(v) for v in d.values())} U3 cases used; "
@@ -228,7 +232,7 @@ def stage_readme(ctx: Context, a) -> None:
     if ho is not None:
         L += [f"## Hold-out (final run, {fin['cells'] if fin else '?'} cells, no refit)", "", md_table(ho[ho.config == "all"].round(3)), "",
               "Fraction inside the band is the share of cases with |ln(model/measured)| <= 2 sigma_ln. H-ERA is an era check on matched Jet A pairs and overlaps CAL by construction. "
-              "H-PO CO is a bound only (crn 13.4). Per-config rows are in `holdout.csv`. "
+              "H-PO CO is a bound only (crn 13.4). H-LEAN (when a floor is set) is a prediction and a model limit. Per-config rows are in `holdout.csv`. "
               "`rms_r` in holdout.csv is computed on the raw residual, " + (
                   f"while J uses the Huber loss (quadratic for |r| <= {lr['delta']}, linear beyond; failed cases r = {lr['r_fail']}); `n_clipped` counts residuals beyond delta."
                   if lr["kind"] == "huber" else f"while J uses residuals clipped at |r| <= {lr['clip']:g}."), ""]

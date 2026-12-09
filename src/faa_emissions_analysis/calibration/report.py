@@ -30,7 +30,7 @@ def holdout_table(res: pd.DataFrame, sets: Mapping[str, np.ndarray], sigma: Mapp
                 row[f"frac_inside_factor2_{key}"] = float(np.mean(np.abs(lnr) <= np.log(2.0)))
                 row[f"sigma_fit_{key}"] = float((sigma_fit or sigma)[key])
                 row[f"n_clipped_{key}"] = int(g[f"clipped_{key}"].sum())
-            row["note"] = "CO reported as a bound only (crn 13.4)" if name == "H-PO" else ""
+            row["note"] = {"H-PO": "CO reported as a bound only (crn 13.4)", "H-LEAN": "prediction outside the calibration range; model limit (crn 16)"}.get(name, "")
             rows.append(row)
     return pd.DataFrame(rows)
 
@@ -47,7 +47,7 @@ def final_figure(res: pd.DataFrame, sets: Mapping[str, np.ndarray], path, sigma:
             continue
         for c in ids:
             label[c] = n
-    colors = {"CAL": "tab:blue", "H-T": "tab:cyan", "H-HEFA": "tab:green", "H-GS190": "tab:orange", "H-PO": "tab:red", "unassigned": "tab:gray"}
+    colors = {"CAL": "tab:blue", "H-T": "tab:cyan", "H-HEFA": "tab:green", "H-GS190": "tab:orange", "H-PO": "tab:red", "H-LEAN": "tab:purple", "unassigned": "tab:gray"}
     fig, axes = plt.subplots(1, 2, figsize=(11, 5))
     for ax, key, mod, meas, name in zip(axes, ("nox", "co"), ("EI_NOx_model", "EI_CO_model"), ("ei_nox_meas", "ei_co_meas"), ("EI NOx (as NO2) [g/kg]", "EI CO [g/kg]")):
         for s in colors:

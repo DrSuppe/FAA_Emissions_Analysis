@@ -88,7 +88,7 @@ Folds (D10): leave-one-fuel-out over {Jet A, HEFA, GS190} with pilot_and_main ca
 {366, 478, 589} K for Jet A pilot_and_main: refit on the rest, predict the left-out, report RMS r and the median
 ratio. Invariant: CAL and every hold-out set are disjoint by case id (asserted).
 
-## 3b. Calibration phi floor and the H-LEAN set (D21 second ruling 2026-12-09 = option D; task T72)
+## 3b. Calibration phi floor and the H-LEAN set (D21 second ruling 2026-12-09 = option D; task T72; implemented 2026-12-09, branch worktree-agent-a4627f6514fe565df)
 
 - Why: T65 (crn_stage_a.md 16) showed that one film entrainment length cannot serve the lean branch and the nominal
   branch together; the lean pilot-and-main cases are a structural model limit, not a parametric one. They leave the

@@ -36,7 +36,7 @@ def main() -> None:
     out = Path(a.out).resolve()
     cfg = load_cal_config()
     targets, _ = load_targets(cfg)
-    folds = {f.name: f for f in make_folds(targets)}
+    folds = {f.name: f for f in make_folds(targets, cfg.get("cal_phi_min"))}
     if a.write_jobs:
         lines = [f"python scripts/run_folds.py --out {out} --fold {n} --workers {a.workers}" for n in folds]
         p = Path(a.write_jobs)

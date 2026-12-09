@@ -12,6 +12,7 @@ sigma_floor: {nox: 0.05, co: 0.10}    # [Guess] floors on sigma_ln; pooled value
 # model-form term in the fit weights, ln units: sigma_fit = sqrt(sigma_ln^2 + sigma_model^2); 0.0 = off (spec calibration.md 2b)
 sigma_model: {nox: 0.2, co: 0.2}
 loss: {kind: huber, delta: 2.0, r_fail: 4.0}   # spec calibration.md 2c (D21 option B); absent = clip objective
+cal_phi_min: 0.42                     # calibration phi floor (spec calibration.md 3b, D21 option D): pilot_and_main phi_metered < floor = lean, H-LEAN
 clip: 4.0                             # |r| clipped at this value
 era_match: {dphi: 0.02, dt_fuel_k: 10.0, dp4_bar: 0.3}   # H-ERA: Jet A 2026 case matched to nearest 2025 case [choice]
 

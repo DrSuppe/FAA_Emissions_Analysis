@@ -84,6 +84,28 @@ def test_levels_modes_and_sets():
         assert not set(f.train) & set(f.test)
 
 
+def test_phi_floor_moves_lean_cases_to_h_lean():
+    cases, u3 = toy_cases()
+    u3.loc[u3.case == 1, "phi_metered"] = 0.40   # lean CAL case
+    u3.loc[u3.case == 4, "phi_metered"] = 0.40   # lean H-T case
+    t = build_targets(cases, u3, CFG)            # pilot_only case 5 sits at 0.30, below the floor
+    base = make_sets(t, CFG)
+    assert "H-LEAN" not in base and list(base["CAL"]) == [1, 2, 3]
+    cfg0 = {k: v for k, v in CFG.items() if k != "cal_phi_min"}
+    s0 = make_sets(t, cfg0)
+    assert s0.keys() == base.keys() and all(np.array_equal(s0[k], base[k]) for k in base)  # absent key = today
+    f0, f1 = make_folds(t), make_folds(t, None)
+    assert all(np.array_equal(a.train, b.train) and np.array_equal(a.test, b.test) for a, b in zip(f0, f1))
+    s = make_sets(t, {**CFG, "cal_phi_min": 0.42})
+    assert list(s["CAL"]) == [2, 3] and list(s["H-T"]) == [] and sorted(s["H-LEAN"]) == [1, 4]
+    assert list(s["H-PO"]) == [5] and 5 not in set(s["H-LEAN"])
+    assert_disjoint({k: v for k, v in s.items() if k != "H-ERA"})
+    assert 1 not in make_sets(t, {**CFG, "cal_phi_min": 0.40})["H-LEAN"]  # strict: phi == floor is not lean
+    for f in make_folds(t, 0.42):
+        assert not {1, 4} & (set(f.train) | set(f.test))
+        assert not set(f.train) & set(f.test)
+
+
 def test_replicate_groups_and_sigma():
     cases, u3 = toy_cases()
     t = build_targets(cases, u3, CFG)
@@ -297,14 +319,14 @@ def test_holdout_frac_inside_factor2_hand_count():
     assert row.frac_inside_nox == 0.25  # 2 sigma_ln band unchanged: |ln r| <= 0.2 -> only ratio 1.0
 
 
-def test_d21_config_differs_in_four_keys_only():
+def test_d21_config_differs_in_five_keys_only():
     a, b = load_cal_config(), load_cal_config(Path(__file__).resolve().parents[1] / "configs" / "calibration_d21.yaml")
     assert a["sigma_model"] == {"nox": 0.0, "co": 0.0} and b["sigma_model"] == {"nox": 0.2, "co": 0.2}
-    assert {k for k in set(a) | set(b) if a.get(k) != b.get(k)} == {"sigma_model", "free", "start", "loss"} and set(b) - set(a) == {"loss"}  # base config has no loss key = clip
+    assert {k for k in set(a) | set(b) if a.get(k) != b.get(k)} == {"sigma_model", "free", "start", "loss", "cal_phi_min"} and set(b) - set(a) == {"loss", "cal_phi_min"}  # base config has no loss key = clip
     assert [p for p in a["free"] if p["name"] != "S1"] == [p for p in b["free"] if p["name"] != "S1"]
     assert next(p for p in b["free"] if p["name"] == "S1") == {"name": "S1", "low": -5.0e-3, "high": 2.0e-3}
     assert b["start"] == [0.353, -0.002, 2.289, 0.524]
-    assert "loss" not in a and b["loss"] == {"kind": "huber", "delta": 2.0, "r_fail": 4.0}
+    assert "loss" not in a and "cal_phi_min" not in a and b["cal_phi_min"] == 0.42 and b["loss"] == {"kind": "huber", "delta": 2.0, "r_fail": 4.0}
 
 
 def _loss_toy():

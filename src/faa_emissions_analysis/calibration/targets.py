@@ -18,7 +18,7 @@ from faa_emissions_analysis._yaml import load_yaml
 
 REPO = Path(__file__).resolve().parents[3]
 OFF = "off_level"
-SET_NAMES = ("CAL", "H-T", "H-HEFA", "H-GS190", "H-PO", "H-ERA")
+SET_NAMES = ("CAL", "H-T", "H-HEFA", "H-GS190", "H-PO", "H-ERA", "H-LEAN")
 
 
 def load_cal_config(path: str | Path | None = None) -> dict:
@@ -142,10 +142,19 @@ def era_pairs(t: pd.DataFrame, m: Mapping) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["case_2026", "case_2025"])
 
 
+def lean_mask(t: pd.DataFrame, cal_phi_min: float | None) -> pd.Series:
+    """Lean cases (spec 3b): pilot_and_main with phi_metered strictly below cal_phi_min; all False when no floor is set."""
+    if cal_phi_min is None:
+        return pd.Series(False, index=t.index)
+    return (t["mode"] == "pilot_and_main") & (t.phi_metered < float(cal_phi_min))
+
+
 def make_sets(t: pd.DataFrame, cfg: Mapping) -> dict[str, np.ndarray]:
     """Case-id arrays for CAL and the hold-out sets (spec 3). Disjointness is asserted for all but H-ERA, which is an
     era check on matched Jet A pairs and so overlaps CAL by construction."""
-    pm = t["mode"] == "pilot_and_main"
+    pm0 = t["mode"] == "pilot_and_main"
+    lean = lean_mask(t, cfg.get("cal_phi_min"))
+    pm = pm0 & ~lean  # with a floor (spec 3b) lean cases leave CAL, H-T, H-HEFA, H-GS190
     jet = t.fuel == "Jet A"
     s = {
         "CAL": t[jet & pm & t.level.isin(["366", "589"])].case.to_numpy(),
@@ -154,6 +163,8 @@ def make_sets(t: pd.DataFrame, cfg: Mapping) -> dict[str, np.ndarray]:
         "H-GS190": t[(t.fuel == "GS190") & pm].case.to_numpy(),
         "H-PO": t[jet & (t["mode"] == "pilot_only")].case.to_numpy(),
     }
+    if cfg.get("cal_phi_min") is not None:
+        s["H-LEAN"] = t[lean].case.to_numpy()
     ep = era_pairs(t, cfg["era_match"])
     s["H-ERA"] = np.unique(np.concatenate([ep.case_2026.to_numpy(), ep.case_2025.to_numpy()])) if len(ep) else np.array([])
     assert_disjoint({k: v for k, v in s.items() if k != "H-ERA"})
@@ -175,10 +186,10 @@ class Fold:
     test: np.ndarray
 
 
-def make_folds(t: pd.DataFrame) -> list[Fold]:
+def make_folds(t: pd.DataFrame, cal_phi_min: float | None = None) -> list[Fold]:
     """D10 folds on pilot_and_main cases: leave-one-fuel-out over {Jet A, HEFA, GS190}; leave-one-level-out over
-    {366, 478, 589} K for Jet A. Fuel folds train on the other fuels' on-level cases; level folds on the other two levels."""
-    pm = t[t["mode"] == "pilot_and_main"]
+    {366, 478, 589} K for Jet A; with `cal_phi_min` set, lean cases are excluded. Fuel folds train on the other fuels' on-level cases; level folds on the other two levels."""
+    pm = t[(t["mode"] == "pilot_and_main") & ~lean_mask(t, cal_phi_min)]  # lean cases are in neither train nor test (spec 3b)
     on = pm[pm.level != OFF]
     folds = []
     for f in ("HEFA", "GS190", "Jet A"):
