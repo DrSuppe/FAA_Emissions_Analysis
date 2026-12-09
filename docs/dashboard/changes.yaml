@@ -4,7 +4,7 @@
 - date: 2026-12-08
   time: "23:30"
   title: "U6 merged: Morris ranking, first calibration fit (unconverged), hold-out table"
-  status: provisional
+  status: done
   summary: "Screening, fit and hold-out code (src/faa_emissions_analysis/calibration, scripts/run_calibration.py, run_morris.py, run_profiles.py, run_folds.py) merged after the verifier recomputed sigma_ln, sets, J, holdout.csv and Morris mu*/sigma by hand (all match). Morris: r_m, flame-zone fraction and r_back_main outrank every free parameter for NOx; L_e dominates CO; q is not identifiable. The first fit hit its 4 h cap at 51 evaluations (280 s each), J 12.2 to 8.34, S1 at its lower limit; a third of the residuals are clipped by the replicate-scatter weights, so D21 proposes model-form weights and a re-fit after the speed fix (T61). The lean pilot-and-main CO branch is modelled 3-5x high (Stage B scope)."
   numbers:
     - "Morris mu* NOx (all configs): r_m 0.56, flame-zone fraction 0.48, r_back_main 0.40, r_p 0.22, S0 0.18, S1 0.12, q 0.06, L_e 0.02"
