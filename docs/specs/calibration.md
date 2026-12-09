@@ -142,6 +142,25 @@ fixed screening subset of 20 cases (12 Jet A pilot_and_main spread over phi and 
 ln NOx ratio, median ln CO ratio, T_sample, fraction of cases where M3 ignites): mu*, sigma, rank; `morris.csv`,
 `morris.png` (mu* vs sigma per observable). Seed fixed; the trajectories are written so a re-run is identical.
 
+## 5b. Morris re-screen with the pilot air share (D22 decided 2026-12-09 = option B; task T71)
+
+- New override key `a_pilot` in `calibration/overrides.py`: sets `cfg.a_pilot = v` and, for every section whose
+  `air_fraction` is not None (today only `main`), `air_fraction = 1 - v`, so pilot plus main air stays the whole air
+  (invariant); pilot sections stay None (D19 proportional split). The sheet check in `build_case_inputs` (a_pilot
+  against the sheet-implied value) is a guard against a stale config and is meaningless for a what-if: when
+  `a_pilot` is among the overrides, `run_crn_cases.py` calls `build_case_inputs` with `tol=float("inf")` and
+  `run.json` records the override as it does the others. Unit test: override 0.15 gives a_pilot 0.15, main 0.85,
+  pilot sections None, every other field unchanged; no override = config unchanged (bit-identical).
+- `configs/calibration_d21.yaml` Morris inputs gain `{name: a_pilot, kind: override, low: 0.10898, high: 0.16347}`
+  (0.13622 x 0.8 and x 1.2); 11 inputs, r = 10 trajectories, p = 4 levels: 120 evaluations; the 20-case screening
+  subset and the seed stay as in section 5 so the ranks compare with F8 (the subset keeps its lean cases for that
+  reason; the floor of 3b is a calibration-set rule, not a screening rule). `configs/calibration.yaml` is not edited.
+- Run: `OMP_NUM_THREADS=1 .venv/bin/python scripts/run_morris.py --config configs/calibration_d21.yaml --out
+  data/processed/calibration/<date>_d21 --workers 8` (about 25 min at the T61 speed) into the same run folder as the
+  D21 fit, so the README's Morris table shows the 11-input ranks. Result: a_pilot's mu* and rank per observable into
+  `docs/findings.md` as a new row (F8 stays as the 10-input record) and the paper's inputs-the-result-depends-on
+  sentence (D22).
+
 ## 6. Fit
 
 Nelder-Mead (scipy.optimize.minimize, xatol 1e-3 in scaled units, fatol 1e-3, maxfev 300) on theta = (S0, S1, q,
