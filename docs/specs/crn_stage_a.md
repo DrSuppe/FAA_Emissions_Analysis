@@ -708,3 +708,30 @@ Decision rule applied literally:
 - (c) applies if no variant qualifies under (b).
 
 Reading of the rule: for (b) the nominal criterion was applied to the nominal-group median CO ratio (the rule says "the nominal median"; CO is the quantity the lean criterion uses). The nominal NOx medians (1.02-1.04 in all variants) are inside a factor 1.5 in every variant, so the result does not depend on that choice. **Outcome: (a) is met (mechanism excluded as the lever), no network variant meets (b), so (c) applies** (missing structure: local extinction and strain near blow-off, spec 13.4; D21 fallback (D); T44 Stage B). Closest to (b) on the lean group: entrain_slow (lean CO median 0.875) but it moves the nominal CO median to 1.79.
+
+### 16.2 Architect reading (2026-12-09; medians recomputed independently from `summary.csv`, they agree with 16.1)
+
+1. **The mechanism is not the lever.** The detailed 201-species model moves lean CO by +6 % and nominal CO by +4 %,
+   both far inside the 20 % criterion; pilot-only NOx drops from 0.59 to 0.48 (the NNH path and the fuller N chemistry
+   lower NOx further, so the skeletal set is not the reason pilot-only NOx is low either). The skeletal mechanism stays.
+2. **The film entrainment length is the lever for lean CO, but one value cannot serve both regimes.** Doubling L_e to
+   1.05 m brings the lean median CO ratio from 3.4 to 0.88 while the nominal median rises from 0.92 to 1.8 (per case
+   0.9-2.9). Halving it does the opposite (lean 5.3, nominal 0.10). The lean cases themselves spread from 0.2 to 3.5
+   at L_e 1.05 m, with the hot-fuel cases (T_fuel 585-590 K: cases 60, 260, 313, 33) still 1.5-3.5x high. So the
+   lean branch needs a slower, and probably condition-dependent, quench than the nominal branch; a single L_e fitted
+   on all cases is a compromise that degrades the regime the paper's claims rest on. This is the structural network
+   limit D21 anticipated: branch (c).
+3. **Heat loss and the single-stream picture are not the issue.** The adiabatic duct changes lean CO by 2 %; mixing
+   the film in at once (single_stream) freezes CO completely in the nominal cases (ratio 0.003) and makes lean and
+   pilot-only worse, which confirms that the two-stream film is the right structure and the open question is its rate.
+4. **Lean NOx (0.72-0.74) and pilot-only NOx (0.4-0.6) do not respond to any film variant**, as Morris (F8) predicted:
+   they sit with the recirculation inputs (r_m, flame-zone fraction, r_back_main) and the pilot air split, not with the
+   fitted parameters. Pilot-only CO stays 10-96x in every variant: a quench-mixer problem (13.4, T44), not a film one.
+5. **Consequences.** (i) D21: the fallback (D) is triggered by the rule in section 16; the user decides whether the
+   re-fit excludes phi <= 0.41 (17 of the 77 CAL cases, all Jet A: 6 at 366 K, 11 at 589 K) or runs as (B) on all
+   cases first. (ii) Results 4 wording: the lean branch is a model limit with a localized cause (film entrainment rate),
+   not a chemistry deficiency; T65 is the evidence. (iii) T44 Stage B for the journal version: a condition-dependent
+   entrainment rate (L_e as a function of the film-to-core momentum or velocity ratio, which changes with the main air
+   flow and P4) is the first candidate, before the pilot-only quench mixer. (iv) T65 (iii), the exit-temperature check,
+   remains open: the thermocouple in the data is post-quench (340-400 K); the user is asked whether a probe-inlet or
+   combustor-exit thermocouple exists among the raw TDMS channels.
