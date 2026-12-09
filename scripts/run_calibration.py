@@ -34,6 +34,14 @@ from faa_emissions_analysis.calibration.profiles import conditional_profile, pro
 from faa_emissions_analysis.calibration.report import final_figure, holdout_table  # noqa: E402
 
 
+def md_table(df: pd.DataFrame, index: bool = False) -> str:
+    """Markdown table without the optional tabulate dependency."""
+    d = df.reset_index() if index else df
+    cols = [str(c) for c in d.columns]
+    rows = [["" if pd.isna(v) else (f"{v:.4g}" if isinstance(v, float) else str(v)) for v in r] for r in d.itertuples(index=False)]
+    return "\n".join(["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)] + ["| " + " | ".join(r) + " |" for r in rows])
+
+
 def load_fit(ctx: Context) -> dict:
     return json.loads((ctx.out / "fit.json").read_text())
 
@@ -197,7 +205,7 @@ def stage_readme(ctx: Context, a) -> None:
               f"{len(d.get('has_ftir_without_t_fuel', []))} cases without fuel temperature (ids {d.get('has_ftir_without_t_fuel', [])}).", ""]
     if morris is not None:
         t = morris[morris.config == "all"].pivot(index="input", columns="observable", values="mu_star").round(4)
-        L += ["## Morris (mu* per full input range, 20-case subset, all configs)", "", t.to_markdown(), "",
+        L += ["## Morris (mu* per full input range, 20-case subset, all configs)", "", md_table(t, index=True), "",
               "Ranks per observable and per rig config are in `morris.csv`; mu* vs sigma in `morris.png`.", ""]
     if fit:
         L += ["## Fit", "", f"theta* = {fit['theta']}, J = {fit['J']:.4f} (CAL n = {fit['n_cal']}), {fit['n_eval']} evaluations, "
@@ -206,9 +214,9 @@ def stage_readme(ctx: Context, a) -> None:
               f"Range limits: {', '.join(f'{k} {v}' for k, v in fit['at_limit'].items() if v) or 'none reached'}. "
               "A parameter flagged at_low/at_high is at the limit of its range: the optimum may lie beyond the range (D5); the profile confirms or not.", f"Restart check: {fit['restart']}", ""]
     if bands is not None:
-        L += ["## Conditional bands (J <= J_min + 1; profile-likelihood-style, not a posterior)", "", bands[["param", "theta_star", "reading"]].to_markdown(index=False), ""]
+        L += ["## Conditional bands (J <= J_min + 1; profile-likelihood-style, not a posterior)", "", md_table(bands[["param", "theta_star", "reading"]]), ""]
     if ho is not None:
-        L += [f"## Hold-out (final run, {fin['cells'] if fin else '?'} cells, no refit)", "", ho[ho.config == "all"].round(3).to_markdown(index=False), "",
+        L += [f"## Hold-out (final run, {fin['cells'] if fin else '?'} cells, no refit)", "", md_table(ho[ho.config == "all"].round(3)), "",
               "Fraction inside the band is the share of cases with |ln(model/measured)| <= 2 sigma_ln. H-ERA is an era check on matched Jet A pairs and overlaps CAL by construction. "
               "H-PO CO is a bound only (crn 13.4). Per-config rows are in `holdout.csv`. "
               "`rms_r` in holdout.csv is computed on the unclipped residual, while J uses residuals clipped at |r| <= 4.", ""]
