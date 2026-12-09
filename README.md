@@ -50,6 +50,10 @@ Physics-informed combustor-to-FTIR emissions analysis using Cantera.
 
 The TDMS channel-to-meaning mapping is in `configs/tdms_channels.yaml` (an inference; correct it there). `/Volumes/crank/data/FAA-HFC` is raw campaign data and is only ever read. Spec: `docs/specs/ingestion.md`.
 
+## Paper
+
+Text in `docs/paper_ideal/sections/*.tex`, assembled by `scripts/assemble_paper.py`, figures by `scripts/paper_figures/make_all.py`; `scripts/sync_paper_repo.sh [-m "message"]` copies the assembled paper into the working paper repository `../FAA_emissions_paper` (D23) and commits there when a message is given. The Overleaf-linked `papers/2027_TurboExpo_Kayser_Emissions` clone is read-only.
+
 ## Dashboard
 
 Quickest: `scripts/dashboard_ctl.sh start|stop|status|restart` (log in `logs/dashboard.log`). The server does not survive a reboot or a closed session; run `start` again.

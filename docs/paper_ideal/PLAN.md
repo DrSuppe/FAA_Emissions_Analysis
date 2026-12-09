@@ -1,4 +1,10 @@
-# Paper plan: GT2027-203162 (architect, 2026-12-08)
+# Paper plan: GT2027-203162 (architect, 2026-12-08; D23/D24 added 2026-12-09)
+
+Ambition (D24): the paper is written to convert to a journal article directly after acceptance: claims from the data,
+inputs reproducible from the paper and the public repositories, model failures reported as findings. Repositories
+(D23): the text is authored here in `sections/`, assembled into `main.tex`, and synced by `scripts/sync_paper_repo.sh`
+to the working paper repository FAA_emissions_paper; the Overleaf-linked 2027_TurboExpo_Kayser_Emissions is the
+read-only baseline whose author block and affiliations are the ground truth.
 
 The ideal text lives in `sections/*.tex`; `scripts/assemble_paper.py` inlines them into `main.tex`, which is the
 Overleaf template (`papers/2027_TurboExpo_Kayser_Emissions/main.tex`) with the accepted abstract, the author
