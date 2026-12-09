@@ -45,7 +45,7 @@ figure; a `docs/findings.md` row stating which parameters are pinned and which s
   `OMP_NUM_THREADS=1 .venv/bin/python scripts/run_calibration.py --config configs/calibration_d21.yaml --out data/processed/calibration/<date>_<hash>_d21 --stage fit --max-hours 12`
   (then profiles, final, readme). The Morris run is not repeated (it does not depend on the weights).
 
-## 2c. Loss function (D21 decided 2026-12-09 = option B; task T70)
+## 2c. Loss function (D21 decided 2026-12-09 = option B; task T70; implemented 2026-12-09, branch worktree-agent-af482907be9562076)
 
 - Config key `loss: {kind: clip | huber, delta: 2.0, r_fail: 4.0}`. An absent key means `{kind: clip}` with the
   existing `clip` value, and reproduces today's objective bit-identically (regression test on the toy table).
