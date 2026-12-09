@@ -1,6 +1,6 @@
 # U8. NOx pressure exponent: measured at 589 K, predicted elsewhere (D25 = B, 2026-12-09)
 
-Status: **spec, architect 2026-12-09**; part 1 ready for a coder; part 2 waits for the D21 re-fit's theta* (run 2026-12-09_d21).
+Status: **spec, architect 2026-12-09**; part 1 implemented 2026-12-09, branch pexp-part1; part 2 waits for the D21 re-fit's theta* (run 2026-12-09_d21).
 Scout record: `docs/analysis/pressure_exponent_scout_2026-12-09.md`, `scripts/pressure_exponent_scout.py` (F10). This spec
 turns the scout into pipeline code with tests, a figure for the paper, and the model extension.
 
