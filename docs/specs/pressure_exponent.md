@@ -62,6 +62,12 @@ paragraph exist, each number traceable to a run folder, and a verifier has recom
   `pressure_exponent_model.csv` (n_model per phi/T_fuel/fuel, 10-20 bar and 5-10 bar), the pathway split per point, the
   T3 + 15 K sensitivity, and a comparison table against the measured pairs at 589 K (model n at the pair's phi vs
   measured n). Figure: n_model vs phi, one panel per fuel temperature, measured pairs overlaid at 589 K.
+- Per-zone NO budget (D26 = B, 2026-12-09): for every sweep point, the NO (and NO2) mass flow leaving each network
+  element (pilot banks PP/PS, recirculation R, main bank M, PFR chain) and the net NO formed inside it, so the paper can
+  say which zone carries the pressure sensitivity (Correa 1993: the exponent rises toward near-stoichiometric gas) and
+  whether fuel heating moves NO formation between pilot and main. Output `zone_budget.csv` (point, element, NO_in,
+  NO_out, NO_formed, share of total); the network already exposes element outflows (crn_stage_a.md 3); if the
+  per-element NO formation is not exposed, the coder reports it and the architect decides (no new chemistry).
 - Acceptance: at 589 K the model n lies within the measured scatter for Jet A and GS190, or the discrepancy is stated
   as a model limit (it is a hold-out-style check: the fit used the 20 bar cases but never n explicitly).
 
@@ -74,7 +80,9 @@ day/T3 confounds made explicit (Jet A 0.54 +/- 0.03, GS190 0.43 +/- 0.06, scout 
 (c) the calibrated network's extension over fuel temperature and fuel with the pathway attribution. The text cites
 McDonald for the earlier range and states the improvement in those terms.
 
-Results subsection "Pressure scaling of NOx" (one figure, one table row per fuel) and one sentence in the abstract
+Introduction gains a hedged 'what this data set adds' paragraph from docs/literature/positioning_sources.md (gaps 1-3,
+to the authors' knowledge, cited). Results subsection "Pressure scaling of NOx" (one figure, one table row per fuel; the
+measured n(phi) and the zone budget are the interpretive thread of the Results, D26 = B) and one sentence in the abstract
 only if D20's data-only rule is met (the pair result is data). Claims at 366/478 K and for HEFA are labelled model
 predictions. Literature values for comparison come from the D26 survey (T76), cited, never recalled.
 
