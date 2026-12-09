@@ -34,7 +34,7 @@ def test_pair_path_recovers_planted_exponent():
     q = pe.pair_exponents(pairs, pe.SIGMA_LN_NOX)
     # case 2 has phi 0.452 but the same planted EI(P) only; EI independent of phi in the toy -> exact
     assert np.allclose(q.n, N_TRUE, atol=1e-12)
-    assert np.allclose(q.sigma_n, np.sqrt(2) * 0.05 / np.log(2))
+    assert np.allclose(q.sigma_n, 0.05 * np.sqrt(1 + 1 / q.k) / np.log(2))  # mean ln P ratio is ln 2
     f = pe.per_fuel(q)
     assert abs(f[f.fuel == "Jet A"].n_wmean.iloc[0] - N_TRUE) < 1e-12
 
