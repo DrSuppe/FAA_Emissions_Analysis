@@ -2,6 +2,20 @@
 # Fields: date, time, title, summary, numbers [ "label: value" ], table {columns, rows}, links [{label, path}],
 # finding (F-id, optional), status (done | running | draft | waiting). Newest first on the page (date, then time).
 - date: 2026-12-08
+  time: "23:30"
+  title: "U6 merged: Morris ranking, first calibration fit (unconverged), hold-out table"
+  status: provisional
+  summary: "Screening, fit and hold-out code (src/faa_emissions_analysis/calibration, scripts/run_calibration.py, run_morris.py, run_profiles.py, run_folds.py) merged after the verifier recomputed sigma_ln, sets, J, holdout.csv and Morris mu*/sigma by hand (all match). Morris: r_m, flame-zone fraction and r_back_main outrank every free parameter for NOx; L_e dominates CO; q is not identifiable. The first fit hit its 4 h cap at 51 evaluations (280 s each), J 12.2 to 8.34, S1 at its lower limit; a third of the residuals are clipped by the replicate-scatter weights, so D21 proposes model-form weights and a re-fit after the speed fix (T61). The lean pilot-and-main CO branch is modelled 3-5x high (Stage B scope)."
+  numbers:
+    - "Morris mu* NOx (all configs): r_m 0.56, flame-zone fraction 0.48, r_back_main 0.40, r_p 0.22, S0 0.18, S1 0.12, q 0.06, L_e 0.02"
+    - "first fit theta*: S0 0.353, S1 -2e-3 per K (at limit), q 2.29, L_e 0.524 m; J 8.34 after 51 evals, unconverged"
+    - "model/measured medians, final 20-cell run: NOx CAL 1.06, 478 K 0.90, HEFA 1.06, GS190 0.76, pilot-only 0.49; CO 1.00, 1.46, 1.16, 2.2, 22"
+  links:
+    - {label: "spec", path: "docs/specs/calibration.md"}
+    - {label: "D21", path: "docs/paper_tracking/decisions.md"}
+    - {label: "Morris", path: "data/processed/calibration/2026-12-08_c1fc4e6/morris.png"}
+    - {label: "model vs measured", path: "data/processed/calibration/2026-12-08_c1fc4e6/model_vs_measured_calibrated.png"}
+- date: 2026-12-08
   time: "17:00"
   title: "Paper figures 1-4 and 6 in the draft (U7)"
   status: done
