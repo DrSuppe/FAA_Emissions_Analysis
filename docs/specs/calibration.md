@@ -31,6 +31,20 @@ figure; a `docs/findings.md` row stating which parameters are pinned and which s
   cannot steer the fit (clipping count reported). Objective J(theta) = mean over the calibration cases of
   (r_NOx^2 + r_CO^2) / 2.
 
+## 2b. Model-form term in the fit weights (D21 option b; prepared 2026-12-09, off by default)
+
+- Config key `sigma_model: {nox: 0.0, co: 0.0}` (ln units). The fit weight per observable is
+  sigma_fit = sqrt(sigma_ln^2 + sigma_model^2), where sigma_ln is the replicate scatter with its floor (section 2).
+  Residuals, clipping and J use sigma_fit. With the default 0.0 nothing changes (the first fit is reproduced).
+- The hold-out statement keeps the measurement's own band: `holdout.csv` reports the fraction inside 2 sigma_ln
+  (unchanged), and additionally the fraction inside a factor 2, and records sigma_fit per observable in a column.
+- `fit.json` records sigma_ln, sigma_model and sigma_fit. The README states which weights were used.
+- The D21 re-fit configuration `configs/calibration_d21.yaml` differs from `configs/calibration.yaml` only in:
+  `sigma_model: {nox: 0.2, co: 0.2}`; `free` S1 range [-5.0e-3, 2.0e-3]; `start` = theta* of the first fit
+  (0.353, -0.002, 2.289, 0.524); it is used only after the user decides D21. Run:
+  `OMP_NUM_THREADS=1 .venv/bin/python scripts/run_calibration.py --config configs/calibration_d21.yaml --out data/processed/calibration/<date>_<hash>_d21 --stage fit --max-hours 12`
+  (then profiles, final, readme). The Morris run is not repeated (it does not depend on the weights).
+
 ## 3. Sets (D10)
 
 Fuel-temperature levels: nearest of {366, 478, 589} K within +/- 30 K, else `off_level` (reported, excluded
