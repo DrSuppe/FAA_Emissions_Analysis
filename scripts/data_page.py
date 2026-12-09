@@ -62,6 +62,19 @@ def _cells(r: dict) -> list[str]:
             _f(r.get("ei_uhc_g_kg"), ".2f"), flags]
 
 
+def _stamps() -> str:
+    """Modification times of the figure and of cases.csv, so a stale figure is visible on the tab (user 2026-12-09; the
+    dashboard_ctl.sh refresh loop rebuilds the figure hourly)."""
+    import time
+    out = []
+    for label, rel in (("figure", FIG), ("cases.csv", REL)):
+        try:
+            out.append(f"{label} {time.strftime('%Y-%m-%d %H:%M', time.localtime((ROOT / rel).stat().st_mtime))}")
+        except OSError:
+            out.append(f"{label} missing")
+    return ", ".join(out)
+
+
 def render_body(rows: list[dict], fuel: str = "", ttype: str = "", fig_url: str | None = None) -> str:
     e = html.escape
     ftir = [r for r in rows if _b(r["has_ftir"])]
@@ -81,7 +94,7 @@ def render_body(rows: list[dict], fuel: str = "", ttype: str = "", fig_url: str 
     head = (f'<div class="head">{summary}<br>fuel: {chips("fuel", fuels, fuel, ttype, "type")}'
             f'<br>test type: {chips("type", types, ttype, fuel, "fuel")}</div>')
     fig = (f'<div class="card"><b>Test matrix</b> <span class="meta">phi_total vs average fuel temperature, FTIR cases, colour = fuel, '
-           f'marker = test type (<code>scripts/make_matrix_figure.py</code>)</span><br><img src="{e(fig_url)}" alt="test matrix"></div>'
+           f'marker = test type (<code>scripts/make_matrix_figure.py</code>); {_stamps()}</span><br><img src="{e(fig_url)}" alt="test matrix"></div>'
            if fig_url else '<div class="card meta">matrix figure not built yet: run <code>python3 scripts/make_matrix_figure.py</code></div>')
     out = []
     for d in days:
