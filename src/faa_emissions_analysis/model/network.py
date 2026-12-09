@@ -458,7 +458,7 @@ def build_network(
         devices["out"] = pressure_edge(cell_reactors[-1], res_out, flows["cells"][-1]["out"], "out")
 
     net = ct.ReactorNet(list(reactors.values()))
-    net.rtol, net.atol = cfg.defaults.solver_rtol, cfg.defaults.solver_atol  # bank solve; default RTOL/ATOL
+    net.rtol, net.atol = cfg.defaults.solver_rtol, cfg.defaults.solver_atol  # the net built here: the bank solve when staged=True, the whole coupled chain when staged=False
     registry = {
         "reactors": reactors,
         "devices": devices,

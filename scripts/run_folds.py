@@ -61,7 +61,7 @@ def main() -> None:
     from faa_emissions_analysis.calibration.folds import run_fold
 
     ctx = make_context(out=str(out))
-    runner = ms.ModelRunner(ctx.cases, a.workers)
+    runner = ms.ModelRunner(ctx.cases, a.workers, stage="fit", solver=ctx.cfg.get("solver"))
     try:
         d = out / "folds"
         d.mkdir(exist_ok=True)

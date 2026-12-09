@@ -244,3 +244,22 @@ def test_merge_profiles(tmp_path):
     assert r.returncode == 0, r.stderr
     b = pd.read_csv(tmp_path / "profiles_full_bands.csv")
     assert b.set_index("param").loc["q", "band_lower"] == pytest.approx(0.5, abs=5e-3)
+
+
+def test_model_runner_passes_stage_tolerances_into_network_config():
+    """T61 / calibration.md 6: the runner adds the stage's rtol/atol to the config overrides; no model run needed."""
+    import yaml
+    from faa_emissions_analysis.model.network_config import load_network_config
+
+    root = Path(__file__).resolve().parents[1]
+    solver = yaml.safe_load((root / "configs" / "calibration.yaml").read_text())["solver"]
+    base = load_network_config(root / "configs" / "crn_stage_a.yaml")
+    assert (base.defaults.solver_rtol, base.defaults.solver_atol) == (1e-9, 1e-15)
+    for stage, want in (("screening", (1e-7, 1e-12)), ("fit", (1e-7, 1e-12)), ("final", (1e-9, 1e-15))):
+        r = ms.ModelRunner(pd.DataFrame(), workers=1, stage=stage, solver=solver)
+        cfg = apply_overrides(base, r.effective_overrides({"r_p": 0.4}), 10)
+        assert (cfg.defaults.solver_rtol, cfg.defaults.solver_atol) == want
+        assert r.tolerance == {"stage": stage, "rtol": want[0], "atol": want[1]}
+        assert cfg.defaults.recirculation_split["pilot_and_main"]["r_p"] == 0.4  # caller's overrides kept
+    plain = ms.ModelRunner(pd.DataFrame(), workers=1)
+    assert plain.tolerance is None and plain.effective_overrides({"r_p": 0.4}) == {"r_p": 0.4}

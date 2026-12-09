@@ -35,6 +35,9 @@ def apply_overrides(cfg, overrides: Mapping[str, float] | None = None, n_cells: 
         s = dict(d.flame_zone_split)
         rest = s["PP"] + s["PS"] + s["M"]
         kw["flame_zone_split"] = {"R": r, **{k: (1.0 - r) * s[k] / rest for k in ("PP", "PS", "M")}}
+    for k, f in (("solver_rtol", "solver_rtol"), ("solver_atol", "solver_atol")):  # T61: per-stage bank-solve tolerances
+        if k in ov:
+            kw[f] = float(ov.pop(k))
     if "t_wall_u" in ov:
         u = float(ov.pop("t_wall_u"))
         segs = tuple(

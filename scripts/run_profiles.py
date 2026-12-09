@@ -66,7 +66,7 @@ def main() -> None:
     from faa_emissions_analysis.calibration.objective import Objective
 
     ctx = make_context(out=str(out))
-    runner = ms.ModelRunner(ctx.cases, a.workers)
+    runner = ms.ModelRunner(ctx.cases, a.workers, stage="fit", solver=ctx.cfg.get("solver"))
     try:
         obj = Objective(ctx.targets, ctx.sigma, ctx.sets["CAL"], runner, cfg["cells"]["fit"], cfg["clip"])
         d = out / "profiles_full"
