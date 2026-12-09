@@ -88,6 +88,33 @@ Folds (D10): leave-one-fuel-out over {Jet A, HEFA, GS190} with pilot_and_main ca
 {366, 478, 589} K for Jet A pilot_and_main: refit on the rest, predict the left-out, report RMS r and the median
 ratio. Invariant: CAL and every hold-out set are disjoint by case id (asserted).
 
+## 3b. Calibration phi floor and the H-LEAN set (D21 second ruling 2026-12-09 = option D; task T72)
+
+- Why: T65 (crn_stage_a.md 16) showed that one film entrainment length cannot serve the lean branch and the nominal
+  branch together; the lean pilot-and-main cases are a structural model limit, not a parametric one. They leave the
+  calibration and are reported as a prediction. The floor sits where the first fit's CO ratio stops being structurally
+  high: 0.410-0.419 still 4-10x, from 0.424 upward within a factor 2 bar one case (residuals_final.csv of run
+  2026-12-08_c1fc4e6). Hence 0.42, not the 0.45 named in the D21 option text.
+- Config key `cal_phi_min: 0.42` (absent = no floor, sets bit-identical to today). Rule: a pilot_and_main case with
+  `phi_metered < cal_phi_min` (strict) is **lean**. Pilot-only cases are untouched (they have their own set H-PO).
+- Sets: lean cases are removed from CAL, H-T, H-HEFA and H-GS190 and form the new set **H-LEAN** (all fuels, all
+  levels including off_level). H-ERA is unchanged (era pairs are matched on phi, both members lean or both not; it
+  overlaps CAL by construction anyway). Disjointness is asserted as before, H-LEAN included.
+  With the floor: CAL 57 of 77 cases (20 lean leave, all Jet A); H-LEAN about 43 pilot-and-main cases over all fuels.
+- Folds: `make_folds` takes the same floor; lean cases are excluded from every fold's train AND test set (the folds
+  test the calibration claim, which is phi >= 0.42).
+- Reporting: `holdout.csv` gains the H-LEAN rows like any other set (fraction inside 2 sigma_ln, inside a factor 2,
+  rms_r, median ratio), with note "prediction outside the calibration range; model limit (crn 16)". The README names
+  the floor, the CAL count, and states that H-LEAN is a prediction and a model limit. `fit.json` / `final_run.json`
+  record `cal_phi_min`. The calibrated model-vs-measured figure colours H-LEAN (tab:purple).
+- The sets table in section 3 reads, with the floor: CAL = Jet A, pilot_and_main, levels 366 and 589 K, phi >= 0.42;
+  hold-outs likewise phi >= 0.42; H-LEAN = pilot_and_main, phi < 0.42, all fuels.
+- `configs/calibration_d21.yaml` gains `cal_phi_min: 0.42` (then five keys differ from `calibration.yaml`;
+  the key-count test moves to five). `configs/calibration.yaml` is not edited.
+- Tests (toy table in test_calibration.py): absent key = today's sets exactly; with a floor placed between two toy
+  phi values the lean case moves from CAL (or a hold-out) to H-LEAN, every set stays disjoint, folds contain no lean
+  case; a pilot_only case below the floor stays in H-PO.
+
 ## 4. Parameters and ranges
 
 | Parameter | Class | Range for Morris | Fitted? | Source of the range |
