@@ -65,3 +65,25 @@ def test_fuel_colour_map_is_shared():
         m = importlib.import_module(mod)
         assert m.S.FUEL_COLOURS is S.FUEL_COLOURS
     assert S.FUEL_COLOURS == {"Jet A": "#1f77b4", "HEFA": "#2ca02c", "GS190": "#d95f02"}
+
+
+def test_model_meas_matches_holdout(tmp_path):
+    import json
+
+    import pandas as pd
+    fm = importlib.import_module("fig_model_meas")
+    cal = fm.default_calibration()
+    if not (cal / "residuals_final.csv").exists():
+        pytest.skip("calibration run folder not available in this checkout")
+    fm.main(["--calibration", str(cal), "--out", str(tmp_path / "f"), "--numbers", str(tmp_path / "n")])
+    assert (tmp_path / "f" / "model_meas.pdf").stat().st_size > 1000
+    num = pd.read_csv(tmp_path / "n" / "model_meas_numbers.csv")
+    ho = pd.read_csv(cal / "holdout.csv")
+    ho = ho[ho.config == "all"].set_index("set")
+    sig = json.loads((cal / "fit.json").read_text())["sigma_ln"]
+    assert set(num.sigma_ln) == {sig["nox"], sig["co"]}
+    for _, r in num.iterrows():
+        h = ho.loc[r["set"]]
+        assert r.n == h.n
+        assert r.median_ratio == pytest.approx(h[f"median_ratio_{r.observable}"], rel=1e-4)
+        assert r.frac_inside_2sigma == pytest.approx(h[f"frac_inside_{r.observable}"], abs=1e-5)
