@@ -132,8 +132,8 @@ varied in the screening: $r_p$ 0.2--0.8, $r_m$ 0--0.2, $b$ 0--1, flame-zone shar
 % src: docs/specs/calibration.md sec. 4 (ranges); crn_stage_a.md sec. 14.2; comrad_flowfield_inputs.md (no reverse mass flux published)
 No reverse mass flux for this injector is published, so these inputs remain assumptions. Any of them that
 ranks above a free parameter in the screening is named in Sec.~\ref{sec:results_model} as an input the
-results depend on. [U6]
-% src: docs/literature/comrad_flowfield_inputs.md row "Reverse-flow mass flux" [Not found]; calibration.md sec. 4
+results depend on. The screening names three: $r_m$, the flame-zone share and the return split $b$ rank above all four free parameters for NO\textsubscript{x}, and they are therefore reported with their ranges as inputs the NO\textsubscript{x} result depends on.
+% src: docs/literature/comrad_flowfield_inputs.md row "Reverse-flow mass flux" [Not found]; calibration.md sec. 4; docs/findings.md F8 and data/processed/calibration/2026-12-08_c1fc4e6/morris.csv (config all, nox_lnratio_median: r_m, flame_zone_fraction_of_window, r_back_main rank 1-3); calibration.md sec. 4 (report-with-ranges rule)
 
 Four global parameters are free: $S_0$ and $S_1$ (unmixedness and its fuel-temperature dependence), $q$
 (heat loss) and $L_e$ (film entrainment length). Their ranges are $S_0$ 0--0.5, $S_1$
@@ -153,19 +153,20 @@ EI therefore share one basis, and the film dilution cancels from both.
 \subsection{Calibration and Hold-Out Design}
 
 The cases are grouped by fuel-temperature level (nearest of 366, 478 and 589~K within 30~K) and by mode.
-The calibration set is Jet~A pilot-and-main at 366 and 589~K. Five hold-out sets are predicted without
-refitting: Jet~A at 478~K (temperature interpolation), HEFA-SPK and GS190 (fuel transfer), Jet~A pilot-only
-(mode transfer) and Jet~A of 2026 against 2025 (campaign era). The sets are disjoint by case.
-% src: docs/specs/calibration.md sec. 3
+The calibration set is 77 Jet~A pilot-and-main cases at 366 and 589~K. Five hold-out sets are predicted without
+refitting: Jet~A at 478~K (temperature interpolation, 27 cases), HEFA-SPK (44) and GS190 (28) (fuel transfer), Jet~A pilot-only
+(mode transfer, 16 cases) and Jet~A of 2026 against 2025 (campaign era). The sets are disjoint by case.
+% src: docs/specs/calibration.md sec. 3; data/processed/calibration/2026-12-08_c1fc4e6/fit.json n_cal 77; holdout.csv set sizes H-T 27, H-HEFA 44, H-GS190 28, H-PO 16 (as given in docs/findings.md F8 and the calibration brief; era set size not stated)
 The residual of each case and observable is $\ln(\mathrm{EI}_\mathrm{model}/\mathrm{EI}_\mathrm{meas})$
 divided by the replicate scatter $\sigma_{\ln}$, clipped at 4. The objective is the mean of the squared
 NO\textsubscript{x} and CO residuals. The pass band for a hold-out case is $2\sigma_{\ln}$, with
-$\sigma_{\ln}$ = [U6] for NO\textsubscript{x} and [U6] for CO.
-% src: docs/specs/calibration.md sec. 2 (floors 0.05 NOx, 0.10 CO are [Guess]; pooled values replace them) -> numbers [U6]
+$\sigma_{\ln}$ = 0.05 for NO\textsubscript{x} and 0.10 for CO. These are floors set above the pooled replicate scatter of 0.017 and 0.059 (Sec.~\ref{sec:reduction}).
+% src: data/processed/calibration/2026-12-08_c1fc4e6/fit.json sigma_ln (nox 0.05, nox_pooled 0.0172, co 0.10, co_pooled 0.0593, n_groups_ge2 23); docs/specs/calibration.md sec. 2 (floors are a convention, [Guess] magnitude)
 
-A Morris elementary-effects screening~\cite{morrisFactorialSamplingPlans1991} first ranks the free, flow-field and wall-temperature inputs together ([U6] trajectories on [U6] cases).
-% src: docs/specs/calibration.md sec. 5 (planned r = 10, 20 cases); actual counts [U6]
-The four free parameters are then fitted by Nelder-Mead on the calibration set ([U6] cases, [U6] evaluations).
+A Morris elementary-effects screening~\cite{morrisFactorialSamplingPlans1991} first ranks the free, flow-field and wall-temperature inputs together (10 trajectories, 4 levels, 10 inputs, 110 network evaluations on 20 cases: 12 Jet~A pilot-and-main, 4 HEFA-SPK and 4 pilot-only).
+% src: docs/specs/calibration.md sec. 5; docs/findings.md F8 (10 trajectories, 4 levels, 10 inputs, 20-case subset, 10 cells; r(k+1) = 110 evaluations); morris.csv config all
+The four free parameters are then fitted by Nelder-Mead on the calibration set (77 cases, [U6] evaluations).
+% pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
 Bounds come from profiles: each parameter is stepped over its range with the others at the optimum (and,
 for the full profiles, re-optimised), and the bound is the interval where the objective stays within one unit
 of its minimum. This is a profile band, not a posterior. A parameter whose band reaches a range limit is

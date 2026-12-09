@@ -117,16 +117,19 @@ ratio from 0.15 to 6 between 0.1 and 1~m while NO\textsubscript{x} stays within 
 % src: docs/specs/crn_stage_a.md sec. 12 scan and 12.1 (L_e scan: CO 0.145 -> 6.1, NOx 1.17 -> 1.19)
 
 Calibrated on Jet~A at 366 and 589~K, the parameters are $S_0$ = [U6], $S_1$ = [U6]~K$^{-1}$, $q$ = [U6] and
-$L_e$ = [U6]~m, with profile bounds [U6]. Parameters at a range limit: [U6]. Flow-field inputs that rank above a
-free parameter in the screening: [U6].
-% src: pending U6 fit.json, profiles_conditional.csv, morris.csv
+$L_e$ = [U6]~m, with profile bounds [U6]. Parameters at a range limit: [U6]. In the screening, $r_m$, the flame-zone share and the return split $b$ rank above all four free parameters for NO\textsubscript{x} (mean absolute elementary effect 0.56, 0.48 and 0.40 against 0.18 for $S_0$, 0.12 for $S_1$, 0.06 for $q$ and 0.02 for $L_e$, in ln-ratio units over each input's full range); for CO the film entrainment length dominates ($\mu^*$ = 2.9), and $q$ is weak for both. $S_0$ decides whether the main section ignites.
+% pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
+% src: Morris sentences: data/processed/calibration/2026-12-08_c1fc4e6/morris.csv config all (nox_lnratio_median mu*: r_m 0.556, flame_zone 0.482, r_back_main 0.404, S0 0.179, S1 0.119, q 0.059, L_e 0.019; co_lnratio_median L_e 2.924, q 0.042; m3_ignition_fraction S0 0.581); docs/findings.md F8
+% src: fitted values pending U6 fit.json, profiles_conditional.csv
 Without refitting, the fraction of hold-out cases inside the pass band is [U6] for NO\textsubscript{x} and
 [U6] for CO at 478~K, [U6] and [U6] for HEFA-SPK, [U6] and [U6] for GS190, and [U6] for pilot-only
 NO\textsubscript{x}.
 % src: pending U6 holdout.csv
+% pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
 The network's fuel-temperature attribution of the NO\textsubscript{x} rise (unmixedness through $S_1$ against
 flame temperature) is [U6].
 % src: pending U6 (S1 value and bound)
+% pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
 
 Pilot-only CO is reported only as a bound. The pilot at $\phi$ near 2 makes 7--11~\% CO, and the volumeless
 mixer quenches it with the main air to about 1000~K, where it freezes; the uncalibrated model is 49 times the

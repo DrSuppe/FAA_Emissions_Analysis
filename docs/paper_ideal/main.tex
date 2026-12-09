@@ -360,9 +360,11 @@ The equivalence ratio is computed from the metered flows as $\phi = (\dot{m}_{fu
 
 \subsection{Flags and Uncertainty}
 
-Cases are kept and flagged rather than removed. Of the 262 cases, 4 show condensed water and are re-wetted with the facility correction, 24 drift, 14 have a low signal-to-noise ratio, 87 have fewer than 30 valid spectra, 15 have a carbon closure outside 0.85 to 1.15, and 3 had an inverted window that was reduced after swapping its bounds. The within-case uncertainty is the standard deviation of the 1~Hz samples, propagated through Eq.~\eqref{eq:EIf}. The between-case uncertainty is taken from the scatter of replicate cases at matched fuel, mode, $\phi$ (within 0.01), $T_{fuel}$ (within 10~K) and combustor pressure (within 0.03~MPa): 123 cases in 27 groups, with a scatter of [U7] in the NO\textsubscript{x} and [U7] in the CO emission index.
+Cases are kept and flagged rather than removed. Of the 262 cases, 4 show condensed water and are re-wetted with the facility correction, 24 drift, 14 have a low signal-to-noise ratio, 87 have fewer than 30 valid spectra, 15 have a carbon closure outside 0.85 to 1.15, and 3 had an inverted window that was reduced after swapping its bounds. The within-case uncertainty is the standard deviation of the 1~Hz samples, propagated through Eq.~\eqref{eq:EIf}. The between-case uncertainty is taken from the scatter of replicate cases at matched fuel, mode, $\phi$ (within 0.01), $T_{fuel}$ (within 10~K) and combustor pressure (within 0.03~MPa): 123 cases in 27 groups. A replicate group is a set of cases of the same day and mode with $|\Delta\phi| \le 0.01$, $|\Delta T_{fuel}| \le 10$~K and $|\Delta P_4| \le 0.3$~bar. In the 23 groups of at least two cases used for the calibration, the pooled standard deviation of $\ln$ EI is 0.017 for NO\textsubscript{x} and 0.059 for CO, below the floors of 0.05 and 0.10 adopted as $\sigma_{\ln}$.
+% src: data/processed/calibration/2026-12-08_c1fc4e6/fit.json sigma_ln (nox_pooled 0.01723, co_pooled 0.05927, n_groups_ge2 23); group rule as given in the writer brief (same day and mode, |dphi| <= 0.01, |dT_fuel| <= 10 K, |dP4| <= 0.3 bar)
+% note: 23 calibration groups vs 27 line_test groups above come from different grouping code; reconcile before submission
 % src: data/processed/emissions/2026-12-08_0f94eda/README.md "Flags (counts)": water_condensing 4, drift_flag 24, snr_low 14, short_window 87, carbon_closure_out 15, window_inverted 3; docs/specs/reduction.md sections 3.9, 3.10 (group rule: |dphi| <= 0.01, |dT_fuel| <= 10 K, |dP4| <= 0.3 bar = 0.03 MPa, thresholds [Guess]), ruling 12.2; emissions_cases.csv line_test_group >= 0: 123 cases, 27 group ids (computed 2026-12-08)
-% placeholder [U7]: replicate-scatter numbers not yet computed; note the line_test groups were built on phi_metered per ruling 12.3
+% note the line_test groups were built on phi_metered per ruling 12.3
 % not stated: bad_scans (101 cases with > 0 bad scans in the window) - decide whether to report
 
 \subsection{Validation}
@@ -506,8 +508,8 @@ varied in the screening: $r_p$ 0.2--0.8, $r_m$ 0--0.2, $b$ 0--1, flame-zone shar
 % src: docs/specs/calibration.md sec. 4 (ranges); crn_stage_a.md sec. 14.2; comrad_flowfield_inputs.md (no reverse mass flux published)
 No reverse mass flux for this injector is published, so these inputs remain assumptions. Any of them that
 ranks above a free parameter in the screening is named in Sec.~\ref{sec:results_model} as an input the
-results depend on. [U6]
-% src: docs/literature/comrad_flowfield_inputs.md row "Reverse-flow mass flux" [Not found]; calibration.md sec. 4
+results depend on. The screening names three: $r_m$, the flame-zone share and the return split $b$ rank above all four free parameters for NO\textsubscript{x}, and they are therefore reported with their ranges as inputs the NO\textsubscript{x} result depends on.
+% src: docs/literature/comrad_flowfield_inputs.md row "Reverse-flow mass flux" [Not found]; calibration.md sec. 4; docs/findings.md F8 and data/processed/calibration/2026-12-08_c1fc4e6/morris.csv (config all, nox_lnratio_median: r_m, flame_zone_fraction_of_window, r_back_main rank 1-3); calibration.md sec. 4 (report-with-ranges rule)
 
 Four global parameters are free: $S_0$ and $S_1$ (unmixedness and its fuel-temperature dependence), $q$
 (heat loss) and $L_e$ (film entrainment length). Their ranges are $S_0$ 0--0.5, $S_1$
@@ -527,19 +529,20 @@ EI therefore share one basis, and the film dilution cancels from both.
 \subsection{Calibration and Hold-Out Design}
 
 The cases are grouped by fuel-temperature level (nearest of 366, 478 and 589~K within 30~K) and by mode.
-The calibration set is Jet~A pilot-and-main at 366 and 589~K. Five hold-out sets are predicted without
-refitting: Jet~A at 478~K (temperature interpolation), HEFA-SPK and GS190 (fuel transfer), Jet~A pilot-only
-(mode transfer) and Jet~A of 2026 against 2025 (campaign era). The sets are disjoint by case.
-% src: docs/specs/calibration.md sec. 3
+The calibration set is 77 Jet~A pilot-and-main cases at 366 and 589~K. Five hold-out sets are predicted without
+refitting: Jet~A at 478~K (temperature interpolation, 27 cases), HEFA-SPK (44) and GS190 (28) (fuel transfer), Jet~A pilot-only
+(mode transfer, 16 cases) and Jet~A of 2026 against 2025 (campaign era). The sets are disjoint by case.
+% src: docs/specs/calibration.md sec. 3; data/processed/calibration/2026-12-08_c1fc4e6/fit.json n_cal 77; holdout.csv set sizes H-T 27, H-HEFA 44, H-GS190 28, H-PO 16 (as given in docs/findings.md F8 and the calibration brief; era set size not stated)
 The residual of each case and observable is $\ln(\mathrm{EI}_\mathrm{model}/\mathrm{EI}_\mathrm{meas})$
 divided by the replicate scatter $\sigma_{\ln}$, clipped at 4. The objective is the mean of the squared
 NO\textsubscript{x} and CO residuals. The pass band for a hold-out case is $2\sigma_{\ln}$, with
-$\sigma_{\ln}$ = [U6] for NO\textsubscript{x} and [U6] for CO.
-% src: docs/specs/calibration.md sec. 2 (floors 0.05 NOx, 0.10 CO are [Guess]; pooled values replace them) -> numbers [U6]
+$\sigma_{\ln}$ = 0.05 for NO\textsubscript{x} and 0.10 for CO. These are floors set above the pooled replicate scatter of 0.017 and 0.059 (Sec.~\ref{sec:reduction}).
+% src: data/processed/calibration/2026-12-08_c1fc4e6/fit.json sigma_ln (nox 0.05, nox_pooled 0.0172, co 0.10, co_pooled 0.0593, n_groups_ge2 23); docs/specs/calibration.md sec. 2 (floors are a convention, [Guess] magnitude)
 
-A Morris elementary-effects screening~\cite{morrisFactorialSamplingPlans1991} first ranks the free, flow-field and wall-temperature inputs together ([U6] trajectories on [U6] cases).
-% src: docs/specs/calibration.md sec. 5 (planned r = 10, 20 cases); actual counts [U6]
-The four free parameters are then fitted by Nelder-Mead on the calibration set ([U6] cases, [U6] evaluations).
+A Morris elementary-effects screening~\cite{morrisFactorialSamplingPlans1991} first ranks the free, flow-field and wall-temperature inputs together (10 trajectories, 4 levels, 10 inputs, 110 network evaluations on 20 cases: 12 Jet~A pilot-and-main, 4 HEFA-SPK and 4 pilot-only).
+% src: docs/specs/calibration.md sec. 5; docs/findings.md F8 (10 trajectories, 4 levels, 10 inputs, 20-case subset, 10 cells; r(k+1) = 110 evaluations); morris.csv config all
+The four free parameters are then fitted by Nelder-Mead on the calibration set (77 cases, [U6] evaluations).
+% pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
 Bounds come from profiles: each parameter is stepped over its range with the others at the optimum (and,
 for the full profiles, re-optimised), and the bound is the interval where the objective stays within one unit
 of its minimum. This is a profile band, not a posterior. A parameter whose band reaches a range limit is
@@ -691,16 +694,19 @@ ratio from 0.15 to 6 between 0.1 and 1~m while NO\textsubscript{x} stays within 
 % src: docs/specs/crn_stage_a.md sec. 12 scan and 12.1 (L_e scan: CO 0.145 -> 6.1, NOx 1.17 -> 1.19)
 
 Calibrated on Jet~A at 366 and 589~K, the parameters are $S_0$ = [U6], $S_1$ = [U6]~K$^{-1}$, $q$ = [U6] and
-$L_e$ = [U6]~m, with profile bounds [U6]. Parameters at a range limit: [U6]. Flow-field inputs that rank above a
-free parameter in the screening: [U6].
-% src: pending U6 fit.json, profiles_conditional.csv, morris.csv
+$L_e$ = [U6]~m, with profile bounds [U6]. Parameters at a range limit: [U6]. In the screening, $r_m$, the flame-zone share and the return split $b$ rank above all four free parameters for NO\textsubscript{x} (mean absolute elementary effect 0.56, 0.48 and 0.40 against 0.18 for $S_0$, 0.12 for $S_1$, 0.06 for $q$ and 0.02 for $L_e$, in ln-ratio units over each input's full range); for CO the film entrainment length dominates ($\mu^*$ = 2.9), and $q$ is weak for both. $S_0$ decides whether the main section ignites.
+% pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
+% src: Morris sentences: data/processed/calibration/2026-12-08_c1fc4e6/morris.csv config all (nox_lnratio_median mu*: r_m 0.556, flame_zone 0.482, r_back_main 0.404, S0 0.179, S1 0.119, q 0.059, L_e 0.019; co_lnratio_median L_e 2.924, q 0.042; m3_ignition_fraction S0 0.581); docs/findings.md F8
+% src: fitted values pending U6 fit.json, profiles_conditional.csv
 Without refitting, the fraction of hold-out cases inside the pass band is [U6] for NO\textsubscript{x} and
 [U6] for CO at 478~K, [U6] and [U6] for HEFA-SPK, [U6] and [U6] for GS190, and [U6] for pilot-only
 NO\textsubscript{x}.
 % src: pending U6 holdout.csv
+% pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
 The network's fuel-temperature attribution of the NO\textsubscript{x} rise (unmixedness through $S_1$ against
 flame temperature) is [U6].
 % src: pending U6 (S1 value and bound)
+% pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
 
 Pilot-only CO is reported only as a bound. The pilot at $\phi$ near 2 makes 7--11~\% CO, and the volumeless
 mixer quenches it with the main air to about 1000~K, where it freezes; the uncalibrated model is 49 times the
@@ -764,6 +770,7 @@ HEFA-SPK. Inlet air temperature was nearly constant at 1~MPa and its effect is n
 The network attributes the fuel-temperature rise to [U6]; the attribution is bounded by the profile of $S_1$,
 [U6].
 % src: abstract_number_check.md lines 1-3; U6 pending
+% pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
 
 CO falls by about 15--20~\% per 100~K of fuel heating at 1~MPa (19~$\pm$~3~\% at matched $\phi$; 15~\% with
 $\phi$, $T_3$, $P_4$ and fuel as covariates). GS190 emits about 17~\% less CO than Jet~A at matched
@@ -778,6 +785,7 @@ NO\textsubscript{x} and CO within a factor of two before calibration (median rat
 Calibrated on Jet~A at 366 and 589~K, it predicts the held-out 478~K, HEFA-SPK, GS190 and pilot-only cases
 with [U6] of the cases inside the replicate band. Parameters at a range limit: [U6].
 % src: crn_stage_a/2026-12-07_51080ff/README.md; U6 pending
+% pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
 
 The sampling train is treated with homogeneous chemistry only. The NO\textsubscript{2}/NO\textsubscript{x}
 reported for the combustor exit is the model-consistent value, [U7], not one inferred from the analyzer;
