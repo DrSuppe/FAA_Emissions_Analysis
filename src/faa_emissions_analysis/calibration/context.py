@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
@@ -38,6 +38,7 @@ class Context:
     out: Path
     cases: pd.DataFrame
     hashes: dict
+    drops: dict = field(default_factory=dict)
 
 
 def make_context(config_path: str | None = None, out: str | None = None) -> Context:
@@ -56,4 +57,4 @@ def make_context(config_path: str | None = None, out: str | None = None) -> Cont
         "cases_sha256": sha256(REPO / cfg["cases"]),
         **{f"u3_{k}": v for k, v in u3.items()},
     }
-    return Context(cfg, t, u3, sigma_ln(t, cfg["sigma_floor"]), make_sets(t, cfg), box, names, out_dir, cases, hashes)
+    return Context(cfg, t, u3, sigma_ln(t, cfg["sigma_floor"]), make_sets(t, cfg), box, names, out_dir, cases, hashes, dict(t.attrs.get("drops", {})))

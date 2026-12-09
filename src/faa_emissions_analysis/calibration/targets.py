@@ -64,9 +64,11 @@ def _groups(df: pd.DataFrame, dphi: float, dt: float, dp_pa: float) -> np.ndarra
 def build_targets(cases: pd.DataFrame, u3: pd.DataFrame, cfg: Mapping) -> pd.DataFrame:
     """One row per FTIR case: conditions, level, mode, replicate group and the measured EI (U3)."""
     c = cases.copy()
+    c["case"] = c["case"].astype(float)
+    u_ids = set(u3["case"].astype(float))
     if "has_ftir" in c:
         c = c[c.has_ftir.astype(bool)]
-    c["case"] = c["case"].astype(float)
+    no_ftir = sorted(u_ids - set(c["case"]))  # U3 cases not flagged has_ftir in cases.csv (kept out, decision open: T63)
     u = u3[["case", "ei_nox_g_kg", "ei_co_g_kg", "phi_metered"]].copy()
     u["case"] = u["case"].astype(float)
     u = u.rename(columns={"ei_nox_g_kg": "ei_nox_meas", "ei_co_g_kg": "ei_co_meas"})
@@ -76,10 +78,18 @@ def build_targets(cases: pd.DataFrame, u3: pd.DataFrame, cfg: Mapping) -> pd.Dat
     t["mode"] = np.where(t.mdot_fuel_main_kg_s > 0.0, "pilot_and_main", "pilot_only")
     t["level"] = [level_of(x, cfg["levels_k"], cfg["level_tol_k"]) for x in t.t_fuel_k]
     t["era"] = t.test_date.astype(str).str[:4]
+    bad = t[t[["ei_nox_meas", "ei_co_meas", "phi_metered", "t_fuel_k"]].isna().any(axis=1)]
+    drops = {
+        "u3_cases_without_has_ftir": [float(x) for x in no_ftir],
+        "has_ftir_without_t_fuel": sorted(float(x) for x in bad[bad.t_fuel_k.isna()].case),
+        "has_ftir_other_missing": sorted(float(x) for x in bad[bad.t_fuel_k.notna()].case),
+    }
     t = t.dropna(subset=["ei_nox_meas", "ei_co_meas", "phi_metered", "t_fuel_k"]).reset_index(drop=True)
     r = cfg["replicate"]
     t["rep_group"] = _groups(t, r["dphi"], r["dt_fuel_k"], r["dp4_bar"] * 1e5)
-    return t.drop(columns=["mdot_fuel_main_kg_s"]).sort_values("case").reset_index(drop=True)
+    out = t.drop(columns=["mdot_fuel_main_kg_s"]).sort_values("case").reset_index(drop=True)
+    out.attrs["drops"] = drops
+    return out
 
 
 def load_targets(cfg: Mapping, repo: Path = REPO) -> tuple[pd.DataFrame, dict]:

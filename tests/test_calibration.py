@@ -44,6 +44,28 @@ def toy_cases() -> tuple[pd.DataFrame, pd.DataFrame]:
     return cases, u3
 
 
+def test_drops_accounting():
+    cases, u3 = toy_cases()
+    cases.loc[cases.case == 7, "has_ftir"] = False   # U3 case not flagged has_ftir
+    cases.loc[cases.case == 4, "t_fuel_avg_k"] = np.nan  # has_ftir but no fuel temperature
+    t = build_targets(cases, u3, CFG)
+    assert t.attrs["drops"]["u3_cases_without_has_ftir"] == [7.0]
+    assert t.attrs["drops"]["has_ftir_without_t_fuel"] == [4.0]
+    assert t.attrs["drops"]["has_ftir_other_missing"] == []
+    assert not {4.0, 7.0} & set(t.case)
+
+
+def test_parse_fit_log(tmp_path):
+    sys.path.insert(0, str(REPO / "scripts"))
+    from run_calibration import parse_fit_log
+    log = tmp_path / "fit.log"
+    log.write_text("eval 1 J=12.5 theta=[1.0, 2.0, 0.5, 3.0] t=1.2s\n"
+                   "eval 2 J=1.5e+01 theta=[1.1, 2.1, 0.6, 3.1] t=2.4s\n"
+                   "eval 3 J=9.0 theta=[1.0, 2.0, 0.5, 3.0] t=3.6s restart\n")
+    h = parse_fit_log(log)
+    assert len(h) == 2 and h[0] == ([1.0, 2.0, 0.5, 3.0], 12.5) and h[1] == ([1.1, 2.1, 0.6, 3.1], 15.0)
+
+
 def test_levels_modes_and_sets():
     assert level_of(366.0) == "366" and level_of(395.0) == "366" and level_of(397.0) == "off_level" and level_of(450.0) == "478" and level_of(530.0) == "off_level"
     assert level_of(float("nan")) == "off_level"

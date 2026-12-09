@@ -59,7 +59,7 @@ def stage_fit(ctx: Context, runner, a) -> None:
             "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"],
             "converged": r["converged"], "simplex_converged": r["simplex_converged"], "j_change_last_window": r["j_change_last_window"],
             "message": r["message"], "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma,
-            "restart": restart, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
+            "restart": restart, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
         }
         (ctx.out / "fit.json").write_text(json.dumps(fit, indent=2, default=float))
         pd.DataFrame([{"eval": i + 1, "J": j, **dict(zip(ctx.names, t))} for i, (t, j) in enumerate(r["history"])]).to_csv(ctx.out / "fit_trace.csv", index=False)
@@ -108,7 +108,7 @@ def stage_recover(ctx: Context, runner, a) -> None:
         "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"],
         "converged": False, "simplex_converged": False, "j_change_last_window": d_last,
         "message": f"reconstructed from fit.log (best of {len(hist)} evaluations) after the fit process was interrupted; not converged",
-        "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "restart": None, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
+        "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "restart": None, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
     }
     (ctx.out / "fit.json").write_text(json.dumps(fit, indent=2, default=float))
     pd.DataFrame([{"eval": i + 1, "J": j, **dict(zip(ctx.names, t))} for i, (t, j) in enumerate(hist)]).to_csv(ctx.out / "fit_trace.csv", index=False)
@@ -187,6 +187,11 @@ def stage_readme(ctx: Context, a) -> None:
     L += [f"sigma_ln: NOx {ctx.sigma['nox']:.4f} (pooled {ctx.sigma['nox_pooled']:.4f}, floor {ctx.cfg['sigma_floor']['nox']}), "
           f"CO {ctx.sigma['co']:.4f} (pooled {ctx.sigma['co_pooled']:.4f}, floor {ctx.cfg['sigma_floor']['co']}); {ctx.sigma['n_groups_ge2']} replicate groups with >= 2 cases. "
           f"Hold-out pass band = 2 sigma_ln = x{np.exp(2 * ctx.sigma['nox']):.3f} NOx, x{np.exp(2 * ctx.sigma['co']):.3f} CO.", ""]
+    d = fit.get("drops") if fit and fit.get("drops") else ctx.drops
+    if d:
+        L += [f"Targets: {len(ctx.targets)} of the {len(ctx.targets) + sum(len(v) for v in d.values())} U3 cases used; "
+              f"dropped: {len(d.get('u3_cases_without_has_ftir', []))} cases not flagged has_ftir in cases.csv (ids {d.get('u3_cases_without_has_ftir', [])}), "
+              f"{len(d.get('has_ftir_without_t_fuel', []))} cases without fuel temperature (ids {d.get('has_ftir_without_t_fuel', [])}).", ""]
     if morris is not None:
         t = morris[morris.config == "all"].pivot(index="input", columns="observable", values="mu_star").round(4)
         L += ["## Morris (mu* per full input range, 20-case subset, all configs)", "", t.to_markdown(), "",
@@ -195,13 +200,15 @@ def stage_readme(ctx: Context, a) -> None:
         L += ["## Fit", "", f"theta* = {fit['theta']}, J = {fit['J']:.4f} (CAL n = {fit['n_cal']}), {fit['n_eval']} evaluations, "
               f"{fit['wall_time_s'] / 3600:.2f} h wall, clipped residuals {fit['clipped_residuals']}, converged: {fit['converged']} ({fit['message']}; "
               f"best-J change over the last {ctx.cfg['fit']['window']} evals {fit['j_change_last_window']:.3g}).",
-              f"Range limits: {', '.join(f'{k} {v}' for k, v in fit['at_limit'].items() if v) or 'none reached'}.", f"Restart check: {fit['restart']}", ""]
+              f"Range limits: {', '.join(f'{k} {v}' for k, v in fit['at_limit'].items() if v) or 'none reached'}. "
+              "A parameter flagged at_low/at_high is at the limit of its range: the optimum may lie beyond the range (D5); the profile confirms or not.", f"Restart check: {fit['restart']}", ""]
     if bands is not None:
         L += ["## Conditional bands (J <= J_min + 1; profile-likelihood-style, not a posterior)", "", bands[["param", "theta_star", "reading"]].to_markdown(index=False), ""]
     if ho is not None:
         L += [f"## Hold-out (final run, {fin['cells'] if fin else '?'} cells, no refit)", "", ho[ho.config == "all"].round(3).to_markdown(index=False), "",
               "Fraction inside the band is the share of cases with |ln(model/measured)| <= 2 sigma_ln. H-ERA is an era check on matched Jet A pairs and overlaps CAL by construction. "
-              "H-PO CO is a bound only (crn 13.4). Per-config rows are in `holdout.csv`.", ""]
+              "H-PO CO is a bound only (crn 13.4). Per-config rows are in `holdout.csv`. "
+              "`rms_r` in holdout.csv is computed on the unclipped residual, while J uses residuals clipped at |r| <= 4.", ""]
     (o / "README.md").write_text("\n".join(L) + "\n")
 
 
