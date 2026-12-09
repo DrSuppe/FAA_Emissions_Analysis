@@ -1,6 +1,6 @@
 # Spec: screening, calibration and hold-out (architect, 2026-12-08; plan unit U6)
 
-Status: **draft, ready for a coder once U4b is merged** (it adds `r_back_main` and the new zone-volume defaults;
+Status: **implemented on branch worktree-agent-ab775d71c73f6650c; first fit unconverged (D21 re-fit pending); verifier PASS WITH FINDINGS 2026-12-08 (S1-S3 fixed before merge, N1-N6 noted)**. Was: draft, ready for a coder once U4b is merged (it adds `r_back_main` and the new zone-volume defaults;
 section 4 lists the parameter set with it). Implements D5 (Morris screening plus profile bounds for the
 December draft; Bayesian posterior on a surrogate for the journal version), D10 (calibrate on Jet A
 pilot-and-main at two fuel-temperature levels; predict the rest without refitting; leave-one-fuel-out and
@@ -24,7 +24,7 @@ figure; a `docs/findings.md` row stating which parameters are pinned and which s
 - **Model**: `EI_NOx_model`, `EI_CO_model` from `run_crn_cases.py` at 10 cells per segment for screening and
   fitting (10 vs 20: NO 0.2 %, CO 3.8 %, spec 12.1) and 20 cells for the final reported run.
 - **Replicate scatter (S-O2)**: cases on the same day, same mode, |delta phi_metered| <= 0.01, |delta T_fuel| <=
-  10 K, |delta P4| <= 0.3 bar form a replicate group; sigma_ln per observable = the pooled standard deviation of
+  10 K, |delta P4| <= 0.3 bar form a replicate group (rule as implemented and verified 2026-12-08: greedy complete linkage inside one day and mode, cases visited in (phi, T_fuel, case) order, a case joins a group only if it is within tolerance of every member, bounds inclusive; single linkage would give 19 groups and pooled 0.030 / 0.077, still below the floors); sigma_ln per observable = the pooled standard deviation of
   ln EI within groups of >= 2, floored at 0.05 for NOx and 0.10 for CO [Guess floors: FTIR window std and
   carbon-balance scatter; the pooled values replace them when larger]. Pass band for a hold-out set = 2 sigma_ln.
 - **Residual** r_i = ln(EI_model,i / EI_meas,i) / sigma_ln, clipped at |r| <= 4 so that one structural outlier
@@ -98,6 +98,10 @@ evaluations, clipped-residual count, wall time, code and config hashes, U3 run h
   the arguments. Results merge with `scripts/merge_profiles.py`.
 - **Folds (cluster job)**: `scripts/run_folds.py --fold leave_out=HEFA` etc.; 5 refits; same job mechanism.
 - A parameter whose band reaches a range limit is reported as "at the limit" (D5), never as a value.
+
+## 7b. Target set bookkeeping (verifier 2026-12-08, finding S1)
+
+The targets are the U3 cases that cases.csv flags `has_ftir` and that have a fuel temperature. Five U3 cases with valid carbon-balance EI are not flagged (295, 297 GS190 pilot-and-main at 589 K; 449 whose PRN date disagrees with the test date; 615, 623) and four config-1 cases (5-8) lack a fuel temperature, so the final run has 252 of 256 cases and H-GS190 has 28 instead of 30. Both drop lists are written to `fit.json` and the README; whether the five belong in the targets is T63, to be decided before the re-fit (D21).
 
 ## 8. Outputs
 
