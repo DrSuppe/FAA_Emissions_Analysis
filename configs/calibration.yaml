@@ -12,6 +12,8 @@ clip: 4.0                             # |r| clipped at this value
 era_match: {dphi: 0.02, dt_fuel_k: 10.0, dp4_bar: 0.3}   # H-ERA: Jet A 2026 case matched to nearest 2025 case [choice]
 
 cells: {screening: 10, fit: 10, final: 20}
+# bank-solve tolerances per stage (spec calibration.md 6; T61 study in crn_stage_a.md 15); outside the calibration the network default 1e-9/1e-15 applies
+solver: {screening: {rtol: 1.0e-7, atol: 1.0e-12}, fit: {rtol: 1.0e-7, atol: 1.0e-12}, final: {rtol: 1.0e-9, atol: 1.0e-15}}
 workers: 8
 
 # free parameters, order = theta (spec 4); scaled unit box in the fit

@@ -11,6 +11,7 @@ physical units, so a re-run is identical), morris_cases.csv (per run and case mo
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -67,7 +68,8 @@ def main() -> None:
         print(sub[["case", "fuel", "mode", "config", "phi_metered", "t_fuel_k"]].to_string(index=False))
         return
     workers = a.workers or cfg["workers"]
-    runner = ms.ModelRunner(ctx.cases, workers)
+    runner = ms.ModelRunner(ctx.cases, workers, stage="screening", solver=cfg.get("solver"))
+    (ctx.out / "run.json").write_text(json.dumps({"stage": "screening", "cells": cfg["cells"]["screening"], "solver": runner.tolerance}, indent=2))
     runs, case_rows, t0 = [], [], time.perf_counter()
 
     def model_fn(unit: dict) -> np.ndarray:

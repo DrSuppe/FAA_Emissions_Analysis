@@ -56,7 +56,7 @@ def stage_fit(ctx: Context, runner, a) -> None:
         res = obj.residuals(th)
         fit = {
             "theta": dict(zip(ctx.names, map(float, th))), "J": r["J"], "J_recomputed": j_value(res), "n_eval": r["n_eval"],
-            "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"],
+            "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"], "solver": runner.tolerance,
             "converged": r["converged"], "simplex_converged": r["simplex_converged"], "j_change_last_window": r["j_change_last_window"],
             "message": r["message"], "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma,
             "restart": restart, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
@@ -105,7 +105,7 @@ def stage_recover(ctx: Context, runner, a) -> None:
     res = obj.residuals(th)
     fit = {
         "theta": dict(zip(ctx.names, map(float, th))), "J": float(js[best]), "J_recomputed": j_value(res), "n_eval": len(hist),
-        "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"],
+        "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"], "solver": runner.tolerance,
         "converged": False, "simplex_converged": False, "j_change_last_window": d_last,
         "message": f"reconstructed from fit.log (best of {len(hist)} evaluations) after the fit process was interrupted; not converged",
         "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "restart": None, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
@@ -167,7 +167,7 @@ def stage_final(ctx: Context, runner, a) -> None:
     final_figure(res, ctx.sets, ctx.out / "model_vs_measured_calibrated.png", ctx.sigma)
     cal = res[res.case.isin(ctx.sets["CAL"])]
     (ctx.out / "final_run.json").write_text(json.dumps({
-        "cells": cells, "n_cases": len(ids), "wall_s": wall, "theta": dict(zip(ctx.names, th)),
+        "cells": cells, "solver": runner.tolerance, "n_cases": len(ids), "wall_s": wall, "theta": dict(zip(ctx.names, th)),
         "J_cal_20_cells": j_value(cal), "n_failed": int((model.error.fillna("") != "").sum()), "clipped_all": n_clipped(res),
     }, indent=2))
     print(ho.to_string(index=False))
@@ -229,7 +229,7 @@ def main() -> None:
     if a.stage == "readme":
         stage_readme(ctx, a)
         return
-    runner = ms.ModelRunner(ctx.cases, a.workers or ctx.cfg["workers"])
+    runner = ms.ModelRunner(ctx.cases, a.workers or ctx.cfg["workers"], stage="final" if a.stage == "final" else "fit", solver=ctx.cfg.get("solver"))
     try:
         {"fit": stage_fit, "recover": stage_recover, "profiles": stage_profiles, "final": stage_final}[a.stage](ctx, runner, a)
     finally:

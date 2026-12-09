@@ -69,6 +69,8 @@ def parse_network_config(payload: Mapping[str, Any]) -> CombustorNetworkConfig:
         flame_zone_fraction_of_window=float(d.get("flame_zone_fraction_of_window", 0.4)),
         film_model=str(d.get("film_model", "two_stream")),
         l_e_m=float(d.get("l_e_m", 0.5)),
+        solver_rtol=float((payload.get("solver") or {}).get("rtol", 1.0e-9)),
+        solver_atol=float((payload.get("solver") or {}).get("atol", 1.0e-15)),
     )
     sections = tuple(
         SectionConfig(
@@ -101,7 +103,11 @@ def load_network_config(path: Path) -> CombustorNetworkConfig:
 def config_to_dict(cfg: CombustorNetworkConfig) -> dict[str, Any]:
     """Inverse of :func:`parse_network_config` (round trip, tags included)."""
     g = cfg.geometry
+    solver = {} if (cfg.defaults.solver_rtol, cfg.defaults.solver_atol) == (1.0e-9, 1.0e-15) else {
+        "solver": {"rtol": cfg.defaults.solver_rtol, "atol": cfg.defaults.solver_atol}
+    }
     return {
+        **solver,
         "mechanism": cfg.mechanism,
         "fuel_species": cfg.fuel_species,
         "a_pilot": cfg.a_pilot,

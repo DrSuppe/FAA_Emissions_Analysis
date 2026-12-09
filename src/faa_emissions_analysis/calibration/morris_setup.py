@@ -34,15 +34,28 @@ def runner_module():
 class ModelRunner:
     """run_cases(theta, case_ids, n_cells) callable around run_crn_cases.run_many with a persistent worker pool."""
 
-    def __init__(self, cases: pd.DataFrame, workers: int = 8, config_path: str | None = None):
+    def __init__(self, cases: pd.DataFrame, workers: int = 8, config_path: str | None = None,
+                 stage: str | None = None, solver: Mapping[str, Mapping[str, float]] | None = None):
+        """stage in {"screening", "fit", "final"} selects solver[stage] = {rtol, atol} (configs/calibration.yaml `solver`,
+        spec calibration.md 6); no stage or no block = the network defaults."""
+        self.stage = stage
+        self.tolerance = ({"stage": stage, "rtol": float(solver[stage]["rtol"]), "atol": float(solver[stage]["atol"])}
+                          if stage and solver else None)
         self.m = runner_module()
         self.cases, self.config_path = cases, config_path
         self.pool = self.m.make_pool(workers) if workers > 1 else None
         self.workers = workers
 
+    def effective_overrides(self, overrides: Mapping[str, float] | None = None) -> dict[str, float]:
+        """The config overrides handed to the network: the caller's plus this stage's bank-solve tolerances."""
+        ov = dict(overrides or {})
+        if self.tolerance:
+            ov["solver_rtol"], ov["solver_atol"] = self.tolerance["rtol"], self.tolerance["atol"]
+        return ov
+
     def run(self, theta: Sequence[float], case_ids: Sequence[float], n_cells: int, overrides: Mapping[str, float] | None = None) -> pd.DataFrame:
         s0, s1, q, le = (float(v) for v in theta)
-        return self.m.run_many(case_ids, {"S0": s0, "S1": s1, "q": q, "L_e": le}, overrides, n_cells, self.workers, cases=self.cases, config_path=self.config_path, pool=self.pool)
+        return self.m.run_many(case_ids, {"S0": s0, "S1": s1, "q": q, "L_e": le}, self.effective_overrides(overrides), n_cells, self.workers, cases=self.cases, config_path=self.config_path, pool=self.pool)
 
     def __call__(self, theta, case_ids, n_cells):
         return self.run(theta, case_ids, n_cells)
