@@ -27,8 +27,13 @@ deviation), and a regression of $\ln$~EI\textsubscript{NOx} on standardised $\ph
 and $P_4$ gives coefficients of 0.18, 0.06, 0.16 and 0.01: fuel temperature is as strong a lever as
 equivalence ratio over the tested ranges, and inlet air temperature, barely varied here, is weak.
 % src: abstract_number_check.md line 2 (standardised OLS, n = 203, R2 = 0.80)
-McDonald et al.\ found that thermal NO alone cannot explain this rise; the network attributes it in
-Sec.~\ref{sec:results_model}.
+In the narrower band $\phi$ = 0.47--0.51 the Jet~A slope is 0.042~$\pm$~0.002~g\,kg$^{-1}$\,K$^{-1}$ (89 cases)
+and the HEFA-SPK slope 0.024~g\,kg$^{-1}$\,K$^{-1}$ (20 cases); at $\phi$ = 0.51--0.56, GS190 rises by
+0.026~g\,kg$^{-1}$\,K$^{-1}$ (8 cases) against 0.077 for Jet~A (9 cases). Fuel heating is thus a strong
+NO\textsubscript{x} lever, and the paraffinic fuels respond about half as much as Jet~A or less.
+% src: docs/findings.md F13 (measured slopes per fuel and phi band, case counts; recomputed from data/processed/calibration/2026-12-09_d21/residuals_final.csv)
+McDonald et al.\ found that thermal NO alone cannot explain this rise; the reactor network does not explain it
+either (Sec.~\ref{sec:results_model}).
 % CITE-NEEDED: McDonald et al. (unpublished manuscript, references/McDonald_EmissionSensitivity_FuelTemperature.txt) -- confirm citability
 
 CO falls with fuel temperature. In the same matched band, $\ln$~EI\textsubscript{CO} falls by 20~\% per 100~K
@@ -120,8 +125,11 @@ GS190, $n = 0.43 \pm 0.06$ (3 cases on 1 day). These uncertainties are formal: t
 are not independent.
 % src: pexp README (Jet A n_wmean 0.572, se_formal 0.028, method_spread 0.045, 9 pairs, 2 days; GS190 0.431, 0.060, 3 pairs, 1 day; "pairs share partners and days")
 A regression of $\ln$~EI\textsubscript{NOx} on $\ln P_4$, $\phi$, $T_3$ and fuel over the 36 cases at 589~K gives
-$n = 0.48 \pm 0.09$. With a $\phi \times \ln P_4$ interaction it gives $n = 0.61 \pm 0.08$ at $\phi = 0.45$, and the
-exponent rises with equivalence ratio (interaction coefficient $3.1 \pm 0.8$).
+$n = 0.48 \pm 0.09$. With a $\phi \times \ln P_4$ interaction term (coefficient $3.1 \pm 0.8$) it gives $n = 0.61 \pm 0.08$ at
+$\phi = 0.45$, an exponent that rises with equivalence ratio in the pooled fit. The pairs alone do not resolve that
+trend: the slope of the pair exponent against $\phi$ is $0.29 \pm 0.68$ at $|\Delta T_3| \le 40$~K, and $T_3$
+co-varies with pressure, so the $\phi$ dependence is a tentative observation, not a result.
+% src: pairwise slope: docs/analysis/insight/B_reviewer.md line 12 (scout pairs, |dT3| <= 40 K: 0.29 +/- 0.68); decisions.md D29
 % src: pexp README (regression no_interaction N 36: n 0.475 +/- 0.086; interaction: n 0.607 +/- 0.080, phi_x_lnP 3.072 +/- 0.812); F10 (n quoted at phi 0.45)
 With two Jet~A days, one GS190 day and a gap of about 0.1 between the pair and regression estimates, we estimate
 the realistic uncertainty of $n$ at 0.05--0.10; this is a judgement, not a formal interval. The GS190 value rests on
@@ -138,17 +146,22 @@ only; the exponent at 366 and 478~K and for HEFA-SPK is not measured. CO does no
 (pair exponents of about $-1.1$ for Jet~A and $-0.4$ for GS190).
 % src: pexp README limits ("Only the 589 K fuel-temperature level has both pressures"); F10 limits (no HEFA at 20 bar, pilot-only 5 bar only); pexp README CO pairs (Jet A -1.104 +/- 0.152, GS190 -0.369 +/- 0.205); F10 ("CO is not a power law")
 
+The calibrated network gives $n = 0.33$ for both fuels on the same matched pairs, below the measured 0.57 and
+0.43; its pressure response is a limit of the model, and no model exponent is reported elsewhere.
+% src: docs/analysis/insight/README.md sec. 2 (architect computation on the matched pairs, run 2026-12-09_d21); docs/findings.md F13 context; decisions.md D29
+% [Medium] reason (insight README sec. 3, A_mechanisms.md (b)): network NO forms near equilibrium in the pilot and recirculation gas, which is weakly pressure-dependent; to be checked by the zone budget
+
 The measured values lie inside the range of a multipoint lean-direct-injection flame tube,
 0.46--0.60~\cite{heNOxEmissionsPerformance2015}, and inside the 0.4--0.8 reported earlier for GS190 on this
 rig~\cite{mcdonaldEffectFuelTemperature2021}; the matched pairs narrow that range and state its confounds.
 % src: positioning_sources.md section A (He/Chang/Follen NTRS 20150006709 p. 3, N1 0.46-0.60; McDonald 2021 AIAA 2021-3480, 10 vs 20 bar at 584 K, 0.4-0.8); docs/specs/pressure_exponent.md sec. 5 (no first-measurement claim)
 Correa's review places practical combustors near $P^{1/2}$ and shows the exponent falling toward zero in lean
 premixed gas and rising toward near-stoichiometric gas, where the pressure-sensitive NO forms~\cite{correaReviewNOxFormation1993}.
-The rise of $n$ with $\phi$ measured here is consistent with that picture, and in the uncalibrated network NO forms in
-the near-stoichiometric pilot banks and the recirculation zone, not in the main bins
-(Sec.~\ref{sec:results_model}). Whether the pressure sensitivity sits in the pilot gas is the question the network's
-per-zone NO budget over pressure will answer; that analysis, with the network's exponent at the other fuel
-temperatures, is forthcoming and is not a result of this paper.
+If the rise of $n$ with $\phi$ in the pooled fit is confirmed, it is consistent with that picture. In the network,
+NO forms only in the near-stoichiometric pilot banks and the recirculation zone, close to equilibrium, and not in
+the main bins (Sec.~\ref{sec:results_model}); this is the likely reason for its low exponent. Where the measured
+pressure sensitivity sits is the question a per-zone NO budget over pressure will answer; that analysis is
+forthcoming and is not a result of this paper.
 % src: Correa 1993 text after Fig. 18 and conclusions 4-5 [Verified] via positioning_sources.md section A; crn_stage_a.md sec. 13 (NO in pilot banks and R, main bins 0-23 ppm); decisions.md D25 (= B) and D26 (= B: zone budget as the interpretive thread); pressure_exponent.md sec. 4 (part 2, zone_budget.csv, pending)
 % [Medium] "consistent with": qualitative agreement of sign only; no quantitative test yet
 
@@ -184,15 +197,24 @@ For CO the film entrainment length dominates, and $q$ is weak for both observabl
 % pending: [U6] values from the D27 re-fit / U9; D21 values not quoted
 % src: Morris sentences: data/processed/calibration/2026-12-09_d21/morris.csv config all (nox_lnratio_median mu*: r_m 1.008, a_pilot 0.786, r_back_main 0.511, r_p 0.486, flame zone 0.423 > S0 0.210, S1 0.093, q 0.073, L_e 0.025; co: L_e 4.254; q nox 0.073, co 0.023); docs/findings.md F12; D22 (+/- 20 %)
 % src: fitted values pending U6 fit.json, profiles_conditional.csv
-Without refitting, the fraction of hold-out cases inside the pass band is [U6] for NO\textsubscript{x} and
-[U6] for CO at 478~K, [U6] and [U6] for HEFA-SPK, [U6] and [U6] for GS190, and [U6] for pilot-only
-NO\textsubscript{x}. Within a factor of two, the model holds NO\textsubscript{x} on [U6] and CO on [U6] of the
-pilot-and-main hold-out cases at $\phi \ge 0.42$.
+Without refitting, the model holds NO\textsubscript{x} within a factor of two on every pilot-and-main case at
+$\phi \ge 0.42$: the calibration set and the 478~K, HEFA-SPK, GS190 and era hold-outs. Inside the measurement's own
+$2\sigma_{\ln}$ band the fractions are much lower: 42~\%, 37~\%, 40~\%, 11~\% and 32~\%. For CO the factor-two
+fractions are 89~\%, 95~\%, 92~\%, 68~\% and 100~\%, and the band fractions 49~\%, 11~\%, 37~\%, 11~\% and 54~\%;
+GS190 CO is the weakest set. Pilot-only NO\textsubscript{x} is within a factor of two on 38~\% of the cases.
 % src: pending U6 holdout.csv (re-fit)
-% provisional, D21 fit (data/processed/calibration/2026-12-09_d21/README.md hold-out table; NOT final, re-fit pending): factor 2 NOx 100 % on CAL, H-T, H-HEFA, H-GS190, H-ERA; CO 89.5 % CAL, 94.7 % H-T, 92.1 % H-HEFA, 68.4 % H-GS190, 100 % H-ERA; H-PO NOx 37.5 %
-The network's fuel-temperature attribution of the NO\textsubscript{x} rise (unmixedness through $S_1$ against
-flame temperature) is [U6].
-% src: pending U6 (S1 value and bound)
+% src: data/processed/calibration/2026-12-09_d21/README.md hold-out table / holdout.csv (frac_inside_factor2 and frac_inside, config all: NOx band CAL 0.421, H-T 0.368, H-HEFA 0.395, H-GS190 0.105, H-ERA 0.324; CO factor 2 0.895, 0.947, 0.921, 0.684, 1.0; CO band 0.491, 0.105, 0.368, 0.105, 0.535; H-PO NOx factor 2 0.375)
+% provisional: D21 fit; update after the D27 re-fit / U9
+The network reproduces the NO\textsubscript{x} level and the CO trends, but not the NO\textsubscript{x}
+responses. At $\phi$ = 0.47--0.51 it captures about 73~\% of the measured Jet~A CO slope with fuel temperature
+($-0.18$ against $-0.24$ in $\ln$ per 100~K) but only 8~\% of the NO\textsubscript{x} slope (0.0033 against
+0.0419~g\,kg$^{-1}$\,K$^{-1}$, 89 cases; HEFA-SPK 0.011 against 0.024); the calibration medians show the same,
+with model-to-measured NO\textsubscript{x} of 1.11 at 366~K and 0.88 at 589~K. The reason is structural: in the
+network NO forms only in the near-equilibrium pilot and recirculation gas, while its only fuel-temperature lever,
+$S_1$, acts on the main bins, where no NO forms. A per-zone NO budget is forthcoming; this paper does not attribute
+the fuel-temperature NO\textsubscript{x} rise with the model.
+% src: docs/findings.md F13 (slopes, 8 %, 73 %, CAL medians 1.11 / 0.875); docs/analysis/insight/README.md sec. 2; decisions.md D29 (= B+C)
+% [Medium] structural reason: crn_stage_a.md sec. 13 (NO in pilot banks and R only) plus model.tex (S applies per section; S1 is the only T_fuel lever); F13 reading [Medium]
 % pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
 
 Pilot-only CO is reported only as a bound. The pilot at $\phi$ near 2 makes 7--11~\% CO, and the volumeless
@@ -214,10 +236,13 @@ nominal one by 4~\%. The lever is the rate at which the cold film entrains core 
 CO ratio to 0.88 but raises the nominal one to 1.79; halving it raises both errors, and removing the film or the
 duct heat loss does not help. No single entrainment length serves the lean and the nominal cases.
 % src: docs/specs/crn_stage_a.md sec. 16 and 16.1 (T65 table: baseline lean CO 3.37, mech_detailed 3.56 (+5.7 %), nominal 0.924 -> 0.958 (+3.7 %); entrain_slow lean 0.875, nominal 1.79; entrain_fast lean 5.25, nominal 0.0989; single_stream lean 4.51, nominal 0.00345; adiabatic_duct lean 3.42); docs/findings.md F9 (parameters of the first fit: S0 0.353, S1 -0.002, q 2.289, L_e 0.524 m)
-We read the missing element as local extinction and strain near the lean limit, which a chain of homogeneous
-reactors does not represent; a condition-dependent entrainment or quench element is the remedy, and the lean
-branch is not part of the calibration claim.
-% [Medium] interpretation per crn_stage_a.md 16 rule (c) and 13.4; D21 (fallback D); T44 Stage B
+This reading is under test, for two reasons. The diagnostic ran at the parameters of an earlier, unconverged
+fit, and the model reverses the measured trend of lean CO with fuel temperature ($+0.21$ against $-0.42$ in $\ln$
+per 100~K), which a fixed film quench would not produce. Local extinction near the lean limit and the
+representation of main-section ignition, neither of which a chain of homogeneous reactors captures, are the
+candidates; the lean branch is not part of the calibration claim.
+% src: docs/findings.md F9 (first-fit theta*); docs/analysis/insight/A_mechanisms.md (c) (lean Jet A CO slope model +0.21, measured -0.42 per 100 K); decisions.md D29; T85
+% [Medium] candidates per A_mechanisms.md (c) and crn_stage_a.md 16 rule (c), 13.4
 
 Two checks tie the measured index to the combustor exit. First, the probe sees the fully mixed stream: the
 metered-basis EI over the carbon-balance EI is 0.97 for Jet~A, 0.95 for HEFA-SPK and 1.01 for GS190 (medians);
