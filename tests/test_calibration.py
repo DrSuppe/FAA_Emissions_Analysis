@@ -189,11 +189,34 @@ def test_conditional_profile_band_matches_analytic():
         b = bands.iloc[i]
         inside = star[i] - half >= box.lo[i] and star[i] + half <= box.hi[i]
         if inside:
-            assert b.band_lower == pytest.approx(star[i] - half, abs=2e-3) and b.band_upper == pytest.approx(star[i] + half, abs=2e-3)
+            assert b.band_lower == pytest.approx(star[i] - half, abs=(box.hi[i] - box.lo[i]) / 6) and b.band_upper == pytest.approx(star[i] + half, abs=(box.hi[i] - box.lo[i]) / 6)  # chord of convex J: within one grid spacing
         else:  # band reaches the range end: reported as at the limit, never a value
             assert (b.at_lower_limit and star[i] - half < box.lo[i]) or (b.at_upper_limit and star[i] + half > box.hi[i])
     x = band(np.linspace(0, 1, 7), [1, 1, 1, 1, 1, 1, 1], 0.5, 1.0, 0.0, 1.0)
     assert x["at_lower_limit"] and x["at_upper_limit"] and x["lower"] is None
+
+
+def test_band_linear_grid_analytic_quadratic():
+    x = np.linspace(-1, 1, 7)
+    b = band(x, 2.0 + 4.0 * x**2, 0.0, 2.0, -1.0, 1.0)  # analytic edges +-0.5; grid spacing 1/3
+    assert not b["at_lower_limit"] and not b["at_upper_limit"]
+    assert b["lower"] == pytest.approx(-0.5, abs=1 / 3) and b["upper"] == pytest.approx(0.5, abs=1 / 3)
+
+
+def test_band_linear_grid_s1_run_d21_no_spline_overshoot():
+    s1 = np.linspace(-0.005, 0.002, 7)
+    J = [1.848480336471632, 1.7593169870540843, 1.6687406791536856, 2.2592130268074153, 2.4958069769886806, 1.9415435019769167, 3.122153112205586]
+    b = band(s1, J, -0.0017192786774181544, 1.580006625900539, -0.005, 0.002)
+    assert b["at_lower_limit"] and b["lower"] is None and not b["at_upper_limit"]
+    assert 0.00083 < b["upper"] < 0.002  # the old cubic spline gave -0.00137
+
+
+def test_band_linear_grid_monotone_never_leaving_is_open():
+    x = np.linspace(0, 1, 7)
+    b = band(x, 1.0 + 0.5 * x, 0.0, 1.0, 0.0, 1.0)  # J rises to 1.5 < J_min + 1 everywhere
+    assert b["at_upper_limit"] and b["at_lower_limit"] and b["upper"] is None
+    b = band(x, 1.0 + 3.0 * x, 0.0, 1.0, 0.0, 1.0)  # leaves the band at x = 1/3 on the upper side only
+    assert b["at_lower_limit"] and b["upper"] == pytest.approx(1 / 3)
 
 
 def test_morris_ranks_additive_function_and_is_deterministic():
