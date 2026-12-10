@@ -260,6 +260,8 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--bands-only", action="store_true", help="with --stage profiles: recompute bands table + figure from the existing profiles_conditional.csv")
     a = ap.parse_args()
+    if a.bands_only and a.stage != "profiles":
+        ap.error("--bands-only requires --stage profiles")
     ctx = make_context(a.config, a.out)
     print(f"stage {a.stage}; CAL n = {len(ctx.sets['CAL'])}; sets { {k: len(v) for k, v in ctx.sets.items()} }; out {ctx.out}")
     if a.dry_run:

@@ -33,24 +33,23 @@ def conditional_profile(fun: Callable[[np.ndarray], float], theta_star: Sequence
 
 def band(values: Sequence[float], J: Sequence[float], x_star: float, j_min: float, low: float, high: float, width: float = 1.0) -> dict:
     """Interval around x_star where J <= j_min + width, read as the piecewise-linear crossing between adjacent grid
-    points (a cubic spline overshoots between sparse points, T78). From the grid point nearest x_star, walk outward on
+    points (a cubic spline overshoots between sparse points, T78). Anchored at (x_star, j_min), walk outward on
     each side until J exceeds the threshold and interpolate linearly between the last inside and the first outside
     point. A side with no outside grid point is open: flagged 'at the limit' (value None)."""
     order = np.argsort(values)
     x, y = np.asarray(values, float)[order], np.asarray(J, float)[order]
     thr = j_min + width + 1e-12
-    i0 = int(np.argmin(np.abs(x - x_star)))
 
     def walk(step: int) -> float | None:
-        xin, yin = (x[i0], y[i0]) if y[i0] <= thr else (x_star, j_min)  # nearest point itself outside: theta* is the inside end
-        i = i0 if y[i0] <= thr else i0 + (step if (x[i0] - x_star) * step < 0 else 0)
-        while True:
-            j = i + step
-            if j < 0 or j >= len(x):
-                return None
-            if y[j] > thr:
-                return float(xin + (x[j] - xin) * (thr - yin) / (y[j] - yin))
-            xin, yin, i = x[j], y[j], j
+        # anchor (theta*, J_min); candidates are the grid points strictly beyond theta* in this direction, nearest first
+        idx = [k for k in range(len(x)) if (x[k] - x_star) * step > 0]
+        idx.sort(key=lambda k: abs(x[k] - x_star))
+        xin, yin = x_star, j_min
+        for k in idx:
+            if y[k] > thr:
+                return float(xin + (x[k] - xin) * (thr - yin) / (y[k] - yin))
+            xin, yin = x[k], y[k]
+        return None
 
     lo, hi = walk(-1), walk(+1)
     return {"lower": lo, "upper": hi, "at_lower_limit": lo is None, "at_upper_limit": hi is None}

@@ -219,6 +219,21 @@ def test_band_linear_grid_monotone_never_leaving_is_open():
     assert b["at_lower_limit"] and b["upper"] == pytest.approx(1 / 3)
 
 
+def test_band_linear_grid_nearest_point_outside():
+    x, J = np.arange(5.0), [1.2, 1.5, 2.5, 1.4, 1.3]
+    b = band(x, J, 2.4, 1.0, 0.0, 4.0)
+    assert b["lower"] == pytest.approx(2.4 - 0.4 / 1.5) and b["at_upper_limit"] and not b["at_lower_limit"]
+    b = band(x, J, 1.6, 1.0, 0.0, 4.0)
+    assert b["upper"] == pytest.approx(1.6 + 0.4 / 1.5) and b["at_lower_limit"] and not b["at_upper_limit"]
+
+
+def test_band_linear_grid_Le_run_d21():
+    Le = [0.1, 0.41666666666666663, 0.7333333333333333, 1.05, 1.3666666666666667, 1.6833333333333333, 2.0]
+    J = [35.992122889547105, 4.320195221349227, 3.967950092920115, 4.7262510942321505, 4.277429990064372, 3.7643839071248504, 3.371718218621283]
+    b = band(Le, J, 0.5224742957071593, 1.580006625900539, 0.1, 2.0)
+    assert b["lower"] == pytest.approx(0.4839, abs=1e-3) and b["upper"] == pytest.approx(0.6108, abs=1e-3)
+
+
 def test_morris_ranks_additive_function_and_is_deterministic():
     cfg = {"morris": {"trajectories": 10, "levels": 4, "seed": 42, "inputs": [{"name": f"p{i}", "kind": "free", "low": 0.0, "high": 1.0} for i in range(5)]}}
     a = np.array([5.0, 0.5, 3.0, 0.0, 1.0])
