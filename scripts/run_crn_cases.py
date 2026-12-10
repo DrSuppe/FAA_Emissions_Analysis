@@ -58,7 +58,8 @@ def _worker(job):
         from faa_emissions_analysis.calibration.overrides import apply_overrides
 
         cfg = apply_overrides(cfg, overrides, n_cells)
-    ci = build_case_inputs(row, cfg)
+    # a_pilot what-if: the sheet check guards a stale config and is meaningless when a_pilot is overridden (spec 5b)
+    ci = build_case_inputs(row, cfg, tol=float("inf") if overrides and "a_pilot" in overrides else 1e-6)
     t0 = time.perf_counter()
     out = {k: getattr(ci, k) for k in CASE_KEYS + INPUT_ECHO}
     out["flags"] = ";".join(ci.flags)
