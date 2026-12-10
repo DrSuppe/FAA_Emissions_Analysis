@@ -245,3 +245,15 @@ owner: user
 
 **Recommendation.** (B) for GT2027; (C) opens the journal paper (with PIV from T69 as the measurement of the zone split). Decision requested: B (recommended), A, or C.
 
+## D30 Which optical correlations support the mechanism (T87 plan)
+status: open (briefing 2026-12-10; needs the user's answers in T88 before any correlation can start)
+owner: user
+
+**Situation.** The hypothesis (D29, insight README section 3) is that the fuel-temperature NOx rise comes from fuel moving between the pilot's near-stoichiometric zone and the main. The rig's optical data can test it indirectly (docs/analysis/insight/D_optical_correlation_plan.md): 109 FTIR cases carry simultaneous OH-PLIF (2022 GS190 at 10 kHz; 2026 Jet A and HEFA at 100 kHz), 66 carry LII (2025 days), 172 carry OH* chemiluminescence per the notes column; no case has both LII and OH-PLIF; Jet A above 520 K has only 2 LII and 5 PLIF cases. Published on this rig and citable now: Murdock GT2026 (soot pockets weaken, move downstream and inward, vanish above about 450 K by rapid boiling of the spray) and Philo 2023 (main-flame wings move downstream and inward with fuel temperature, second-hand via Murdock). Supporting sign: OH moving inward and the pilot/main OH ratio falling as NOx rises; falsifying sign: OH geometry unchanged where NOx still rises.
+
+**Complication.** None of the diagnostics locates NO; they are "consistent with" evidence. Raw data are Photron .cine streams on a slow read-only volume with folder names (HF, LF, LFV, SHEET, DSLR, SCOPE) whose meaning is unconfirmed; processed images or statistics may exist on a workstation. The sheet's simultaneous_OHstar flag is True for all 256 cases and is therefore uninformative; the notes column was used instead. Ten days to the draft.
+
+**Options.** (A) Cite only: Murdock and Philo as consistent-with evidence in the discussion, no new processing. (B) One correlation: OH* (or OH-PLIF) axial/radial position and pilot/main OH ratio vs fuel temperature on the 2026 Jet A/HEFA days, correlated with the NOx fuel-temperature slope; 2-4 days of agent work from raw files once the folders are identified, faster with processed statistics. (C) (B) plus LII peak position vs fuel temperature (1-2 days citing Murdock, 3 reprocessing) and the fuel-PLIF penetration (one day of data). 
+
+**Recommendation.** (A) in the GT2027 draft now; (B) started as soon as T88 is answered, aimed at the draft if it lands by 12-18 and at the journal otherwise; (C) journal. Decision requested after T88: B (recommended), A, or C.
+
