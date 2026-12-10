@@ -163,7 +163,7 @@ input the results depend on, with its range; it is not fitted (4 free parameters
   `fixed`; (3) a missing `fixed` entry raises with a clear message; (4) profiles/folds/final use the mapping (a
   recorded-call test on the injected runner).
 - Acceptance: the chain runs end to end on the u9 config; verifier recomputes J; the profiles give bands for the four
-  free parameters; the README's identifiability paragraph states which of the eight candidate levers are fitted,
+  free parameters; the README's identifiability paragraph states which of the nine candidate levers (S0, S1, q, L_e, r_p, r_m, r_back_main, flame-zone fraction, a_pilot) are fitted,
   fixed, or [Guess] with Morris ranks.
 
 ## 4c. Per-fuel-temperature-level fits of the zone inputs (D29 = C, 2026-12-10; task T86)
