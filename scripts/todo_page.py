@@ -32,7 +32,8 @@ def parse(md: str) -> list[dict]:
         if len(cells) < len(COLS) - 1 or cells[0].lower() == "id" or set(cells[0]) <= set("-: "):
             continue
         d = dict(zip(COLS, cells + [""] * (len(COLS) - len(cells))))
-        d["status"] = d["status"].lower()
+        d["status"] = d["status"].strip()
+        d["kind"] = d["status"].split(":", 1)[0].strip().lower()  # controlled word; an optional qualifier follows a colon ("doing: fit running")
         rows.append(d)
     return rows
 
@@ -59,7 +60,7 @@ def render_body(md_text: str, mtime: float | None = None, show: str = "open") ->
     show = show if show in ("open", "all") else "open"
     e = html.escape
     stamp = datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M") if mtime else "unknown"
-    n_open = sum(r["status"] not in CLOSED for r in rows)
+    n_open = sum(r["kind"] not in CLOSED for r in rows)
     head = (f'<div class="head"><b>ToDo</b> &middot; {len(rows)} listed, {n_open} not done &middot; '
             f'<code>todo.md</code> modified {stamp}<span class="sort"> &middot; show:' + "".join(
                 f'<a class="{"on" if m == show else ""}" href="/todo?show={m}">{lab}</a>'
@@ -67,12 +68,12 @@ def render_body(md_text: str, mtime: float | None = None, show: str = "open") ->
     owners = list(OWNERS) + sorted({r["owner"] for r in rows} - set(OWNERS))
     out = []
     for o in owners:
-        grp = [r for r in rows if r["owner"] == o and (show == "all" or r["status"] not in CLOSED)]
+        grp = [r for r in rows if r["owner"] == o and (show == "all" or r["kind"] not in CLOSED)]
         if not grp:
             continue
         out.append(f"<h3>{e(o)} ({len(grp)})</h3>")
         for r in grp:
-            out.append(f'<div class="card"><span class="badge {BADGES.get(r["status"], "st-open")}">{e(r["status"])}</span>'
+            out.append(f'<div class="card"><span class="badge {BADGES.get(r["kind"], "st-open")}">{e(r["status"])}</span>'
                        f'<b>{e(r["id"])}</b> {e(r["item"])} <span class="meta">&middot; since {e(r["since"])} '
                        f'&middot; {e(r["source"])}</span>' + (f'<br><span class="meta">{e(r["last"])}</span>' if r.get("last") else "") + '</div>')
     if not out:

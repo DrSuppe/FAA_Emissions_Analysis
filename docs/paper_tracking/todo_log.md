@@ -281,3 +281,13 @@
 - 2026-12-10 status set to `open` (table restructure).
 - before 2026-12-10, status cell read: queued (after U8 part 2)
 
+
+## T51 reasoning for the candidate list (architect, 2026-12-10) [Medium: reasoned from F6, F3, F5, T53; not yet measured]
+beta_N2 is the film-N2 share inferred from the measured CO2 against the metered fuel, air and film. beta rises when the
+measured CO2 is lower than the metered streams predict: measured CO2 too low (FTIR span, basis, leak/dilution, quench N2
+upstream of the probe) or the metered carbon too high / metered diluent too low (fuel meter over-reads, air or film meter
+under-reads, a DAQ scale change). The step is era-wise and fuel-independent (Jet A and HEFA alike from 2025-10-29), so a
+per-fuel density table alone cannot explain it; it coincides with the F5 step in the sheet's phi convention and with the
+T53 O2 excess, which makes (5) leak/dilution and (9)/(1) metering convention the first checks. (7) is new in the 2025-26
+era because the quench-stage flows are populated only there. Size of the effect to explain: about +15 to +25 % in
+apparent dilution.
