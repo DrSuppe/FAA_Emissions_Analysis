@@ -1,0 +1,52 @@
+# D27 re-fit (user 2026-12-10, option B): the D21 configuration with q and S1 ranges widened because the D21 fit pinned q at 3.0 and left S1 weakly identified; warm start from the D21 theta*; 9 profile points for the wider ranges (spec calibration.md 2b, 2c, 3b; decisions D27)
+# Screening, calibration and hold-out (spec docs/specs/calibration.md). Paths relative to the repo root.
+u3_run: data/processed/emissions/2026-12-08_0f94eda   # measured EI on the carbon-balance basis (spec 2); never the sheet EI
+cases: data/processed/cases.csv
+network_config: configs/crn_stage_a.yaml
+out_root: data/processed/calibration
+
+levels_k: [366.0, 478.0, 589.0]   # fuel-temperature level centres (D10)
+level_tol_k: 30.0                 # else "off_level"
+replicate: {dphi: 0.01, dt_fuel_k: 10.0, dp4_bar: 0.3}   # same day and mode (spec 2, S-O2)
+sigma_floor: {nox: 0.05, co: 0.10}    # [Guess] floors on sigma_ln; pooled values replace them when larger
+# model-form term in the fit weights, ln units: sigma_fit = sqrt(sigma_ln^2 + sigma_model^2); 0.0 = off (spec calibration.md 2b)
+sigma_model: {nox: 0.2, co: 0.2}
+loss: {kind: huber, delta: 2.0, r_fail: 4.0}   # spec calibration.md 2c (D21 option B); absent = clip objective
+cal_phi_min: 0.42                     # calibration phi floor (spec calibration.md 3b, D21 option D): pilot_and_main phi_metered < floor = lean, H-LEAN
+clip: 4.0                             # |r| clipped at this value
+era_match: {dphi: 0.02, dt_fuel_k: 10.0, dp4_bar: 0.3}   # H-ERA: Jet A 2026 case matched to nearest 2025 case [choice]
+
+cells: {screening: 10, fit: 10, final: 20}
+# bank-solve tolerances per stage (spec calibration.md 6; T61 study in crn_stage_a.md 15); outside the calibration the network default 1e-9/1e-15 applies
+solver: {screening: {rtol: 1.0e-7, atol: 1.0e-12}, fit: {rtol: 1.0e-7, atol: 1.0e-12}, final: {rtol: 1.0e-9, atol: 1.0e-15}}
+workers: 8
+
+# free parameters, order = theta (spec 4); scaled unit box in the fit
+free:
+  - {name: S0,  low: 0.0,    high: 0.5}
+  - {name: S1,  low: -8.0e-3, high: 2.0e-3}
+  - {name: q,   low: 0.0,    high: 8.0}
+  - {name: L_e, low: 0.1,    high: 2.0}
+start: [0.4008, -0.00172, 3.0, 0.5225]   # D21 theta* (run 2026-12-09_d21)
+
+fit: {xatol: 1.0e-3, fatol: 1.0e-3, maxfev: 300, simplex_step: 0.1, restart_step: 0.05, restart_maxfev: 80, window: 20}
+profiles: {points: 9, band: 1.0, maxfev_full: 100}
+
+# Morris (spec 5); ranges in section 4. kind: free -> FreeParameters, override -> calibration/overrides.py
+morris:
+  trajectories: 10
+  levels: 4
+  seed: 42
+  subset: {jet_a_pm: 12, hefa_pm: 4, jet_a_po: 4}
+  inputs:
+    - {name: S0,  kind: free, low: 0.0,    high: 0.5}
+    - {name: S1,  kind: free, low: -2.0e-3, high: 2.0e-3}
+    - {name: q,   kind: free, low: 0.0,    high: 3.0}
+    - {name: L_e, kind: free, low: 0.1,    high: 2.0}
+    - {name: r_p, kind: override, low: 0.2, high: 0.8}
+    - {name: r_m, kind: override, low: 0.0, high: 0.2}
+    - {name: r_back_main, kind: override, low: 0.0, high: 1.0}
+    - {name: flame_zone_fraction_of_window, kind: override, low: 0.2, high: 0.8}
+    - {name: R_share, kind: override, low: 0.1, high: 0.5}
+    - {name: t_wall_u, kind: override, low: 0.0, high: 1.0}   # window 700-1100 K and metal 450-800 K moved together
+    - {name: a_pilot, kind: override, low: 0.10898, high: 0.16347}   # 0.13622 x 0.8 and x 1.2 (spec calibration.md 5b)
