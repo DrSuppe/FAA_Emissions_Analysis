@@ -137,6 +137,35 @@ ratio. Invariant: CAL and every hold-out set are disjoint by case id (asserted).
 Any flow-field input that ranks above a free parameter in Morris (mu* on NOx or CO) is named in the paper as an
 input the results depend on, with its range; it is not fitted (4 free parameters, D9).
 
+## 4b. Free-parameter set v2 (D28 = B, 2026-12-10; task U9 / T81)
+
+- Why: the 11-input Morris (F12) ranks every fitted parameter below the five flow-field and split inputs for NOx, and
+  the D21/D27 fits leave q and S1 unidentified (D27). The fit should act on the inputs the observables answer to.
+- Config: entries of `free` carry `kind: free` (a network FreeParameters field: S0, S1, q, L_e) or `kind: override`
+  (any key `apply_overrides` accepts: r_p, r_m, r_back_main, flame_zone_fraction_of_window, R_share, t_wall_u,
+  a_pilot); absent `kind` means `free` (today's configs are unchanged). A `fixed:` map gives the value of every
+  FreeParameters field that is not in `free`; it is an error to leave one unspecified. theta is the `free` list in order.
+- Mapping: one function (the Morris mapping in `morris_setup.py` already does this for unit-box points) splits theta
+  into the FreeParameters and the override dict; the model runner is called as `run(theta_free, case_ids, n_cells,
+  overrides)`. Objective, restart check, profiles, folds, the final run and the hold-out use the same mapping, so no
+  stage can silently fall back to the four network parameters.
+- Records: fit.json and final_run.json carry `free` (name, kind, low, high) and `fixed`; the README names the set in
+  its first lines; profiles run over every free parameter; `at_limit` covers them all.
+- `configs/calibration_u9.yaml` = `calibration_d27.yaml` with: free = S0 [0, 0.5], L_e [0.1, 2.0], r_m [0.0, 0.3],
+  flame_zone_fraction_of_window [0.2, 0.8]; fixed = {q: <D27 theta*>, S1: <D27 theta*>} (placeholders = the D21
+  values 3.0 and -0.00172 until the D27 run reports; the architect fills them before the run); start = S0 0.40,
+  L_e 0.52, r_m 0.05, flame_zone_fraction_of_window 0.4 (the network defaults for the two new ones); the Morris
+  block, loss, sigma_model, cal_phi_min and 9 profile points as in d27. Run folder data/processed/calibration/<date>_u9
+  via the chain script.
+- Tests (toy): (1) a config whose `free` list is the four network parameters and no `fixed` gives bit-identical
+  Objective calls to today (the injected runner receives no overrides); (2) a config with one override parameter: the
+  injected runner receives the override under its name with the theta value and the FreeParameters built from
+  `fixed`; (3) a missing `fixed` entry raises with a clear message; (4) profiles/folds/final use the mapping (a
+  recorded-call test on the injected runner).
+- Acceptance: the chain runs end to end on the u9 config; verifier recomputes J; the profiles give bands for the four
+  free parameters; the README's identifiability paragraph states which of the eight candidate levers are fitted,
+  fixed, or [Guess] with Morris ranks.
+
 ## 5. Morris screening
 
 `sensitivity/morris.py` (Morris 1991; r = 10 trajectories, p = 4 levels, k = 10 inputs = 110 evaluations) on a
