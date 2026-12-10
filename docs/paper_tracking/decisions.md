@@ -234,7 +234,7 @@ owner: user
 **Recommendation.** (B) after the D27 run reports, (C) for the journal. Decision requested: B (recommended), A, or C.
 
 ## D29 What the GT2027 paper claims about the model, and the insight program (T83 synthesis)
-status: open (briefing 2026-12-10; recommendation below)
+status: decided 2026-12-10: **(B) and (C)**: the GT2027 draft headlines the measurements and explains why the network misses the NOx responses (zone NO budget, T84); the per-fuel-temperature-level fit of the zone inputs (U9 set, spec calibration.md 4c, T86) is started now; the user wants the mechanism supported by the rig's LII and PLIF data, correlated with the emissions (T87, plan docs/analysis/insight/D_optical_correlation_plan.md).
 owner: user
 
 **Situation.** The insight discussion (docs/analysis/insight/README.md) converges: the measured results are strong (fuel-temperature NOx lever 0.042 g/kg/K for Jet A, about half for the paraffinic fuels; pressure exponent 0.57/0.43; lean branch = frozen CO with rising NO2/NOx), while the network reproduces the NOx level and the CO trends but not the NOx responses: 8 % of the fuel-temperature slope (F13), a pressure exponent of 0.33 against 0.57 (arch.), lean CO trend reversed. One structure explains all three: NO forms only in the near-equilibrium pilot and recirculation gas, and the fitted parameters do not reach it. The hypothesis that follows (NO forms in near-stoichiometric gas whose amount shifts with fuel temperature and pressure) is testable with a 20-case zone NO budget today and with U9 overnight.
