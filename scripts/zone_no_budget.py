@@ -203,11 +203,14 @@ def plot(summ: pd.DataFrame, path: Path) -> None:
     a1.axhline(1.0, color="0.6", lw=0.8)
     a1.set_ylabel("NO / NO_eq (flow-weighted, TP equilibrium)")
     a1.legend(ncol=4, fontsize=8)
-    bot = np.zeros(n)
+    pos, neg = np.zeros(n), np.zeros(n)  # signed shares: positives stack up, negatives (NO destroyed) stack down
     for z in ZONES:
         v = summ[f"share_{z}"].fillna(0).to_numpy()
+        bot = np.where(v >= 0, pos, neg)
         a2.bar(x, v, bottom=bot, color=col[z], label=z, width=0.7)
-        bot += v
+        pos += np.clip(v, 0, None)
+        neg += np.clip(v, None, 0)
+    a2.axhline(0.0, color="k", lw=0.6)
     a2.set_ylabel("share of NO leaving formed in zone")
     a2.legend(ncol=5, fontsize=8)
     a2.set_xticks(x)
@@ -251,6 +254,8 @@ elements (flow-weighted; flame-zone flows include recirculation exchange).
   Prompt NO, HCN/NCO and other routes are inside `rate_total_kinetic` but not split out.
 
 ## Limits
+- A zone or element with NO/NO_eq > 1 is a cold element where the local equilibrium reference is small, not a zone making excess NO.
+- Shares are signed: negative = NO destroyed in that zone (cold film cells, cold main bins); the figure stacks them below zero.
 - NO formed is local per element; elements exchange NO through recirculation, so a zone's NO formed is not "NO that left the zone".
 - The sampling-plane row has no volume (formed = 0 by construction, no rates).
 - Equilibrium reference is TP at the element's own state; see above.
