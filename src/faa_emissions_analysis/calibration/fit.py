@@ -103,7 +103,9 @@ def restart_check(fun, box: Box, best: Mapping, cfg: Mapping, log_path: Path | N
     fatol and the new optimum lies within 0.02 (unit box) of the first on every axis."""
     r = nelder_mead(fun, box, best["theta"], cfg["xatol"], cfg["fatol"], cfg["restart_maxfev"], cfg["restart_step"], cfg["window"], log_path, tag="restart")
     dx = float(np.max(np.abs(r["x"] - best["x"])))
-    return {**{k: r[k] for k in ("theta", "J", "n_eval", "wall_s")}, "max_unit_shift": dx,
+    # plain floats and lists only: fit.json is written with json.dumps(default=float), which cannot take a numpy array
+    # (the D21 run lost its restart record this way, 2026-12-09)
+    return {"theta": [float(v) for v in r["theta"]], "J": float(r["J"]), "n_eval": int(r["n_eval"]), "wall_s": float(r["wall_s"]), "max_unit_shift": dx,
             "J_improvement": float(best["J"] - r["J"]), "agrees": bool(best["J"] - r["J"] <= cfg["fatol"] and dx <= 0.02)}
 
 

@@ -388,3 +388,15 @@ def test_loss_huber_shape_and_bookkeeping():
     assert j_value(hub) == float(np.mean((hub.rho_nox + hub.rho_co) / 2.0)) and j_value(hub) > j_value(clp)
     with pytest.raises(ValueError):
         residual_table(m, t, SIG, 4.0, {"kind": "l2"})
+
+
+def test_restart_check_record_is_json_serialisable():
+    """The restart record goes into fit.json via json.dumps(default=float); a numpy array there raised TypeError (D21 run)."""
+    import json
+    from faa_emissions_analysis.calibration.fit import Box, nelder_mead, restart_check
+    box = Box(np.array([0.0, 0.0]), np.array([1.0, 1.0]))
+    f = lambda th: float((th[0] - 0.3) ** 2 + (th[1] - 0.6) ** 2)
+    best = nelder_mead(f, box, [0.5, 0.5], 1e-4, 1e-6, 200, 0.1, 20)
+    rc = restart_check(f, box, best, {"xatol": 1e-4, "fatol": 1e-6, "restart_maxfev": 80, "restart_step": 0.05, "window": 20})
+    json.dumps(rc, default=float)
+    assert rc["agrees"] and isinstance(rc["theta"], list)
