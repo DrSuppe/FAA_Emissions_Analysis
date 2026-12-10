@@ -26,6 +26,9 @@ $S = S_0 + S_1 (T_\mathrm{fuel} - 366~\mathrm{K})$, with one pair $(S_0, S_1)$ f
 the injector does not know which fuel it carries.
 % src: docs/specs/crn_stage_a.md sec. 3.1 (T_ref = 366 K, global S0, S1)
 The pilot and main zone equivalence ratios and the fuel split come from the metered flows of each circuit.
+The air divides between the pilot and main passages with the pilot share $a_\mathrm{pilot} = 0.1362$ implied by
+the facility test summary, the same for every case; no effective areas of the passages are used.
+% src: docs/paper_tracking/decisions.md D22 (a_p 0.1362 back-calculated from the test summary [Verified]; no sponsor Cd's; +/- 20 % in the screening)
 Each fuel enters at its own measured circuit temperature.
 % CITE-NEEDED: Fletcher and Heywood 1971 AIAA 71-123 -- no DOI, not in bib
 
@@ -132,8 +135,8 @@ varied in the screening: $r_p$ 0.2--0.8, $r_m$ 0--0.2, $b$ 0--1, flame-zone shar
 % src: docs/specs/calibration.md sec. 4 (ranges); crn_stage_a.md sec. 14.2; comrad_flowfield_inputs.md (no reverse mass flux published)
 No reverse mass flux for this injector is published, so these inputs remain assumptions. Any of them that
 ranks above a free parameter in the screening is named in Sec.~\ref{sec:results_model} as an input the
-results depend on. The screening names three: $r_m$, the flame-zone share and the return split $b$ rank above all four free parameters for NO\textsubscript{x}, and they are therefore reported with their ranges as inputs the NO\textsubscript{x} result depends on.
-% src: docs/literature/comrad_flowfield_inputs.md row "Reverse-flow mass flux" [Not found]; calibration.md sec. 4; docs/findings.md F8 and data/processed/calibration/2026-12-08_c1fc4e6/morris.csv (config all, nox_lnratio_median: r_m, flame_zone_fraction_of_window, r_back_main rank 1-3); calibration.md sec. 4 (report-with-ranges rule)
+results depend on. The screening names five: $r_m$, the pilot air share $a_\mathrm{pilot}$ ($\pm 20$~\%), the return split $b$, $r_p$ and the flame-zone share rank above all four free parameters for NO\textsubscript{x}, and they are therefore reported with their ranges as inputs the NO\textsubscript{x} result depends on.
+% src: docs/literature/comrad_flowfield_inputs.md row "Reverse-flow mass flux" [Not found]; calibration.md sec. 4 (report-with-ranges rule); docs/findings.md F12 and data/processed/calibration/2026-12-09_d21/morris.csv (config all, nox_lnratio_median: r_m 1.008, a_pilot 0.786, r_back_main 0.511, r_p 0.486, flame zone 0.423 > S0 0.210); D22 (a_pilot +/- 20 %)
 
 Four global parameters are free: $S_0$ and $S_1$ (unmixedness and its fuel-temperature dependence), $q$
 (heat loss) and $L_e$ (film entrainment length). Their ranges are $S_0$ 0--0.5, $S_1$
@@ -153,25 +156,46 @@ EI therefore share one basis, and the film dilution cancels from both.
 \subsection{Calibration and Hold-Out Design}
 
 The cases are grouped by fuel-temperature level (nearest of 366, 478 and 589~K within 30~K) and by mode.
-The calibration set is 77 Jet~A pilot-and-main cases at 366 and 589~K. Five hold-out sets are predicted without
-refitting: Jet~A at 478~K (temperature interpolation, 27 cases), HEFA-SPK (44) and GS190 (28) (fuel transfer), Jet~A pilot-only
-(mode transfer, 16 cases) and Jet~A of 2026 against 2025 (campaign era). The sets are disjoint by case.
-% src: docs/specs/calibration.md sec. 3; data/processed/calibration/2026-12-08_c1fc4e6/fit.json n_cal 77; holdout.csv set sizes H-T 27, H-HEFA 44, H-GS190 28, H-PO 16 (as given in docs/findings.md F8 and the calibration brief; era set size not stated)
+The calibration set is 57 Jet~A pilot-and-main cases at 366 and 589~K with $\phi \ge 0.42$. Pilot-and-main cases
+leaner than that, of all fuels and levels (43), form a separate set that is predicted, not fitted, because the
+network cannot represent them (Sec.~\ref{sec:results_model}). Five further hold-out sets are predicted without
+refitting: Jet~A at 478~K (temperature interpolation, 19 cases), HEFA-SPK (38) and GS190 (19) (fuel transfer), Jet~A pilot-only
+(mode transfer, 16 cases) and Jet~A of 2026 against 2025 (campaign era, 71 matched cases, overlapping the calibration set by construction).
+% src: docs/specs/calibration.md sec. 3 and 3b (phi floor 0.42); D21 second ruling; data/processed/calibration/2026-12-09_d21/README.md (CAL n 57, H-LEAN 43, H-T 19, H-HEFA 38, H-GS190 19, H-PO 16, H-ERA 71 overlapping CAL)
 The residual of each case and observable is $\ln(\mathrm{EI}_\mathrm{model}/\mathrm{EI}_\mathrm{meas})$
-divided by the replicate scatter $\sigma_{\ln}$, clipped at 4. The objective is the mean of the squared
-NO\textsubscript{x} and CO residuals. The pass band for a hold-out case is $2\sigma_{\ln}$, with
+divided by $\sigma_\mathrm{fit} = (\sigma_{\ln}^2 + \sigma_\mathrm{model}^2)^{1/2}$, where $\sigma_\mathrm{model} = 0.2$
+is a stated allowance, a convention, for what a four-parameter network cannot represent. The objective is the mean
+Huber loss of the NO\textsubscript{x} and CO residuals, quadratic up to $2\sigma_\mathrm{fit}$ and linear beyond, so
+that every case counts and none dominates. The pass band for a hold-out case is $2\sigma_{\ln}$, with
 $\sigma_{\ln}$ = 0.05 for NO\textsubscript{x} and 0.10 for CO. These are floors set above the pooled replicate scatter of 0.017 and 0.059 (Sec.~\ref{sec:reduction}).
 % src: data/processed/calibration/2026-12-08_c1fc4e6/fit.json sigma_ln (nox 0.05, nox_pooled 0.0172, co 0.10, co_pooled 0.0593, n_groups_ge2 23); docs/specs/calibration.md sec. 2 (floors are a convention, [Guess] magnitude)
 
-A Morris elementary-effects screening~\cite{morrisFactorialSamplingPlans1991} first ranks the free, flow-field and wall-temperature inputs together (10 trajectories, 4 levels, 10 inputs, 110 network evaluations on 20 cases: 12 Jet~A pilot-and-main, 4 HEFA-SPK and 4 pilot-only).
-% src: docs/specs/calibration.md sec. 5; docs/findings.md F8 (10 trajectories, 4 levels, 10 inputs, 20-case subset, 10 cells; r(k+1) = 110 evaluations); morris.csv config all
-The four free parameters are then fitted by Nelder-Mead on the calibration set (77 cases, [U6] evaluations).
+% src: sigma_model 0.2 and Huber delta 2: data/processed/calibration/2026-12-09_d21/README.md (loss, fit weights); decisions.md D21 (B, convention stated)
+A Morris elementary-effects screening~\cite{morrisFactorialSamplingPlans1991} first ranks the free, flow-field, air-split and wall-temperature inputs together (10 trajectories, 4 levels, 11 inputs, 120 network evaluations on 20 cases: 12 Jet~A pilot-and-main, 4 HEFA-SPK and 4 pilot-only).
+% src: docs/specs/calibration.md sec. 5; docs/findings.md F12 (10 trajectories, 11 inputs, 120 evaluations, 20-case subset, 10 cells); F8 (4 levels; subset composition); data/processed/calibration/2026-12-09_d21/morris.csv config all
+The four free parameters are then fitted by Nelder-Mead on the calibration set (57 cases, [U6] evaluations).
 % pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
 Bounds come from profiles: each parameter is stepped over its range with the others at the optimum (and,
 for the full profiles, re-optimised), and the bound is the interval where the objective stays within one unit
 of its minimum. This is a profile band, not a posterior. A parameter whose band reaches a range limit is
 reported as at the limit, not as a value. Leave-one-fuel-out and leave-one-level-out folds repeat the fit.
 % src: docs/specs/calibration.md sec. 6-7 (Nelder-Mead; J <= J_min + 1 band; "at the limit" rule)
+
+Not every free parameter is identified by the data, and the screening shows why. The fit identifies the
+unmixedness $S_0$ and the film entrainment length $L_e$, with profile bands of [U6] and [U6]~m: $S_0$ decides
+whether the main section ignites, and $L_e$ is the dominant input for CO ($\mu^* = 4.25$ in ln-ratio units over its
+range, against 0.65 for the next input). For NO\textsubscript{x}, however, every free parameter ranks below the
+five flow-field and air-split inputs: $\mu^*$ is 1.01 for $r_m$, 0.79 for $a_\mathrm{pilot}$, 0.51 for $b$, 0.49
+for $r_p$ and 0.42 for the flame-zone share, against 0.21 for $S_0$, 0.09 for $S_1$, 0.07 for $q$ and 0.03 for
+$L_e$. The heat-loss multiplier $q$ acts on the temperature of the sample ($\mu^* = 10.1$, the largest effect of any
+input), which is not an observable of the fit, and only weakly on the emission indices; it is therefore reported as
+a bound, [U6], not as a value. The fuel-temperature slope $S_1$ moves NO\textsubscript{x} by less than a tenth in
+ln-ratio units over its range and is weakly identified, [U6]; the fit alone cannot establish a fuel-temperature
+dependence of the unmixedness. The next step is a re-parameterised fit in which $r_m$ and the flame-zone share are
+free alongside $S_0$ and $L_e$, with $q$ and $S_1$ fixed.
+% src: docs/findings.md F12; data/processed/calibration/2026-12-09_d21/README.md Morris table (co: L_e 4.254, r_p 0.6452; nox: r_m 1.008, a_pilot 0.7863, r_back_main 0.5113, r_p 0.4863, flame zone 0.4227, S0 0.2101, S1 0.0931, q 0.0729, L_e 0.025; T_sample: q 10.09; m3_ignition_fraction: S0 0.7031 largest)
+% src: identifiability reading: decisions.md D27 (q unidentified at the band level, S1 weakly identified) and D28 (= B, U9: free S0, L_e, r_m, flame-zone fraction; q, S1 fixed); docs/specs/calibration.md 4b
+% pending: [U6] bands and the q bound from the D27 re-fit (configs/calibration_d27.yaml), then U9; D21 values (data/processed/calibration/2026-12-09_d21) are not final and are not quoted
 
 \subsection{Sampling Train}
 
