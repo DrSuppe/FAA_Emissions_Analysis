@@ -659,9 +659,11 @@ pages = {1--7}
 }
 
 %% ---- Added 2026-12-10 (T77, D26 positioning). Sources and tags: docs/literature/positioning_sources.md.
-%% Correa: [Verified] local PDF. He/Chang/Follen: [Verified by scout], NTRS id only; year from the NTRS accession
-%% number [Medium], venue to confirm from the PDF header. Griebel: [Verified] author manuscript; the author list
-%% beyond Sallinen is not confirmed, hence "and others". Marchionna: [Verified] NTRS abstract.
+%% Correa: [Verified] local PDF. He/Chang/Follen: authors, venue (Joint Propulsion Conference, Cleveland) and date
+%% (28 Jul 2014) from the NTRS record ntrs.nasa.gov/citations/20150006709, fetched 2026-12-10 [Verified]; the bib key
+%% keeps its 2015 suffix. Griebel: full author list and title from Crossref api.crossref.org/works/10.1115/1.4066350,
+%% fetched 2026-12-10 [Verified]; Crossref gives the online year 2024, the issue is vol. 147 (2025).
+%% Marchionna: [Verified] NTRS abstract.
 @article{correaReviewNOxFormation1993,
   author  = {Correa, S. M.},
   title   = {A Review of {NO}$_x$ Formation Under Gas-Turbine Combustion Conditions},
@@ -671,17 +673,18 @@ pages = {1--7}
   pages   = {329--362},
   doi     = {10.1080/00102209208947221}
 }
-@techreport{heNOxEmissionsPerformance2015,
-  author      = {He, Z. and Chang, C. T. and Follen, C.},
-  title       = {{NO}$_x$ Emissions Performance and Correlation Equations for a Multipoint {LDI} Injector},
-  institution = {NASA Glenn Research Center},
-  year        = {2015},
-  number      = {NTRS 20150006709},
-  note        = {NASA Technical Reports Server document 20150006709}
+@inproceedings{heNOxEmissionsPerformance2015,
+  author    = {He, Zhuohui J. and Chang, Clarence T. and Follen, Caitlin E.},
+  title     = {{NO}$_x$ Emissions Performance and Correlation Equations for a Multipoint {LDI} Injector},
+  booktitle = {AIAA/ASME/SAE/ASEE Joint Propulsion Conference},
+  address   = {Cleveland, OH},
+  year      = {2014},
+  month     = jul,
+  note      = {NASA NTRS 20150006709}
 }
 @article{griebelEvaluationCurrentFuture2025,
-  author  = {Griebel, P. and Hampp, F. and L{\"u}ckerath, R. and Lammel, O. and Grein, T. and Sallinen, R. and others},
-  title   = {Evaluation of Current and Future Aviation Fuels at High-Pressure {RQL}-Type Combustor Conditions},
+  author  = {Griebel, Peter and Hampp, Fabian and L{\"u}ckerath, Rainer and Lammel, Oliver and Grein, Tobias and Sallinen, Reetu and Vilja, Jesse and Sandberg, Kati},
+  title   = {Evaluation of Current and Future Aviation Fuels at High-Pressure Rich-Quench-Lean-Type Combustor Conditions},
   journal = {Journal of Engineering for Gas Turbines and Power},
   year    = {2025},
   volume  = {147},

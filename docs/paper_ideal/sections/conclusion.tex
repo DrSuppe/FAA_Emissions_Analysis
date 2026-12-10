@@ -20,20 +20,21 @@ NO\textsubscript{x} is governed by equivalence ratio and fuel temperature. The e
 matched $\phi$, by 0.040~$\pm$~0.002~g/kg per kelvin for Jet~A and 0.024~$\pm$~0.006~g/kg per kelvin for
 HEFA-SPK. Inlet air temperature was nearly constant at 1~MPa and its effect is not resolved by these data.
 Fuel heating is the headline lever: at $\phi$ = 0.47--0.51 the Jet~A index rises by 0.042~g/kg per kelvin
-(89 cases), and the paraffinic fuels respond about half as much or less. The reactor network does not reproduce
+(89 cases), and the paraffinic fuels with about 0.3--0.6 times that slope (HEFA-SPK at the same $\phi$, GS190 at
+$\phi$ = 0.51--0.56). The reactor network does not reproduce
 this rise (8~\% of the Jet~A slope): in it, NO forms only in the near-equilibrium pilot and recirculation gas, out
 of reach of its fuel-temperature lever, and the attribution awaits a per-zone NO budget.
 % src: docs/findings.md F13; docs/analysis/insight/README.md sec. 2; decisions.md D29
 % src: abstract_number_check.md lines 1-3; U6 pending
-% pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
+% pending: D27 re-fit (configs/calibration_d27.yaml) and U9; the D21 run data/processed/calibration/2026-12-09_d21 converged but its values are not final
 
 CO falls by about 15--20~\% per 100~K of fuel heating at 1~MPa (19~$\pm$~3~\% at matched $\phi$; 15~\% with
 $\phi$, $T_3$, $P_4$ and fuel as covariates). GS190 emits about 17~\% less CO than Jet~A at matched
 conditions; HEFA-SPK emits about 30~\% more, with a carbon-closure caveat on the HEFA-SPK days. In the network
 the measured CO is a property of the cold nitrogen wall film, which freezes CO until it warms near the probe.
 Pilot-and-main exit CO is quantified within [U6]; pilot-only exit CO is a bound conditional on the quench
-representation, which overpredicts it by a factor of 49 before calibration.
-% src: abstract_number_check.md lines 4 and 6 (GS190/Jet A 0.83, HEFA/Jet A 1.30); crn_stage_a.md sec. 12; Stage A README (pilot-only CO 49x)
+representation, which overpredicts it by a factor of 49 before calibration and 23 after.
+% src: abstract_number_check.md lines 4 and 6 (GS190/Jet A 0.83, HEFA/Jet A 1.30); crn_stage_a.md sec. 12; 49x: Stage A, uncalibrated, run data/processed/crn_stage_a/2026-12-07_51080ff/README.md; 23x: D21 holdout.csv H-PO median_ratio_co 23.34 (provisional)
 
 Between 1 and 2~MPa at 589~K fuel temperature, with the reference velocity held, NO\textsubscript{x} scales as
 $P_4^{\,n}$ with $n = 0.57$ for Jet~A (two days) and 0.43 for GS190 (one day) from matched pairs, and 0.48 from a

@@ -562,7 +562,7 @@ $\sigma_{\ln}$ = 0.05 for NO\textsubscript{x} and 0.10 for CO. These are floors 
 A Morris elementary-effects screening~\cite{morrisFactorialSamplingPlans1991} first ranks the free, flow-field, air-split and wall-temperature inputs together (10 trajectories, 4 levels, 11 inputs, 120 network evaluations on 20 cases: 12 Jet~A pilot-and-main, 4 HEFA-SPK and 4 pilot-only).
 % src: docs/specs/calibration.md sec. 5; docs/findings.md F12 (10 trajectories, 11 inputs, 120 evaluations, 20-case subset, 10 cells); F8 (4 levels; subset composition); data/processed/calibration/2026-12-09_d21/morris.csv config all
 The four free parameters are then fitted by Nelder-Mead on the calibration set (57 cases, [U6] evaluations).
-% pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
+% pending: D27 re-fit (configs/calibration_d27.yaml) and U9; the D21 run data/processed/calibration/2026-12-09_d21 converged but its values are not final
 Bounds come from profiles: each parameter is stepped over its range with the others at the optimum (and,
 for the full profiles, re-optimised), and the bound is the interval where the objective stays within one unit
 of its minimum. This is a profile band, not a posterior. A parameter whose band reaches a range limit is
@@ -643,7 +643,9 @@ equivalence ratio over the tested ranges, and inlet air temperature, barely vari
 In the narrower band $\phi$ = 0.47--0.51 the Jet~A slope is 0.042~$\pm$~0.002~g\,kg$^{-1}$\,K$^{-1}$ (89 cases)
 and the HEFA-SPK slope 0.024~g\,kg$^{-1}$\,K$^{-1}$ (20 cases); at $\phi$ = 0.51--0.56, GS190 rises by
 0.026~g\,kg$^{-1}$\,K$^{-1}$ (8 cases) against 0.077 for Jet~A (9 cases). Fuel heating is thus a strong
-NO\textsubscript{x} lever, and the paraffinic fuels respond about half as much as Jet~A or less.
+NO\textsubscript{x} lever, and the paraffinic fuels respond with about 0.3--0.6 times the Jet~A slope (HEFA-SPK 0.57 at
+$\phi$ = 0.47--0.51, GS190 0.34 at $\phi$ = 0.51--0.56).
+% src: F13 ratios computed: 0.024/0.0419 = 0.57; 0.026/0.077 = 0.34
 % src: docs/findings.md F13 (measured slopes per fuel and phi band, case counts; recomputed from data/processed/calibration/2026-12-09_d21/residuals_final.csv)
 McDonald et al.\ found that thermal NO alone cannot explain this rise; the reactor network does not explain it
 either (Sec.~\ref{sec:results_model}).
@@ -735,7 +737,10 @@ find partners (Fig.~\ref{fig:pressure_exponent}).
 % src: pexp README (pairing tolerances; "NOx pairs: 12 matched, 4 unmatched of 16 high-P cases"; canonical all-partner rule); docs/specs/pressure_exponent.md sec. 2-3
 For Jet~A, $n = 0.57 \pm 0.03$ (9 cases on 2 days), and the spread over four partner-selection rules is 0.045. For
 GS190, $n = 0.43 \pm 0.06$ (3 cases on 1 day). These uncertainties are formal: the pairs share partners and days and
-are not independent.
+are not independent. Four of the nine Jet~A pairs lie at $\phi < 0.42$, outside the calibration regime of the
+network, and one pair (cases 256 and 471) crosses injector configurations 4 and 7 and the years 2022 and 2025, with
+$n = 0.84$.
+% src: 4 of 9 Jet A pairs at phi < 0.42: pressure_exponent.png right panel (Jet A pair-mean phi 0.375, 0.378, 0.389, 0.397); pair 256/471: docs/analysis/insight/B_reviewer.md line 12
 % src: pexp README (Jet A n_wmean 0.572, se_formal 0.028, method_spread 0.045, 9 pairs, 2 days; GS190 0.431, 0.060, 3 pairs, 1 day; "pairs share partners and days")
 A regression of $\ln$~EI\textsubscript{NOx} on $\ln P_4$, $\phi$, $T_3$ and fuel over the 36 cases at 589~K gives
 $n = 0.48 \pm 0.09$. With a $\phi \times \ln P_4$ interaction term (coefficient $3.1 \pm 0.8$) it gives $n = 0.61 \pm 0.08$ at
@@ -828,12 +833,12 @@ $S_1$, acts on the main bins, where no NO forms. A per-zone NO budget is forthco
 the fuel-temperature NO\textsubscript{x} rise with the model.
 % src: docs/findings.md F13 (slopes, 8 %, 73 %, CAL medians 1.11 / 0.875); docs/analysis/insight/README.md sec. 2; decisions.md D29 (= B+C)
 % [Medium] structural reason: crn_stage_a.md sec. 13 (NO in pilot banks and R only) plus model.tex (S applies per section; S1 is the only T_fuel lever); F13 reading [Medium]
-% pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
+% pending: D27 re-fit (configs/calibration_d27.yaml) and U9; the D21 run data/processed/calibration/2026-12-09_d21 converged but its values are not final
 
 Pilot-only CO is reported only as a bound. The pilot at $\phi$ near 2 makes 7--11~\% CO, and the volumeless
 mixer quenches it with the main air to about 1000~K, where it freezes; the uncalibrated model is 49 times the
-measured CO (44.5--76.9) and 0.35 times the measured NO\textsubscript{x}.
-% src: docs/specs/crn_stage_a.md ruling 13.4 (case 445); crn_stage_a/2026-12-07_51080ff/README.md (pilot-only n = 9)
+measured CO (44.5--76.9) and 0.35 times the measured NO\textsubscript{x}, and after calibration the median is still 23 times.
+% src: 49x: Stage A, uncalibrated, run data/processed/crn_stage_a/2026-12-07_51080ff/README.md (pilot-only n = 9) and crn_stage_a.md ruling 13.4 (case 445); 23x: calibrated D21 run data/processed/calibration/2026-12-09_d21/holdout.csv H-PO median_ratio_co 23.34 (provisional, re-fit pending)
 The excess is structural, not parametric: a finite-length quench mixer is the identified remedy. Exit CO in
 pilot-only operation is therefore a bound conditional on the quench representation.
 % src: PLAN.md claim C8; crn_stage_a.md 13.4 and 14.4 (Stage B trigger, T44)
@@ -907,20 +912,21 @@ NO\textsubscript{x} is governed by equivalence ratio and fuel temperature. The e
 matched $\phi$, by 0.040~$\pm$~0.002~g/kg per kelvin for Jet~A and 0.024~$\pm$~0.006~g/kg per kelvin for
 HEFA-SPK. Inlet air temperature was nearly constant at 1~MPa and its effect is not resolved by these data.
 Fuel heating is the headline lever: at $\phi$ = 0.47--0.51 the Jet~A index rises by 0.042~g/kg per kelvin
-(89 cases), and the paraffinic fuels respond about half as much or less. The reactor network does not reproduce
+(89 cases), and the paraffinic fuels with about 0.3--0.6 times that slope (HEFA-SPK at the same $\phi$, GS190 at
+$\phi$ = 0.51--0.56). The reactor network does not reproduce
 this rise (8~\% of the Jet~A slope): in it, NO forms only in the near-equilibrium pilot and recirculation gas, out
 of reach of its fuel-temperature lever, and the attribution awaits a per-zone NO budget.
 % src: docs/findings.md F13; docs/analysis/insight/README.md sec. 2; decisions.md D29
 % src: abstract_number_check.md lines 1-3; U6 pending
-% pending: D21 re-fit (first fit unconverged, S1 at the range limit; numbers in data/processed/calibration/2026-12-08_c1fc4e6 are provisional)
+% pending: D27 re-fit (configs/calibration_d27.yaml) and U9; the D21 run data/processed/calibration/2026-12-09_d21 converged but its values are not final
 
 CO falls by about 15--20~\% per 100~K of fuel heating at 1~MPa (19~$\pm$~3~\% at matched $\phi$; 15~\% with
 $\phi$, $T_3$, $P_4$ and fuel as covariates). GS190 emits about 17~\% less CO than Jet~A at matched
 conditions; HEFA-SPK emits about 30~\% more, with a carbon-closure caveat on the HEFA-SPK days. In the network
 the measured CO is a property of the cold nitrogen wall film, which freezes CO until it warms near the probe.
 Pilot-and-main exit CO is quantified within [U6]; pilot-only exit CO is a bound conditional on the quench
-representation, which overpredicts it by a factor of 49 before calibration.
-% src: abstract_number_check.md lines 4 and 6 (GS190/Jet A 0.83, HEFA/Jet A 1.30); crn_stage_a.md sec. 12; Stage A README (pilot-only CO 49x)
+representation, which overpredicts it by a factor of 49 before calibration and 23 after.
+% src: abstract_number_check.md lines 4 and 6 (GS190/Jet A 0.83, HEFA/Jet A 1.30); crn_stage_a.md sec. 12; 49x: Stage A, uncalibrated, run data/processed/crn_stage_a/2026-12-07_51080ff/README.md; 23x: D21 holdout.csv H-PO median_ratio_co 23.34 (provisional)
 
 Between 1 and 2~MPa at 589~K fuel temperature, with the reference velocity held, NO\textsubscript{x} scales as
 $P_4^{\,n}$ with $n = 0.57$ for Jet~A (two days) and 0.43 for GS190 (one day) from matched pairs, and 0.48 from a
