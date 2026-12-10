@@ -2,7 +2,7 @@
 """ToDo page: renders docs/paper_tracking/todo.md (table: id, owner, status, item, since, source) grouped by owner.
 
 Library plus CLI:  python scripts/todo_page.py --out todo.html [--md path] [--show open|all]
-Status open | doing | done; owners user | CEO (user first).  Default view hides done rows (?show=all shows them).
+Status open | doing | waiting | done | dropped (done and dropped are hidden by default); owners user | CEO (user first).  Default view hides done rows (?show=all shows them).
 """
 from __future__ import annotations
 
@@ -15,9 +15,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MAIN_CHECKOUT = Path("/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/FAA_Emissions_Analysis")
 REL = Path("docs/paper_tracking/todo.md")
-COLS = ("id", "owner", "status", "item", "since", "source")
+COLS = ("id", "owner", "status", "item", "since", "source", "last")  # last: one-line current state (optional column)
 OWNERS = ("user", "CEO")
-BADGES = {"open": "st-open", "doing": "st-doing", "done": "st-decided"}
+BADGES = {"open": "st-open", "doing": "st-doing", "waiting": "st-waiting", "done": "st-decided", "dropped": "st-dropped"}
+CLOSED = ("done", "dropped")  # hidden in the default view and not counted as "not done"
 
 
 def parse(md: str) -> list[dict]:
@@ -28,9 +29,9 @@ def parse(md: str) -> list[dict]:
         if not s.startswith("|"):
             continue
         cells = [c.strip() for c in s.strip("|").split("|")]
-        if len(cells) < len(COLS) or cells[0].lower() == "id" or set(cells[0]) <= set("-: "):
+        if len(cells) < len(COLS) - 1 or cells[0].lower() == "id" or set(cells[0]) <= set("-: "):
             continue
-        d = dict(zip(COLS, cells))
+        d = dict(zip(COLS, cells + [""] * (len(COLS) - len(cells))))
         d["status"] = d["status"].lower()
         rows.append(d)
     return rows
@@ -44,6 +45,8 @@ CSS = """
 .tp .badge{display:inline-block;border-radius:12px;padding:1px 10px;font-size:12px;margin-right:8px;border:1px solid}
 .tp .st-open{background:#eaeef2;color:#424a53;border-color:#afb8c1}
 .tp .st-doing{background:#fff8c5;color:#7d4e00;border-color:#d4a72c}
+.tp .st-waiting{background:#ddf4ff;color:#0a3069;border-color:#54aeff}
+.tp .st-dropped{background:#f6f8fa;color:#8c959f;border-color:#d0d7de;text-decoration:line-through}
 .tp .st-decided{background:#dafbe1;color:#116329;border-color:#4ac26b}
 .tp .meta{color:#57606a;font-size:12px}
 .tp .sort a{margin-left:8px;padding:1px 8px;border:1px solid #d0d7de;border-radius:10px;text-decoration:none;color:#0969da}
@@ -56,7 +59,7 @@ def render_body(md_text: str, mtime: float | None = None, show: str = "open") ->
     show = show if show in ("open", "all") else "open"
     e = html.escape
     stamp = datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M") if mtime else "unknown"
-    n_open = sum(r["status"] != "done" for r in rows)
+    n_open = sum(r["status"] not in CLOSED for r in rows)
     head = (f'<div class="head"><b>ToDo</b> &middot; {len(rows)} listed, {n_open} not done &middot; '
             f'<code>todo.md</code> modified {stamp}<span class="sort"> &middot; show:' + "".join(
                 f'<a class="{"on" if m == show else ""}" href="/todo?show={m}">{lab}</a>'
@@ -64,14 +67,14 @@ def render_body(md_text: str, mtime: float | None = None, show: str = "open") ->
     owners = list(OWNERS) + sorted({r["owner"] for r in rows} - set(OWNERS))
     out = []
     for o in owners:
-        grp = [r for r in rows if r["owner"] == o and (show == "all" or r["status"] != "done")]
+        grp = [r for r in rows if r["owner"] == o and (show == "all" or r["status"] not in CLOSED)]
         if not grp:
             continue
         out.append(f"<h3>{e(o)} ({len(grp)})</h3>")
         for r in grp:
             out.append(f'<div class="card"><span class="badge {BADGES.get(r["status"], "st-open")}">{e(r["status"])}</span>'
                        f'<b>{e(r["id"])}</b> {e(r["item"])} <span class="meta">&middot; since {e(r["since"])} '
-                       f'&middot; {e(r["source"])}</span></div>')
+                       f'&middot; {e(r["source"])}</span>' + (f'<br><span class="meta">{e(r["last"])}</span>' if r.get("last") else "") + '</div>')
     if not out:
         out.append('<div class="card">nothing to show</div>')
     return f'<style>{CSS}</style><div class="tp">{head}{"".join(out)}</div>'
