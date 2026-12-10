@@ -4,6 +4,7 @@
     python scripts/run_calibration.py --out data/processed/calibration/<run> --stage fit        # Nelder-Mead + restart check
     python scripts/run_calibration.py --out <run> --stage recover                               # fit.json from fit.log after an interrupted fit
     python scripts/run_calibration.py --out <run> --stage profiles                              # conditional profiles (28 evals)
+           python scripts/run_calibration.py --out <run> --stage profiles --bands-only   # bands + figure from existing profiles_conditional.csv
     python scripts/run_calibration.py --out <run> --stage final                                 # 20 cells, all FTIR cases, holdout.csv
     python scripts/run_calibration.py --out <run> --stage readme
     python scripts/run_calibration.py --dry-run                                                 # plan only
@@ -48,6 +49,13 @@ def loss_record(ctx: Context) -> dict:
     if loss_kind(loss) == "huber":
         return {"kind": "huber", "delta": float(loss["delta"]), "r_fail": float(loss.get("r_fail", 4.0))}
     return {"kind": "clip", "clip": float(ctx.cfg["clip"])}
+
+
+def params_summary(ps) -> str:
+    """Free set (names, kinds, boxes) and fixed values, one line each (spec calibration.md 4b)."""
+    L = ["free (theta order): " + "; ".join(f"{p['name']} [{p['kind']}] {p['low']:g} to {p['high']:g}" for p in ps.free)]
+    L.append("fixed: " + (", ".join(f"{k} = {v:g}" for k, v in ps.fixed.items()) or "none"))
+    return "\n".join(L)
 
 
 def load_fit(ctx: Context) -> dict:
@@ -139,12 +147,22 @@ def stage_profiles(ctx: Context, runner, a) -> None:
     t0 = time.perf_counter()
     prof = conditional_profile(obj, th, ctx.names, ctx.box, ctx.cfg["profiles"]["points"])
     prof.to_csv(ctx.out / "profiles_conditional.csv", index=False)
+    write_bands(ctx, prof, th, fit, time.perf_counter() - t0)
+
+
+def write_bands(ctx: Context, prof: pd.DataFrame, th, fit: dict, dt: float = 0.0) -> None:
     j_min = min(fit["J"], float(prof.J.min()))
     bands = profile_bands(prof, th, ctx.names, fit["J"], ctx.box, ctx.cfg["profiles"]["band"])
     bands["J_profile_min"] = float(prof.J.min())
     bands.to_csv(ctx.out / "profiles_conditional_bands.csv", index=False)
     plot_profiles(prof, bands, ctx, ctx.out / "profiles_conditional.png", fit["J"])
-    print(bands.to_string(index=False), f"\nprofiles: {time.perf_counter() - t0:.0f} s; lowest profile J {j_min:.4f} vs fit J {fit['J']:.4f}")
+    print(bands.to_string(index=False), f"\nprofiles: {dt:.0f} s; lowest profile J {j_min:.4f} vs fit J {fit['J']:.4f}")
+
+
+def stage_bands_only(ctx: Context) -> None:
+    """Re-read the band from an existing profiles_conditional.csv (no model evaluations)."""
+    fit = load_fit(ctx)
+    write_bands(ctx, pd.read_csv(ctx.out / "profiles_conditional.csv"), theta_star(ctx, fit), fit)
 
 
 def plot_profiles(prof: pd.DataFrame, bands: pd.DataFrame, ctx: Context, path: Path, j_min: float) -> None:
@@ -190,6 +208,31 @@ def stage_final(ctx: Context, runner, a) -> None:
     print(ho.to_string(index=False))
 
 
+LEVERS = ["S0", "S1", "q", "L_e", "r_p", "r_m", "r_back_main", "flame_zone_fraction_of_window", "a_pilot"]
+
+
+def identifiability_lines(ps, bands: pd.DataFrame | None, morris: pd.DataFrame | None) -> list[str]:
+    """One line per candidate lever: fitted (with band reading) / fixed (value) / [Guess] default, plus its Morris NOx mu* rank (spec 4b)."""
+    rank = {}
+    if morris is not None:
+        m = morris[(morris.observable == "nox_lnratio_median") & (morris.config == "all")]
+        rank = {r.input: int(r["rank"]) for _, r in m.iterrows()}
+    free = {p["name"]: p for p in ps.free}
+    out = []
+    for n in LEVERS:
+        if n in free:
+            band = ""
+            if bands is not None and (bands.param == n).any():
+                band = f"; band: {bands[bands.param == n].reading.iloc[0]}"
+            st = f"fitted ({free[n]['kind']}, {free[n]['low']:g} to {free[n]['high']:g}{band})"
+        elif n in ps.fixed:
+            st = f"fixed at {ps.fixed[n]:g}"
+        else:
+            st = "[Guess] network default, not fitted"
+        out.append(f"- {n}: {st}; Morris NOx mu* rank {rank.get(n, 'n/a')} of {len(rank) or 'n/a'}")
+    return out
+
+
 def stage_readme(ctx: Context, a) -> None:
     o = ctx.out
     fit = load_fit(ctx) if (o / "fit.json").exists() else None
@@ -230,6 +273,7 @@ def stage_readme(ctx: Context, a) -> None:
               f"best-J change over the last {ctx.cfg['fit']['window']} evals {fit['j_change_last_window']:.3g}).",
               f"Range limits: {', '.join(f'{k} {v}' for k, v in fit['at_limit'].items() if v) or 'none reached'}. "
               "A parameter flagged at_low/at_high is at the limit of its range: the optimum may lie beyond the range (D5); the profile confirms or not.", f"Restart check: {fit['restart']}", ""]
+    L += ["## Identifiability: the candidate levers", "", *identifiability_lines(ctx.params, bands, morris), ""]
     if bands is not None:
         L += ["## Conditional bands (J <= J_min + 1; profile-likelihood-style, not a posterior)", "", md_table(bands[["param", "theta_star", "reading"]]), ""]
     if ho is not None:
@@ -250,14 +294,21 @@ def main() -> None:
     ap.add_argument("--workers", type=int)
     ap.add_argument("--max-hours", type=float, default=4.0)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--bands-only", action="store_true", help="with --stage profiles: recompute bands table + figure from the existing profiles_conditional.csv")
     a = ap.parse_args()
+    if a.bands_only and a.stage != "profiles":
+        ap.error("--bands-only requires --stage profiles")
     ctx = make_context(a.config, a.out)
     print(f"stage {a.stage}; CAL n = {len(ctx.sets['CAL'])}; sets { {k: len(v) for k, v in ctx.sets.items()} }; out {ctx.out}")
     if a.dry_run:
+        print(params_summary(ctx.params))
         print("dry run: nothing executed")
         return
     if a.stage == "readme":
         stage_readme(ctx, a)
+        return
+    if a.bands_only:
+        stage_bands_only(ctx)
         return
     runner = ms.ModelRunner(ctx.cases, a.workers or ctx.cfg["workers"], stage="final" if a.stage == "final" else "fit", solver=ctx.cfg.get("solver"), params=ctx.params)
     try:

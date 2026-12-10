@@ -1,7 +1,7 @@
 """Apply flow-field / hardware overrides and the cell count to a network config (spec calibration.md section 4).
 
-The four free parameters (S0, S1, q, L_e) go to ``FreeParameters``; everything else the Morris screening varies is
-a config override handled here. Keys of ``overrides``:
+The network FreeParameters (S0, S1, q, L_e) are free or fixed per the config (params.py, spec 4b); a free-list entry of kind
+override, and everything else the Morris screening varies, is a config override handled here. Keys of ``overrides``:
 
     r_p, r_m, r_back_main            recirculation split (both modes)
     flame_zone_fraction_of_window    fraction of the window section that is flame zone

@@ -40,7 +40,9 @@ class ModelRunner:
                  params: ParamSet | None = None):
         """stage in {"screening", "fit", "final"} selects solver[stage] = {rtol, atol} (configs/calibration.yaml `solver`,
         spec calibration.md 6); no stage or no block = the network defaults."""
-        self.params = params or ParamSet.legacy()  # theta -> (FreeParameters, overrides): the one mapping (spec 4b)
+        if params is None:  # no silent fall-back to the four network parameters (spec 4b); pass ParamSet.legacy() explicitly if that is meant
+            raise ValueError("ModelRunner needs an explicit ParamSet (params=...)")
+        self.params = params  # theta -> (FreeParameters, overrides): the one mapping (spec 4b)
         self.stage = stage
         self.tolerance = ({"stage": stage, "rtol": float(solver[stage]["rtol"]), "atol": float(solver[stage]["atol"])}
                           if stage and solver else None)

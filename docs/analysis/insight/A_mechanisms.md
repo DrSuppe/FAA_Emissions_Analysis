@@ -1,0 +1,30 @@
+# A. Mechanisms: what the data say and what would discriminate (combustion view, 2026-12-10)
+
+Sources: R = `data/processed/calibration/2026-12-09_d21/residuals_final.csv` (my regressions: ln EI ~ phi + T_fuel, P+M only, per fuel); E = U3 `emissions/2026-12-08_0f94eda/emissions_cases.csv`; S = pressure scout; F#/D# = findings/decisions; crn = crn_stage_a.md.
+
+## 1. What the data support without the model
+
+1.1 **Fuel heating raises NOx at fixed phi for every fuel, but by fuel-dependent amounts.** d lnEI_NOx / d(100 K): Jet A 0.28 (n=143), HEFA 0.16 (44), GS190 0.14 (28) (comp., R); equal at lean and nominal phi for Jet A (0.29 / 0.27). [High; T_fuel level partly confounded with config/era.] Falsifier: slope vanishes within single days/configs.
+
+1.2 **The lean branch (phi < 0.42) is a different regime: CO-dominated inefficiency with a high NO2 share.** NO2/NOx 0.20-0.45 lean vs 0.06-0.09 at phi > 0.47; r(NO2/NOx, ln CO) = 0.88, Jet A P+M (comp., E). UHC/CO 0.003-0.02 everywhere, so the loss is frozen CO, not unburnt fuel. [High: E.] High NO2 marks NO meeting HO2 in partially reacted, cooling gas [Medium: uncited chemistry]; line NO->NO2 conversion would mimic it (undiscussed by McDonald). Falsifier: NO2/NOx tracks line conditions, not CO.
+
+1.3 **Hot fuel cures lean CO much more than nominal CO.** Jet A d lnCO/d(100 K): lean -0.42, nominal -0.28 (comp., R); lean CO medians 24.8 / 17.8 / 12.5 g/kg at 366 / 478 / 589 K. [Medium: n=28 lean, 589 K lean cases mostly from 2021 config 2.]
+
+1.4 **NOx pressure exponent about 0.5 with reference velocity held; Jet A > GS190, and the fuel with the larger NOx exponent also has the strongly pressure-sensitive CO.** n_NOx 0.57 / 0.43 (F10); n_CO Jet A -0.9 to -2.1, GS190 -0.03 to -0.73 per pair (S s.4). [High for n; Low for the coupling: 3 GS190 pairs, 1 day.]
+
+1.5 **"n rises with phi" is not robust.** Jet A slope dn/dphi 2.7 +/- 1.0 with the dT3 <= 25 K pairing, 0.31 +/- 0.77 with dT3 <= 40 K (S s.2); pooled interaction 3.1 +/- 0.8 (F10). [Low: depends on the pairing rule; do not build on it yet.]
+
+## 2. Candidate mechanisms and discriminators
+
+**(a) Fuel-temperature NOx rise.** The network reproduces only a quarter to a third of it for Jet A: model slope 0.05-0.10 vs measured 0.27-0.29 per 100 K; GS190 0.10-0.13 vs 0.14-0.15, almost captured (comp., R). [High.] Enthalpy excluded (+5 K T_ad per 100 K, McDonald 2021). Candidates: (i) evaporation/premixedness (S1); (ii) spray pattern putting main fuel into IRZ/pilot gas (higher local phi); (iii) flash-boiling near 589 K [Guess: vapour pressure vs P4 not computed]. Discriminators: the excess slope (measured - model) per fuel against each fuel's volatility change 366->589 K (D7 certificates); McDonald's main-only heating (+5.5 vs +4.9 g/kg all circuits) says the main circuit carries it, but the model makes NO only in pilot banks and R (main bins 0-23 ppm, crn 13) and S1 acts only on main bins, so the model cannot respond: (i) inside this network is structurally capped. (iii) predicts a P-dependent fuel-T slope: untestable (P varied only at 589 K).
+
+**(b) n rising with phi.** Correa (1993, Fig. 18, pp. 350-351): pressure-sensitive NO from near-stoichiometric gas, ~0 from lean premixed (N2O route). Pilot phi is about 1.07 at nominal (crn 11); if NOx were pilot-dominated at low phi, n should *fall* as lean main gas adds pressure-insensitive NO; a rise requires the main to add near-stoichiometric (thermal) NO. Alternative: Damkoehler number rises with P at fixed velocity (mdot/P4 constant, S s.1), fewer extinguished main pockets; predicts n_NOx and n_CO anticorrelated per pair (1.4 leans this way). Model test: the network gives n_NOx 0.02-0.40 on the 8 matched pairs vs 0.34-0.84 measured (comp., R, pairs from S s.2). [High.] Consistent with pilot NO near equilibrium (pressure-independent) [Medium: inferred; verify by the zone budget, 3].
+
+**(c) Lean-branch CO.** Model CO fuel-T slope on lean Jet A is +0.21 per 100 K against measured -0.42 (opposite sign); nominal matches (-0.30 vs -0.28) (comp., R). Lean CO ratio 1.8 / 2.9 / 6.0 at 366 / 478 / 589 K. [High.] So the defect grows with fuel temperature: a negative S1 (less unmixedness when hot) pushes all lean main bins under S0's ignition threshold (S0 decides main ignition, F8), so the model burns the hot lean main worse while the rig burns it better. Candidates: local extinction near blow-off (strain), film quench (L_e), main-ignition representation. Discriminators: L_e alone fails (crn 16.2: lean 0.88 forces nominal 1.79); film quench predicts no fuel-T dependence of the ratio, extinction/ignition predicts the observed one.
+
+**(d) NOx insensitive to fitted parameters.** In the network NO forms only in pilot banks and R (crn 13); S0/S1 act on main bins, q on the duct and T_sample (F12: q mu* 10.1 on T_sample, 0.07 on NOx), L_e downstream of NO formation (crn 12.1). NOx can only answer to what sets pilot/R temperature and dilution: r_m, a_pilot, r_back_main, r_p (F12). [Verified by structure and Morris.] (a) and (b) both say the rig differs: the main contributes P- and T_fuel-sensitive NO. Discriminator: pilot-only (5 bar) vs P+M at matched pilot phi, pressure-corrected with n 0.5; model pilot-only NOx is 0.46x (R).
+
+## 3. The one analysis to run first
+
+**A zone NO budget with approach-to-equilibrium, on the 8 matched pressure pairs plus a 366/589 K Jet A pair at fixed phi**: for each reactor, NO, NO/NO_eq at its state, T, tau, and route split (thermal / N2O / NNH / prompt) via reaction-path rates, at theta*. [~20 cases on the existing model.]
+Why: one run tests (b) and (d) together and bounds (a). If pilot NO/NO_eq ~ 1, model n -> 0 and the parameter insensitivity are the same artefact (equilibrium-limited pilot), and the measured n ~ 0.5 plus the main-heating result says real NO is kinetically formed in the main/IRZ gas. Journal claim, falsifiable: "fuel temperature and pressure act on NO through near-stoichiometric main/IRZ gas, not the pilot", which also specifies Stage B (main-into-IRZ fuel path, condition-dependent main ignition). If NO/NO_eq << 1, the claim dies before 12-21.

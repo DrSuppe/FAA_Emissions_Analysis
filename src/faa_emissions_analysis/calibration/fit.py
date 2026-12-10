@@ -1,4 +1,4 @@
-"""Nelder-Mead fit of theta = (S0, S1, q, L_e) in a scaled unit box, with the per-evaluation log and a restart check
+"""Nelder-Mead fit of theta (the config `free` list in order; four network parameters until spec 4b) in a scaled unit box, with the per-evaluation log and a restart check
 (spec calibration.md 6). Reference: Nelder and Mead (1965), Computer Journal 7(4):308-313; scipy.optimize.minimize."""
 
 from __future__ import annotations

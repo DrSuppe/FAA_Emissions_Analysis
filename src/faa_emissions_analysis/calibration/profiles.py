@@ -11,7 +11,6 @@ from typing import Callable, Sequence
 
 import numpy as np
 import pandas as pd
-from scipy.interpolate import CubicSpline
 
 from .fit import Box, nelder_mead
 
@@ -33,37 +32,27 @@ def conditional_profile(fun: Callable[[np.ndarray], float], theta_star: Sequence
 
 
 def band(values: Sequence[float], J: Sequence[float], x_star: float, j_min: float, low: float, high: float, width: float = 1.0) -> dict:
-    """Interval around x_star where the cubic-spline interpolant of J <= j_min + width. A side that reaches the range
-    end is flagged 'at the limit' (value None)."""
+    """Interval around x_star where J <= j_min + width, read as the piecewise-linear crossing between adjacent grid
+    points (a cubic spline overshoots between sparse points, T78). Anchored at (x_star, j_min), walk outward on
+    each side until J exceeds the threshold and interpolate linearly between the last inside and the first outside
+    point. A side with no outside grid point is open: flagged 'at the limit' (value None)."""
     order = np.argsort(values)
     x, y = np.asarray(values, float)[order], np.asarray(J, float)[order]
-    x, keep = np.unique(x, return_index=True)
-    y = y[keep]
-    if x_star not in x:
-        x = np.append(x, x_star)
-        y = np.append(y, j_min)
-        o = np.argsort(x)
-        x, y = x[o], y[o]
-    sp = CubicSpline(x, y)
-    xs = np.linspace(low, high, 4001)
-    ok = sp(xs) <= j_min + width + 1e-12
-    i0 = int(np.argmin(np.abs(xs - x_star)))
-    lo_i = i0
-    while lo_i > 0 and ok[lo_i - 1]:
-        lo_i -= 1
-    hi_i = i0
-    while hi_i < len(xs) - 1 and ok[hi_i + 1]:
-        hi_i += 1
-    at_lo, at_hi = lo_i == 0, hi_i == len(xs) - 1
+    thr = j_min + width + 1e-12
 
-    def cross(a: int, b: int) -> float:  # linear crossing between grid points a (inside) and b (outside)
-        fa, fb = sp(xs[a]) - (j_min + width), sp(xs[b]) - (j_min + width)
-        return float(xs[a] + (xs[b] - xs[a]) * fa / (fa - fb)) if fa != fb else float(xs[a])
+    def walk(step: int) -> float | None:
+        # anchor (theta*, J_min); candidates are the grid points strictly beyond theta* in this direction, nearest first
+        idx = [k for k in range(len(x)) if (x[k] - x_star) * step > 0]
+        idx.sort(key=lambda k: abs(x[k] - x_star))
+        xin, yin = x_star, j_min
+        for k in idx:
+            if y[k] > thr:
+                return float(xin + (x[k] - xin) * (thr - yin) / (y[k] - yin))
+            xin, yin = x[k], y[k]
+        return None
 
-    return {
-        "lower": None if at_lo else cross(lo_i, lo_i - 1), "upper": None if at_hi else cross(hi_i, hi_i + 1),
-        "at_lower_limit": bool(at_lo), "at_upper_limit": bool(at_hi),
-    }
+    lo, hi = walk(-1), walk(+1)
+    return {"lower": lo, "upper": hi, "at_lower_limit": lo is None, "at_upper_limit": hi is None}
 
 
 def profile_bands(prof: pd.DataFrame, theta_star: Sequence[float], names: Sequence[str], j_min: float, box: Box, width: float = 1.0) -> pd.DataFrame:
@@ -77,7 +66,7 @@ def profile_bands(prof: pd.DataFrame, theta_star: Sequence[float], names: Sequen
                f"{'<' + format(box.lo[i], 'g') if b['at_lower_limit'] else format(b['lower'], '.4g')} to "
                f"{'>' + format(box.hi[i], 'g') if b['at_upper_limit'] else format(b['upper'], '.4g')}")
         rows.append({"param": n, "theta_star": float(theta_star[i]), "J_min": j_min, "band_lower": b["lower"], "band_upper": b["upper"],
-                     "at_lower_limit": b["at_lower_limit"], "at_upper_limit": b["at_upper_limit"], "reading": txt})
+                     "at_lower_limit": b["at_lower_limit"], "at_upper_limit": b["at_upper_limit"], "reading": txt, "method": "linear-grid"})
     return pd.DataFrame(rows)
 
 

@@ -189,11 +189,49 @@ def test_conditional_profile_band_matches_analytic():
         b = bands.iloc[i]
         inside = star[i] - half >= box.lo[i] and star[i] + half <= box.hi[i]
         if inside:
-            assert b.band_lower == pytest.approx(star[i] - half, abs=2e-3) and b.band_upper == pytest.approx(star[i] + half, abs=2e-3)
+            assert b.band_lower == pytest.approx(star[i] - half, abs=(box.hi[i] - box.lo[i]) / 6) and b.band_upper == pytest.approx(star[i] + half, abs=(box.hi[i] - box.lo[i]) / 6)  # chord of convex J: within one grid spacing
         else:  # band reaches the range end: reported as at the limit, never a value
             assert (b.at_lower_limit and star[i] - half < box.lo[i]) or (b.at_upper_limit and star[i] + half > box.hi[i])
     x = band(np.linspace(0, 1, 7), [1, 1, 1, 1, 1, 1, 1], 0.5, 1.0, 0.0, 1.0)
     assert x["at_lower_limit"] and x["at_upper_limit"] and x["lower"] is None
+
+
+def test_band_linear_grid_analytic_quadratic():
+    x = np.linspace(-1, 1, 7)
+    b = band(x, 2.0 + 4.0 * x**2, 0.0, 2.0, -1.0, 1.0)  # analytic edges +-0.5; grid spacing 1/3
+    assert not b["at_lower_limit"] and not b["at_upper_limit"]
+    assert b["lower"] == pytest.approx(-0.5, abs=1 / 3) and b["upper"] == pytest.approx(0.5, abs=1 / 3)
+
+
+def test_band_linear_grid_s1_run_d21_no_spline_overshoot():
+    s1 = np.linspace(-0.005, 0.002, 7)
+    J = [1.848480336471632, 1.7593169870540843, 1.6687406791536856, 2.2592130268074153, 2.4958069769886806, 1.9415435019769167, 3.122153112205586]
+    b = band(s1, J, -0.0017192786774181544, 1.580006625900539, -0.005, 0.002)
+    assert b["at_lower_limit"] and b["lower"] is None and not b["at_upper_limit"]
+    assert 0.00083 < b["upper"] < 0.002  # the old cubic spline gave -0.00137
+
+
+def test_band_linear_grid_monotone_never_leaving_is_open():
+    x = np.linspace(0, 1, 7)
+    b = band(x, 1.0 + 0.5 * x, 0.0, 1.0, 0.0, 1.0)  # J rises to 1.5 < J_min + 1 everywhere
+    assert b["at_upper_limit"] and b["at_lower_limit"] and b["upper"] is None
+    b = band(x, 1.0 + 3.0 * x, 0.0, 1.0, 0.0, 1.0)  # leaves the band at x = 1/3 on the upper side only
+    assert b["at_lower_limit"] and b["upper"] == pytest.approx(1 / 3)
+
+
+def test_band_linear_grid_nearest_point_outside():
+    x, J = np.arange(5.0), [1.2, 1.5, 2.5, 1.4, 1.3]
+    b = band(x, J, 2.4, 1.0, 0.0, 4.0)
+    assert b["lower"] == pytest.approx(2.4 - 0.4 / 1.5) and b["at_upper_limit"] and not b["at_lower_limit"]
+    b = band(x, J, 1.6, 1.0, 0.0, 4.0)
+    assert b["upper"] == pytest.approx(1.6 + 0.4 / 1.5) and b["at_lower_limit"] and not b["at_upper_limit"]
+
+
+def test_band_linear_grid_Le_run_d21():
+    Le = [0.1, 0.41666666666666663, 0.7333333333333333, 1.05, 1.3666666666666667, 1.6833333333333333, 2.0]
+    J = [35.992122889547105, 4.320195221349227, 3.967950092920115, 4.7262510942321505, 4.277429990064372, 3.7643839071248504, 3.371718218621283]
+    b = band(Le, J, 0.5224742957071593, 1.580006625900539, 0.1, 2.0)
+    assert b["lower"] == pytest.approx(0.4839, abs=1e-3) and b["upper"] == pytest.approx(0.6108, abs=1e-3)
 
 
 def test_morris_ranks_additive_function_and_is_deterministic():
@@ -294,12 +332,12 @@ def test_model_runner_passes_stage_tolerances_into_network_config():
     base = load_network_config(root / "configs" / "crn_stage_a.yaml")
     assert (base.defaults.solver_rtol, base.defaults.solver_atol) == (1e-9, 1e-15)
     for stage, want in (("screening", (1e-7, 1e-12)), ("fit", (1e-7, 1e-12)), ("final", (1e-9, 1e-15))):
-        r = ms.ModelRunner(pd.DataFrame(), workers=1, stage=stage, solver=solver)
+        r = ms.ModelRunner(pd.DataFrame(), workers=1, stage=stage, solver=solver, params=ParamSet.legacy())
         cfg = apply_overrides(base, r.effective_overrides({"r_p": 0.4}), 10)
         assert (cfg.defaults.solver_rtol, cfg.defaults.solver_atol) == want
         assert r.tolerance == {"stage": stage, "rtol": want[0], "atol": want[1]}
         assert cfg.defaults.recirculation_split["pilot_and_main"]["r_p"] == 0.4  # caller's overrides kept
-    plain = ms.ModelRunner(pd.DataFrame(), workers=1)
+    plain = ms.ModelRunner(pd.DataFrame(), workers=1, params=ParamSet.legacy())
     assert plain.tolerance is None and plain.effective_overrides({"r_p": 0.4}) == {"r_p": 0.4}
 
 
@@ -438,7 +476,7 @@ def test_paramset_four_network_parameters_gives_todays_calls(monkeypatch):
     theta = [0.4, -0.002, 3.0, 0.5]
     new, fa = _runner(monkeypatch, ParamSet.from_config(cfg))
     new(theta, [1.0, 2.0], 10)
-    old, fb = _runner(monkeypatch)  # no ParamSet = the legacy four-parameter mapping
+    old, fb = _runner(monkeypatch, ParamSet.legacy())  # the explicit legacy four-parameter mapping
     old(theta, [1.0, 2.0], 10)
     want = [([1.0, 2.0], {"S0": 0.4, "S1": -0.002, "q": 3.0, "L_e": 0.5}, {}, 10)]  # no overrides, as before U9
     assert fa.calls == fb.calls == want and list(fa.calls[0][1]) == ["S0", "S1", "q", "L_e"]
@@ -487,3 +525,94 @@ def test_folds_and_profiles_go_through_the_mapping(monkeypatch):
     for _, free, ov, _n in fake.calls:
         assert free["q"] == 3.0 and free["S1"] == -0.00172 and set(ov) == {"r_m", "flame_zone_fraction_of_window"}
     assert fake.calls[-1][3] == 20
+
+
+def test_runner_requires_explicit_paramset():
+    with pytest.raises(ValueError, match="explicit ParamSet"):
+        ms.ModelRunner(pd.DataFrame(), workers=1)
+
+
+def test_paramset_rejects_bad_ranges_and_null_fixed():
+    bad = [{"name": "S0", "low": 0.5, "high": 0.5}, {"name": "S1", "low": -1, "high": 1}, {"name": "L_e", "low": 0.1, "high": 2}]
+    with pytest.raises(ValueError, match="low < high"):
+        ParamSet.from_config({"free": bad, "fixed": {"q": 1.0}})
+    with pytest.raises(ValueError, match="'q'"):
+        ParamSet.from_config({"free": U9_FREE, "fixed": {"q": None, "S1": 0.0}})
+
+
+class _Stop(Exception):
+    pass
+
+
+def _recording_runner(sink):
+    class R:
+        def __init__(self, *a, **kw):
+            sink.append(kw.get("params"))
+            raise _Stop
+    return R
+
+
+def test_scripts_build_the_runner_with_ctx_params(monkeypatch, tmp_path):
+    """run_calibration, run_profiles and run_folds hand ctx.params (the u9 ParamSet) to ModelRunner."""
+    import json
+
+    monkeypatch.syspath_prepend(str(REPO / "scripts"))
+    import run_calibration, run_folds, run_profiles  # noqa: E402
+
+    u9 = str(REPO / "configs" / "calibration_u9.yaml")
+    (tmp_path / "fit.json").write_text(json.dumps({"theta": dict(zip(["S0", "L_e", "r_m", "flame_zone_fraction_of_window"], [0.4, 0.5, 0.05, 0.4]))}))
+    seen = []
+    monkeypatch.setattr(ms, "ModelRunner", _recording_runner(seen))
+    for mod, argv in ((run_calibration, ["--config", u9, "--out", str(tmp_path), "--stage", "fit"]),
+                      (run_profiles, ["--config", u9, "--out", str(tmp_path), "--param", "r_m", "--point", "2"]),
+                      (run_folds, ["--config", u9, "--out", str(tmp_path), "--fold", "leave_out=level:366"])):
+        monkeypatch.setattr(sys, "argv", [mod.__name__] + argv)
+        with pytest.raises(_Stop):
+            mod.main()
+    assert len(seen) == 3 and all(isinstance(ps, ParamSet) and ps.names == ["S0", "L_e", "r_m", "flame_zone_fraction_of_window"] and ps.fixed == {"q": 3.0, "S1": -0.00172} for ps in seen)
+
+
+def test_fit_and_final_json_carry_free_and_fixed(monkeypatch, tmp_path):
+    import json
+    from types import SimpleNamespace
+
+    from faa_emissions_analysis.calibration.context import make_context
+
+    monkeypatch.syspath_prepend(str(REPO / "scripts"))
+    import run_calibration  # noqa: E402
+
+    ctx = make_context(str(REPO / "configs" / "calibration_u9.yaml"), str(tmp_path))
+    ctx.cfg["fit"] = {**ctx.cfg["fit"], "maxfev": 6, "restart_maxfev": 4, "window": 3}
+
+    def runner(theta, ids, cells):
+        t = ctx.targets[ctx.targets.case.isin(ids)]
+        f = float(np.sum((np.asarray(theta) - 0.3) ** 2))
+        return pd.DataFrame({"case": t.case, "EI_NOx_model": t.ei_nox_meas * np.exp(0.1 * f), "EI_CO_model": t.ei_co_meas * np.exp(-0.1 * f), "error": ""})
+
+    runner.tolerance = None
+    a = SimpleNamespace(max_hours=1.0)
+    run_calibration.stage_fit(ctx, runner, a)
+    fit = json.loads((tmp_path / "fit.json").read_text())
+    want_free = [dict(p) for p in ctx.params.free]
+    assert fit["free"] == want_free and fit["fixed"] == {"q": 3.0, "S1": -0.00172} and list(fit["theta"]) == ctx.names
+    run_calibration.stage_final(ctx, runner, a)
+    fin = json.loads((tmp_path / "final_run.json").read_text())
+    assert fin["free"] == want_free and fin["fixed"] == fit["fixed"]
+    run_calibration.stage_readme(ctx, a)
+    txt = (tmp_path / "README.md").read_text()
+    assert "Identifiability" in txt and "- q: fixed at 3" in txt and "- r_m: fitted (override" in txt and "- a_pilot: [Guess]" in txt
+
+
+def test_merge_profiles_handles_u9_names(tmp_path):
+    import json
+
+    names = ["S0", "L_e", "r_m", "flame_zone_fraction_of_window"]
+    d = tmp_path / "profiles_full"
+    d.mkdir()
+    (tmp_path / "fit.json").write_text(json.dumps({"theta": dict(zip(names, [0.4, 0.5, 0.15, 0.5])), "J": 1.0}))
+    for k, v in enumerate(np.linspace(0, 0.3, 7)):
+        (d / f"r_m_{k}.json").write_text(json.dumps({"param": "r_m", "point": k, "value": float(v), "J": 1.0 + ((v - 0.15) / 0.1) ** 2, "theta": [0.4, 0.5, float(v), 0.5]}))
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "merge_profiles.py"), "--out", str(tmp_path), "--config", str(REPO / "configs" / "calibration_u9.yaml")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert "theta_r_m" in pd.read_csv(tmp_path / "profiles_full.csv").columns
+    assert pd.read_csv(tmp_path / "profiles_full_bands.csv").set_index("param").loc["r_m", "band_lower"] == pytest.approx(0.05, abs=5e-3)

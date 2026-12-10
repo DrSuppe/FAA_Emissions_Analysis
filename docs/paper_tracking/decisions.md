@@ -233,3 +233,27 @@ owner: user
 
 **Recommendation.** (B) after the D27 run reports, (C) for the journal. Decision requested: B (recommended), A, or C.
 
+## D29 What the GT2027 paper claims about the model, and the insight program (T83 synthesis)
+status: decided 2026-12-10: **(B) and (C)**: the GT2027 draft headlines the measurements and explains why the network misses the NOx responses (zone NO budget, T84); the per-fuel-temperature-level fit of the zone inputs (U9 set, spec calibration.md 4c, T86) is started now; the user wants the mechanism supported by the rig's LII and PLIF data, correlated with the emissions (T87, plan docs/analysis/insight/D_optical_correlation_plan.md).
+owner: user
+
+**Situation.** The insight discussion (docs/analysis/insight/README.md) converges: the measured results are strong (fuel-temperature NOx lever 0.042 g/kg/K for Jet A, about half for the paraffinic fuels; pressure exponent 0.57/0.43; lean branch = frozen CO with rising NO2/NOx), while the network reproduces the NOx level and the CO trends but not the NOx responses: 8 % of the fuel-temperature slope (F13), a pressure exponent of 0.33 against 0.57 (arch.), lean CO trend reversed. One structure explains all three: NO forms only in the near-equilibrium pilot and recirculation gas, and the fitted parameters do not reach it. The hypothesis that follows (NO forms in near-stoichiometric gas whose amount shifts with fuel temperature and pressure) is testable with a 20-case zone NO budget today and with U9 overnight.
+
+**Complication.** The drafted results and conclusion attribute the fuel-temperature effect to the network; that is withdrawn (F13, T82). Eleven days to the draft; the measured paper is ready in substance, the model story is not. A reviewer will accept "the model misses X and here is why" and reject "the model explains X".
+
+**Options.** (A) GT2027 as the measurement paper (headline: the fuel-temperature NOx lever and its fuel dependence; pressure scaling; lean branch), the network as a check with stated limits and F13 as a result; the insight program is journal work. (B) (A) plus the zone NO budget (T84, 10 min compute, one figure) as the explanation of why the network misses the responses, and the U9 identifiability result if it lands in time. (C) (B) plus a per-fuel-temperature-level fit of the zone inputs to show the mechanism quantitatively in the GT2027 draft. Repercussions: A is safe and honest but leaves the "why" to the journal; B adds the one analysis every agent ranked first and keeps the timeline; C risks the deadline on an untested fit.
+
+**Recommendation.** (B) for GT2027; (C) opens the journal paper (with PIV from T69 as the measurement of the zone split). Decision requested: B (recommended), A, or C.
+
+## D30 Which optical correlations support the mechanism (T87 plan)
+status: open (briefing 2026-12-10; needs the user's answers in T88 before any correlation can start)
+owner: user
+
+**Situation.** The hypothesis (D29, insight README section 3) is that the fuel-temperature NOx rise comes from fuel moving between the pilot's near-stoichiometric zone and the main. The rig's optical data can test it indirectly (docs/analysis/insight/D_optical_correlation_plan.md): 109 FTIR cases carry simultaneous OH-PLIF (2022 GS190 at 10 kHz; 2026 Jet A and HEFA at 100 kHz), 66 carry LII (2025 days), 172 carry OH* chemiluminescence per the notes column; no case has both LII and OH-PLIF; Jet A above 520 K has only 2 LII and 5 PLIF cases. Published on this rig and citable now: Murdock GT2026 (soot pockets weaken, move downstream and inward, vanish above about 450 K by rapid boiling of the spray) and Philo 2023 (main-flame wings move downstream and inward with fuel temperature, second-hand via Murdock). Supporting sign: OH moving inward and the pilot/main OH ratio falling as NOx rises; falsifying sign: OH geometry unchanged where NOx still rises.
+
+**Complication.** None of the diagnostics locates NO; they are "consistent with" evidence. Raw data are Photron .cine streams on a slow read-only volume with folder names (HF, LF, LFV, SHEET, DSLR, SCOPE) whose meaning is unconfirmed; processed images or statistics may exist on a workstation. The sheet's simultaneous_OHstar flag is True for all 256 cases and is therefore uninformative; the notes column was used instead. Ten days to the draft.
+
+**Options.** (A) Cite only: Murdock and Philo as consistent-with evidence in the discussion, no new processing. (B) One correlation: OH* (or OH-PLIF) axial/radial position and pilot/main OH ratio vs fuel temperature on the 2026 Jet A/HEFA days, correlated with the NOx fuel-temperature slope; 2-4 days of agent work from raw files once the folders are identified, faster with processed statistics. (C) (B) plus LII peak position vs fuel temperature (1-2 days citing Murdock, 3 reprocessing) and the fuel-PLIF penetration (one day of data). 
+
+**Recommendation.** (A) in the GT2027 draft now; (B) started as soon as T88 is answered, aimed at the draft if it lands by 12-18 and at the journal otherwise; (C) journal. Decision requested after T88: B (recommended), A, or C.
+

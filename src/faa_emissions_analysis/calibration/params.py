@@ -27,7 +27,11 @@ class ParamSet:
     @classmethod
     def from_config(cls, cfg: Mapping) -> "ParamSet":
         entries = [{"name": p["name"], "kind": p.get("kind", "free"), "low": p["low"], "high": p["high"]} for p in cfg["free"]]
-        return cls(tuple(entries), {k: float(v) for k, v in (cfg.get("fixed") or {}).items()})._validated()
+        fixed = dict(cfg.get("fixed") or {})
+        for k, v in fixed.items():
+            if v is None:
+                raise ValueError(f"fixed entry {k!r} has no value (null): give the number to hold it at")
+        return cls(tuple(entries), {k: float(v) for k, v in fixed.items()})._validated()
 
     @classmethod
     def legacy(cls) -> "ParamSet":
@@ -39,6 +43,8 @@ class ParamSet:
         if len(set(names)) != len(names):
             raise ValueError(f"duplicate names in free: {names}")
         for p in self.free:
+            if not p["low"] < p["high"]:
+                raise ValueError(f"parameter {p['name']!r}: need low < high, got {p['low']} and {p['high']}")
             if p["kind"] not in ("free", "override"):
                 raise ValueError(f"parameter {p['name']!r}: kind must be 'free' or 'override', got {p['kind']!r}")
             if p["kind"] == "free" and p["name"] not in FREE_FIELDS:

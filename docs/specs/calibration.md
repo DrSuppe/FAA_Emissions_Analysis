@@ -166,6 +166,22 @@ input the results depend on, with its range; it is not fitted (4 free parameters
   free parameters; the README's identifiability paragraph states which of the eight candidate levers are fitted,
   fixed, or [Guess] with Morris ranks.
 
+## 4c. Per-fuel-temperature-level fits of the zone inputs (D29 = C, 2026-12-10; task T86)
+
+- Question: does the fitted zone split / recirculation move with fuel temperature? If the network needs a different
+  r_m or flame-zone fraction at 366 K than at 589 K to match NOx, the fuel-temperature NOx rise is carried by where
+  the fuel burns, which the four-parameter set cannot express (F13).
+- Config key `cal_levels: ["366"]` (or `["589"]`): CAL is restricted to the Jet A pilot-and-main cases of the listed
+  levels (default: both, as today, bit-identical). Everything else as the U9 config (free S0, L_e, r_m,
+  flame_zone_fraction_of_window; q and S1 fixed at the D27 values; Huber; phi floor 0.42).
+- Runs: `calibration_u9_366.yaml` and `calibration_u9_589.yaml` after the U9 run on both levels, each about 1-2 h
+  (about 30 cases), each with profiles on the four parameters. The hold-outs are reported as usual, plus the other
+  level as a prediction (reported in holdout.csv under its set name).
+- Reading: the two theta* with their bands side by side; a level difference larger than both bands in r_m or the
+  flame-zone fraction is the quantitative handle on the mechanism; no difference means the mechanism is not in the
+  zone inputs either, and the paper says so.
+- Code: one key in make_sets (filter CAL by level), recorded in fit.json; test on the toy table.
+
 ## 5. Morris screening
 
 `sensitivity/morris.py` (Morris 1991; r = 10 trajectories, p = 4 levels, k = 10 inputs = 110 evaluations) on a
