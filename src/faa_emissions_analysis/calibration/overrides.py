@@ -21,6 +21,8 @@ from typing import Mapping
 
 WINDOW_WALL_K = (700.0, 1100.0)
 METAL_WALL_K = (450.0, 800.0)
+# keys a calibration `free` entry of kind override may name (solver_rtol/atol are added by the runner per stage)
+OVERRIDE_KEYS = frozenset({"r_p", "r_m", "r_back_main", "flame_zone_fraction_of_window", "R_share", "t_wall_u", "a_pilot"})
 
 
 def apply_overrides(cfg, overrides: Mapping[str, float] | None = None, n_cells: int | None = None):

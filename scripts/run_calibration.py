@@ -75,7 +75,7 @@ def stage_fit(ctx: Context, runner, a) -> None:
             "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"], "solver": runner.tolerance,
             "converged": r["converged"], "simplex_converged": r["simplex_converged"], "j_change_last_window": r["j_change_last_window"],
             "message": r["message"], "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx), "cal_phi_min": ctx.cfg.get("cal_phi_min"),
-            "restart": restart, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
+            "restart": restart, **ctx.params.record(), "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
         }
         (ctx.out / "fit.json").write_text(json.dumps(fit, indent=2, default=float))
         pd.DataFrame([{"eval": i + 1, "J": j, **dict(zip(ctx.names, t))} for i, (t, j) in enumerate(r["history"])]).to_csv(ctx.out / "fit_trace.csv", index=False)
@@ -124,7 +124,7 @@ def stage_recover(ctx: Context, runner, a) -> None:
         "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"], "solver": runner.tolerance,
         "converged": False, "simplex_converged": False, "j_change_last_window": d_last,
         "message": f"reconstructed from fit.log (best of {len(hist)} evaluations) after the fit process was interrupted; not converged",
-        "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx), "cal_phi_min": ctx.cfg.get("cal_phi_min"), "restart": None, "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
+        "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx), "cal_phi_min": ctx.cfg.get("cal_phi_min"), "restart": None, **ctx.params.record(), "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
     }
     (ctx.out / "fit.json").write_text(json.dumps(fit, indent=2, default=float))
     pd.DataFrame([{"eval": i + 1, "J": j, **dict(zip(ctx.names, t))} for i, (t, j) in enumerate(hist)]).to_csv(ctx.out / "fit_trace.csv", index=False)
@@ -183,7 +183,7 @@ def stage_final(ctx: Context, runner, a) -> None:
     final_figure(res, ctx.sets, ctx.out / "model_vs_measured_calibrated.png", ctx.sigma)
     cal = res[res.case.isin(ctx.sets["CAL"])]
     (ctx.out / "final_run.json").write_text(json.dumps({
-        "cells": cells, "solver": runner.tolerance, "n_cases": len(ids), "wall_s": wall, "theta": dict(zip(ctx.names, th)),
+        "cells": cells, "solver": runner.tolerance, **ctx.params.record(), "n_cases": len(ids), "wall_s": wall, "theta": dict(zip(ctx.names, th)),
         "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx), "cal_phi_min": ctx.cfg.get("cal_phi_min"),
         "J_cal_20_cells": j_value(cal), "n_failed": int((model.error.fillna("") != "").sum()), "clipped_all": n_clipped(res),
     }, indent=2))
@@ -197,10 +197,13 @@ def stage_readme(ctx: Context, a) -> None:
     bands = pd.read_csv(o / "profiles_conditional_bands.csv") if (o / "profiles_conditional_bands.csv").exists() else None
     morris = pd.read_csv(o / "morris.csv") if (o / "morris.csv").exists() else None
     fin = json.loads((o / "final_run.json").read_text()) if (o / "final_run.json").exists() else None
+    ps = ctx.params
     L = [f"# Calibration run {o.name}", "",
+         "Free parameters (theta order): " + ", ".join(f"{p['name']} [{p['kind']}, {p['low']:g} to {p['high']:g}]" for p in ps.free)
+         + ("; fixed: " + ", ".join(f"{k} = {v:g}" for k, v in ps.fixed.items()) if ps.fixed else "; fixed: none") + " (spec calibration.md 4b).", "",
          "Spec `docs/specs/calibration.md`. Measured EI: U3 run `" + str(ctx.u3.get("u3_run")) + f"` (code {ctx.u3.get('u3_code_hash')}), carbon-balance basis. "
          f"Model: 10 cells per segment for screening and fitting, {ctx.cfg['cells']['final']} cells for the final reported run. "
-         "Run in the 8-worker laptop configuration; `fit.log` lines read `eval n J=... theta=[S0, S1, q, L_e] t=<s since start>s`.", ""]
+         f"Run in the 8-worker laptop configuration; `fit.log` lines read `eval n J=... theta=[{', '.join(ctx.names)}] t=<s since start>s`.", ""]
     L += [f"sigma_ln: NOx {ctx.sigma['nox']:.4f} (pooled {ctx.sigma['nox_pooled']:.4f}, floor {ctx.cfg['sigma_floor']['nox']}), "
           f"CO {ctx.sigma['co']:.4f} (pooled {ctx.sigma['co_pooled']:.4f}, floor {ctx.cfg['sigma_floor']['co']}); {ctx.sigma['n_groups_ge2']} replicate groups with >= 2 cases. "
           f"Hold-out pass band = 2 sigma_ln = x{np.exp(2 * ctx.sigma['nox']):.3f} NOx, x{np.exp(2 * ctx.sigma['co']):.3f} CO.", ""]
@@ -256,7 +259,7 @@ def main() -> None:
     if a.stage == "readme":
         stage_readme(ctx, a)
         return
-    runner = ms.ModelRunner(ctx.cases, a.workers or ctx.cfg["workers"], stage="final" if a.stage == "final" else "fit", solver=ctx.cfg.get("solver"))
+    runner = ms.ModelRunner(ctx.cases, a.workers or ctx.cfg["workers"], stage="final" if a.stage == "final" else "fit", solver=ctx.cfg.get("solver"), params=ctx.params)
     try:
         {"fit": stage_fit, "recover": stage_recover, "profiles": stage_profiles, "final": stage_final}[a.stage](ctx, runner, a)
     finally:

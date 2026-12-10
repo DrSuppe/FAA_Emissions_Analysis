@@ -15,6 +15,7 @@ from typing import Callable, Mapping, Sequence
 import numpy as np
 import pandas as pd
 
+from faa_emissions_analysis.calibration.params import ParamSet
 from faa_emissions_analysis.sensitivity.morris import morris_screening
 from faa_emissions_analysis.sensitivity.types import MorrisConfig, ParameterSpec
 
@@ -35,9 +36,11 @@ class ModelRunner:
     """run_cases(theta, case_ids, n_cells) callable around run_crn_cases.run_many with a persistent worker pool."""
 
     def __init__(self, cases: pd.DataFrame, workers: int = 8, config_path: str | None = None,
-                 stage: str | None = None, solver: Mapping[str, Mapping[str, float]] | None = None):
+                 stage: str | None = None, solver: Mapping[str, Mapping[str, float]] | None = None,
+                 params: ParamSet | None = None):
         """stage in {"screening", "fit", "final"} selects solver[stage] = {rtol, atol} (configs/calibration.yaml `solver`,
         spec calibration.md 6); no stage or no block = the network defaults."""
+        self.params = params or ParamSet.legacy()  # theta -> (FreeParameters, overrides): the one mapping (spec 4b)
         self.stage = stage
         self.tolerance = ({"stage": stage, "rtol": float(solver[stage]["rtol"]), "atol": float(solver[stage]["atol"])}
                           if stage and solver else None)
@@ -54,8 +57,10 @@ class ModelRunner:
         return ov
 
     def run(self, theta: Sequence[float], case_ids: Sequence[float], n_cells: int, overrides: Mapping[str, float] | None = None) -> pd.DataFrame:
-        s0, s1, q, le = (float(v) for v in theta)
-        return self.m.run_many(case_ids, {"S0": s0, "S1": s1, "q": q, "L_e": le}, self.effective_overrides(overrides), n_cells, self.workers, cases=self.cases, config_path=self.config_path, pool=self.pool)
+        """theta in the order of `self.params.free`; the ParamSet splits it into FreeParameters and overrides (spec 4b)."""
+        free4, ov = self.params.split(theta)
+        ov = {**ov, **(overrides or {})}
+        return self.m.run_many(case_ids, free4, self.effective_overrides(ov), n_cells, self.workers, cases=self.cases, config_path=self.config_path, pool=self.pool)
 
     def __call__(self, theta, case_ids, n_cells):
         return self.run(theta, case_ids, n_cells)

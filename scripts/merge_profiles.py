@@ -17,6 +17,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from faa_emissions_analysis.calibration.fit import Box  # noqa: E402
+from faa_emissions_analysis.calibration.params import ParamSet  # noqa: E402
 from faa_emissions_analysis.calibration.profiles import profile_bands  # noqa: E402
 from faa_emissions_analysis.calibration.targets import load_cal_config  # noqa: E402
 
@@ -24,11 +25,13 @@ from faa_emissions_analysis.calibration.targets import load_cal_config  # noqa: 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--config", help="calibration config (default configs/calibration.yaml)")
     a = ap.parse_args()
     out = Path(a.out)
-    cfg = load_cal_config()
-    names = [p["name"] for p in cfg["free"]]
-    box = Box([p["low"] for p in cfg["free"]], [p["high"] for p in cfg["free"]])
+    cfg = load_cal_config(a.config)
+    ps = ParamSet.from_config(cfg)
+    names = ps.names
+    box = Box(ps.low, ps.high)
     fit = json.loads((out / "fit.json").read_text())
     rows = [json.loads(p.read_text()) for p in sorted((out / "profiles_full").glob("*.json"))]
     df = pd.DataFrame([{k: v for k, v in r.items() if k != "theta"} | dict(zip((f"theta_{n}" for n in names), r["theta"])) for r in rows])

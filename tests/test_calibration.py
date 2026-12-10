@@ -400,3 +400,90 @@ def test_restart_check_record_is_json_serialisable():
     rc = restart_check(f, box, best, {"xatol": 1e-4, "fatol": 1e-6, "restart_maxfev": 80, "restart_step": 0.05, "window": 20})
     json.dumps(rc, default=float)
     assert rc["agrees"] and isinstance(rc["theta"], list)
+
+
+# ---- free-parameter set v2 (spec calibration.md 4b; task U9 / T81) ----
+
+from faa_emissions_analysis.calibration.params import ParamSet  # noqa: E402
+from faa_emissions_analysis.calibration.folds import run_fold  # noqa: E402
+from faa_emissions_analysis.calibration.targets import Fold  # noqa: E402
+
+U9_FREE = [{"name": "S0", "kind": "free", "low": 0.0, "high": 0.5}, {"name": "L_e", "kind": "free", "low": 0.1, "high": 2.0},
+           {"name": "r_m", "kind": "override", "low": 0.0, "high": 0.3}, {"name": "flame_zone_fraction_of_window", "kind": "override", "low": 0.2, "high": 0.8}]
+
+
+class _FakeModule:
+    """Stands in for scripts/run_crn_cases.py: records run_many calls and returns a smooth synthetic model table."""
+
+    def __init__(self):
+        self.calls = []
+
+    def run_many(self, case_ids, free, overrides, n_cells, workers, cases=None, config_path=None, pool=None):
+        self.calls.append((list(case_ids), dict(free), dict(overrides), n_cells))
+        x = np.array(list(free.values()) + [overrides.get("r_m", 0.0), overrides.get("flame_zone_fraction_of_window", 0.0)])
+        f = float(np.sum((x - 0.3) ** 2))
+        t = targets_toy()
+        t = t[t.case.isin(case_ids)]
+        return pd.DataFrame({"case": t.case, "EI_NOx_model": t.ei_nox_meas * np.exp(f), "EI_CO_model": t.ei_co_meas * np.exp(-f), "error": ""})
+
+
+def _runner(monkeypatch, params=None, **kw):
+    fake = _FakeModule()
+    monkeypatch.setattr(ms, "runner_module", lambda: fake)
+    return ms.ModelRunner(pd.DataFrame(), workers=1, params=params, **kw), fake
+
+
+def test_paramset_four_network_parameters_gives_todays_calls(monkeypatch):
+    cfg = {"free": [{"name": n, "low": 0.0, "high": 1.0} for n in ("S0", "S1", "q", "L_e")]}  # no kind, no fixed: a pre-4b config
+    theta = [0.4, -0.002, 3.0, 0.5]
+    new, fa = _runner(monkeypatch, ParamSet.from_config(cfg))
+    new(theta, [1.0, 2.0], 10)
+    old, fb = _runner(monkeypatch)  # no ParamSet = the legacy four-parameter mapping
+    old(theta, [1.0, 2.0], 10)
+    want = [([1.0, 2.0], {"S0": 0.4, "S1": -0.002, "q": 3.0, "L_e": 0.5}, {}, 10)]  # no overrides, as before U9
+    assert fa.calls == fb.calls == want and list(fa.calls[0][1]) == ["S0", "S1", "q", "L_e"]
+
+
+def test_paramset_u9_passes_overrides_and_fixed(monkeypatch):
+    ps = ParamSet.from_config({"free": U9_FREE, "fixed": {"q": 3.0, "S1": -0.00172}})
+    assert ps.names == ["S0", "L_e", "r_m", "flame_zone_fraction_of_window"]
+    free4, ov = ps.split([0.4, 0.52, 0.05, 0.4])
+    assert free4 == {"S0": 0.4, "S1": -0.00172, "q": 3.0, "L_e": 0.52} and list(free4) == ["S0", "S1", "q", "L_e"]
+    assert ov == {"r_m": 0.05, "flame_zone_fraction_of_window": 0.4}
+    r, fake = _runner(monkeypatch, ps, stage="fit", solver={"fit": {"rtol": 1e-7, "atol": 1e-12}})
+    r([0.4, 0.52, 0.05, 0.4], [1.0], 10)
+    assert fake.calls == [([1.0], free4, {**ov, "solver_rtol": 1e-7, "solver_atol": 1e-12}, 10)]
+    assert ps.record()["fixed"] == {"q": 3.0, "S1": -0.00172} and [p["name"] for p in ps.record()["free"]] == ps.names
+
+
+def test_paramset_validation_errors():
+    with pytest.raises(ValueError, match="'q'"):
+        ParamSet.from_config({"free": U9_FREE, "fixed": {"S1": 0.0}})  # q missing
+    with pytest.raises(ValueError, match="'S1'"):
+        ParamSet.from_config({"free": U9_FREE})  # no fixed block
+    with pytest.raises(ValueError, match="both free and fixed"):
+        ParamSet.from_config({"free": U9_FREE, "fixed": {"q": 1.0, "S1": 0.0, "S0": 0.2}})
+    with pytest.raises(ValueError, match="not an accepted override"):
+        ParamSet.from_config({"free": U9_FREE[:2] + [{"name": "bogus", "kind": "override", "low": 0, "high": 1}], "fixed": {"q": 1.0, "S1": 0.0}})
+    cfg = load_cal_config(REPO / "configs" / "calibration_u9.yaml")
+    ps = ParamSet.from_config(cfg)
+    assert ps.names == ["S0", "L_e", "r_m", "flame_zone_fraction_of_window"] and len(cfg["start"]) == 4 and ps.fixed == {"q": 3.0, "S1": -0.00172}
+    assert cfg["profiles"]["points"] == 9 and cfg["loss"]["kind"] == "huber" and cfg["cal_phi_min"] == 0.42
+
+
+def test_folds_and_profiles_go_through_the_mapping(monkeypatch):
+    """The fold refit, the conditional profile and the final-run call all reach the runner through the same mapping: every recorded call carries the overrides and the fixed values."""
+    ps = ParamSet.from_config({"free": U9_FREE, "fixed": {"q": 3.0, "S1": -0.00172}})
+    runner, fake = _runner(monkeypatch, ps)
+    t = targets_toy()
+    box = Box(ps.low, ps.high)
+    fold = Fold("leave_out=toy", t.case.to_numpy()[:8], t.case.to_numpy()[8:])
+    df = run_fold(fold, t, SIG, runner, box, [0.4, 0.52, 0.05, 0.4], {"xatol": 1e-3, "fatol": 1e-3, "maxfev": 8, "simplex_step": 0.1, "window": 20}, 10, 4.0, None, None, ps.names)
+    assert "theta_r_m" in df.columns and "theta_flame_zone_fraction_of_window" in df.columns and "theta_q" not in df.columns
+    obj = Objective(t, SIG, t.case.tolist(), runner, 10)
+    prof = conditional_profile(obj, [0.4, 0.52, 0.05, 0.4], ps.names, box, 3)
+    assert set(prof.param) == set(ps.names) and len(fake.calls) > 20
+    runner([0.4, 0.52, 0.05, 0.4], t.case.tolist(), 20)  # final-run path: runner(theta, ids, cells)
+    for _, free, ov, _n in fake.calls:
+        assert free["q"] == 3.0 and free["S1"] == -0.00172 and set(ov) == {"r_m", "flame_zone_fraction_of_window"}
+    assert fake.calls[-1][3] == 20
