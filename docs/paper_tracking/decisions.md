@@ -233,3 +233,15 @@ owner: user
 
 **Recommendation.** (B) after the D27 run reports, (C) for the journal. Decision requested: B (recommended), A, or C.
 
+## D29 What the GT2027 paper claims about the model, and the insight program (T83 synthesis)
+status: open (briefing 2026-12-10; recommendation below)
+owner: user
+
+**Situation.** The insight discussion (docs/analysis/insight/README.md) converges: the measured results are strong (fuel-temperature NOx lever 0.042 g/kg/K for Jet A, about half for the paraffinic fuels; pressure exponent 0.57/0.43; lean branch = frozen CO with rising NO2/NOx), while the network reproduces the NOx level and the CO trends but not the NOx responses: 8 % of the fuel-temperature slope (F13), a pressure exponent of 0.33 against 0.57 (arch.), lean CO trend reversed. One structure explains all three: NO forms only in the near-equilibrium pilot and recirculation gas, and the fitted parameters do not reach it. The hypothesis that follows (NO forms in near-stoichiometric gas whose amount shifts with fuel temperature and pressure) is testable with a 20-case zone NO budget today and with U9 overnight.
+
+**Complication.** The drafted results and conclusion attribute the fuel-temperature effect to the network; that is withdrawn (F13, T82). Eleven days to the draft; the measured paper is ready in substance, the model story is not. A reviewer will accept "the model misses X and here is why" and reject "the model explains X".
+
+**Options.** (A) GT2027 as the measurement paper (headline: the fuel-temperature NOx lever and its fuel dependence; pressure scaling; lean branch), the network as a check with stated limits and F13 as a result; the insight program is journal work. (B) (A) plus the zone NO budget (T84, 10 min compute, one figure) as the explanation of why the network misses the responses, and the U9 identifiability result if it lands in time. (C) (B) plus a per-fuel-temperature-level fit of the zone inputs to show the mechanism quantitatively in the GT2027 draft. Repercussions: A is safe and honest but leaves the "why" to the journal; B adds the one analysis every agent ranked first and keeps the timeline; C risks the deadline on an untested fit.
+
+**Recommendation.** (B) for GT2027; (C) opens the journal paper (with PIV from T69 as the measurement of the zone split). Decision requested: B (recommended), A, or C.
+
