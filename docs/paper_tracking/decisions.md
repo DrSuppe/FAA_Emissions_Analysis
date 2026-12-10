@@ -221,3 +221,15 @@ owner: user
 
 **Recommendation.** (A) now for the GT2027 draft, with (B) queued as an overnight run if a night is free before 12-21 (it costs nothing in attention and can only sharpen the statement). Independent of the choice: T78 (bands at grid resolution, not spline), T79 (report the 27 unassigned cases: H-PO for all fuels per fuel, plus an off_level row), and the README regenerated. Decision requested: A (recommended), B, or C.
 
+## D28 Is the four-parameter layout sufficient, and should the free parameters be re-chosen (journal quality)
+status: open (briefing 2026-12-10; architect assessment given to the user in chat; recommendation below)
+owner: user
+
+**Situation.** The D21 fit identifies S0 (band 0.13-0.44) and L_e (0.47-0.65 m) and leaves q at its bound (J changes 0.39 over its range) and S1 weakly identified (D27, verifier 2026-12-10). The 11-input Morris (F12) shows why: for NOx every free parameter (S0 0.21, S1 0.09, q 0.07, L_e 0.03) ranks below all five flow-field and split inputs (r_m 1.01, a_pilot 0.79, r_back_main 0.51, r_p 0.49, flame-zone fraction 0.42), which are fixed [Guess] values; q acts on the sample temperature, not on the observables. For CO the film entrainment length dominates (4.25) and the lean branch is a structural limit (T65). Inside its regime (P+M, phi >= 0.42, 10-20 bar) the model holds NOx within a factor 2 everywhere and CO on 89-95 % of cases.
+
+**Complication.** A journal reviewer will ask why the fitted parameters are the least sensitive inputs and the sensitive ones are guesses. Re-choosing the free set changes nothing in the physics and is one overnight run, but it moves the "model" claim of the GT2027 draft (due 12-21) if the draft is to report the identified set; two fits in one paper need a clear hierarchy.
+
+**Options.** (A) Keep the four parameters; report q and S1 as bounds/weak with the Morris explanation; the re-choice is journal work. Repercussion: honest but exposes the weakness without acting on it. (B) Re-parameterised fit as the next overnight (U9): free S0, L_e, r_m, flame-zone fraction (the two top NOx levers that the network can carry without new physics), q fixed at its D27 value, S1 fixed at its D27 value or dropped, a_pilot and r_back_main, r_p kept as [Guess] with their Morris bands stated; same CAL, loss and floor; profiles on all four. The GT2027 draft reports whichever set is identified and the other as the comparison. Repercussion: one night, a coder day for the config (the free-parameter mechanism already exists: `kind: override` inputs become fit parameters), a verifier; the paper's model section gets an identifiability paragraph. (C) (B) plus measured recirculation inputs from PIV (T69) and the condition-dependent entrainment (T44): the journal version.
+
+**Recommendation.** (B) after the D27 run reports, (C) for the journal. Decision requested: B (recommended), A, or C.
+
