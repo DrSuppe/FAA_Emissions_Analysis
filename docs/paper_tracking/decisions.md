@@ -272,3 +272,11 @@ owner: user
 
 **Recommendation.** (B) now, with (A)'s honest reporting in the GT2027 draft until (B) lands; (C) as the core of the follow-up paper. The LNG project should get the same note (same outcome, different mechanism); the user decides whether to pass it to the LNG session. Decision requested: B (recommended), A, or C.
 
+## D32 Stage B forks (spec docs/specs/crn_stage_b.md)
+status: decided 2026-12-11: **F1 = E1** (two-mode main bank: a fraction f = kappa softplus(T_fuel - 366 K) of the main fuel burns in one near-stoichiometric bin); **F2 = hold out** the 20-bar cases, so the pressure exponent is a prediction; **F3 = linear** f(T_fuel); **F4** = smoothing and the new fitter before the draft, E1 in the GT2027 draft only if the verifier passes it by 2026-12-18, else follow-up paper.
+owner: user
+
+**Situation.** The Stage B spec (modelling specialist, 2026-12-10) proposes an extinction-split quadrature for a continuous objective, E1 for the fuel-temperature NOx response, a five-parameter set (S_366, S_589, L_e, r_m, kappa) with q fixed at 2.0 (heat-transfer estimate), and a trust-region least-squares fit with four starts and a 0.1 sigma stop. E1 leaves the pressure exponent unchanged (0.40 to 0.37); reaching 0.57 needs the finite-rate quench mixer (T44).
+
+**Options and choices.** Recorded in the status line; recommendations were adopted on all four forks.
+

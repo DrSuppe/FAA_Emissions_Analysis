@@ -1,6 +1,6 @@
 # Spec: combustor reactor network, Stage B (modelling specialist draft, 2026-12-10; task T91, D31 = C)
 
-Status: DRAFT for the architect. Nothing here is implemented. Builds on `crn_stage_a.md` (network, sections 3, 11-16)
+Status: **forks decided by the user 2026-12-11 (D32): F1 = E1 two-mode main bank; F2 = 20-bar cases held out of the fit (pressure exponent is a prediction); F3 = linear f(T_fuel); F4 = smoothing and re-fit before the draft, E1 in the GT2027 draft only if the verifier passes it by 2026-12-18.** Phase 1 (smoothing, quadrature study) in coding. Nothing else implemented yet. Builds on `crn_stage_a.md` (network, sections 3, 11-16)
 and `calibration.md` (2-4c). Problems addressed: F13, F14, D27-D31.
 
 ## 0. Summary
