@@ -1,0 +1,120 @@
+{
+  "names": [
+    "S_366",
+    "S_589",
+    "L_e",
+    "r_m"
+  ],
+  "theta0": [
+    0.4,
+    0.03,
+    0.52,
+    0.05
+  ],
+  "J0": 2.332181467599059,
+  "n_residuals": 104,
+  "step_unit_box": 0.01,
+  "n_eval": 6,
+  "singular_values": [
+    314.28624665816596,
+    56.758358707090395,
+    10.152934440707753,
+    8.381414234357424
+  ],
+  "condition_number": 37.497997100516926,
+  "weakest_singular_vector": {
+    "S_366": 0.8270631557395423,
+    "S_589": -0.5534551819889476,
+    "L_e": -0.013170807850160228,
+    "r_m": 0.0973674882509776
+  },
+  "column_norms": {
+    "S_366": 13.113272869230494,
+    "S_589": 9.959457045601217,
+    "L_e": 313.8878347428606,
+    "r_m": 58.085839878391106
+  },
+  "collinearity_index_max": 1.8522265596981946,
+  "collinearity_worst_subset": [
+    "S_366",
+    "S_589",
+    "L_e",
+    "r_m"
+  ],
+  "cond_max": 100.0,
+  "collinearity_max": 15.0,
+  "pass_condition": true,
+  "pass_collinearity": true,
+  "extended": {
+    "names": [
+      "S_366",
+      "S_589",
+      "L_e",
+      "r_m",
+      "flame_zone_fraction_of_window"
+    ],
+    "singular_values": [
+      314.4447859251425,
+      59.31140790084663,
+      10.888808170913176,
+      10.092781094340907,
+      5.3610203159884495
+    ],
+    "condition_number": 58.653906792212204,
+    "weakest_singular_vector": {
+      "S_366": 0.6535739862487049,
+      "S_589": -0.35729143561407534,
+      "L_e": 0.001002706762616524,
+      "r_m": -0.12541584371252656,
+      "flame_zone_fraction_of_window": -0.6553271971014435
+    },
+    "column_norms": {
+      "S_366": 13.113272869230494,
+      "S_589": 9.959457045601217,
+      "L_e": 313.8878347428606,
+      "r_m": 58.085839878391106,
+      "flame_zone_fraction_of_window": 21.722134130731586
+    },
+    "collinearity_index_max": 3.7831812242338336,
+    "collinearity_worst_subset": [
+      "S_366",
+      "S_589",
+      "L_e",
+      "r_m",
+      "flame_zone_fraction_of_window"
+    ]
+  },
+  "pass": true,
+  "wall_time_s": 1288.7037503330503,
+  "n_cal": 52,
+  "free": [
+    {
+      "name": "S_366",
+      "kind": "s_level",
+      "low": 0.02,
+      "high": 0.6
+    },
+    {
+      "name": "S_589",
+      "kind": "s_level",
+      "low": 0.02,
+      "high": 0.6
+    },
+    {
+      "name": "L_e",
+      "kind": "free",
+      "low": 0.1,
+      "high": 2.0
+    },
+    {
+      "name": "r_m",
+      "kind": "override",
+      "low": 0.0,
+      "high": 0.3
+    }
+  ],
+  "fixed": {
+    "q": 2.0
+  },
+  "config_sha256": "896361dd91edfdc3a8033cfd66214a8ea49c10627ecccacaeffd9e438efe63f9"
+}
