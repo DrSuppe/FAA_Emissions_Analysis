@@ -37,6 +37,16 @@ SIGMA_CO, HUBER_DELTA, J_NORM = 0.224, 2.0, 114.0  # case-62 sigma_fit and J nor
 THRESH_J, THRESH_STEP = 0.01, 2.0e-3
 
 
+def md(df: pd.DataFrame, index: bool = True) -> str:
+    """Plain markdown table (no tabulate dependency)."""
+    d = df.reset_index() if index else df
+    cols = [" / ".join(map(str, c)) if isinstance(c, tuple) else str(c) for c in d.columns]
+    rows = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+    for _, r in d.iterrows():
+        rows.append("| " + " | ".join(f"{v:.4g}" if isinstance(v, (float, np.floating)) else str(v) for v in r) + " |")
+    return "\n".join(rows)
+
+
 def unit_dist(a: dict, b: dict) -> float:
     return float(np.sqrt(sum(((a[k] - b[k]) / (RANGE[k][1] - RANGE[k][0])) ** 2 for k in RANGE)))
 
@@ -70,6 +80,7 @@ def _worker(job):
     try:
         r = run_case(ci, cfg, FreeParameters(**theta))
         out.update(EI_NOx=float(r.ei["EI_NOx"]), EI_CO=float(r.ei["EI_CO"]), error="",
+                   lost=r.closure.get("n_burning_started_extinguished", np.nan), passes=r.closure.get("passes_used", np.nan),
                    T_main_min=min(s.T_k for s in r.states if s.name.startswith("M")))
     except Exception as exc:  # noqa: BLE001
         out.update(EI_NOx=np.nan, EI_CO=np.nan, error=f"{type(exc).__name__}: {str(exc)[:120]}", T_main_min=np.nan)
@@ -121,7 +132,7 @@ def summarise(res: pd.DataFrame | None, jmp: pd.DataFrame | None, timing: dict) 
                 L.append(f"| {sch} | {n} | {dn.max():.4f} | {dc.max():.4f} | {int(dc.idxmax())} | {'PASS' if ok else 'FAIL'} | {g.wall_s.median():.1f} |")
             L.append(f"| {sch} | 17 (reference) | - | - | - | - | {g17.wall_s.median():.1f} |")
         L += ["", "Errors: " + str(int((res.error != "").sum())) + " of " + str(len(res)) + " runs failed.", "",
-              "Per-case detail (EI at each N):", "", res.pivot_table(index=["case", "scheme"], columns="n", values=["EI_NOx", "EI_CO"]).round(3).to_markdown(), ""]
+              "Per-case detail (EI at each N):", "", md(res.pivot_table(index=["case", "scheme"], columns="n", values=["EI_NOx", "EI_CO"]).round(3)), ""]
     if jmp is not None:
         L += ["## 2. Case 62 jump test", "",
               "J contribution of case 62 = Huber(ln(EI_CO/meas)/0.224, delta 2)/114 (REPORT.md section 2: sigma_fit 0.224, "
@@ -154,7 +165,7 @@ def summarise(res: pd.DataFrame | None, jmp: pd.DataFrame | None, timing: dict) 
         L += ["", "Note on the scaling: a smooth response scales with step size, so 'per 2e-3' is the fair comparison; a true jump "
               "does not scale (its raw |dJ| stays 0.22 however small the step), so the legacy rows show the raw jump in the 'max abs dJ' column.", ""]
         for gname, sch, g in detail:
-            L += [f"### {gname}, {sch}", "", g.round(4).to_markdown(index=False), ""]
+            L += [f"### {gname}, {sch}", "", md(g.round(4), index=False), ""]
     L += ["## 3. Run time", "", timing.get("text", ""), ""]
     return "\n".join(L)
 

@@ -183,10 +183,27 @@ def test_phi_ext_falls_with_t3_and_tau(cfg):
     y_fuel[gas.species_index(cfg.fuel_species)] = 1.0
     gas.TPY = 2200.0, p4, y_air
     rs = (2200.0, y_air.copy())
-    base = dict(gas=gas, p4=p4, y_air=y_air, y_fuel=y_fuel, t_fuel=ci.t_fuel_main_k, far=ci.far_stoich, c_rec=0.05,
-                r_state=rs, phi_hi=0.8, wall=(0.0, 900.0, 0.0), tol=1e-3, rtol=1e-9, atol=1e-15)
-    v0 = 2.0e-4
-    a = N.extinction_limit(t3=ci.t3_k, v_per_fresh=v0, **base)
+    ctx = dict(p4=p4, y_air=y_air, y_fuel=y_fuel, t3=ci.t3_k, t_fuel=ci.t_fuel_main_k, far=ci.far_stoich, v=2.0e-4, c=0.05,
+               r_state=rs, wall=(0.0, 900.0, 0.0), rtol=1e-9, atol=1e-15)
+    a = N.extinction_limit(gas, ctx, 0.8, 1e-3)
     assert 0.05 < a < 0.8
-    assert N.extinction_limit(t3=ci.t3_k + 60.0, v_per_fresh=v0, **base) <= a  # hotter air, wider burning range
-    assert N.extinction_limit(t3=ci.t3_k, v_per_fresh=2.0 * v0, **base) <= a  # longer residence time
+    assert N.extinction_limit(gas, {**ctx, "t3": ci.t3_k + 60.0}, 0.8, 1e-3) <= a  # hotter air, wider burning range
+    assert N.extinction_limit(gas, {**ctx, "v": 4.0e-4}, 0.8, 1e-3) <= a  # longer residence time
+
+
+@needs_cases
+def test_case62_s0_scan_has_no_jump_and_no_lost_nodes(cfg):
+    """Spec 5 test 3 / 1.6: 12-point network scan of S0 across the former jump (0.3895 -> 0.390 gave EI_CO 2.82 -> 9.06
+    with the cold-start split). |d ln EI_CO| per 2e-3 unit-box step (D27 box, S0 range 0.5) stays below 0.02 and no
+    node started on the burning branch ends extinguished."""
+    ci = _inputs(cfg, 62.0)
+    c2 = dataclasses.replace(cfg, defaults=dataclasses.replace(
+        cfg.defaults, quadrature={**cfg.defaults.quadrature, "scheme": "extinction_split"}, s_floor={"kind": "softplus", "eps": 0.01}))
+    s0s = np.linspace(0.385, 0.395, 12)
+    co = []
+    for s0 in s0s:
+        r = N.run_case(ci, c2, FreeParameters(S0=float(s0), S1=-0.001674, q=4.55619, L_e=0.50543))
+        assert r.closure["n_burning_started_extinguished"] == 0.0
+        co.append(r.ei["EI_CO"])
+    dln = np.abs(np.diff(np.log(co))) * (2.0e-3 / (np.diff(s0s) / 0.5))
+    assert dln.max() <= 0.02, dln
