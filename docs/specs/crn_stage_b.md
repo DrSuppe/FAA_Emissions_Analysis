@@ -74,6 +74,29 @@ and `calibration.md` (2-4c). Problems addressed: F13, F14, D27-D31.
 - Criterion: |ln EI(N) - ln EI(17)| <= 0.025 for NOx and <= 0.05 for CO, i.e. half the replicate floors of
   0.05 / 0.10. The smallest passing N_b becomes the default.
 
+### 1.6 Architect ruling after the phase-1 verifier (2026-12-11): branch selection by continuation
+
+The phase-1 verifier (FAIL; docs/analysis/stageb_phase1_verifier_2026-12-11/) found that the case-62 jump survives the
+extinction split (EI_CO 2.82 -> 9.06 between S0 0.3895 and 0.390, dJ 0.183) because the steady state the network finds
+depends on the transient start: the march starts R at the fresh-stream equilibrium (1420 K, not its steady 2230 K), the
+lean node blows out within 3-4 ms and never reignites, although a burning steady solution exists (isolated PSR with the
+real steady inflow: 1571 K). The jump in Stage A was therefore partly a solution-path artefact, not only physics.
+
+Ruling (physical basis: the combustor is lit and runs on the upper branch of the S-curve; a node extinguishes only when
+no burning steady solution exists, i.e. beyond its turning point; hysteresis selects the burning branch):
+1. Continuation start: pass 1 (and every later pass) starts R at its pass-0 steady state (r_state) and every main-bank
+   node that lies above the extinction cut at its burning state (pass-0 state, or the isolated-PSR burning state at its
+   own inflow); nodes below the cut start from the non-reacting inflow. A node started burning that still extinguishes
+   in the coupled solve is flagged (counter in the run record) and is a test failure in the phase-1 suite.
+2. The extinction limit phi_ext is computed with the converged R state (pass >= 1) and interpolated between the last
+   two bisection brackets (linear in the residual), so it is continuous in theta (verifier finding 5).
+3. Passes: iterate R state and phi_ext until phi_ext changes by < 1e-3 (expected 2 passes); warm starts make each pass
+   cheaper than the cold rebuild.
+4. Spec test 3 as written: a network S0 scan of case 62 (12 points across the former jump) with |d ln EI_CO| per 2e-3
+   unit-box step below the acceptance threshold; plus the N-resolution study re-run (N = 5, 9, 17) on the 6 cases, which
+   must now converge (EI_CO change < 5 % from 9 to 17 nodes).
+5. The W_EXT_FLOOR = 1e-8 mass floor is accepted (verifier: affine, weights sum to 1, bias about 1e-5 g/kg).
+
 ## 2. Physics for the fuel-temperature response
 
 ### 2.1 What the evidence constrains

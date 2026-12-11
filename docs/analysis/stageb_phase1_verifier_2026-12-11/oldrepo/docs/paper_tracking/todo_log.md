@@ -1,0 +1,293 @@
+# ToDo log (history moved out of todo.md on 2026-12-10; append new entries at the end of an item's block)
+
+## T1 (user) FTIR 1 Hz files and the test-stand station data for the emissions matrix: path on disk or 
+- 2026-12-10 status set to `done` (table restructure).
+
+## T2 (user) GT2027 paper number and author list into Overleaf `\author{}`; post the number in D8
+- 2026-12-10 status set to `done` (table restructure).
+
+## T3 (CEO) Sampling-train remaining numbers are the same hardware as the LNG paper (user): pull bores
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-07 (LNG holds placeholders only; cell T/p and venturi p come from the FTIR files and TDMS; probe hole, venturi throat, vessel setpoint still with the user; see docs/hardware/sampling_train.md T3 outcome)
+
+## T4 (user) Injector pilot/main air split or effective areas; liner/film cooling fraction if any reach
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: discussion 2026-12-09 -> D22 (recommendation: no Cd's; sheet-implied a_p plus a Morris range)
+
+## T5 (user) GS190 datasheet; Jet A and HEFA lot certificates (H/C, aromatics, distillation)
+- 2026-12-10 status set to `done` (table restructure).
+
+## T6 (user) Confirm D1, D4, D5, D6 (proposed) or say what to change
+- 2026-12-10 status set to `done` (table restructure).
+
+## T7 (CEO) Port the dashboard (spec `docs/specs/dashboard.md`), bring it up on 8771
+- 2026-12-10 status set to `done` (table restructure).
+
+## T8 (CEO) Paper skeleton in `docs/paper_ideal/main.tex`: ASME class, section outline mapped to the a
+- 2026-12-10 status set to `done` (table restructure).
+
+## T9 (CEO) Rebuild the model config at COMRAD conditions (after D1-D3), re-enable Jet-A combustion, f
+- 2026-12-10 status set to `dropped` (table restructure).
+- before 2026-12-10, status cell read: superseded by U4 (docs/specs/crn_stage_a.md, 2026-12-07)
+
+## T10 (CEO) Data ingestion spec for the FTIR + station files (after T1)
+- 2026-12-10 status set to `done` (table restructure).
+
+## T11 (CEO) Literature for the Introduction: SAF gaseous emissions at pressure, heated-fuel combustion
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (introduction drafted with verified keys; 10 CITE-NEEDED comments remain for Murdock 2026, McDonald 2021, SAE ARPs, CRN references, now in references.bib under the keys murdockFuelTemperatureSoot2026, mcdonaldEffectFuelTemperature2021, saeARP1256, saeARP1533, saeAIR5917, swithenbank..., rizk..., novosselov..., innocenti...)
+
+## T12 (user) Answer the seven questions in docs/paper_sections/03_science_insights_synthesis.md section
+- 2026-12-10 status set to `done` (table restructure).
+
+## T13 (user) Decisions D9-D12
+- 2026-12-10 status set to `done` (table restructure).
+
+## T14 (CEO) Model spec docs/specs/crn_stage_a.md from the proposal, after D9/D10; then coder units 1-5
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-07 (docs/specs/crn_stage_a.md, now with sections 10-14)
+
+## T15 (CEO) Obtain and read McDonald AIAA 2021-3480 and the ASCENT Project 67 reports; add to referenc
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done (both McDonald texts in references/; ASCENT reports not found, T16)
+
+## T16 (user) ASCENT Project 67 report(s): not found anywhere; drop into FAA_Emissions_Analysis/referenc
+- 2026-12-10 status set to `done` (table restructure).
+
+## T17 (user) The COMRAD test summary sheet is not on this machine under EMISSIONS/, Downloads, Desktop 
+- 2026-12-10 status set to `done` (table restructure).
+
+## T18 (user) Film-cooling data: mass flow or ratio per case, injection location, slot geometry (height,
+- 2026-12-10 status set to `done` (table restructure).
+
+## T19 (user) Injector staging: primary / secondary / main sections: which carry fuel, their air-split f
+- 2026-12-10 status set to `done` (table restructure).
+
+## T20 (CEO) Inventory the VIPER_M3 prior model and sheet (scout), decide reuse
+- 2026-12-10 status set to `done` (table restructure).
+
+## T21 (CEO) Citations for film mix-out and every reactor element (scout)
+- 2026-12-10 status set to `done` (table restructure).
+
+## T22 (CEO) Dashboard Data tab: test days -> cases, conditions, which diagnostics were recorded (spec 
+- 2026-12-10 status set to `done` (table restructure).
+
+## T23 (CEO) Two-week plan (docs/plan_two_weeks.md) with run-time budget; cluster-ready scripts for any
+- 2026-12-10 status set to `done` (table restructure).
+
+## T24 (user) McDonald journal manuscript "Emission Sensitivity of a Gas Turbine Combustor to Fuel Tempe
+- 2026-12-10 status set to `done` (table restructure).
+
+## T25 (CEO) Inventory the data volumes, the kaysert MATLAB pipeline, the sheet columns; answer whether
+- 2026-12-10 status set to `done` (table restructure).
+
+## T26 (user) Film slots: confirm four slots of 4 in x 1/16 in on the windows, and the slot locations re
+- 2026-12-10 status set to `done` (table restructure).
+
+## T27 (user) D15, D16
+- 2026-12-10 status set to `done` (table restructure).
+
+## T28 (user) Fuel for 2026-10-15, 10-19, 10-22 (sheet has no fuel column; metadata stops 2025-11-12); 1
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08; user re-confirmed 2026-12-09 and added 2025-11-12 -> HEFA: all five dates already carry these fuels in cases.csv and in the diagnostics sheet (fuel column filled for all 256 FTIR cases), nothing to change
+
+## T29 (user) 164 of 256 FTIR cases have empty CropIntervals: is the FTIR EmissionsIntervals window the 
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (user confirms: window from the test summary; FTIR lags a few seconds; closest steady window to the LF data; F2 rule stands)
+
+## T30 (user) Copy the LF TDMS folders of the FTIR days from crank to /Volumes/kaysert/Projects/EMISSION
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (mirror on kaysert used by the TDMS pass; user ok)
+
+## T31 (CEO) Unit test for the --tdms pass on a synthetic TDMS file; per-file progress line
+- 2026-12-10 status set to `open` (table restructure).
+
+## T32 (user) Fill docs/../data/processed/ftir_cases_to_fill.xlsx (also on kaysert: case_diagnostics_to_
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: answered 2026-12-09: the filled copy is the repo file data/processed/ftir_cases_to_fill.xlsx (simultaneous LII/OH*/PLIF/PIV columns 256/256, notes 216; same_condition_other_day_case empty; the kaysert copy is the blank one) -> ingest T67
+
+## T33 (user) Decide D17 (transients) after a short debate; D18 (film is N2) yes/no; N2 slot temperature
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (D17 later unit U3b; D18 pure N2 at manifold T; D19 (a))
+
+## T34 (user) History rewrite of both private repos to strip the co-author trailers and the reference fi
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: re-decided 2026-12-09 -> D23: FAA_emissions_paper is the working paper repo (synced d4b15ec), 2027_TurboExpo_Kayser_Emissions read-only baseline with the authoritative author block
+
+## T35b (CEO) Emissions-panel PT and TC exist for every test (user); re-check the 2020-2022 days for any
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: answered 2026-12-08 (no PIV at emissions cases; literature scout T46 done; Dj and velocity fields asked in T49)
+
+## T35 (user) Flow-field inputs for U4: do quantitative PIV fields exist at the pilot-and-main and pilot
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: answered 2026-12-09 (user: all available PIV cases are on crank; copy to kaysert if useful) -> CEO action T69
+
+## T36 (CEO) Project venv with cantera>=3.1 (`pip install -e .`), mechanism import check per mechanisms
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (.venv with Cantera 3.2 in the main checkout and in each agent worktree)
+
+## T37 (user) Optical-access check: Murdock GT2026 says 380 x 180 mm on four sides; the geometry note ha
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (user: no liner; the 4.17 in window section is accurate; Murdock's 380 x 180 mm is the camera field of view)
+
+## T38 (CEO) Copy the three crank-only PRNs (2026-10-15/19/22) to kaysert Emissions_PRNs/ (read-only on
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (three 2026 PRNs copied to kaysert Emissions_PRNs with normalised names)
+
+## T39 (CEO) T29 clock check: on the 92 cases with both CropIntervals and [k1,k2], compare the PRN wall
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-07 (F2; no case has both CropIntervals and TDMS, so the check used PRN timestamps vs LF file-name start times)
+
+## T40 (user) U4 merge of branch `worktree-agent-a0fdec02dd2912d4b` @ 03f4752 (pushed; 70 tests green; h
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (user: closure below the measurable is fine, track the error; spec 13.7; verifier second pass PASS; merged as 53ceed3)
+
+## T41 (CEO) After the TDMS pass finishes (logs/build_cases_tdms.log ends with `exit 0`): check fill co
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (164/164 filled; temperatures valid; pressure columns are raw volts, F3/F3b; see T42/T43)
+
+## T42 (user) LF TDMS pressure calibration (F3): the pt-* channels are raw signals labelled psia (main a
+- 2026-12-10 status set to `waiting` (table restructure).
+- before 2026-12-10, status cell read: partly answered 2026-12-08: references/FAA-HFC Instrumentation List.xlsx gives 0-10 V for 0-1000 psia (GE UNIK5000) for the PT channels it lists; verified on PT-TA-001 (P3): 0.7466 V x 100 = 74.7 psia vs sheet 73.5, 1.496 V -> 149.6 vs 148.4. The TDMS values are volts. PT-EM-CD-001 (sample venturi upstream) and PT-FTIR-104 are NOT in the list (it predates the emissions line): their ranges are still needed from the user; the zero files hold per-channel offsets
+
+## T43 (CEO) build_cases --tdms: write the pressure channels as raw columns (`p_venturi_up_raw`, `p_fti
+- 2026-12-10 status set to `open` (table restructure).
+
+## T44 (CEO) Stage B candidate for pilot-only CO (verifier 2026-12-07, spec 13.4): finite-volume quench
+- 2026-12-10 status set to `open` (table restructure).
+
+## T45 (user) Is the combustor air dry facility air (x_H2O = 0, as the legacy reduction assumes) or does
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (user: dry; 3000 psi compressor with condensers and desiccant stages; architect: ISO 8573-1 class 2 is -40 C pressure dew point, class 1 is -70 C; at -40 C PDP the water vapour pressure is ~13 Pa, i.e. ~130 ppm at 1 bar and ~1 ppm at 100 bar, negligible against the 1-4 % water of combustion [High: standard; verify the class table before citing])
+
+## T46 (CEO) Literature scout (Sonnet) for COMRAD recirculation extents, reverse-flow ratios, flame len
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (docs/literature/comrad_flowfield_inputs.md; no reverse flux or Dj in the library; IRZ-to-main path found -> spec 14)
+
+## T47 (CEO) Re-seed docs/paper_ideal/main.tex onto the Overleaf template (papers/2027_TurboExpo_Kayser
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (e5556b8: main.tex assembled from sections/ on the Overleaf template; compiles, 8 pages)
+
+## T48 (CEO) Private Cd file: add configs/private/ to .gitignore with a README stub explaining that inj
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (aff05e1)
+
+## T49 (user) Pilot injector exit diameter Dj [mm] (all published COMRAD lengths are x/Dj); can Philo 20
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: answered 2026-12-09: all PDFs and the raw data are obtainable (early raw data with effort); user prefers to use only what is on crank unless strictly needed. Dj and Philo PIV fields: not needed for the December paper (T69 inventories crank)
+
+## T51 (user) Carbon-balance era drift (F6): fuel flowmeter type and density calibration per fuel and ca
+- 2026-12-10 status set to `waiting` (table restructure).
+- before 2026-12-10, status cell read: answered 2026-12-09: no span-check records at hand; user will look; the FTIR gets regular N2 and span-gas calibrations. Era drift F6 stays documented as observed, not attributed; possible later check: calibrate against current measurements
+
+## T52 (user) Which stoichiometric fuel-air ratio did the test summary use for phi per era (F5: 0.0666 /
+- 2026-12-10 status set to `waiting` (table restructure).
+- before 2026-12-10, status cell read: answered 2026-12-09: the test summary used FAR_st 0.0683, 0.0666, 0.0709 computed from the fuels as used and measured. Which value belongs to which fuel/era to be matched against F5's ratios (1.025 / 1.000 / 0.940 / 0.963); the paper uses phi from the fuel H/C (D6)
+
+## T53 (CEO) O2 channel reads 3-7 % high against the metered O2 balance on every era (reduction.md 12.6
+- 2026-12-10 status set to `open` (table restructure).
+
+## T54 (user) What do the sheet's CONFIG values 1-8 denote (test-article or injector configuration, opti
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: closed 2026-12-09: CONFIG denotes which post-processing functions are called; not needed now (user)
+
+## T55 (CEO) Paper nucleus: two writers draft docs/paper_ideal/sections/{introduction,experiment,reduct
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (six sections drafted; 9.5k words incl. source comments; U6/U7 placeholders; CITE-NEEDED comments where no bib key exists; next: convert the CITE-NEEDED lines to the new bib keys in references.bib, then user feedback via the paper-diff)
+
+## T56 (CEO) Check the accepted abstract's numbers against the U3 data (166 points; eta_b >= 99.8 %; +5
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (docs/paper_ideal/abstract_number_check.md; six of nine statements need correction -> D20)
+
+## T57 (CEO) Paper: replace the `% CITE-NEEDED` comments in sections/*.tex with the bib keys added to d
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (merged 5d39dd7: 20 citations placed; new DOI-verified entries Cantera 3.2.0 Zenodo, Fichet 2010, Wang 2018 HyChem I, Glarborg 2018, Morris 1991; Murdock author order corrected; still CITE-NEEDED: fuel certificates, McDonald manuscript, Fletcher & Heywood 1971, Ballal & Lefebvre 1973, ARP1533 equation numbers; user to check: SAE edition letters, Murdock article number 111028, whether HyChem Part I is the right A2 reference or Xu et al. 2018 Part II)
+
+## T58 (CEO) Land U6: the fit on CAL (77 cases, 10 cells, 280 s per evaluation, 4-5x the spec estimate)
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-09 (U6 landed: code merged after verifier pass; first fit unconverged J 8.34, S1 at the limit; conditional bands S0 0.22-0.45, L_e 0.47-0.65 m, q 0.62 to >3 (upper limit), S1 unidentified over its range; a profile point reached J 8.12 < 8.34, confirming the fit had not converged; run folder with README in data/processed/calibration/2026-12-08_c1fc4e6 (main checkout copy); paper placeholders for fit values stay until the D21 re-fit, T64)
+
+## T59 (CEO) Scout (Sonnet, read-only): profile one CRN case at 10 cells to see why it costs about 28 s
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (one case 21 s CPU at 10 cells: 52 % one coupled bank solve at RTOL 1e-9/ATOL 1e-15, 46 % sampling-line chain of which 10.8 s is Cantera object construction and 1.5 s integration; L_e changes cost by 6 %; levers in T61)
+
+## T60 (CEO) Architect: decide whether the fit objective keeps the replicate-scatter floors (sigma_ln 0
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (-> D21 proposal for the user: model-form sigma 0.2 in the weights, S1 range widened, q kept free, re-fit after T61, lean-CO branch to Stage B)
+
+## T61 (CEO) Model speed (after U6 merges, so no conflict with the coder's branch): reuse the sink/wall
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-09 (merged 0163edc after Opus verifier PASS WITH FINDINGS: _CellStream reuse, median 21.3 -> 13.3 s CPU per case at 10 cells, differences 2e-9 = old code's own run-to-run noise; regression test at 1e-8 with a film-cell temperature pinned; per-stage bank tolerances in configs/calibration.yaml: screening/fit 1e-7/1e-12 (0.67x CPU, max d ln EI 6.5e-8), final 1e-9/1e-15; crn_stage_a.md section 15). Remaining lever: the bank solve itself (warm start)
+
+## T62 (CEO) U7 figures 1-4 and 6 per docs/specs/figures.md; figure 5 (model vs measured, calibrated) a
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-08 (figure 5 merged e66632d on the first-fit run, regenerate after D21; figures 1-4, 6 merged ef6527f after verifier PASS: figures matrix, ei_tfuel, ei_phi, crn, closure in docs/paper_ideal/Figures; fits on the 0.9-1.1 MPa band agree with the text: Jet A 0.040 +/- 0.002 g/kg/K n=90, GS190 0.016 n=3, 5.54 +/- 0.21 g/kg per 0.1 phi; SOURCES.md; 10 pages)
+
+## T63 (user) Six U3 cases with valid carbon-balance EI are not flagged has_ftir in the test summary or 
+- 2026-12-10 status set to `waiting` (table restructure).
+- before 2026-12-10, status cell read: user answered 2026-12-09: unclear cases are listed in sheet `to_check` of data/processed/ftir_cases_to_fill.xlsx (295, 297, 449, 615, 623, 641 with one question each) for the user to fill; any fuel temperature not listed is ambient (cases 5-8: main fuel line 291 K) -> ingestion change T73 after the T64 fit
+
+## T64 (CEO) Decide D21 (briefing rewritten 2026-12-09; recommendation B = model-form term 0.2 plus Hub
+- 2026-12-10 status set to `doing` (table restructure).
+- before 2026-12-10, status cell read: running since 2026-12-09 ~13:40 (chain scripts/run_calibration_chain.sh data/processed/calibration/2026-12-09_d21 configs/calibration_d21.yaml 12: fit, profiles, final, readme; Huber, sigma_model 0.2, CAL 57 with phi >= 0.42; re-run the readme stage after the T71 Morris); progress 16:50: eval 167, J 1.58 (start 1.68), theta S0 0.40, S1 -0.0017, q 2.998 = at its upper limit 3.0 again, L_e 0.52 -> when reading the result, widen the q range (D5 rule) or state q as a bound
+
+## T65 (CEO) Mechanism-vs-network diagnostic (D21): 17 cases (10 lean P+M phi <= 0.41, 4 nominal, 3 pil
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-09 (merged; reading in crn_stage_a.md 16.2: mechanism excluded, film entrainment rate is the lever, branch (c); (iii) closed: user confirmed 2026-12-09 that no probe-inlet or combustor-exit thermocouple exists; the paper states that no measured combustor-exit temperature is available)
+
+## T66 (CEO) Sync the assembled paper to the working paper repository per D23
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-09 (FAA_emissions_paper @ d4b15ec: ASME paper, 11 pages; legacy AIAA files in legacy_aiaa_abstract/; scripts/sync_paper_repo.sh)
+
+## T67 (CEO) Ingest the user's filled diagnostics sheet data/processed/ftir_cases_to_fill.xlsx (simulta
+- 2026-12-10 status set to `open` (table restructure).
+
+## T68 (CEO) Data-based abstract (D20 (a)): writer drafts docs/paper_ideal/sections/abstract_proposed.t
+- 2026-12-10 status set to `open` (table restructure).
+
+## T69 (CEO) PIV inventory on crank (T35): list the PIV days and cases under /Volumes/crank/data/FAA-HF
+- 2026-12-10 status set to `waiting` (table restructure).
+- before 2026-12-10, status cell read: inventory done 2026-12-09, read-only (docs/data/piv_inventory_crank_2026-12-09.md/.csv): 32 day folders, 29 emissions days; no LaVision vector files seen at depth <= 2 (deep listing timed out); 2025-26 days hold HF/LF/LFV Photron .cine streams = probable PIV raw data [Medium]; nothing copied. USER: which folders are the PIV cameras, and where are processed vector fields? Then copy to kaysert
+
+## T70 (CEO) Huber loss option in calibration/objective.py (D21 option B): config `loss: {kind: huber, 
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-09 (merged; verifier PASS WITH FINDINGS, both should-fix items fixed: README reads the loss from fit.json, count worded per loss kind; folds and profile job script pass the loss)
+
+## T71 (CEO) Morris re-screen with a_p (pilot air share, +/- 20 % around 0.1362) added to the inputs (D
+- 2026-12-10 status set to `doing` (table restructure).
+- before 2026-12-10, status cell read: code verified 2026-12-09 (branch worktree-agent-a5a838f0ea09f0b5b @ 75d4330, pushed; verifier PASS WITH FINDINGS, spec sentence fixed); MERGE AND RUN AFTER THE T64 FIT: git merge --no-ff worktree-agent-a5a838f0ea09f0b5b; run_morris.py --config configs/calibration_d21.yaml --out data/processed/calibration/2026-12-09_d21 --workers 8 (25 min); then run_calibration.py ... --stage readme; findings row for a_pilot's rank
+
+## T72 (CEO) CAL phi floor (D21 option D): config `cal_phi_min: 0.45`; pilot-and-main cases below it le
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-09 (merged; verifier PASS WITH FINDINGS, notes only; sets with the floor: CAL 57, H-T 19, H-HEFA 38, H-GS190 19, H-PO 16, H-ERA 71, H-LEAN 43)
+
+## T73 (CEO) Ingest the T63 rulings: fuel temperature = ambient when no fuel-line temperature is listed
+- 2026-12-10 status set to `open` (table restructure).
+- before 2026-12-10, status cell read: queued (after the T64 fit; changes cases.csv and the targets)
+
+## T74 (CEO) Outdated plots on the Data tab (user 2026-12-09); keep the dashboards current at least hou
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: done 2026-12-09 (matrix figure regenerated from the 12-08 cases.csv; dashboard_ctl.sh start now also launches an hourly refresh loop, `refresh` / `refresh-loop` actions, status shows the last refresh; Data tab shows figure and table timestamps)
+
+## T75 (CEO) NOx pressure exponent n (EI_NOx ~ P^n) from the data across phi, T_fuel, fuel (user 2026-1
+- 2026-12-10 status set to `doing` (table restructure).
+- before 2026-12-10, status cell read: part 1 merged 2026-12-09 (verifier PASS WITH FINDINGS; F10 updated: Jet A 0.57 +/- 0.03 formal on 2 days, GS190 0.43 +/- 0.06 on 1 day, regression 0.48 +/- 0.09 / 0.61 +/- 0.08 with interaction); part 2 (sweep + zone budget, scripts/run_pressure_sweep.py) after the T64 fit
+
+## T76 (CEO) Position the paper on what makes the experiment unique and relevant (user 2026-12-09), in 
+- 2026-12-10 status set to `done` (table restructure).
+- before 2026-12-10, status cell read: D26 = B decided 2026-12-09; writer task T77 (introduction paragraph + Results thread) after U8 part 2
+
+## T77 (CEO) Writer: introduction paragraph 'what this data set adds' (hedged, from positioning_sources
+- 2026-12-10 status set to `open` (table restructure).
+- before 2026-12-10, status cell read: queued (after U8 part 2)
+
+
+## T51 reasoning for the candidate list (architect, 2026-12-10) [Medium: reasoned from F6, F3, F5, T53; not yet measured]
+beta_N2 is the film-N2 share inferred from the measured CO2 against the metered fuel, air and film. beta rises when the
+measured CO2 is lower than the metered streams predict: measured CO2 too low (FTIR span, basis, leak/dilution, quench N2
+upstream of the probe) or the metered carbon too high / metered diluent too low (fuel meter over-reads, air or film meter
+under-reads, a DAQ scale change). The step is era-wise and fuel-independent (Jet A and HEFA alike from 2025-10-29), so a
+per-fuel density table alone cannot explain it; it coincides with the F5 step in the sheet's phi convention and with the
+T53 O2 excess, which makes (5) leak/dilution and (9)/(1) metering convention the first checks. (7) is new in the 2025-26
+era because the quench-stage flows are populated only there. Size of the effect to explain: about +15 to +25 % in
+apparent dilution.

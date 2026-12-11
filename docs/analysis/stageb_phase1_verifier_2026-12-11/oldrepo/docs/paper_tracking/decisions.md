@@ -1,0 +1,282 @@
+# Decisions (open and path-critical)
+
+Maintained by the architect session. Rendered on the dashboard decisions tab. One block per decision: status
+`open`, `proposed` (recommendation stated, user to confirm) or `decided` (date and outcome). Order: path-critical
+first. Context: GT2027 abstract accepted (user, 2026-11-17); draft paper due 2026-12-21. D1-D12 resolved 2026-12-07 (user); new items start at D13.
+
+## D1 Model operating point: COMRAD, not the 1.85 bar lab rig of the June spec
+status: decided 2026-12-07: COMRAD; probe at P4 downstream of the injector; the model runs per test case from logged conditions (user)
+owner: user
+blocks: every model number in the paper (T7)
+options: (a) pilot-and-main 1.0 MPa, T3 ~760 K, air 0.59 kg/s, phi 0.49, pilot fuel split ~30 %; pilot-only 0.53 MPa, phi 0.28 (Murdock GT2026 Table 2); the June design spec's 1.85 bar / 0.18 kg/s point is void. (b) keep the June point.
+recommendation: (a); confirm the sampling-plane pressure the probe sees and whether the model runs per test case from the logged P3, T3, flows (preferred) or at nominal points.
+
+## D2 Combustor zoning and air split
+status: decided 2026-12-07: three injector sections (primary, secondary, main) all carry fuel and all get air; zone equivalence ratios from the sheet; the air-split fractions derive from sponsor-IP discharge coefficients, so the paper reports zone equivalence ratios and fuel splits, not the air schedule; representation: one PSR bank per fuelled section feeding a shared recirculation PSR (architect proposal, to confirm in the model spec)
+owner: user
+blocks: T7
+options: (a) pilot PSR (near-stoichiometric) + main PSR + mixing PFR to the exit, air split from injector effective areas; (b) single partially-premixed zone at overall phi (unphysical for NOx, the June diagnosis); (c) two-stream (pilot/main) with a stoichiometric interface as in the LNG topology B.
+recommendation: (a) with the pilot/main air split from the injector's measured effective areas (hardware, not invented); needs the ACd or air-split numbers for the injector from the rig team.
+
+## D3 Sampling-train geometry and temperatures
+status: decided 2026-12-07: hardware recorded in docs/hardware/sampling_train.md from the user description; bores/volumes to confirm
+owner: user
+blocks: T7, sample-line NO2 fraction claim
+options: hardware numbers needed: probe internal passage (length, ID, wall/coolant temperature), heated line length/ID/setpoint, PTFE section, venturi, sample flow rate, FTIR cell T and p.
+recommendation: a one-page `coordination/notes/sampling_train.md` filled by the user from drawings; the model config is generated from it.
+
+## D4 Sample-line NO2: homogeneous chemistry only, limitation stated
+status: decided 2026-12-07: shelved; total NOx is the observable; the paper may discuss line NO-to-NO2 conversion qualitatively with the user prior work
+owner: user
+blocks: results wording
+options: (a) gas-phase mechanism only; the paper states that wall-catalysed NO2 reduction on the metal probe and NO2 uptake in PTFE (SAE ARP1256) are not modelled, so the reported sample-line NO2 fraction is the homogeneous part; (b) add a wall/surface sub-model (not in scope by December).
+recommendation: (a).
+
+## D5 Uncertainty bounds in Paper 1: sensitivity-based, not Bayesian
+status: decided 2026-12-08 (user: 'why not Bayesian; fine if it gives better accuracy'; architect answer: a Bayesian posterior is not more accurate than the bounds, it is a fuller description of the same information; NUTS needs gradients Cantera does not give, and a gradient-free sampler at ~11 s per case x 96 cases x thousands of evaluations is weeks on a laptop. December draft: Morris screening + profile bounds on the 4 global parameters; journal version: Bayesian posterior on a Gaussian-process surrogate trained from ~200-500 forward runs, which the cluster script of U6 produces anyway). Earlier: revised 2026-12-07 (user): Bayesian calibration is in scope with NUTS as the goal; architect note: NUTS needs gradients, which Cantera does not provide, so the December draft uses Morris screening plus a gradient-free sampler on the 4 global parameters (or a surrogate); NUTS on a surrogate is the Paper-2 path
+owner: user
+blocks: results figures
+options: (a) Morris screening to rank parameters, then bounds from one-at-a-time sweeps of the top parameters over their plausible ranges; (b) full NUTS posteriors (Paper 2).
+recommendation: (a), matching the abstract ("uncertainty bounds obtained from a sensitivity analysis").
+
+## D6 Emission-index basis
+status: decided 2026-12-07: compute both bases (carbon balance and metered) and compare
+owner: user
+blocks: data reduction spec
+options: (a) EI from the carbon balance of the sampled gas (SAE ARP1533 convention, dilution-invariant), metered flows as model inputs, metered/carbon-balance fuel-air ratio reported per case as a probe-representativeness check; (b) EI from metered fuel and air.
+recommendation: (a), same ruling as the LNG project (EI-D1).
+
+## D7 GS190 fuel properties
+status: decided 2026-12-07 as proposed; datasheet pending (user)
+owner: user
+blocks: H/C, stoichiometric air, surrogate choice for the GTL fuel
+options: Shell GTL solvent GS190 datasheet (density, distillation, aromatics, H/C) and the lot certificates for Jet A and HEFA; mechanism surrogate: HyChem A2 for Jet A; for HEFA and GS190 a paraffinic surrogate (HyChem C1 or n-dodecane) to be decided once properties are in hand.
+recommendation: user supplies the datasheets; architect proposes the surrogates in a note.
+
+## D8 GT2027 paper number, author list, affiliations
+status: decided 2026-12-07: user fills in Overleaf
+owner: user
+blocks: header of main.tex, dashboard header
+options: user fills `\author{}` in Overleaf and posts the GT number here.
+recommendation: none needed.
+
+## D9 Reactor-network topology for the paper (Stage A)
+status: decided 2026-12-07: proposal accepted on condition that every network element carries a literature citation (docs/literature/crn_architecture_citations.md)
+owner: user
+blocks: T9 model rebuild
+options: (a) pilot zone as a 3-bin equivalence-ratio bank of PSRs + main PSR + merged inner/central recirculation PSR with recycle + mixer + burnout PFR + film-air PFR, then the sampling-train chain: 7 combustor reactors, 4 global free parameters (pilot unmixedness S0, S1 linear in fuel temperature; heat-loss scale q; film mixing rate k_f); residence times and recycle from geometry and PIV; film share beta from the carbon balance. (b) same without the pilot bank: 5 reactors, 3 free, likely repeats the June NOx underprediction. (c) the fuller Stage B network now: 11 reactors, 6 free, underdetermined by emissions.
+recommendation: (a) [Medium]; see docs/paper_sections/04_crn_swirl_injector_proposal.md sections 2-3.
+
+## D10 Calibration design: global parameters, held-out cases
+status: decided 2026-12-07: (a) plus cross-calibration: leave-one-fuel-out and leave-one-temperature-out folds across the matrix
+owner: user
+blocks: results section, abstract wording
+options: (a) calibrate the 4 global parameters on Jet A pilot-and-main at 366 and 589 K only; predict 478 K, HEFA, GS190 and pilot-only without refitting; (b) calibrate on everything and hold out NO only; (c) per-case fits (not identifiable: ~4 informative observables vs 6 unknowns per case).
+recommendation: (a). Consequence: the paper says residence times and air split are fixed from hardware and PIV, and only effective mixing and heat-loss parameters are calibrated; the abstract's "calibrated so that the model reproduces the FTIR measurements" is reworded accordingly in the draft.
+
+## D11 Model-independent sample-line test and the word "inferred"
+status: decided 2026-12-07: (b) model-consistent wording; no dedicated rig test. Note: existing cases at equal combustor condition but different sample venturi pressure are a free residence-time test; ingestion flags them
+owner: user
+blocks: the sample-line NO2 claim (most exposed claim per the skeptic)
+options: (a) run one fixed operating point with sample-line temperature or venturi flow varied, plus NO and NO2 span gas through the full train; read the NO2/NOx intercept at zero line residence time; keep "inferred in-chamber composition"; (b) no test; the paper says "model-consistent" in-chamber composition and reports bounds.
+recommendation: (a) if rig time exists before camera-ready (March 22); use (b) wording in the December draft regardless [High].
+
+## D12 Provenance and authorship relative to McDonald 2021 / ASCENT reports
+status: decided 2026-12-07: same team as McDonald; the dataset includes some of that data and expands it (more fuels, pilot-only, phi sweeps); novelty = fuels, speciation with the sampling train, mechanism depth. Paper cites McDonald 2021 and ASCENT reports
+owner: user
+blocks: novelty statement in the Introduction
+options: the library found McDonald, AIAA 2021-3480 (NOx, CO, UHC for heated Jet A on this injector at 1-2 MPa) and ASCENT Project 67 reports with a planned journal paper. Are the Jet A and GS190 emissions from that campaign? Is the planned journal paper still planned, and how is authorship split?
+recommendation: answer before the Introduction is drafted; the paper cites McDonald 2021 and differentiates on fuels, pilot-only, phi sweeps, speciated NO2/H2O and the sampling-train model.
+
+## D13 Paper split: this paper vs the emissions-plus-optical paper
+status: decided 2026-12-07 (user): split as proposed; the goal is physical and reaction-mechanism insight
+owner: user
+blocks: which insights go in the December draft
+options: (a) GT2027 = emissions over fuel temperature, fuels and phi, plus the reactor-network inference; insight 1 (emissions knee aligned with the published LII/OH* transitions) included as discussion against Murdock GT2026; insights needing unpublished PIV/PLIF/OH* fields (insight 3, pilot-only OH-limited burnout) go to a second paper "emissions and laser diagnostics combined"; the Bayesian inverse method is a third. (b) everything in one paper.
+recommendation: (a) [High]: it matches the accepted abstract, fits two weeks, and leaves a journal-grade second paper.
+
+## D14 Soot survival from the carbon balance
+status: decided 2026-12-07 (user): shelved; soot from the carbon balance and LII correlations are later work needing rigorous uncertainty tracking
+owner: user
+blocks: nothing; a wording decision
+options: the user asked whether the carbon balance can give a surviving-soot mass fraction. Estimate [High, shown]: nvPM emission indices for lean aviation combustors are of order 0.01-0.1 g/kg fuel against ~3160 g/kg of CO2 carbon-equivalent, i.e. a carbon fraction of 1e-5 to 1e-4; the FTIR CO2 uncertainty of ~2 % is 100-1000 times larger. The balance cannot resolve soot. (a) state in the paper that gaseous carbon closes within FTIR uncertainty and soot is below the closure's resolution, citing the companion LII paper for soot presence; (b) do not mention.
+recommendation: (a).
+
+## D15 Citing the unpublished McDonald journal manuscript
+status: decided 2026-12-07 (user): (a)
+owner: user
+blocks: Introduction
+options: the manuscript (references/FAA_HFC_JEGTP_2022_Revision_0.pdf) was never published; the user is picking the work up. (a) cite only McDonald AIAA 2021-3480 and the ASCENT presentations as "FAA ASCENT Project 67 reports"; reuse the manuscript's analysis and data in this paper as the team's own prior work with McDonald as co-author; (b) cite the manuscript as unpublished.
+recommendation: (a) [High]; reviewers cannot check an unpublished manuscript, and the same team re-reporting its data with new fuels and analysis is not double publication.
+
+## D16 Data provenance and the processing chain
+status: decided 2026-12-07 (user delegated): (a), Python ingestion here, MATLAB on kaysert as the cross-check; full rewrite after the draft
+owner: user
+blocks: U1, U3
+options: raw data is read-only on /Volumes/crank/data/FAA-HFC; working copies and all outputs go to /Volumes/kaysert/Projects/EMISSIONS/FAA (existing MATLAB pipeline there). (a) new Python ingestion in this repo reads the sheet plus the FTIR/stand exports it needs, writes only under data/processed here and a mirror under kaysert; the MATLAB pipeline stays the reference for a cross-check on a few cases; (b) port the MATLAB pipeline to Python first.
+recommendation: (a) for December (the cross-check is the validation); (b) is the longer-term "faster and easier" rewrite the user asked for, after the draft.
+
+## D17 Use of transient emissions data between steady conditions
+status: decided 2026-12-08 (user): use the transients, as a later unit (U3b), not in the December draft. User's reading: the transients are a 'walk onto condition', many small steps in air, fuel and pressure, recorded in the ramp TDMS files; classifying the system response is important and could add many independent points. Architect position: (a) line residence-time distribution from steps stays first (F2 already shows a ~13 s FTIR lag; needs the T42 pressure calibration for the venturi flow); (b) ramp plateaus count as extra points only when they last longer than ~3 line time constants (~40-60 s) with fuel and air steady within the metering uncertainty; U3b detects plateaus in the TDMS, aligns the FTIR by the measured lag, and reports how many candidate points exist before anyone uses them. Points on a walk-on are not independent of the following steady point in air and pressure, only in phi and T_fuel.
+owner: user
+blocks: nothing yet; a debate item
+options: the FTIR records continuously, including condition changes. (a) use step changes as a model-independent measurement of the sampling train: the FTIR response to a combustor step is the line's residence-time distribution (mean delay = residence time, spread = dispersion), per species, for every day with steady-to-steady transitions; compares directly with the modelled line residence time and with the venturi-pressure variation; (b) use ramps as continuous phi sweeps (more points on the EI-vs-phi curves, at the cost of unknown steadiness); (c) ignore transients.
+recommendation: debate (a) first: it is the cheapest route to a measured line residence time (skeptic objection 1) and needs no new test. (b) only if steady-window statistics show the ramps are quasi-steady.
+
+## D18 Film cooling is nitrogen
+status: decided 2026-12-08 (user): pure N2 at the film-cooling manifold temperature. Confirmed by the data 2026-12-07 (finding F1, scripts/film_balance_check.py): with the two metered film streams as fully mixed N2, measured/predicted CO2 = 1.000 and O2 = 1.04 (Jet A medians); as air, O2 would be 0.56 of measured; with no film at the probe, CO2 would be 0.68. Awaiting the user's yes.
+owner: user
+blocks: U4 model, U3 carbon balance
+options: the purge through both film-slot sets is N2 (user, 2026-12-07). (a) model both slot sets as N2 streams, each at its metered flow (sheet: combustor film ~33 % and downstream film ~15 % of main air, metered separately) and its manifold temperature (505-649 K, 482-633 K); the carbon-balance dilution fraction then measures N2 addition and the measured O2 is diluted accordingly, which the reduction must account for; (b) treat as air (wrong, excluded by O2).
+recommendation: (a) [High, data-backed]; slot temperature = manifold temperature unless the user has a better number. Spec: docs/specs/crn_stage_a.md sections 2.4-2.5, 3.4.
+
+## D19 Pilot primary : secondary air split
+status: decided 2026-12-08 (user): (a), pilot air in proportion to the pilot fuel flows
+owner: user
+blocks: U4 section phis (default runs without it)
+options: the sheet gives one pilot phi (pilot air = 13.62 % of main air, both pilot circuits together) and no air split between the primary and secondary pilot sections. (a) split pilot air in proportion to the pilot fuel flows, so both pilot sections sit at phi_pilot and differ only in fuel temperature; (b) a hardware split from the injector drawings or the rig team, giving two pilot phis with the sheet's phi_pilot as the fuel-weighted check.
+recommendation: (a) for the December draft, (b) when the number arrives [Medium]; docs/specs/crn_stage_a.md section 3.1 and 8.
+
+## D20 Abstract statements that the reduced data do not support
+status: decided 2026-12-09 (user): (a), the abstract and every claim are rewritten from the data; unsupported claims are dropped, not qualified. Action T68: a data-based abstract is drafted as sections/abstract_proposed.tex for the user's approval; the Overleaf abstract is not touched until then.
+owner: user
+blocks: U8 text (Results and Conclusion wording), the final abstract
+options: writer B's check (docs/paper_ideal/abstract_number_check.md, script scripts/abstract_number_check.py, U3 run 2026-12-08_0f94eda) finds: (1) "166 steady state points" is the legacy validation subset; the data set is 262 windows (256 with facility EI); (2) "combustion efficiency 99.8 % and higher for all cases" fails: minimum 98.84 %, 68 % of cases at or above 99.8 % (80 % of pilot-and-main at 1 MPa, 0 % of pilot-only, median 99.54 %); every pilot-and-main case at phi <= 0.41 is below it; (3) "+0.02 g/kg NOx per degree C at matched phi" holds for HEFA (0.024 +/- 0.006) and GS190 (0.016 +/- 0.005, n = 3) but Jet A is 0.040 +/- 0.002 g/kg/K (n = 90); (4) "about 5 g/kg per 0.1 phi" holds (5.5 +/- 0.2 pooled, 4.2-6.6 per fuel and level); (5) "CO falls about 14 % per 100 C" is 15-20 % depending on the control set; (6) "lower CO for the paraffinic fuels" holds for GS190 (0.83 x Jet A) and fails for HEFA-SPK (1.30 x Jet A; caveats F6 carbon-closure residue and D7 H/C); (7) "air temperature the strongest indicator" is not testable (T3 varies by 7 K in the 1 MPa subset; phi and fuel temperature carry the signal); (8) "operating at 1 MPa": pilot-only runs at 0.48-0.57 MPa and 16 pilot-and-main cases at 0.5-2 MPa. (a) correct the abstract in the final paper to the measured statements; (b) keep the accepted wording and qualify in the text.
+recommendation: (a) for the final; the December draft text already states the measured values with their methods [High: computed from the data; the HEFA CO ordering needs the D7 certificate before it is called a fuel effect].
+
+## D21 Fit weights, the lean-CO branch, and whether the misfit is mechanism or network
+status: decided 2026-12-09: **(B)** model-form term sigma_model 0.2 plus Huber loss (delta 2 sigma_fit), lean cases stay in the calibration set, T65 runs in parallel, (D) is the fallback if T65 shows a structural network limit. Code: T70 (spec calibration.md 2c, merged); re-fit: T64. **T65 outcome 2026-12-09 (crn_stage_a.md 16.1-16.2): mechanism excluded; the film entrainment length is the lever for lean CO but one value cannot serve lean and nominal together; rule branch (c), fallback (D) triggered. Decided 2026-12-09 (second ruling): (D) + Huber: the calibration set excludes pilot-and-main cases with phi_metered < 0.42 (20 of 77 CAL cases, all Jet A; the option text said 0.45, the data put the break at 0.42, spec calibration.md 3b), which become the hold-out group H-LEAN reported as a prediction and a stated model limit with T65 as the cause; sigma_model 0.2 and the Huber loss stay. Code: T72 (spec calibration.md 3b); re-fit: T64.**
+owner: user
+
+**Situation.** The first calibration fit ran under a 4 h cap and did not converge (51 evaluations, J 12.2 -> 8.34, best point S0 0.353, S1 -2e-3 per K at its range limit, q 2.29, L_e 0.524 m). Terms: the residual of a case is r = ln(model / measured) / sigma, so r = 1 means the model misses by one standard deviation of the replicate scatter; J is the mean of r squared over the 77 calibration cases; "clipping" means that any |r| above 4 is counted as 4, so a single case the model cannot represent at all does not steer the whole fit. With sigma taken from the replicate scatter floors (5 % NOx, 10 % CO), the clip starts at a factor 1.22 (NOx) and 1.49 (CO): 54 of the 154 calibration residuals (35 %) were clipped, and 249 of 504 over all cases. The profiles confirm the picture: S0 and L_e have bands (0.22-0.45; 0.47-0.65 m), q runs to its upper limit, S1 is unidentified over its range, and a profile point found J 8.12, below the fit's 8.34.
+
+**Complication.** Two regimes are structurally wrong, not parametrically: (1) lean pilot-and-main cases (phi <= 0.41; the same cases that fall below 99.8 % efficiency in D20) measure 10-30 g/kg CO and the model gives 50-100 g/kg; (2) pilot-only is 22x high in CO and 0.5x in NOx. Morris shows why four parameters cannot fix this: CO responds almost only to L_e (film entrainment), NOx mostly to recirculation inputs we do not fit (r_m, flame-zone share, r_back_main). So "NOx and CO do not converge together" is not a tug of war between two observables; it is that neither observable's error at lean conditions is reachable by the fitted parameters. The user's wish that no case be clipped collides with this: without any bound, the lean cases (r up to 7) contribute r^2 of about 50 each against 1-4 for the rest and would dominate J, so the fit would bend S0, S1, q, L_e to chase an error they cannot remove and degrade the mid-phi cases the model does represent.
+
+**Is it the mechanism or the network, and how to tell.** Where the model matches (pilot-and-main at phi 0.45-0.6, CO median 1.00, NOx 1.06), CO burnout at 1800-2000 K is handled correctly, so the skeletal mechanism is not broken in general. The lean failure sits where the temperature is low and CO oxidation (CO + OH -> CO2) slows: a skeletal mechanism reduced for high-temperature targets can distort that, and so can the network's quench structure (the cold N2 film freezes entrained CO by construction). Expected answer [Medium]: network, because the measured lean efficiency shortfall is a near-blow-off effect of local extinction and strain that no homogeneous reactor chain produces without a quench element; but it must be measured, not asserted. Test plan T65, about 17 cases (10 lean, 4 nominal, 3 pilot-only), each variant one run: (i) mechanism swap: the full HyChem A2 + Glarborg mechanism (Stanford download, hundreds of species, slow but 17 cases are affordable) in the same network; if lean CO moves by less than 20 %, the mechanism is excluded; (ii) network structure: single-stream (film mixed at once), adiabatic duct, and 2x film entrainment; the lean-CO response shows whether the quench representation is the lever; (iii) a temperature check against any measured combustor-exit or probe-inlet temperature (user: does an exit thermocouple exist for these cases?). The outcome decides the Results 4 wording and the Stage B scope (T44).
+
+**Options for the re-fit weights.**
+(A) Keep the current objective (replicate floors, clip at 4). Effect: reproducible, but a third of the cases sit beyond the clip and the fit is steered by the rest; the bands stay wide. Repercussion: hard to defend in review.
+(B) Model-form term plus a robust loss: sigma_fit = sqrt(sigma_rep^2 + sigma_model^2) with sigma_model 0.2 in ln (a stated allowance for what a four-parameter network cannot represent, about a factor 1.22), and a Huber loss instead of a hard clip (quadratic up to 2 sigma_fit, linear beyond: every case counts, none is cut off, but no case can dominate). Effect: no clipped case; lean cases pull with bounded weight; the hold-out pass fraction is still reported on the measurement's own 2 sigma_rep band and on a factor-2 band. Repercussion: sigma_model 0.2 is a convention and must be stated as such; results shift modestly toward the lean cases.
+(C) No bound at all with sigma_model 0.2. Effect: the lean cases dominate J; the fit sacrifices the mid-phi accuracy for an error it cannot remove. Repercussion: worse model where it matters, misleading parameter values.
+(D) Exclude phi <= 0.41 from the calibration set and report the lean branch as a prediction and a model limit. Effect: clean fit on the representable regime; the calibration claim shrinks to phi >= 0.45. Repercussion: honest only if stated plainly; it is the fallback if T65 shows a structural network limit.
+Also in the re-fit regardless: S1 range widened to [-5e-3, +2e-3] per K (the limit was a guessed magnitude and the data pull past it); q stays free and the profile says "flat" if it is; re-fit after the T61 speed-up with a 12 h cap, warm start from theta*.
+
+**Recommendation.** (B), lean cases kept in the calibration set, T65 run first or in parallel (it changes the wording, not the fit), (D) as the fallback. The first fit stays in its run README as "unconverged, S1 at the limit" and is not quoted as a result. Decision requested: B (recommended), D, or A.
+
+## D22 Injector air split without the sponsor's effective areas (T4)
+status: decided 2026-12-09: **(B)** no sponsor Cd's; a_p stays at the sheet-implied 0.1362 and enters the Morris re-screen with +/- 20 % (T71); T4 closes; (C) PIV-derived split is a journal-version item (T69).
+owner: user
+
+**Situation.** The network needs how the air divides between the pilot and main passages (it sets the zone equivalence ratios, which drive NOx). Today it uses the test summary's implied pilot share a_p = 0.1362 of the air [Verified: back-calculated from the sheet], the same for every case and configuration. The sponsor's effective discharge coefficients (Cd) would give a split that follows the pressure drop and differs per configuration.
+
+**Complication.** The Cd's are confidential: they could live only in a git-ignored private file, and the paper could not state them, so a reader could not reproduce the zone phis; a journal reviewer would ask. The Morris screening also did not include a_p, so we do not yet know how much NOx depends on it.
+
+**Options.** (A) Obtain the Cd's privately and use them. Effect: a per-case split, possibly better NOx at off-design pressure; repercussion: a non-reproducible input in a paper aimed at journal conversion, and handling obligations for the sponsor data. (B) Do without: keep the sheet-implied a_p, add a_p with a +/- 20 % range to the Morris inputs of the re-fit's screening, and name it as an input the result depends on if it ranks above the free parameters. Effect: fully publishable and reproducible; repercussion: if NOx is sensitive to a_p, the paper carries that sensitivity as a stated band instead of a sharper value. (C) Derive the split from the PIV fields on crank (T35). Effect: an independent measurement; repercussion: weeks of work, outside the December scope.
+
+**Recommendation.** (B); T4 closes without the Cd's; (C) stays as a journal-version item. Decision requested: B or A.
+
+## D23 Paper repositories and their roles
+status: decided 2026-12-09 (user)
+owner: user
+The Overleaf-linked repository 2027_TurboExpo_Kayser_Emissions is the read-only baseline: its author block and affiliations are the ground truth (the user checks them before submission), and the dashboard paper-diff compares against it. FAA_emissions_paper (github.com/DrSuppe/FAA_emissions_paper) is the working paper repository that agents modify: the assembled ASME paper from FAA_Emissions_Analysis/docs/paper_ideal is copied there by scripts/sync_paper_repo.sh (first sync d4b15ec, 11 pages); the earlier AIAA abstract files are kept there in legacy_aiaa_abstract/. The text is still authored in docs/paper_ideal/sections and re-synced.
+
+## D24 Paper ambition
+status: decided 2026-12-09 (user)
+owner: user
+The paper is written to be converted to a journal article directly after acceptance: every claim rests on the data or a stated model limit, every input is reproducible from the paper and the public repositories, and the model's failures are reported as findings, not hidden. This governs D20 (claims from the data), D21 (no unexplained clipping; the mechanism-vs-network question answered by measurement), and D22 (no confidential inputs).
+
+## D25 NOx pressure exponent: how far the data carry it, and what the model adds (T75, U8)
+status: decided 2026-12-09: **(B)** measured n at 589 K plus the calibrated network's prediction of n(phi, T_fuel, fuel) at 5/10/20 bar, validated at 589 K and labelled a prediction elsewhere; (C) is decided with D26 after the literature survey. Spec: docs/specs/pressure_exponent.md (U8).
+owner: user
+
+**Situation.** You asked for the pressure exponent n of NOx (EI_NOx ~ P^n) across as many conditions as possible. A read-only scout measured it (F10, docs/analysis/pressure_exponent_scout_2026-12-09.md): pressure varies only between 10 and 19-20 bar, on three days (2021-05-13 Jet A config 2, 2022-07-06 Jet A config 4, 2022-08-17 GS190 config 5), all at fuel temperature 589 K; the air flow scales with pressure (mdot_air/P4 constant within 5 %, so the reference velocity and residence time are held), while T3 is 10-20 K higher at 20 bar. Matched 10-vs-20 bar pairs (|dphi| <= 0.015, |dT_fuel| <= 20 K, |dT3| <= 40 K): Jet A n = 0.54 +/- 0.03 (9 pairs, scatter 0.05), GS190 0.43 +/- 0.06 (3 pairs). A pooled regression on the 36 cases at 589 K gives 0.48 +/- 0.09, or 0.61 +/- 0.08 at phi 0.45 with an interaction term that makes n rise with phi (3.1 +/- 0.8 per unit phi, 3.8 sigma). CO is not a power law (negative, phi-dependent).
+
+**Complication.** The data cannot give n versus fuel temperature (no pressure variation at 366 or 478 K), nothing for HEFA at 20 bar, and nothing in pilot-only mode (5 bar only). With three day pairs, day-to-day offsets are confounded with pressure, and T3 moves with it. The rise of n with phi rests on 36 cases and one fuel-temperature level. The calibrated network (D21 re-fit running) can predict n(phi, T_fuel, fuel) at any pressure, and the 20 bar cases with phi >= 0.42 sit in its calibration set, so a model-based extension is checkable at 589 K; at the other levels it is a prediction and must be labelled one.
+
+**Options.** (A) Measured only: a Results paragraph with the per-fuel n at 589 K, the pair table, the phi trend as observed, and the limits. Repercussion: narrow but fully grounded; no new compute. (B) Measured plus model: (A), then run the calibrated network at 5, 10 and 20 bar over phi 0.42-0.60 and the three fuel-temperature levels for Jet A and GS190 (and HEFA with the same mechanism, flagged), report n_model(phi, T_fuel), show it reproduces the measured pairs at 589 K, and read the pathway split (thermal, N2O, prompt) at each pressure from the network. Repercussion: about one coder day plus roughly 2 h of compute after the fit; one figure and a subsection in the GT2027 draft; model claims at 366/478 K labelled as predictions. (C) (B) and make the pressure exponent a headline of the paper (title already says high pressure), together with the uniqueness positioning (D26). Repercussion: reframes the draft two weeks before the deadline; defensible only after the literature survey shows where this data set stands.
+
+**Recommendation.** (B) for the GT2027 draft now; (C) is decided with D26 after the literature review, as the journal-version framing if the survey supports it. Decision requested: B (recommended), A, or C.
+
+## D26 What makes this data set unique, and how the paper should say it (T76)
+status: decided 2026-12-09: **(B)** hedged 'what this data set adds' paragraph plus the phi dependence of the pressure exponent as the interpretive thread (measured n(phi), the network's zone and pathway split, fuel heating read in the same frame); (C) reserved for the journal version. Spec: pressure_exponent.md sections 4-5 (part 2 gains the per-zone NO budget); writer task T77.
+owner: user
+
+**Situation.** You asked that the paper, and the analyses we run, emphasise what is unique and relevant about this experiment. The survey (docs/literature/positioning_sources.md; two scouts plus local reads) finds: (1) no independent study of liquid Jet A heated to 400-600 K at 5-20 bar with NOx and CO in a staged swirl injector; the precedents are Marchionna 1974 (annular combustor, +6 % NOx per 100 K, pressure unknown) and Wiest & Heister 2014 (501K combustor, Jet A to 589 K, flashing at low pressure), plus this group's McDonald papers; (2) the closest SAF-vs-Jet A rig study (DLR HBK-S, Griebel et al. 2025, optically accessible RQL) stops at 10 bar with ambient fuel and finds NOx/CO "differ only moderately" (HEFA 10-14 % lower at high preheat); (3) measured NOx pressure exponents for lean staged liquid injectors exist from NASA's LDI flame tube (0.46-0.60) and Correa's review puts practical combustors near P^0.5 with the exponent falling to zero in lean premixed gas and rising toward stoichiometric gas [Verified from the local PDF]. Our scout value (Jet A 0.54-0.60 depending on pairing, GS190 0.43, n rising with phi at 3.8 sigma) sits inside that frame. [Medium] on the gaps: the scouts were blocked by several publishers and read abstracts, not full texts, for most entries.
+
+**Complication.** The accepted abstract and title fix the frame "fuel type and temperature at high pressure" (D20: claims only from the data). A uniqueness claim must be hedged to what the survey covered ("to the authors' knowledge, no ... has been reported") and must survive a reviewer who knows Wiest & Heister and the DLR work. The strongest genuinely new analysis the data support is the phi dependence of the pressure exponent, because Correa's picture ties it to where NO forms (near-stoichiometric pilot gas vs lean main gas), and the calibrated network can test that by zone and pathway; but that depends on U8 part 2 (after the fit) and on the T3 confound being stated.
+
+**Options.** (A) Keep the frame; add one introduction paragraph "what this data set adds" with the three hedged gap statements and the U8 pressure-scaling subsection as planned (n per fuel, limits). Repercussion: safe, modest; the pressure result reads as a check against NASA/Correa. (B) (A), and make the n(phi) result the interpretive thread of the Results: measured n rising with phi, the network's zone/pathway split showing whether the pressure-sensitive NO is the pilot's, and the fuel-temperature effect read in the same frame (does heating move NO formation toward or away from the pilot?). Repercussion: one more model analysis (part 2 of U8 plus a per-zone NO budget, about a coder day), a sharper story that uses the unique combination (fuel heat, pressure, fuels, staged injector) rather than listing it; still inside the accepted title. (C) Reframe the paper around pressure scaling and uniqueness in the title and abstract. Repercussion: contradicts D20's data-only abstract rule and the accepted title two weeks before the draft; journal-version material.
+
+**Recommendation.** (B) for GT2027, (C) considered for the journal version after U8 part 2 shows whether the zone attribution holds. Also: the four verified new sources go into the knowledge base and the bibliography (Correa, He/Chang/Follen, Griebel 2025, Marchionna 1974; Wiest & Heister is already in the bib) and the unverified ones are not cited until read. Decision requested: B (recommended), A, or C.
+
+## D27 Parameters at their range limits in the D21 re-fit (q, S1) and how the paper states them
+status: decided 2026-12-10: **(B)** widen q to [0, 8] and S1 to [-0.008, 0.002] and re-fit (configs/calibration_d27.yaml, warm start from the D21 theta*, 9 profile points), because the paper must identify its parameters or say exactly why it cannot (user: journal quality). The user also asked whether the four-parameter layout is sufficient; architect assessment and the reparameterised-fit proposal are D28.
+owner: user
+
+**Situation.** The D21 re-fit converged (J 1.580 on 57 cases, 193 evaluations, restart check agreed) at S0 0.40, S1 -0.0017 per K, q 3.0, L_e 0.52 m. q, the wall heat-loss multiplier (h = q h_ref, h_ref 100 W/m2K), sits at its upper limit 3.0; the conditional profile falls monotonically toward it (J 1.97, 1.87, 1.78, 1.70, 1.65, 1.61, 1.58 for q 0 to 3 in steps of 0.5, a quadratic extrapolation puts the minimum near 3.6 [Medium]), but the total change over the whole range is 0.39, below the one-unit band, so q is unidentified at the band level: the fit prefers more heat loss and barely cares. q reached 3.0 at evaluation 59 and the remaining 134 evaluations lowered J by 0.008. S1 (fuel-temperature slope of the unmixedness S) is weakly identified: the profile is not monotone (J 1.85, 1.76, 1.67 at -0.005 to -0.0033 per K, then 2.26, 2.50, 1.94, 3.12 toward +0.002), the optimum is not beyond the lower limit, and the spline band edge at -0.00137 is an artifact of a 7-point grid (three grid points above it have J below J_min + 1). The J surface is rough: changes of 1e-5 in theta move J from 1.58 to 1.8-1.9 in the restart evaluations, so a 7-point profile cannot resolve bands finely. Hold-outs: CAL NOx 100 % inside a factor 2 (median ratio 1.08), CO 89 % (0.92); the 589 K level underpredicts both (NOx 0.88, CO 0.70) and config 2 overpredicts CO (1.56); H-LEAN CO median 3.5x (model limit, T65); GS190 NOx 0.7-0.8 and CO 1.9-2.5; H-PO CO 23x. 27 cases (21 HEFA pilot-only, 6 off-level Jet A) belong to no set and are reported nowhere.
+
+**Complication.** A parameter at a range limit cannot be quoted as a fitted value (D5). Widening q and re-fitting costs a night and, by the profile, buys at most 0.03 in J; the physical reading of q >= 3 (wall heat transfer at least three times the reference film coefficient) is itself a result about the network: the PFR chain wants to lose more heat than the wall model allows, which is the same quench story as T65 from the other side. S1's weak identification means the paper cannot claim a fuel-temperature slope of the unmixedness from the fit alone.
+
+**Options.** (A) Keep the fit; report q as a bound ("q >= 3, J insensitive: 0.39 over the full range") and S1 as weakly identified with a band quoted at grid resolution (after T78 fixes the band reading); state both as what the data constrain. Repercussion: no new compute; the paper has two fitted parameters (S0, L_e) with bands and two bounded ones, said plainly. (B) Widen q to [0, 8] and S1 to [-0.008, +0.002] and re-fit overnight (4 h plus profiles), warm start from theta*. Repercussion: one more night; likely q near 3.6 and a slightly lower J; the band statement is cleaner, the physics unchanged. (C) Fix q = 3 and S1 = 0 and re-fit S0, L_e only. Repercussion: a two-parameter model with sharper bands; loses the fuel-temperature slope entirely, which the paper's fuel-temperature claim may want.
+
+**Recommendation.** (A) now for the GT2027 draft, with (B) queued as an overnight run if a night is free before 12-21 (it costs nothing in attention and can only sharpen the statement). Independent of the choice: T78 (bands at grid resolution, not spline), T79 (report the 27 unassigned cases: H-PO for all fuels per fuel, plus an off_level row), and the README regenerated. Decision requested: A (recommended), B, or C.
+
+## D28 Is the four-parameter layout sufficient, and should the free parameters be re-chosen (journal quality)
+status: decided 2026-12-10: **(B)** re-parameterised fit U9 (free S0, L_e, r_m, flame-zone fraction; q and S1 fixed at their D27 values) as the next run after the D27 chain; (C) is the journal path, pursued with intent (user: 'quickly and proactively'; the user also notes that a direct path to scientific insight is still missing: see the insight discussion, docs/analysis/insight/). Spec: calibration.md 4b.
+owner: user
+
+**Situation.** The D21 fit identifies S0 (band 0.13-0.44) and L_e (0.47-0.65 m) and leaves q at its bound (J changes 0.39 over its range) and S1 weakly identified (D27, verifier 2026-12-10). The 11-input Morris (F12) shows why: for NOx every free parameter (S0 0.21, S1 0.09, q 0.07, L_e 0.03) ranks below all five flow-field and split inputs (r_m 1.01, a_pilot 0.79, r_back_main 0.51, r_p 0.49, flame-zone fraction 0.42), which are fixed [Guess] values; q acts on the sample temperature, not on the observables. For CO the film entrainment length dominates (4.25) and the lean branch is a structural limit (T65). Inside its regime (P+M, phi >= 0.42, 10-20 bar) the model holds NOx within a factor 2 everywhere and CO on 89-95 % of cases.
+
+**Complication.** A journal reviewer will ask why the fitted parameters are the least sensitive inputs and the sensitive ones are guesses. Re-choosing the free set changes nothing in the physics and is one overnight run, but it moves the "model" claim of the GT2027 draft (due 12-21) if the draft is to report the identified set; two fits in one paper need a clear hierarchy.
+
+**Options.** (A) Keep the four parameters; report q and S1 as bounds/weak with the Morris explanation; the re-choice is journal work. Repercussion: honest but exposes the weakness without acting on it. (B) Re-parameterised fit as the next overnight (U9): free S0, L_e, r_m, flame-zone fraction (the two top NOx levers that the network can carry without new physics), q fixed at its D27 value, S1 fixed at its D27 value or dropped, a_pilot and r_back_main, r_p kept as [Guess] with their Morris bands stated; same CAL, loss and floor; profiles on all four. The GT2027 draft reports whichever set is identified and the other as the comparison. Repercussion: one night, a coder day for the config (the free-parameter mechanism already exists: `kind: override` inputs become fit parameters), a verifier; the paper's model section gets an identifiability paragraph. (C) (B) plus measured recirculation inputs from PIV (T69) and the condition-dependent entrainment (T44): the journal version.
+
+**Recommendation.** (B) after the D27 run reports, (C) for the journal. Decision requested: B (recommended), A, or C.
+
+## D29 What the GT2027 paper claims about the model, and the insight program (T83 synthesis)
+status: decided 2026-12-10: **(B) and (C)**: the GT2027 draft headlines the measurements and explains why the network misses the NOx responses (zone NO budget, T84); the per-fuel-temperature-level fit of the zone inputs (U9 set, spec calibration.md 4c, T86) is started now; the user wants the mechanism supported by the rig's LII and PLIF data, correlated with the emissions (T87, plan docs/analysis/insight/D_optical_correlation_plan.md).
+owner: user
+
+**Situation.** The insight discussion (docs/analysis/insight/README.md) converges: the measured results are strong (fuel-temperature NOx lever 0.042 g/kg/K for Jet A, about half for the paraffinic fuels; pressure exponent 0.57/0.43; lean branch = frozen CO with rising NO2/NOx), while the network reproduces the NOx level and the CO trends but not the NOx responses: 8 % of the fuel-temperature slope (F13), a pressure exponent of 0.33 against 0.57 (arch.), lean CO trend reversed. One structure explains all three: NO forms only in the near-equilibrium pilot and recirculation gas, and the fitted parameters do not reach it. The hypothesis that follows (NO forms in near-stoichiometric gas whose amount shifts with fuel temperature and pressure) is testable with a 20-case zone NO budget today and with U9 overnight.
+
+**Complication.** The drafted results and conclusion attribute the fuel-temperature effect to the network; that is withdrawn (F13, T82). Eleven days to the draft; the measured paper is ready in substance, the model story is not. A reviewer will accept "the model misses X and here is why" and reject "the model explains X".
+
+**Options.** (A) GT2027 as the measurement paper (headline: the fuel-temperature NOx lever and its fuel dependence; pressure scaling; lean branch), the network as a check with stated limits and F13 as a result; the insight program is journal work. (B) (A) plus the zone NO budget (T84, 10 min compute, one figure) as the explanation of why the network misses the responses, and the U9 identifiability result if it lands in time. (C) (B) plus a per-fuel-temperature-level fit of the zone inputs to show the mechanism quantitatively in the GT2027 draft. Repercussions: A is safe and honest but leaves the "why" to the journal; B adds the one analysis every agent ranked first and keeps the timeline; C risks the deadline on an untested fit.
+
+**Recommendation.** (B) for GT2027; (C) opens the journal paper (with PIV from T69 as the measurement of the zone split). Decision requested: B (recommended), A, or C.
+
+## D30 Which optical correlations support the mechanism (T87 plan)
+status: decided 2026-12-10 (evening): **(B)** for the GT2027 draft and **(C) started now** as the full analysis for the follow-up paper and the graduation document (user). Corrections from the user: the simultaneous_OHstar flag is informative, not an error: OH* chemiluminescence was recorded on every test, so OH* is the one optical observable available on all 256 FTIR cases. Folder meanings: HF = high-frequency data (Kulite pressure transducers), LF = all thermocouples and pressure transducers (low frequency), SHEET = laser-sheet correction images for PLIF, DSLR = DSLR photographs, SCOPE = oscilloscope files for temporal laser alignment. The earlier reading that HF/LF hold PIV video (T69 inventory) was wrong.
+owner: user
+
+**Situation.** The hypothesis (D29, insight README section 3) is that the fuel-temperature NOx rise comes from fuel moving between the pilot's near-stoichiometric zone and the main. The rig's optical data can test it indirectly (docs/analysis/insight/D_optical_correlation_plan.md): 109 FTIR cases carry simultaneous OH-PLIF (2022 GS190 at 10 kHz; 2026 Jet A and HEFA at 100 kHz), 66 carry LII (2025 days), 172 carry OH* chemiluminescence per the notes column; no case has both LII and OH-PLIF; Jet A above 520 K has only 2 LII and 5 PLIF cases. Published on this rig and citable now: Murdock GT2026 (soot pockets weaken, move downstream and inward, vanish above about 450 K by rapid boiling of the spray) and Philo 2023 (main-flame wings move downstream and inward with fuel temperature, second-hand via Murdock). Supporting sign: OH moving inward and the pilot/main OH ratio falling as NOx rises; falsifying sign: OH geometry unchanged where NOx still rises.
+
+**Complication.** None of the diagnostics locates NO; they are "consistent with" evidence. Raw data are Photron .cine streams on a slow read-only volume with folder names (HF, LF, LFV, SHEET, DSLR, SCOPE) whose meaning is unconfirmed; processed images or statistics may exist on a workstation. The sheet's simultaneous_OHstar flag is True for all 256 cases and is therefore uninformative; the notes column was used instead. Ten days to the draft.
+
+**Options.** (A) Cite only: Murdock and Philo as consistent-with evidence in the discussion, no new processing. (B) One correlation: OH* (or OH-PLIF) axial/radial position and pilot/main OH ratio vs fuel temperature on the 2026 Jet A/HEFA days, correlated with the NOx fuel-temperature slope; 2-4 days of agent work from raw files once the folders are identified, faster with processed statistics. (C) (B) plus LII peak position vs fuel temperature (1-2 days citing Murdock, 3 reprocessing) and the fuel-PLIF penetration (one day of data). 
+
+**Recommendation.** (A) in the GT2027 draft now; (B) started as soon as T88 is answered, aimed at the draft if it lands by 12-18 and at the journal otherwise; (C) journal. Decision requested after T88: B (recommended), A, or C.
+
+## D31 Fix the calibration before any further fit (T90 diagnosis, F14)
+status: decided 2026-12-10: **(C)**: fix the model and the fit (B: smooth ignition, finer quadrature, reparameterised flat direction, parameter-tolerance multi-start), then replace what q absorbs with new physics (a fuel-temperature-dependent zone split or recirculation element). The GT2027 draft reports honestly (A) until the new model lands. Design by a modelling specialist first (spec docs/specs/crn_stage_b.md, T91), then coder and verifier. LNG session notified at the user's request.
+owner: user
+
+**Situation.** The optimum keeps moving because of two things acting together (F14). First, a near-flat valley: q, S0 and S1 trade against each other along one direction that the data barely constrain. Second, deterministic jumps: a lean main bin can either burn or extinguish (case 62 flips at a unit-box step of 0.002 and moves J by 0.22), so the objective is a staircase. Nelder-Mead stops when it is boxed in by a step and calls that convergence; a restart then slides along the valley. Tighter solver tolerances do not change it. The q drift itself is driven by NOx at 366 K, i.e. q is compensating the missing fuel-temperature NOx response (F13). The paper quotes no fitted values yet ([U6] placeholders), so nothing published is affected.
+
+**Complication.** Every option that yields quotable parameters needs a model change (the bistable 3-bin ignition) and a different fit procedure; LNG needed the same kind of change. Eleven days to the GT2027 draft; the model is a check in that paper (D29), not its headline.
+
+**Options.**
+(A) Report only: no new fit; the paper states the network with its profile likelihoods and says which parameters are unidentified and why (F14), using the D21 run as the reference. Repercussion: honest and fast; no identified parameter set; the zone budget and U9 would run on a point we know is not an optimum.
+(B) Fix and re-fit: make main-bin ignition continuous (more quadrature bins with smoothing of the ignition switch and of the max(S, 0) clip), reparameterise the flat direction (S at 366 K and S at 589 K fitted directly; q fixed or given a prior), stop on a parameter tolerance with multi-start and flag stops at a jump; then re-run U9 with that model. Repercussion: about one to two days of coder and verifier work plus overnight runs; a model change that must be documented and checked against the T65 results; the zone budget and the per-level fits (D29 C) run on a defensible point.
+(C) (B) and put the missing physics in place of q: a fuel-temperature-dependent zone split or recirculation as a model element (the hypothesis of F13 and D29), instead of letting q absorb it. Repercussion: the scientific step the follow-up paper needs; more than the GT2027 window allows.
+
+**Recommendation.** (B) now, with (A)'s honest reporting in the GT2027 draft until (B) lands; (C) as the core of the follow-up paper. The LNG project should get the same note (same outcome, different mechanism); the user decides whether to pass it to the LNG session. Decision requested: B (recommended), A, or C.
+
+## D32 Stage B forks (spec docs/specs/crn_stage_b.md)
+status: decided 2026-12-11: **F1 = E1** (two-mode main bank: a fraction f = kappa softplus(T_fuel - 366 K) of the main fuel burns in one near-stoichiometric bin); **F2 = hold out** the 20-bar cases, so the pressure exponent is a prediction; **F3 = linear** f(T_fuel); **F4** = smoothing and the new fitter before the draft, E1 in the GT2027 draft only if the verifier passes it by 2026-12-18, else follow-up paper.
+owner: user
+
+**Situation.** The Stage B spec (modelling specialist, 2026-12-10) proposes an extinction-split quadrature for a continuous objective, E1 for the fuel-temperature NOx response, a five-parameter set (S_366, S_589, L_e, r_m, kappa) with q fixed at 2.0 (heat-transfer estimate), and a trust-region least-squares fit with four starts and a 0.1 sigma stop. E1 leaves the pressure exponent unchanged (0.40 to 0.37); reaching 0.57 needs the finite-rate quench mixer (T44).
+
+**Options and choices.** Recorded in the status line; recommendations were adopted on all four forks.
+

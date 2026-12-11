@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-08T10:39:36",
+  "code_hash": "0f94eda",
+  "config_hash": "b9eb1fb010f8",
+  "config": "configs/reduction.yaml",
+  "cases": "data/processed/cases.csv",
+  "n_reduced": 262,
+  "n_missing_prn": 0,
+  "missing_cases": [],
+  "prn_dir": "/Volumes/kaysert/Projects/EMISSIONS/FAA/Emissions_PRNs"
+}

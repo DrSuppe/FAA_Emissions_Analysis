@@ -1,0 +1,8 @@
+fuel,mode,n
+Jet A,pilot_and_main,145
+Jet A,pilot_only,16
+HEFA,pilot_and_main,44
+HEFA,pilot_only,22
+GS190,pilot_and_main,30
+GS190,pilot_only,0
+all,all,257

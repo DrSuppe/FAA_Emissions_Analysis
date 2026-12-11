@@ -1,0 +1,11 @@
+species,fuel,mode,n,slope,slope_se,intercept,x_min,x_max,n_fit,p4_band
+ei_nox_g_kg,Jet A,pilot_and_main,90,0.0400563,0.00184558,-0.4737,298.188,584.408,90,0.9-1.1 MPa
+ei_nox_g_kg,Jet A,pilot_only,16,0.00607097,0.00255107,3.09796,300.842,472.253,16,all (about 0.5 MPa)
+ei_nox_g_kg,HEFA,pilot_and_main,20,0.0237106,0.00594732,5.29132,299.008,582.669,20,0.9-1.1 MPa
+ei_nox_g_kg,HEFA,pilot_only,22,0.00443993,0.00142414,2.67098,294.229,516.599,22,all (about 0.5 MPa)
+ei_nox_g_kg,GS190,pilot_and_main,3,0.0160702,0.00488325,10.2591,366.379,585.319,3,0.9-1.1 MPa
+ei_co_g_kg,Jet A,pilot_and_main,90,-0.0064876,0.00116139,5.59583,298.188,584.408,90,0.9-1.1 MPa
+ei_co_g_kg,Jet A,pilot_only,16,-0.0090178,0.0255547,18.4488,300.842,472.253,16,all (about 0.5 MPa)
+ei_co_g_kg,HEFA,pilot_and_main,20,-0.00694451,0.00232845,6.52418,299.008,582.669,20,0.9-1.1 MPa
+ei_co_g_kg,HEFA,pilot_only,22,-0.0257394,0.0126004,29.8841,294.229,516.599,22,all (about 0.5 MPa)
+ei_co_g_kg,GS190,pilot_and_main,3,-0.0048002,0.00154601,5.1068,366.379,585.319,3,0.9-1.1 MPa

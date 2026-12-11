@@ -1,0 +1,156 @@
+# Curated "What changed" cards, one per merge or result; the architect appends a card on every merge.
+# Fields: date, time, title, summary, numbers [ "label: value" ], table {columns, rows}, links [{label, path}],
+# finding (F-id, optional), status (done | running | draft | waiting). Newest first on the page (date, then time).
+- date: 2026-12-08
+  time: "23:30"
+  title: "U6 merged: Morris ranking, first calibration fit (unconverged), hold-out table"
+  status: done
+  summary: "Screening, fit and hold-out code (src/faa_emissions_analysis/calibration, scripts/run_calibration.py, run_morris.py, run_profiles.py, run_folds.py) merged after the verifier recomputed sigma_ln, sets, J, holdout.csv and Morris mu*/sigma by hand (all match). Morris: r_m, flame-zone fraction and r_back_main outrank every free parameter for NOx; L_e dominates CO; q is not identifiable. The first fit hit its 4 h cap at 51 evaluations (280 s each), J 12.2 to 8.34, S1 at its lower limit; a third of the residuals are clipped by the replicate-scatter weights, so D21 proposes model-form weights and a re-fit after the speed fix (T61). The lean pilot-and-main CO branch is modelled 3-5x high (Stage B scope)."
+  numbers:
+    - "Morris mu* NOx (all configs): r_m 0.56, flame-zone fraction 0.48, r_back_main 0.40, r_p 0.22, S0 0.18, S1 0.12, q 0.06, L_e 0.02"
+    - "first fit theta*: S0 0.353, S1 -2e-3 per K (at limit), q 2.29, L_e 0.524 m; J 8.34 after 51 evals, unconverged"
+    - "model/measured medians, final 20-cell run: NOx CAL 1.06, 478 K 0.90, HEFA 1.06, GS190 0.76, pilot-only 0.49; CO 1.00, 1.46, 1.16, 2.2, 22"
+    - "conditional bands (J <= J_min + 1): S0 0.22-0.45, L_e 0.47-0.65 m, q 0.62 to >3, S1 unidentified; profile minimum 8.12 < fit 8.34"
+  links:
+    - {label: "spec", path: "docs/specs/calibration.md"}
+    - {label: "D21", path: "docs/paper_tracking/decisions.md"}
+    - {label: "Morris", path: "data/processed/calibration/2026-12-08_c1fc4e6/morris.png"}
+    - {label: "model vs measured", path: "data/processed/calibration/2026-12-08_c1fc4e6/model_vs_measured_calibrated.png"}
+    - {label: "profiles", path: "data/processed/calibration/2026-12-08_c1fc4e6/profiles_conditional.png"}
+    - {label: "run README", path: "data/processed/calibration/2026-12-08_c1fc4e6/README.md"}
+- date: 2026-12-08
+  time: "17:00"
+  title: "Paper figures 1-4 and 6 in the draft (U7)"
+  status: done
+  summary: "Five of the six paper figures are built from the U3 run by scripts/paper_figures/*.py and compiled into the draft (10 pages): test matrix on phi_metered, EI vs fuel temperature at matched phi 0.47-0.51 with fits on the 1 MPa band, EI vs phi per level, the reactor-network schematic, and carbon closure with the metered-to-carbon-balance ratio per test day. Every annotated number is written to docs/figures/paper/<name>_numbers.csv; SOURCES.md maps each figure to script, inputs and run hash. Figure 5 (model vs measured after calibration) waits for the U6 fit."
+  numbers:
+    - "NOx slope at matched phi, 1 MPa: Jet A 0.040 +/- 0.002 g/kg/K (n 90), HEFA 0.024 +/- 0.006 (n 20), GS190 0.016 +/- 0.005 (n 3)"
+    - "NOx vs phi, pooled 1 MPa: 5.54 +/- 0.21 g/kg per 0.1 phi (n 146)"
+    - "EI_metered/EI_cb medians: Jet A 0.973, HEFA 0.954, GS190 1.006"
+  links:
+    - {label: "spec", path: "docs/specs/figures.md"}
+    - {label: "figure sources", path: "docs/figures/paper/SOURCES.md"}
+    - {label: "EI vs fuel temperature", path: "docs/paper_ideal/Figures/ei_tfuel.png"}
+    - {label: "network schematic", path: "docs/paper_ideal/Figures/crn.png"}
+- date: 2026-12-08
+  time: "19:30"
+  title: "Paper nucleus on the Overleaf template: six sections drafted from this project's findings, compiles to 8 pages"
+  status: draft
+  summary: "docs/paper_ideal/main.tex is now the Overleaf file (accepted abstract, authors, headings kept verbatim) with content assembled from sections/*.tex by scripts/assemble_paper.py, so the paper-diff shows content hunks only. Two writers drafted Introduction, Experiment Description, Data Reduction, Reactor-Network Model, Results and Discussion, Conclusion per docs/paper_ideal/PLAN.md: inspired by the McDonald manuscript's open question (thermal NO cannot explain the fuel-temperature NOx rise) but built on F1-F7, the U3 reduction and the Stage A network; every number carries a source comment; calibration numbers are [U6]/[U7] placeholders. The abstract's numbers were re-derived from the data: six of nine statements need correction (D20)."
+  numbers:
+    - "NOx vs fuel temperature at matched phi: Jet A 0.040 +/- 0.002 g/kg/K (abstract says 0.02); HEFA 0.024, GS190 0.016"
+    - "NOx vs phi: 5.5 +/- 0.2 g/kg per 0.1 (abstract: about 5)"
+    - "combustion efficiency >= 99.8 % in 68 % of cases, minimum 98.84 % (abstract: all cases)"
+    - "CO: GS190 0.83 x Jet A, HEFA 1.30 x Jet A at matched conditions (abstract: paraffinic fuels lower)"
+  links:
+    - {label: "section plan", path: "docs/paper_ideal/PLAN.md"}
+    - {label: "abstract number check", path: "docs/paper_ideal/abstract_number_check.md"}
+    - {label: "decision D20", path: "docs/paper_tracking/decisions.md"}
+- date: 2026-12-08
+  time: "15:30"
+  title: "U3 merged: emissions reduction reproduces the facility table to 2e-14 and adds the metered basis"
+  status: done
+  finding: F7
+  summary: "Python port of the facility carbon-balance reduction (SAE ARP1533 form) run on all 262 FTIR windows in 40 s; validated against the kaysert PerTest table on 166 cases to 1.8e-14 relative with zero flag mismatches, and against the sheet within 1.8 % except the known 2020-11-13 NOx case. New: EI on the metered basis, beta (film-N2 share) with all exhaust carbon, phi from each fuel's H/C (the sheet's phi steps by up to 6 % between eras, F5), dry basis, steadiness and quality flags, line-test groups. Verifier: numerics pass by independent recomputation; two provenance fixes (README text, dirty-tree hash) applied before merge. Reported basis is dry combustion air (T45)."
+  numbers:
+    - "EI_metered / EI_cb per fuel: Jet A 0.973, HEFA 0.954, GS190 1.006 (era drift, not fuel: F6)"
+    - "beta_N2 (all carbon): Jet A 1.03 +/- 0.09, HEFA 1.10 +/- 0.05, GS190 0.95 +/- 0.03"
+    - "flags: 4 water-condensing, 24 drift, 14 low SNR, 15 carbon closure out, 3 inverted windows, 39 line-test candidates (pending T42)"
+  links:
+    - {label: "run README", path: "data/processed/emissions/2026-12-08_0f94eda/README.md"}
+    - {label: "carbon closure", path: "data/processed/emissions/2026-12-08_0f94eda/carbon_closure.png"}
+    - {label: "EI vs phi", path: "data/processed/emissions/2026-12-08_0f94eda/ei_vs_phi.png"}
+    - {label: "spec", path: "docs/specs/reduction.md"}
+- date: 2026-12-08
+  time: "12:30"
+  title: "U4 merged: Stage A combustor network runs every Jet A case inside a factor 2 on NOx and CO before calibration"
+  status: done
+  finding: F4
+  summary: "Three fuelled-section PSR banks (Gauss-Hermite bins in phi, weights on air mass), a shared recirculation PSR with closed-form recycle split into pilot and main fractions, and a two-stream post-flame chain in which the cold nitrogen film entrains the core and quenches CO, merging at the probe. Four global parameters (S0, S1, q, L_e). Hand-back on 96 Jet A cases at defaults: pilot-and-main NOx 1.25 and CO 1.03 of measured (medians); pilot-only is structurally off (NOx 0.35, CO 49x: volumeless quench mixer, Stage B trigger T44). Verifier: closure floor from Cantera's steady-state solver (O 1.45e-8) accepted at 2e-8 by the user with the error tracked per case; bins exact; physics checked per reactor. Film shown O2-free and fully mixed from the FTIR majors (F1) before the model was built."
+  numbers:
+    - "run time: 11 s per case at 20 cells; 96 cases in 6.4 min on 8 workers"
+    - "closure: plane mass 5e-16, O 1.45e-8, N 8.8e-9, C/H 4e-7 (solver floor, spec 13.7)"
+    - "L_e scan: CO crosses measured between 0.25 and 0.5 m; default 0.35 m"
+  links:
+    - {label: "measured vs model", path: "data/processed/crn_stage_a/2026-12-07_51080ff/model_vs_measured.png"}
+    - {label: "film balance check", path: "docs/figures/film_balance_check.png"}
+    - {label: "spec", path: "docs/specs/crn_stage_a.md"}
+    - {label: "flow-field inputs from the literature", path: "docs/literature/comrad_flowfield_inputs.md"}
+- date: 2026-12-07
+  time: "20:30"
+  title: "Case table and Data tab live: 657 cases, 256 with FTIR on 21 days"
+  status: done
+  summary: "scripts/build_cases.py joins the test summary sheet into one case table with SI units, fuel from the kaysert metadata, diagnostics flags and the already-reduced emissions; the Data tab shows every test day with its cases, filters by fuel and type, and the test-matrix figure. Verified: raw volume only ever read; 33 tests pass. Sample-line channels (venturi and line T/p) exist in TDMS only from late 2025; reading them off the raw mount runs at 3 MB/s (32 min per day), so that pass runs from a local copy."
+  numbers:
+    - "cases: 657; with FTIR: 256 on 21 days; test days: 39"
+    - "fuel mapped: Jet A 170, HEFA 72, GS190 54; UNMAPPED 361 rows incl. the 2026-10-15/19/22 FTIR days (user to name the fuel)"
+    - "164 of 256 FTIR cases have no CropIntervals: TDMS window = whole file until the user confirms"
+  links:
+    - {label: "Data tab", path: "docs/figures/data/matrix_phi_vs_tfuel.png"}
+    - {label: "schema and run log", path: "data/processed/cases_schema.md"}
+    - {label: "spec", path: "docs/specs/ingestion.md"}
+- date: 2026-12-07
+  time: "14:30"
+  title: "Decisions D1-D12 closed; McDonald papers found; VIPER_M3 is a different rig"
+  status: done
+  summary: "The user resolved D1-D12 (COMRAD, per-case runs, no stoichiometric interface, hardware recorded, total NOx as observable, Bayesian in scope with NUTS as the goal, both EI bases, cross-calibration, model-consistent wording, same team as McDonald). Both McDonald papers (AIAA 2021 and the journal manuscript on Jet A vs GS190 at 10 and 20 bar) are now in references/. The VIPER_M3 folder is an ammonia/natural-gas rig, not COMRAD; only its UQ tooling (Sobol/PCE) is reusable. The FAA test summary sheet is still not located. Two-week plan written with run-time budgets."
+  links:
+    - {label: "two-week plan", path: "docs/plan_two_weeks.md"}
+    - {label: "sampling train", path: "docs/hardware/sampling_train.md"}
+    - {label: "CRN citations", path: "docs/literature/crn_architecture_citations.md"}
+    - {label: "decisions", path: "docs/paper_tracking/decisions.md"}
+- date: 2026-11-23
+  time: "17:30"
+  title: "Quorum results: insights ranking, CRN proposal, paper library"
+  status: done
+  summary: "Eight agents: a literature builder (17 papers on this injector, 14 verified online), three insight voices (experimentalist, chemist, hostile reviewer), two reactor-network voices (literature, physics), and two syntheses. Headline: a 2021 AIAA paper from the group already reports heated-Jet-A NOx/CO/UHC on this injector, so novelty rests on HEFA and GS190, pilot-only, phi sweeps, speciated NO2 with the sampling train, and pairing with the optical data. New decisions D9-D12."
+  numbers:
+    - "library rows: 17 (14 verified, 2 from Murdock refs only, 1 planned paper)"
+    - "insight candidates ranked: top three = vaporization knee, aromatics do not touch gas emissions, pilot-only OH-limited burnout"
+    - "Stage A network: 7 combustor reactors, 4 global free parameters"
+  links:
+    - {label: "insights synthesis", path: "docs/paper_sections/03_science_insights_synthesis.md"}
+    - {label: "CRN proposal", path: "docs/paper_sections/04_crn_swirl_injector_proposal.md"}
+    - {label: "paper library", path: "docs/literature/comrad_library.md"}
+    - {label: "experimentalist", path: "docs/science_board/quorum_01_experimentalist.md"}
+    - {label: "chemist", path: "docs/science_board/quorum_02_chemist.md"}
+    - {label: "skeptic", path: "docs/science_board/quorum_03_skeptic.md"}
+    - {label: "CRN literature", path: "docs/science_board/crn_01_literature.md"}
+    - {label: "CRN physics", path: "docs/science_board/crn_02_physics.md"}
+    - {label: "data request", path: "docs/data_request.md"}
+- date: 2026-11-17
+  time: "16:40"
+  title: "Paper skeleton in the ASME class, on the Paper-diff tab"
+  status: draft
+  summary: "docs/paper_ideal/main.tex is now an asmeconf document (GT2027 header, nomenclature, abstract, and every section with a comment saying what goes there and which decision it waits on). The Paper-diff tab shows it against the Overleaf version, which is still the article skeleton. Nothing to copy yet: it is the outline for discussion."
+  numbers:
+    - "sections: Introduction, Experimental Methods (4), Data Reduction, Reactor-Network Model (3), Results (4), Conclusions"
+    - "builds: 2 pages with pdflatex, TeX Live 2022 asmeconf"
+  links:
+    - {label: "main.tex", path: "docs/paper_ideal/main.tex"}
+    - {label: "decisions", path: "docs/paper_tracking/decisions.md"}
+- date: 2026-11-17
+  time: "15:30"
+  title: "Project dashboard live on 8771"
+  status: done
+  summary: "A port of the LNG dashboard for this project: what changed, paper drafts, paper diff against the Overleaf repo, decisions and the task list. Verified against the spec (path confinement, read-only paper repo, 10 tests). Compute, results and the science board come later, when there are results."
+  links:
+    - {label: "spec", path: "docs/specs/dashboard.md"}
+    - {label: "decisions", path: "docs/paper_tracking/decisions.md"}
+    - {label: "todo", path: "docs/paper_tracking/todo.md"}
+- date: 2026-11-17
+  time: "15:00"
+  title: "GT2027 abstract accepted"
+  status: done
+  summary: "The Turbo Expo 2027 abstract (Combustion, Fuels and Emissions) was accepted. Draft paper due 2026-12-21, final 2027-03-22. The paper repo is the user's Overleaf project; the agent's version of the text lives in docs/paper_ideal here."
+  numbers:
+    - "draft paper due: 2026-12-21"
+    - "final paper due: 2027-03-22"
+    - "abstract: 338 words"
+  links:
+    - {label: "abstract and claims", path: "docs/paper_ideal/main.tex"}
+- date: 2026-10-11
+  time: "21:00"
+  title: "Abstract v3.2 submitted text"
+  status: done
+  summary: "Experiment-led abstract: FTIR emissions of Jet A, HEFA-SPK and GS190 at 1.0 MPa over fuel temperature and equivalence ratio, with a reactor-network model to infer in-chamber composition. The Bayesian inverse method is a later paper."

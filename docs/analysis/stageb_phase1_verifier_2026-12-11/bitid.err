@@ -1,0 +1,81 @@
+Traceback (most recent call last):
+  File "/Users/timkayser/.claude/jobs/c4ca384d/tmp/v_p1/one.py", line 28, in <module>
+    ci = build_case_inputs(row, cfg)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/timkayser/.claude/jobs/c4ca384d/tmp/v_p1/old/src/faa_emissions_analysis/model/case_inputs.py", line 66, in build_case_inputs
+    far = stoich_far(cfg.mechanism, cfg.fuel_species)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/timkayser/.claude/jobs/c4ca384d/tmp/v_p1/old/src/faa_emissions_analysis/model/case_inputs.py", line 22, in stoich_far
+    gas = ct.Solution(resolve_mechanism(mechanism))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cantera/solutionbase.pyx", line 41, in cantera.solutionbase._SolutionBase.__cinit__
+  File "cantera/solutionbase.pyx", line 79, in cantera.solutionbase._SolutionBase._cinit
+  File "cantera/solutionbase.pyx", line 164, in cantera.solutionbase._SolutionBase._init_yaml
+cantera._utils.CanteraError: 
+*******************************************************************************
+CanteraError thrown by Application::findInputFile:
+
+Input file mechanisms/A2NOx_skeletal.yaml not found in directories 
+'.', 
+'/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/FAA_Emissions_Analysis/.venv/lib/python3.11/site-packages/cantera/data'
+
+To fix this problem, either:
+    a) move the missing files into the local directory;
+    b) define environment variable CANTERA_DATA to
+         point to the directory containing the file.
+*******************************************************************************
+
+Traceback (most recent call last):
+  File "/Users/timkayser/.claude/jobs/c4ca384d/tmp/v_p1/one.py", line 28, in <module>
+    ci = build_case_inputs(row, cfg)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/timkayser/.claude/jobs/c4ca384d/tmp/v_p1/old/src/faa_emissions_analysis/model/case_inputs.py", line 66, in build_case_inputs
+    far = stoich_far(cfg.mechanism, cfg.fuel_species)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/timkayser/.claude/jobs/c4ca384d/tmp/v_p1/old/src/faa_emissions_analysis/model/case_inputs.py", line 22, in stoich_far
+    gas = ct.Solution(resolve_mechanism(mechanism))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cantera/solutionbase.pyx", line 41, in cantera.solutionbase._SolutionBase.__cinit__
+  File "cantera/solutionbase.pyx", line 79, in cantera.solutionbase._SolutionBase._cinit
+  File "cantera/solutionbase.pyx", line 164, in cantera.solutionbase._SolutionBase._init_yaml
+cantera._utils.CanteraError: 
+*******************************************************************************
+CanteraError thrown by Application::findInputFile:
+
+Input file mechanisms/A2NOx_skeletal.yaml not found in directories 
+'.', 
+'/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/FAA_Emissions_Analysis/.venv/lib/python3.11/site-packages/cantera/data'
+
+To fix this problem, either:
+    a) move the missing files into the local directory;
+    b) define environment variable CANTERA_DATA to
+         point to the directory containing the file.
+*******************************************************************************
+
+Traceback (most recent call last):
+  File "/Users/timkayser/.claude/jobs/c4ca384d/tmp/v_p1/one.py", line 28, in <module>
+    ci = build_case_inputs(row, cfg)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/timkayser/.claude/jobs/c4ca384d/tmp/v_p1/old/src/faa_emissions_analysis/model/case_inputs.py", line 66, in build_case_inputs
+    far = stoich_far(cfg.mechanism, cfg.fuel_species)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/timkayser/.claude/jobs/c4ca384d/tmp/v_p1/old/src/faa_emissions_analysis/model/case_inputs.py", line 22, in stoich_far
+    gas = ct.Solution(resolve_mechanism(mechanism))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cantera/solutionbase.pyx", line 41, in cantera.solutionbase._SolutionBase.__cinit__
+  File "cantera/solutionbase.pyx", line 79, in cantera.solutionbase._SolutionBase._cinit
+  File "cantera/solutionbase.pyx", line 164, in cantera.solutionbase._SolutionBase._init_yaml
+cantera._utils.CanteraError: 
+*******************************************************************************
+CanteraError thrown by Application::findInputFile:
+
+Input file mechanisms/A2NOx_skeletal.yaml not found in directories 
+'.', 
+'/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/FAA_Emissions_Analysis/.venv/lib/python3.11/site-packages/cantera/data'
+
+To fix this problem, either:
+    a) move the missing files into the local directory;
+    b) define environment variable CANTERA_DATA to
+         point to the directory containing the file.
+*******************************************************************************
+

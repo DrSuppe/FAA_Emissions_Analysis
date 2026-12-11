@@ -1,0 +1,122 @@
+\section{Experiment Description}
+\subsection{Combustor}
+
+Experiments were conducted in the Combustion Rig for Advanced Diagnostics (COMRAD) at Purdue University~\cite{slabaughDevelopmentOpticallyAccessible2014,meyerDesignDevelopmentHigh2017,murdockFuelTemperatureSoot2026}. The rig operates at steady state with inlet air pressure and temperature up to 4~MPa and 1000~K. The combustion chamber is rectangular, water cooled and windowed on four sides. Preheated, unvitiated air is supplied from a common manifold and metered with a critical-flow venturi.
+% src: references/2026_TurboExpo_Murdock_LII.txt section 2.1 (4 MPa, 1000 K, windows, CFV air metering)
+
+The injector is a piloted, partially premixed, liquid-fueled swirl injector. Pilot and main flows mix separately within the injector and enter the chamber as concentric swirling streams separated by a bluff body~\cite{murdockFuelTemperatureSoot2026}. Its flow field at 1~MPa has been characterized by particle image velocimetry~\cite{zhangStructureConditionedVelocity2019,philo100KHzPIV2021}. Fuel is delivered through three independently metered sections: the pilot primary, the pilot secondary and the main circuit. Each section has its own Coriolis flow meter, heater and fuel thermocouple. The fuel temperature $T_{fuel}$ is the mass-flow-weighted average of the three.
+% src: references/2026_TurboExpo_Murdock_LII.txt section 2.1 (concentric swirl, bluff body, Coriolis meters); data/processed/cases.csv columns mdot_fuel_{main,pilot_primary,pilot_secondary}_lbm_hr, t_fuel_{main,pilot_primary,pilot_secondary}_k, t_fuel_avg_k
+
+Two modes were run. In pilot-and-main operation the inlet pressure was 1.02~MPa (median; 0.94 to 2.08~MPa, with 16 cases near 2~MPa), the inlet temperature 758~K (713 to 786~K), the air flow 0.59~kg/s (1.2~kg/s at 2~MPa), and the pilot carried 30.0~\% of the fuel (28.8 to 31.5~\%). In pilot-only operation the main circuit was off; the inlet pressure was 0.54~MPa (0.50 to 0.60~MPa), the inlet temperature 648~K (600 to 732~K) and the air flow 0.41~kg/s.
+% src: data/processed/emissions/2026-12-08_0f94eda/emissions_cases.csv joined to data/processed/cases.csv on case (p3_psia x 0.00689476, t3_k, mdot_air_lbm_s x 0.453592, pilot share from the three fuel flows), medians and ranges per mode, computed 2026-12-08
+% note: pilot-only T3 varies by 130 K across cases (T3 aliased with T_fuel; docs/paper_sections/03_science_insights_synthesis.md I2 risk)
+
+The liner walls are protected by a nitrogen film purge injected parallel to the bulk flow through two slot sets. Film set~1 sits at the injector plane, film set~2 downstream of the contraction (Table~\ref{tab:geometry}). Each set is metered separately. Together they add a nitrogen mass flow of 0.47 times the air flow (0.45 to 0.50), of which set~1 carries 0.69, against a slot-area share of 0.58. The film manifolds were at 570~K and 544~K (medians). The film adds nitrogen only, no oxygen and no carbon; Sec.~\ref{sec:reduction} shows that it is fully mixed at the sampling plane.
+% src: data/processed/cases.csv mdot_film_lbm_s, mdot_film_down_lbm_s, mdot_air_lbm_s, combustor/downstream_film_manifold_temperature_k over the 262 reduced cases (film/air median 0.473, range 0.451-0.499; set-1 share 0.690); slot-area share from docs/hardware/combustor_geometry.md (0.58 : 0.42)
+% src: N2 and mixed: docs/findings.md F1
+
+The chamber geometry from the injector face to the sampling plane is given in Table~\ref{tab:geometry}. The values are nominal and will be confirmed against the drawings.
+% src: docs/hardware/combustor_geometry.md (user, from memory of the drawings, 2026-12-07); inches converted at 25.4 mm/in
+
+\begin{table}[t]
+\caption{Nominal chamber geometry from the injector face to the sampling plane.}
+\label{tab:geometry}
+\centering
+\begin{tabular}{lcc}
+\hline
+Station & $x$ [mm] & Cross-section [mm] \\
+\hline
+Injector face, film set 1 & 0 & 141.5 $\times$ 99.3 \\
+End of window section & 106 & 141.5 $\times$ 99.3 \\
+End of vertical contraction & 181 & 99.3 $\times$ 74.4 \\
+Film set 2 & 219 & 99.3 $\times$ 74.4 \\
+Sampling plane (probe) & 506 & 99.3 $\times$ 74.4 \\
+\hline
+\end{tabular}
+\\[2pt]
+{\footnotesize Film slots are 2.54~mm high on all four walls at each set.}
+\end{table}
+% src: docs/hardware/combustor_geometry.md: 0 / 4.17 / 7.14 / 8.61 / 19.91 in; 5.57 x 3.91 in and 3.91 x 2.93 in; slots 0.1 in. Nominal.
+
+\subsection{Fuels and Fuel Heating}
+
+Three fuels were tested: petroleum Jet~A, HEFA-SPK, and Shell GTL GS190, a gas-to-liquid paraffinic solvent. Table~\ref{tab:fuels} lists the properties used in the reduction. They are the facility's legacy values and remain provisional until the lot certificates are in hand. The hydrogen-to-carbon ratio $H/C$ of the two paraffinic fuels is 14~\% higher than that of Jet~A.
+% src: configs/fuels.yaml (source: kaysert metadata/FAA_TestMetadata.xlsx Fuels tab, legacy script values, "verify vs datasheet", D7); 2.162/1.900 = 1.138, 2.153/1.900 = 1.133
+% CITE-NEEDED: fuel certificates / aromatic content per fuel (D7); HEFA-SPK producer per Murdock GT2026 (World Energy)
+
+\begin{table}[t]
+\caption{Fuel properties used in the reduction (provisional).}
+\label{tab:fuels}
+\centering
+\begin{tabular}{lccc}
+\hline
+Fuel & $H/C$ [--] & $M$ [g/mol] & LHV [MJ/kg] \\
+\hline
+Jet A & 1.900 & 158.6 & 43.18 \\
+HEFA-SPK & 2.162 & 161.3 & 44.0\textsuperscript{a} \\
+GS190 & 2.153 & 164.0 & 44.00 \\
+\hline
+\end{tabular}
+\\[2pt]
+{\footnotesize \textsuperscript{a}Per-case value from the facility log (44.02 to 44.11~MJ/kg).}
+\end{table}
+% src: configs/fuels.yaml hc, mw, lhv_mj_kg; HEFA lhv null in the yaml, reduction uses the sheet column fuel_lhv_mj_kg: lhv_used_mj_kg 44.02-44.108 in emissions_cases.csv
+% CAVEAT (do not drop): values are the legacy Fuels-tab numbers, "verify vs datasheet" (D7); update when the certificates arrive
+
+The pilot and main fuel flows are heated independently by an 81~kW electric heat exchanger rated to 700~K~\cite{murdockFuelTemperatureSoot2026}. The fuel tanks are sparged with nitrogen before a test and the ullage is kept under nitrogen to limit dissolved oxygen. The residence time from heater to injector is kept short to avoid thermal decomposition~\cite{widegrenThermalDecompositionKinetics2008}. In this data set the main-heater exit reached 689~K, and $T_{fuel}$ spanned 291 to 596~K.
+% src: references/2026_TurboExpo_Murdock_LII.txt section 2.1 (81 kW, 700 K, sparging, ullage, residence time); data/processed/cases.csv main_fuel_heater_exit_temperature_k max 689.3 K and t_fuel_avg_k 291.1-596.3 K over the reduced cases
+
+\subsection{Diagnostics}
+
+Gas was sampled per SAE ARP1256 with a water-cooled blunt-body probe at the sampling plane, 506~mm from the injector face and 287~mm downstream of film set~2 (nominal). The probe has five sampling holes; the hole diameter is [T42]. The probe is cooled by ambient-temperature water metered through a cavitating venturi.
+% src: docs/hardware/sampling_train.md (probe, five holes, coolant through a 0.035 in cavitating venturi at 1000 psi upstream; user description, nominal); docs/hardware/combustor_geometry.md (19.91 in, 11.3 in)
+% placeholder [T42]: probe hole diameter and internal passage (drawings); McDonald's two texts give 0.89 mm and 0.38 mm, so neither is used
+% CITE-NEEDED: SAE ARP1256
+
+Each hole feeds a 1/8~in tube; the five tubes run about 1.2~m through a heated vessel (setpoint [T42]) and join into one 1/4~in tube, held at 191~$^\circ$C by heat tape over about 1.2~m. A pressure transducer and a thermocouple sit at its end. The sample flow is set by a metering venturi: a needle valve vents part of the gas upstream of it and so sets the venturi upstream pressure. From the venturi, about 7.6~m of PTFE line at 191~$^\circ$C carries the sample to the analyzer. All lengths are nominal.
+% src: docs/hardware/sampling_train.md table (five 1/8 in tubes ~1.2 m in heated vessel; 1/4 in ~1.2 m at 191 C; sensors; venturi with needle-valve vent; PTFE ~25 ft at 191 C)
+% placeholder [T42]: heated-vessel setpoint; venturi throat; tube bores (drawings)
+
+The analyzer is an MKS MG2030 Fourier-transform infrared (FTIR) spectrometer recording at 1~Hz. It reports CO\textsubscript{2}, CO, H\textsubscript{2}O, NO, NO\textsubscript{2}, N\textsubscript{2}O, NH\textsubscript{3}, CH\textsubscript{2}O, HNCO and the hydrocarbons CH\textsubscript{4}, C\textsubscript{2}H\textsubscript{6}, C\textsubscript{2}H\textsubscript{4}, C\textsubscript{2}H\textsubscript{2}, C\textsubscript{3}H\textsubscript{6}, C\textsubscript{3}H\textsubscript{8} and a diesel-like surrogate; O\textsubscript{2} is logged in the same record. The cell temperature and pressure are recorded with every spectrum; their medians over the data set are 191.7~$^\circ$C and 1.004~atm.
+% src: docs/specs/reduction.md section 2 (channel list from +faa/speciesMap.m); emissions_cases.csv cell_t_c_mean median 191.74 C, cell_p_atm_mean median 1.0041 atm (262 cases)
+% TO CONFIRM [T42]: how the O2 value in the PRN is measured (FTIR record carries it; sensor type not documented); not written as fact
+
+Rig pressures, temperatures and flows are logged at 100~Hz. The sample-venturi and cell pressure channels of the rig log are raw transducer voltages without a calibration on record; they are used only as relative signals in this paper.
+% src: docs/findings.md F2 (LF TDMS at 100 Hz), F3 and F3b (pressure channels in volts; PT-EM-CD-001 and PT-FTIR-104 ranges unknown, T42)
+
+\subsection{Test Matrix}
+
+The data set comprises 262 steady cases with an FTIR window, recorded on 21 test days between November 2020 and October 2026. Fuel temperature was set at three nominal levels, 366, 478 and 589~K, for the equivalence-ratio sweeps, and swept continuously from ambient for the fuel-temperature series. Table~\ref{tab:matrix} counts the cases per fuel, mode and level; a case belongs to a level when its $T_{fuel}$ lies within 30~K of it. The equivalence ratio $\phi$ from the metered flows spans 0.33 to 0.61 in pilot-and-main and 0.26 to 0.31 in pilot-only operation (Fig.~\ref{fig:matrix}). GS190 was run in pilot-and-main operation only.
+% src: data/processed/emissions/2026-12-08_0f94eda/emissions_cases.csv (262 rows, 21 test_date values 2020-11-13 to 2026-10-22; phi_metered P&M 0.331-0.613, PO 0.265-0.312) joined to data/processed/cases.csv t_fuel_avg_k; level = nearest of 366/478/589 K within 30 K, else "other"; computed with pandas 2026-12-08
+% note: 5 Jet A cases (2020-11-13 cases 5-8, 2026-10-22 case 641) have no T_fuel in cases.csv (column n/a)
+
+\begin{table}[t]
+\caption{Test matrix: number of cases per fuel, mode and fuel-temperature level.}
+\label{tab:matrix}
+\centering
+\setlength{\tabcolsep}{3pt}
+\small
+\begin{tabular}{llcccccc}
+\hline
+Fuel & Mode & 366~K & 478~K & 589~K & other & n/a & Total \\
+\hline
+Jet A & P+M & 52 & 27 & 25 & 41 & 5 & 150 \\
+Jet A & P & 11 & 3 & 0 & 2 & 0 & 16 \\
+HEFA & P+M & 13 & 12 & 6 & 13 & 0 & 44 \\
+HEFA & P & 13 & 3 & 0 & 6 & 0 & 22 \\
+GS190 & P+M & 7 & 7 & 13 & 3 & 0 & 30 \\
+\hline
+All & & 96 & 52 & 44 & 65 & 5 & 262 \\
+\hline
+\end{tabular}
+\\[2pt]
+{\footnotesize P+M: pilot-and-main; P: pilot-only. ``other'': $T_{fuel}$ more than 30~K from every level (291--327, 397--438 and 517--549~K); n/a: $T_{fuel}$ not logged.}
+\end{table}
+% src: pandas crosstab of emissions_cases.csv (fuel, mode) x level(t_fuel_avg_k from data/processed/cases.csv), 2026-12-08; "other" temperature clusters from the same computation
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{Figures/matrix.pdf}
+\caption{Test matrix: equivalence ratio from the metered flows against fuel temperature, per fuel and mode.}
+\label{fig:matrix}
+\end{figure}

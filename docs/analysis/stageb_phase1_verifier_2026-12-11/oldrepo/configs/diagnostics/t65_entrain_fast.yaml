@@ -1,0 +1,59 @@
+# T65 variant entrain_fast: config equals the baseline; L_e 0.262 m is passed on the command line with --L_e
+# Differs from configs/crn_stage_a.yaml only as stated (spec docs/specs/crn_stage_a.md section 16).
+# Stage A combustor reactor network (spec docs/specs/crn_stage_a.md). Geometry: docs/hardware/combustor_geometry.md.
+# Every [Guess] value carries its tag in the `tags` map at the bottom; run.json lists them.
+mechanism: mechanisms/A2NOx_skeletal.yaml   # relative to the repo root
+fuel_species: POSF10325
+
+# pilot air (primary + secondary) as a fraction of main air [Verified: sheet, spec 2.2]; a_main = 1 - a_pilot
+a_pilot: 0.13622291   # 0.13622 rounded; the sheet-implied value is 0.1362229102 [Verified]
+
+# air_fraction = fraction of TOTAL air; null = pilot air split in proportion to the circuit's fuel flow (D19 default)
+sections:
+  - {name: pilot_primary,   air_fraction: null, n_bins: 3}
+  - {name: pilot_secondary, air_fraction: null, n_bins: 3}
+  - {name: main,            air_fraction: 0.86377709, n_bins: 3}
+
+geometry:
+  window_volume_m3: 0.001488227          # 0 to 4.17 in, 5.57 x 3.91 in; flame zone lives here
+  window_wall_area_m2: 0.0201
+  window_wall_temperature_k: 900.0    # quartz [Guess]
+  x_probe_m: 0.505714                  # 19.91 in
+  segments:
+    - {name: F1, x0_m: 0.105918, x1_m: 0.181356, volume_m3: 0.000795434, wall_area_m2: 0.0122, wall_temperature_k: 600.0, n_cells: 20}  # contraction, 4.17 to 7.14 in
+    - {name: F2, x0_m: 0.181356, x1_m: 0.218694, volume_m3: 0.000275971, wall_area_m2: 0.0052, wall_temperature_k: 600.0, n_cells: 20}  # straight to slot set 2, 7.14 to 8.61 in
+    - {name: F3, x0_m: 0.218694, x1_m: 0.505714,  volume_m3: 0.002121407, wall_area_m2: 0.0397, wall_temperature_k: 600.0, n_cells: 20}  # straight to probe, 8.61 to 19.91 in
+
+films:
+  - {name: set1, x_slot_m: 0.0,      segments: [F1, F2, F3]}
+  - {name: set2, x_slot_m: 0.218694, segments: [F3]}   # 8.61 in
+
+defaults:
+  flame_zone_split: {R: 0.40, M: 0.30, PP: 0.15, PS: 0.15}   # must sum to 1; spec 14.2 (previous: R .4, M .4, PP .1, PS .1)
+  recirculation_fraction: {pilot_and_main: 0.30, pilot_only: 0.40}
+  recycle: split                       # split = r_p / r_m below; uniform = the single recirculation_fraction (first run)
+  recirculation_split:
+    pilot_and_main: {r_p: 0.5, r_m: 0.05, r_back_main: 0.5}
+    pilot_only: {r_p: 0.5, r_m: 0.05, r_back_main: 0.5}
+  flame_zone_fraction_of_window: 0.4   # spec 14.2 (previous 1.0); < 1: the rest of the window section becomes PFR cells before the contraction
+  film_model: two_stream               # two_stream (spec 12) or distributed (cell-by-cell N2 mixing, L_mix)
+  l_e_m: 0.35                          # film entrainment length of the two-stream model [m]
+  l_mix_m: 0.05
+  h_ref_w_m2_k: 100.0
+  t_ref_k: 366.0
+
+tags:
+  l_e_m: "from the 2026-12-07 L_e scan; U6 calibrates"
+  recirculation_split: "[Guess] r_p = fraction of each pilot bank outflow to R, r_m = of the main bank; replace by PIV (T35)"
+  r_back_main: "[Guess] spec 14.1; Morris 0-1 (share of R outflow returned to the main banks, the IRZ path; key inside recirculation_split)"
+  flame_zone_fraction_of_window: "[Guess] spec 14.2 (literature brackets, docs/literature/comrad_flowfield_inputs.md); 1.0 = whole window section is flame zone (previous default)"
+  flame_zone_split: "[Guess] spec 14.2 (literature brackets, docs/literature/comrad_flowfield_inputs.md); previous default 0.1/0.1/0.4/0.4"
+  recirculation_fraction: "[Guess] to be replaced by PIV reverse mass flux (T35)"
+  l_mix_m: "[Guess] bounded above by 0.07 m via the measured carbon balance beta"
+  h_ref_w_m2_k: "[Guess] sets the scale of q only"
+  window_wall_temperature_k: "[Guess] quartz window wall"
+  segment_wall_temperature_k: "[Guess] water-cooled metal sections, 600 K"
+  a_pilot: "[Verified] sheet, spec 2.2"
+  pilot_air_split: "[Guess] D19 default, pilot air split in proportion to pilot fuel flow"
+  geometry: "[derived from user's drawings, from memory]; confirm before the paper"
+  t_ref_k: "[Guess] reference fuel temperature of the S law"

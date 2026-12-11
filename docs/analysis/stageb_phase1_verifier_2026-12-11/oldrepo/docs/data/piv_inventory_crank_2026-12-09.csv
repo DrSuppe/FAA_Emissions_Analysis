@@ -1,0 +1,33 @@
+day,in_cases_csv,n_ftir_cases,fuel,has_emissions_folder,diagnostic_folders,piv_detected,notes
+20200817,no,0,unknown,yes,,no,Minimal structure; Emissions folder only
+20201113,yes,4,Jet A,yes,,no,Emissions folder present; Early test
+20210329,no,0,unknown,yes,,no,Emissions folder present
+20210401,yes,8,Jet A,yes,,no,Emissions folder present
+20210420,no,0,unknown,yes,,no,Emissions folder present
+20210421,yes,12,Jet A,yes,,no,Emissions folder present
+20210512,yes,10,Jet A,yes,,no,Emissions folder present
+20210513,yes,6,Jet A,yes,,no,Emissions folder present
+20220119,no,0,UNMAPPED,no,CL|HF|LF|LFV|PLIF,no,Diagnostic folders present but no PIV data found
+20220228,no,0,unknown,no,.LAB files,no,Contains .LAB datafiles; unknown structure
+20220610,no,0,unknown,yes,,no,Emissions folder only
+20220613,no,0,unknown,yes,,no,Emissions folder only
+20220628,yes,11,Jet A,yes,,no,Emissions folder only
+20220701,yes,8,Jet A,yes,,no,Emissions folder only
+20220706,yes,5,Jet A,yes,,no,Emissions folder only
+20220805,yes,12,GS190,yes,,no,Emissions folder only
+20220812,yes,5,GS190,yes,,no,Emissions folder only
+20220816,yes,6,GS190,yes,LF,no,LF folder present
+20220817,yes,5,GS190,yes,,no,Emissions folder only
+20220829,no,0,UNMAPPED,no,LF,no,LF folder only; diagnostic data
+20220929,no,0,unknown,yes,,no,Emissions folder only
+20240419,yes,0,HEFA,yes,,no,Emissions folder only; no FTIR cases
+20250930,yes,5,Jet A,yes,LF,no,LF folder present; recent test
+20251007,yes,5,Jet A,yes,LF,no,LF folder present; recent test
+20251022,yes,9,Jet A,yes,HF|LF|LF_Cameras|LII|OHCL,no,Multiple diagnostics; SHEET folder with .cine files; LII data
+20251029,yes,13,Jet A,yes,HF|LF|LFV|LII,no,Multiple diagnostics; LII folder present
+20251110,yes,15,HEFA,yes,DSLR|Emissions_V2|HF|LF|LFV|LII,no,Multiple diagnostics; DSLR and LII folders; most recent with high FTIR count
+20251112,yes,24,HEFA,yes,DSLR|Emissions|HF|LF|LII,no,Multiple diagnostics; DSLR and LII folders; highest FTIR count (24)
+20261012,no,0,Jet A,yes,HF|LF|LFV|OHCL,no,Multiple diagnostics; no FTIR cases yet
+20261015,yes,34,Jet A,yes,HF|LF|LFV|OHPLIF|SCOPE|SHEET,yes_possible,Multiple diagnostics; SHEET folder with .cine files; highest FTIR count so far (34)
+20261019,yes,26,HEFA,yes,HF|LF|LFV|OHPLIF_NORTH|OHPLIF_SOUTH|SCOPE|SHEET,yes_possible,SHEET folder with .cine files; north/south optical setup
+20261022,yes,33,Jet A,yes,FUELPLIF|HF|LF|LF_dupedmaybe|OHPLIF|SCOPE|SHEET,yes_possible,SHEET/Raw contains .cine files; FUELPLIF folder; highest recent FTIR

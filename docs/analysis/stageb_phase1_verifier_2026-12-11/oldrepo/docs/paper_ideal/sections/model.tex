@@ -1,0 +1,222 @@
+\section{Reactor-Network Model}
+\label{sec:model}
+
+The reactor network is an interpretive tool. It is not used to replace the measurement. It answers two
+questions the data alone cannot: which part of the combustor sets the measured NO\textsubscript{x} and CO,
+and how much of the composition at the probe tip survives unchanged to the analyzer. Residence times and
+recirculation are fixed from the geometry and the literature. Four global parameters are calibrated on a
+Jet~A subset and tested without refitting on the remaining fuel temperatures, fuels and the pilot-only mode.
+The network is solved in Cantera~\cite{goodwinCantera2025}.
+
+\subsection{Network Structure}
+
+Figure~\ref{fig:crn} shows the network. It has seven elements, each with a precedent in the reactor-network
+literature (Table~\ref{tab:crn_elements}).
+% src: docs/specs/crn_stage_a.md sec. 3 and 7; PLAN.md claim C5 (seven elements)
+The injector has three fuelled sections: the primary pilot, the secondary pilot and the main. Each section is
+a bank of perfectly stirred reactors (PSRs) that represents the unmixedness of the spray. The local
+equivalence ratio in a section is taken as Gaussian with the section mean $\phi_\mathrm{sec}$ and a relative
+standard deviation $S$. A three-point Gauss-Hermite rule discretises it into bins at
+$\phi_\mathrm{sec}(1+\sqrt{3}S)$, $\phi_\mathrm{sec}$ and $\phi_\mathrm{sec}(1-\sqrt{3}S)$ with weights
+1/6, 2/3 and 1/6 on the air mass.
+% src: docs/specs/crn_stage_a.md sec. 3.1 and ruling 13.2 (weights on air mass)
+The rule conserves the section air exactly and the section fuel to round-off, because the weighted mean of
+the symmetric nodes equals $\phi_\mathrm{sec}$. The unmixedness depends on fuel temperature through
+$S = S_0 + S_1 (T_\mathrm{fuel} - 366~\mathrm{K})$, with one pair $(S_0, S_1)$ for all sections and all fuels:
+the injector does not know which fuel it carries.
+% src: docs/specs/crn_stage_a.md sec. 3.1 (T_ref = 366 K, global S0, S1)
+The pilot and main zone equivalence ratios and the fuel split come from the metered flows of each circuit.
+The air divides between the pilot and main passages with the pilot share $a_\mathrm{pilot} = 0.1362$ implied by
+the facility test summary, the same for every case; no effective areas of the passages are used.
+% src: docs/paper_tracking/decisions.md D22 (a_p 0.1362 back-calculated from the test summary [Verified]; no sponsor Cd's; +/- 20 % in the screening)
+Each fuel enters at its own measured circuit temperature.
+% CITE-NEEDED: Fletcher and Heywood 1971 AIAA 71-123 -- no DOI, not in bib
+
+One recirculation PSR, R, stands for the inner and the corner recirculation zones together. It receives a
+fraction $r_p$ of every pilot bin's outflow and a fraction $r_m$ of every main bin's outflow. Its outflow is
+split. A share $b$ returns to the main reactants, which is the inner recirculation zone that pre-heats and
+ignites the main flame; the rest returns to the root of the two pilot banks, which is the corner
+recirculation zone that anchors the pilot flame \cite{philoEffectFuelTemperature2023}.
+% src: docs/specs/crn_stage_a.md ruling 14.1; docs/literature/comrad_flowfield_inputs.md (Philo 2023 sec. 4.1 [Read])
+The inner recirculation zone closes where the pilot and main flows impinge \cite{hodgeFuelTemperatureEffects2025},
+and the recirculation feeds the pilot flame root \cite{philo100KHzPIV2021}.
+% src: comrad_flowfield_inputs.md (Hodge 2025 Fig. 4c [Read], qualitative); crn_architecture_citations.md (Philo 2021 [Verified record])
+All mass-flow settings follow in closed form from a linear balance per reactor, so the cyclic network is
+integrated directly to steady state without an outer iteration.
+% src: docs/specs/crn_stage_a.md sec. 3.2 and 14.4 (closed form m_R = (r_p P + r_m M)/(1 - r_p(1-b) - r_m b))
+
+The bank outflows not sent to R meet in an adiabatic mixer without volume. Downstream, the post-flame duct is
+represented by two parallel plug-flow streams on a common axial grid: the core and the wall film. The film is
+nitrogen. It starts at the first slot set as pure N\textsubscript{2} at the measured manifold temperature, and
+the second slot set adds its N\textsubscript{2} at 8.61~in from the injector face.
+% src: docs/specs/crn_stage_a.md sec. 2.1 (slot set 2 at x = 8.61 in), 2.4, ruling 12
+The film entrains core gas. By station $x$ it has taken the fraction
+\begin{equation}
+e_C(x) = 1 - \exp\left[-(x - x_\mathrm{slot})/L_e\right]
+\label{eq:entrain}
+\end{equation}
+of the core flow present at the slot. The exchange is one way, and both streams react. Each stream is a
+cascade of 20 PSRs per duct segment.
+% src: docs/specs/crn_stage_a.md ruling 12 and 12.1 (20 cells; 20 vs 40 cells: CO 0.4 %, NO 0.1 %)
+The two streams merge adiabatically at the probe, 0.506~m from the injector face. The full merge is not a
+model choice. It is measured: the nitrogen share recovered from the exhaust CO\textsubscript{2} is
+1.03~$\pm$~0.09 for Jet~A (Sec.~\ref{sec:reduction}).
+% src: docs/specs/crn_stage_a.md sec. 2.1 (0.506 m); docs/findings.md F7 (beta Jet A 1.03 +/- 0.09, n = 165)
+The slot-film physics follows Ballal and Lefebvre; its use as a reacting stream inside a reactor network has
+no precedent we could find, and the one-way growth law of Eq.~\eqref{eq:entrain} is our assumption.
+% CITE-NEEDED: Ballal and Lefebvre 1973, Cranfield Rept SME 4 (slot-film effectiveness) -- [Read], not in bib
+% src: docs/literature/crn_architecture_citations.md row "Film-air PFR" (no CRN precedent)
+
+The film is the element that lets CO survive. Without it, the whole post-flame flow mixes to about 1430~K
+and oxidises its CO within 9~ms; the predicted CO is then ten times below the measurement in every variant
+of the recirculation and zone parameters tried.
+% src: docs/specs/crn_stage_a.md sec. 12 scan (T_sample 1430 K in every variant, CO 10x low); F4
+With the cold film, CO entrained near the wall freezes until the layer has warmed, which happens only close
+to the probe.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Figures/crn.pdf}
+\caption{Reactor network for the COMRAD combustor and its sampling plane.}
+\label{fig:crn}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Network elements and their precedent.}
+\label{tab:crn_elements}
+\centering\small
+\begin{tabular}{p{0.42\linewidth}p{0.48\linewidth}}
+\hline
+Element & Precedent \\
+\hline
+PSR flame zone, PFR burnout & Novosselov et al.~\cite{novosselovChemicalReactorNetwork2006}
+\\
+Zoning; recirculation PSR with recycle & Swithenbank et al.~\cite{swithenbankCombustionDesignFundamentals1973}; Innocenti et al.~\cite{innocentiTurbulentFlowfieldEffects2018}
+\\
+PSR banks over $\phi$ (unmixedness) & Fletcher and Heywood 1971; Rizk and Mongia~\cite{rizkSemianalyticalCorrelationsNOx1993} % CITE-NEEDED: Fletcher and Heywood 1971 [Record], no DOI, not in bib
+\\
+Separate pilot and main sections & Novosselov et al.~\cite{novosselovChemicalReactorNetwork2006}
+\\
+Recycle to the pilot root and the main reactants & \cite{philo100KHzPIV2021,philoEffectFuelTemperature2023} \\
+Post-flame chain as PSR cascade & Fichet et al.~\cite{fichetReactorNetworkModel2010}
+\\
+Nitrogen wall film, entrainment $e_C(x)$ & Ballal and Lefebvre 1973 (film physics); network use is ours % CITE-NEEDED: Ballal & Lefebvre 1973 [Read], Cranfield report, no DOI, not in bib
+\\
+Wall heat loss & Novosselov et al.~\cite{novosselovChemicalReactorNetwork2006}
+\\
+\hline
+\end{tabular}
+\end{table}
+% src: docs/specs/crn_stage_a.md sec. 7; docs/literature/crn_architecture_citations.md (tags). Only [Read]/[Record] items listed.
+
+\subsection{Chemistry and Fuel Representation}
+
+The mechanism is the HyChem A2 skeletal model for Jet~A (POSF10325)~\cite{wangPhysicsbasedApproachModeling2018} combined with the Glarborg
+NO\textsubscript{x} sub-mechanism~\cite{glarborgModelingNitrogenChemistry2018}: 71 species and 538 reactions.
+% src: docs/specs/crn_stage_a.md sec. 2.6; mechanisms/MECHANISM_PROVENANCE.md
+The fuel enters prevaporised, as the lumped gas-phase fuel species at its circuit temperature. The latent heat
+of vaporisation is omitted. It is about 250 to 300~kJ/kg against a lower heating value near 43~MJ/kg, i.e.
+0.6--0.7\,\% of the heat release, or of order 15~K on the flame temperature.
+% src: docs/specs/crn_stage_a.md sec. 2.6 [Medium: order of magnitude from standard kerosene properties]
+HEFA-SPK and GS190 are run with the Jet~A mechanism until a paraffinic surrogate is selected; their
+hold-out results are labelled accordingly.
+% src: docs/specs/calibration.md sec. 3 (H-HEFA, H-GS190 caveat; D7 open)
+
+\subsection{Inputs and Parameters}
+
+Three classes of inputs enter. Hardware inputs come from the geometry: the duct volumes (4.681~L from the
+injector face to the probe), the wetted wall areas and the slot positions.
+% src: docs/specs/crn_stage_a.md sec. 2.1 (total 4.681 L; nominal, from the user's dimensions, confirm vs drawings)
+Logged inputs come from each case: air, fuel and film flows, the three fuel temperatures, $T_3$ and
+$P_4$. Dry air is used. Flow-field inputs, namely the recirculation fractions $r_p$ and $r_m$, the return
+split $b$ and the zone volumes, are not measured in this rig. They are assumed from the literature brackets and
+varied in the screening: $r_p$ 0.2--0.8, $r_m$ 0--0.2, $b$ 0--1, flame-zone share of the window section
+0.2--0.8.
+% src: docs/specs/calibration.md sec. 4 (ranges); crn_stage_a.md sec. 14.2; comrad_flowfield_inputs.md (no reverse mass flux published)
+No reverse mass flux for this injector is published, so these inputs remain assumptions. Any of them that
+ranks above a free parameter in the screening is named in Sec.~\ref{sec:results_model} as an input the
+results depend on. The screening names five: $r_m$, the pilot air share $a_\mathrm{pilot}$ ($\pm 20$~\%), the return split $b$, $r_p$ and the flame-zone share rank above all four free parameters for NO\textsubscript{x}, and they are therefore reported with their ranges as inputs the NO\textsubscript{x} result depends on.
+% src: docs/literature/comrad_flowfield_inputs.md row "Reverse-flow mass flux" [Not found]; calibration.md sec. 4 (report-with-ranges rule); docs/findings.md F12 and data/processed/calibration/2026-12-09_d21/morris.csv (config all, nox_lnratio_median: r_m 1.008, a_pilot 0.786, r_back_main 0.511, r_p 0.486, flame zone 0.423 > S0 0.210); D22 (a_pilot +/- 20 %)
+
+Four global parameters are free: $S_0$ and $S_1$ (unmixedness and its fuel-temperature dependence), $q$
+(heat loss) and $L_e$ (film entrainment length). Their ranges are $S_0$ 0--0.5, $S_1$
+$\pm 2\times10^{-3}$~K$^{-1}$, $q$ 0--3 and $L_e$ 0.1--2~m. No parameter is set per case.
+% src: docs/specs/calibration.md sec. 4 and invariant 10.1
+Heat loss is a wall on every reactor with a heat-transfer coefficient $q\,h_\mathrm{ref}$,
+$h_\mathrm{ref} = 100$~W\,m$^{-2}$\,K$^{-1}$, toward the wall temperature of its segment. The wall
+temperatures are assumed (window 700--1100~K, metal 450--800~K) and varied in the screening; $q = 0$ is
+adiabatic.
+% src: docs/specs/crn_stage_a.md sec. 3.5 (h_ref 100 W/m2/K [Guess], sets scale only); calibration.md sec. 4 (T_wall ranges [Guess])
+
+Model emission indices are formed from the merged sampling-plane composition with the same carbon-balance
+expression that is applied to the measured mole fractions (Sec.~\ref{sec:reduction}). Measured and modelled
+EI therefore share one basis, and the film dilution cancels from both.
+% src: docs/specs/calibration.md sec. 2 (D6: measured EI on the carbon-balance basis; model EI_NOx_model, EI_CO_model)
+
+\subsection{Calibration and Hold-Out Design}
+
+The cases are grouped by fuel-temperature level (nearest of 366, 478 and 589~K within 30~K) and by mode.
+The calibration set is 57 Jet~A pilot-and-main cases at 366 and 589~K with $\phi \ge 0.42$. Pilot-and-main cases
+leaner than that, of all fuels and levels (43), form a separate set that is predicted, not fitted, because the
+network cannot represent them (Sec.~\ref{sec:results_model}). Five further hold-out sets are predicted without
+refitting: Jet~A at 478~K (temperature interpolation, 19 cases), HEFA-SPK (38) and GS190 (19) (fuel transfer), Jet~A pilot-only
+(mode transfer, 16 cases) and Jet~A of 2026 against 2025 (campaign era, 71 matched cases, overlapping the calibration set by construction).
+% src: docs/specs/calibration.md sec. 3 and 3b (phi floor 0.42); D21 second ruling; data/processed/calibration/2026-12-09_d21/README.md (CAL n 57, H-LEAN 43, H-T 19, H-HEFA 38, H-GS190 19, H-PO 16, H-ERA 71 overlapping CAL)
+The residual of each case and observable is $\ln(\mathrm{EI}_\mathrm{model}/\mathrm{EI}_\mathrm{meas})$
+divided by $\sigma_\mathrm{fit} = (\sigma_{\ln}^2 + \sigma_\mathrm{model}^2)^{1/2}$, where $\sigma_\mathrm{model} = 0.2$
+is a stated allowance, a convention, for what a four-parameter network cannot represent. The objective is the mean
+Huber loss of the NO\textsubscript{x} and CO residuals, quadratic up to $2\sigma_\mathrm{fit}$ and linear beyond, so
+that every case counts and none dominates. The pass band for a hold-out case is $2\sigma_{\ln}$, with
+$\sigma_{\ln}$ = 0.05 for NO\textsubscript{x} and 0.10 for CO. These are floors set above the pooled replicate scatter of 0.017 and 0.059 (Sec.~\ref{sec:reduction}).
+% src: data/processed/calibration/2026-12-08_c1fc4e6/fit.json sigma_ln (nox 0.05, nox_pooled 0.0172, co 0.10, co_pooled 0.0593, n_groups_ge2 23); docs/specs/calibration.md sec. 2 (floors are a convention, [Guess] magnitude)
+
+% src: sigma_model 0.2 and Huber delta 2: data/processed/calibration/2026-12-09_d21/README.md (loss, fit weights); decisions.md D21 (B, convention stated)
+A Morris elementary-effects screening~\cite{morrisFactorialSamplingPlans1991} first ranks the free, flow-field, air-split and wall-temperature inputs together (10 trajectories, 4 levels, 11 inputs, 120 network evaluations on 20 cases: 12 Jet~A pilot-and-main, 4 HEFA-SPK and 4 pilot-only).
+% src: docs/specs/calibration.md sec. 5; docs/findings.md F12 (10 trajectories, 11 inputs, 120 evaluations, 20-case subset, 10 cells); F8 (4 levels; subset composition); data/processed/calibration/2026-12-09_d21/morris.csv config all
+The four free parameters are then fitted by Nelder-Mead on the calibration set (57 cases, [U6] evaluations).
+% pending: D27 re-fit (configs/calibration_d27.yaml) and U9; the D21 run data/processed/calibration/2026-12-09_d21 converged but its values are not final
+Bounds come from profiles: each parameter is stepped over its range with the others at the optimum (and,
+for the full profiles, re-optimised), and the bound is the interval where the objective stays within one unit
+of its minimum. This is a profile band, not a posterior. A parameter whose band reaches a range limit is
+reported as at the limit, not as a value. Leave-one-fuel-out and leave-one-level-out folds repeat the fit.
+% src: docs/specs/calibration.md sec. 6-7 (Nelder-Mead; J <= J_min + 1 band; "at the limit" rule)
+
+Not every free parameter is identified by the data, and the screening shows why. The fit identifies the
+unmixedness $S_0$ and the film entrainment length $L_e$, with profile bands of [U6] and [U6]~m: $S_0$ decides
+whether the main section ignites, and $L_e$ is the dominant input for CO ($\mu^* = 4.25$ in ln-ratio units over its
+range, against 0.65 for the next input). For NO\textsubscript{x}, however, every free parameter ranks below the
+five flow-field and air-split inputs: $\mu^*$ is 1.01 for $r_m$, 0.79 for $a_\mathrm{pilot}$, 0.51 for $b$, 0.49
+for $r_p$ and 0.42 for the flame-zone share, against 0.21 for $S_0$, 0.09 for $S_1$, 0.07 for $q$ and 0.03 for
+$L_e$. The heat-loss multiplier $q$ acts on the temperature of the sample ($\mu^* = 10.1$, the largest effect of any
+input), which is not an observable of the fit, and only weakly on the emission indices; it is therefore reported as
+a bound, [U6], not as a value. The fuel-temperature slope $S_1$ moves NO\textsubscript{x} by less than a tenth in
+ln-ratio units over its range and is weakly identified, [U6]; the fit alone cannot establish a fuel-temperature
+dependence of the unmixedness. The next step is a re-parameterised fit in which $r_m$ and the flame-zone share are
+free alongside $S_0$ and $L_e$, with $q$ and $S_1$ fixed.
+% src: docs/findings.md F12; data/processed/calibration/2026-12-09_d21/README.md Morris table (co: L_e 4.254, r_p 0.6452; nox: r_m 1.008, a_pilot 0.7863, r_back_main 0.5113, r_p 0.4863, flame zone 0.4227, S0 0.2101, S1 0.0931, q 0.0729, L_e 0.025; T_sample: q 10.09; m3_ignition_fraction: S0 0.7031 largest)
+% src: identifiability reading: decisions.md D27 (q unidentified at the band level, S1 weakly identified) and D28 (= B, U9: free S0, L_e, r_m, flame-zone fraction; q, S1 fixed); docs/specs/calibration.md 4b
+% pending: [U6] bands and the q bound from the D27 re-fit (configs/calibration_d27.yaml), then U9; D21 values (data/processed/calibration/2026-12-09_d21) are not final and are not quoted
+
+\subsection{Sampling Train}
+
+The network ends at the probe tip. The sampling-train model that follows it carries homogeneous gas-phase
+chemistry only, along the measured line temperatures. [U7]
+% src: PLAN.md claim C7; docs/paper_sections/04_crn_swirl_injector_proposal.md sec. 5 (claims wording); U5 pending
+Two known artefacts are not modelled: NO\textsubscript{2} reduction on the probe and line walls, and uptake
+on PTFE. The NO\textsubscript{2}/NO\textsubscript{x} ratio reported for the combustor exit is therefore the
+model-consistent homogeneous value, not a value inferred from the analyzer reading. The line transit is
+visible in the data: on the days with dedicated stand-log files, the FTIR steady window starts 8 to 21~s
+(median 13~s) after the stand-log window.
+% src: docs/findings.md F2 (2025-10-29: 8-21 s, median 13 s); decisions D4, D11 (PLAN.md C7)
+% CITE-NEEDED: SAE ARP1256, ARP1533, AIR5917 (sampling-system guidance)
+
+\subsection{Numerical Closure}
+
+The steady-state solver leaves a small residue in the species mass fractions of the flame-zone reactors.
+The worst element closure over all cases is $1.45\times10^{-8}$ (O), $8.8\times10^{-9}$ (N), $3.8\times10^{-7}$
+(C) and $4.4\times10^{-7}$ (H); the sampling-plane mass closes to $5\times10^{-16}$.
+% src: data/processed/crn_stage_a/2026-12-07_51080ff/README.md (worst element closure, plane mass 5.40e-16)
+The tolerances are $2\times10^{-8}$ for O and N and $10^{-6}$ for C and H. Every run records the per-case closure.
+These relative errors are carried as a stated numerical uncertainty; they are four or more orders of magnitude
+below the FTIR resolution of order $10^{-2}$.
+% src: docs/specs/crn_stage_a.md ruling 13.7 (tolerances; FTIR ~1e-2)

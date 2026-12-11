@@ -1,0 +1,93 @@
+# Emissions reduction config (spec docs/specs/reduction.md). Thresholds marked [Guess] are set by the
+# distributions in the run README, not by a standard.
+paths:
+  prn_dir: /Volumes/kaysert/Projects/EMISSIONS/FAA/Emissions_PRNs   # read-only
+  pertest_xlsx: /Volumes/kaysert/Projects/EMISSIONS/FAA/results/FAA_EmissionsResults.xlsx
+  pertest_sheet: PerTest
+  fuels: configs/fuels.yaml
+  cache_dir: data/processed/cache/prn
+
+air:
+  humid: false         # ruling 10.1: dry facility air; true = metered basis uses ambient RH (sensitivity)
+ambient:
+  co2_ppm: 412          # legacy constant
+water:
+  mode: legacy          # legacy = port of waterCorrection.m (what PerTest used); flag = detect and flag only
+  day_modes: {}         # per-day override on/off (metadata TestDays.WaterCondensing); default auto rule
+  ratio_limit: 0.25     # measured/expected H2O below this with CO2 > co2_min triggers the flag
+  co2_min: 0.005
+
+flags:
+  drift_co2_rel: 0.02   # [Guess]
+  drift_nox_rel: 0.05   # [Guess]
+  snr_percentile: 5     # [Guess]
+  min_valid: 30
+  closure_lo: 0.85
+  closure_hi: 1.15
+
+groups:                 # [Guess] thresholds
+  keys: [fuel, config, mode]
+  phi_tol: 0.01
+  t_fuel_tol_k: 10.0
+  p4_tol_pa: 30000.0
+  p_venturi_rel: 0.05
+
+validation:
+  pertest_rel_tol: 1.0e-6
+  sheet_rel_tol: 0.05
+
+pertest_key: caseNo   # = case
+pertest_equal: [waterCondensing, Fuel, k1, k2, n_window, n_valid]
+pertest_map:           # PerTest column: column of emissions_cases.csv (H2O_factor: no counterpart, re-wetting not ported)
+  CO2_pct: co2_pct_wet
+  CO2_pct_std: co2_pct_wet_std
+  O2_pct: o2_pct_wet
+  O2_pct_std: o2_pct_wet_std
+  H2O_pct: h2o_pct_wet
+  H2O_pct_std: h2o_pct_wet_std
+  CO_ppm: co_ppm_wet
+  CO_ppm_std: co_ppm_wet_std
+  NO_ppm: no_ppm_wet
+  NO_ppm_std: no_ppm_wet_std
+  NO2_ppm: no2_ppm_wet
+  NO2_ppm_std: no2_ppm_wet_std
+  NOx_ppm: nox_ppm_wet
+  NOx_ppm_std: nox_ppm_wet_std
+  UHC_ppm: uhc_ppm_wet
+  UHC_ppm_std: uhc_ppm_wet_std
+  CH4_ppm: ch4_ppm_mean
+  C2H6_ppm: c2h6_ppm_mean
+  C2H4_ppm: c2h4_ppm_mean
+  C2H2_ppm: c2h2_ppm_mean
+  C3H6_ppm: c3h6_ppm_mean
+  Diesel_ppm: diesel_ppm_mean
+  CH2O_ppm: ch2o_ppm_mean
+  N2O_ppm: n2o_ppm_mean
+  NH3_ppm: nh3_ppm_mean
+  EI_CO: ei_co_g_kg
+  EI_CO_std: ei_co_g_kg_std
+  EI_NO: ei_no_g_kg
+  EI_NO_std: ei_no_g_kg_std
+  EI_NO2: ei_no2_g_kg
+  EI_NO2_std: ei_no2_g_kg_std
+  EI_NOx: ei_nox_g_kg
+  EI_NOx_std: ei_nox_g_kg_std
+  EI_UHC: ei_uhc_g_kg
+  EI_UHC_std: ei_uhc_g_kg_std
+  etaB_pct: eta_b_pct
+  Z: z
+  P0: p0
+  EIfactor: eif
+  T_cell_C: cell_t_c_mean
+  P_cell_atm: cell_p_atm_mean
+  SNR_2500: snr_2500_mean
+  BadScans: bad_scans_mean
+  n_window: n_window
+  n_valid: n_valid
+  H2O_ratio: h2o_ratio_meas_expected
+  waterCondensing: water_condensing
+  HC: hc_used
+  LHV_used_MJ_kg: lhv_used_mj_kg
+  Fuel: fuel
+  k1: emissions_k1
+  k2: emissions_k2

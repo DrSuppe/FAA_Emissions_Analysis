@@ -1,0 +1,22 @@
+# Sample-line channels read from the LF TDMS by `scripts/build_cases.py --tdms` (spec docs/specs/ingestion.md, U1 item 6).
+# The channel-name -> meaning mapping is the scout's INFERENCE (coordination note 2026-12-07_data_inventory.md, sec. 3).
+# Correct it here if the rig owner says otherwise; nothing else in the code needs to change.
+# Each channel gives two CSV columns: <column> (window mean, SI) and <column>_std (window std, ddof=1, SI).
+group_prefix: "Data"          # group name varies between days ("Data (100 Hz)", "Data (100.000000 Hz)"): first group starting with this
+sample_rate_hz: 100.0         # LF logger rate; files carry no wf_increment, so a window [t0, t1] s maps to samples [t0*fs, t1*fs]
+min_date: "2025-09-30"        # earlier days have no stand TDMS on crank
+channels:
+  - {channel: pt-em-cd-001, column: p_venturi_up_pa, meaning: "emissions venturi upstream pressure [Medium: 'em' = emissions]"}
+  - {channel: tc-em-cd-001, column: t_line_up_k,     meaning: "emissions sample upstream venturi temperature (channel description)"}
+  - {channel: tc-em-cd-005, column: t_line_down_k,   meaning: "emissions sample downstream venturi temperature (channel description)"}
+  - {channel: pt-ftir-104,  column: p_ftir_pa,       meaning: "FTIR sample line pressure [Medium; absent before 2025-11-12]"}
+  - {channel: tc-ftir-104,  column: t_ftir_k,        meaning: "FTIR sample line inlet temperature (channel description; absent before 2025-10-29)"}
+# CAVEAT (F3, 2026-12-07): the pt-* channels carry RAW transducer signals although their 'Unit' property says psia
+# (main air reads 1.4-2.3 where the sheet has 74-148 psia); the psia conversion below is therefore WRONG for them until
+# the calibration arrives (T42). Temperature channels ('f') are physical. See docs/findings.md F3.
+# Unit is taken from each channel's 'Unit' TDMS property (seen: psia, psi, f); unit_si converts to Pa / K:  SI = value*scale + offset.
+# 'psi' is treated as absolute like 'psia' (gauge vs absolute is a question for the rig owner; recorded in cases_schema.md).
+unit_si:
+  psia: {scale: 6894.757293168, offset: 0.0}
+  psi:  {scale: 6894.757293168, offset: 0.0}
+  f:    {scale: 0.5555555555555556, offset: 255.3722222222222}   # K = (F-32)*5/9 + 273.15
