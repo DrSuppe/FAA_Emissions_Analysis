@@ -971,12 +971,13 @@ def run_case(
     t0 = time.perf_counter()
     params = params or FreeParameters()
     net, reg = build_network(inputs, cfg, params, r, chain=not staged)
-    converged = True
+    converged, fail = True, ""
     try:
         net.advance_to_steady_state(residual_threshold=STEADY_RESIDUAL)
     except Exception as exc:  # noqa: BLE001 - Cantera raises CanteraError on failure to converge
         converged = False
         reg["error"] = str(exc)
+        fail = f"{type(exc).__name__} in pass 1"
     qd = cfg.defaults.quadrature
     split_secs = [n for n in qd["sections"] if n in reg["flows"]["sections"] and "phi_ext" in reg["flows"]["sections"][n]]
     n_passes, phi_ext_hist = 1, [reg["flows"]["sections"][n]["phi_ext"] for n in split_secs]
@@ -989,13 +990,16 @@ def run_case(
             rr = reg["reactors"]["R"].phase
             warm = {nm: (float(rc.phase.T), rc.phase.Y.copy()) for nm, rc in reg["reactors"].items()}
             net, reg = build_network(inputs, cfg, params, r, chain=not staged, r_state=(float(rr.T), rr.Y.copy()), warm_bins=warm)
-            converged = True
+            converged, fail = True, ""
             try:
                 net.advance_to_steady_state(residual_threshold=STEADY_RESIDUAL)
             except Exception as exc:  # noqa: BLE001
                 converged = False
                 reg["error"] = str(exc)
+                fail = f"{type(exc).__name__} in pass {n_passes + 1}"
             n_passes += 1
+            if not converged:
+                break
             new_phi = [reg["flows"]["sections"][n]["phi_ext"] for n in split_secs]
             t_r_new = float(reg["reactors"]["R"].phase.T)
             done = (max(abs(a - b) for a, b in zip(new_phi, prev_phi)) < 1.0e-3 or abs(t_r_new - t_r_prev) < 2.0
@@ -1005,6 +1009,14 @@ def run_case(
             if done and n_passes >= int(qd["passes"]):
                 break
         phi_ext_hist = prev_phi
+    if not converged:
+        # never let a half-integrated state become a result: the caller counts the case as failed (r_fail)
+        nan = float("nan")
+        return NetworkResult(
+            case=inputs.case, states=(), sampling_plane=GasState(nan, inputs.p4_pa, nan, {}),
+            beta_model={"total": nan, "set1": nan, "set2": nan}, closure={"converged": 0.0},
+            wall_clock_s=time.perf_counter() - t0, ei={"EI_NOx": nan, "EI_CO": nan}, error=f"not converged: {fail}",
+        )
     reactors, devices, gas = reg["reactors"], reg["devices"], reg["gas"]
     flows = reg["flows"]
 

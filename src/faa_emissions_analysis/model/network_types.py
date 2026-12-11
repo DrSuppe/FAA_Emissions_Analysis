@@ -179,4 +179,5 @@ class NetworkResult:
     closure: Mapping[str, float]
     wall_clock_s: float = 0.0
     ei: Mapping[str, float] = field(default_factory=dict)  # EI_NOx (as NO2), EI_CO on the carbon-balance basis
+    error: str = ""  # non-empty = the network solve did not converge; ei is NaN and the case counts as failed
     extra: Mapping[str, float] = field(default_factory=dict)  # T_film_probe, T_core_probe (two-stream model)

@@ -232,3 +232,26 @@ def test_case65_split_matches_legacy_when_bank_is_below_the_cut(cfg):
     assert sp.ei["EI_NOx"] <= 1.2 * leg.ei["EI_NOx"]
     assert sp.ei["EI_NOx"] == pytest.approx(leg.ei["EI_NOx"], rel=0.05)
     assert sp.ei["EI_CO"] == pytest.approx(leg.ei["EI_CO"], rel=0.05)
+
+
+@needs_cases
+@pytest.mark.parametrize("mode", ["legacy", "split"])
+def test_unconverged_solve_returns_error_and_nan(cfg, monkeypatch, mode):
+    """An unconverged network solve must not yield a result: error set, EI NaN (both quadrature modes)."""
+    real = N.build_network
+
+    class _FailingNet:
+        def advance_to_steady_state(self, **kw):
+            raise RuntimeError("forced non-convergence")
+
+    def fake(*a, **k):
+        _, reg = real(*a, **k)
+        return _FailingNet(), reg
+
+    monkeypatch.setattr(N, "build_network", fake)
+    c = cfg
+    if mode == "split":
+        c = dataclasses.replace(cfg, defaults=dataclasses.replace(cfg.defaults, quadrature={**cfg.defaults.quadrature, "scheme": "extinction_split"}))
+    r = N.run_case(_inputs(c, 62.0), c, FreeParameters(S0=0.39, S1=-0.0017, q=3.0, L_e=0.5))
+    assert r.error.startswith("not converged") and "in pass" in r.error
+    assert math.isnan(r.ei["EI_NOx"]) and math.isnan(r.ei["EI_CO"])

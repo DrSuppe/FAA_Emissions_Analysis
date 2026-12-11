@@ -79,7 +79,7 @@ def _worker(job):
     out = dict(tag=tag, case=case, scheme=scheme, n=n, **theta, ei_co_meas=row["ei_co_g_kg"], ei_nox_meas=row["ei_nox_g_kg"])
     try:
         r = run_case(ci, cfg, FreeParameters(**theta))
-        out.update(EI_NOx=float(r.ei["EI_NOx"]), EI_CO=float(r.ei["EI_CO"]), error="",
+        out.update(EI_NOx=float(r.ei["EI_NOx"]), EI_CO=float(r.ei["EI_CO"]), error=r.error,
                    lost=r.closure.get("n_burning_started_extinguished", np.nan), passes=r.closure.get("passes_used", np.nan),
                    T_main_min=min(s.T_k for s in r.states if s.name.startswith("M")))
     except Exception as exc:  # noqa: BLE001
