@@ -204,3 +204,65 @@ def test_compute_tab_renders_with_and_without_results(server, tmp_path):
     assert code == 200 and "job.log" in body and "line two" in body
     assert "First paragraph of the reading." in body and "code_hash=abc1234" in body and "More." not in body
     assert "2026-12-07_abc1234/README.md" in body
+
+
+_TODO_MD = ("| id | owner | status | item | since | source | last |\n|---|---|---|---|---|---|---|\n"
+            "| T1 | CEO | doing: chain running | Re-fit the model. First step; second step; third; fourth; fifth; sixth; seventh; eighth. "
+            "Ninth sentence. | 2026-12-10 | D27 | eval 97 |\n"
+            "| T2 | user | waiting: user | Decide per case: [295] GS190, config 5. [297] GS190, config 5. | 2026-12-09 | T63 |  |\n"
+            "| T3 | user | open | A plain open item. | 2026-12-09 | x |  |\n"
+            "| T4 | CEO | done | Finished thing. | 2026-12-01 | x |  |\n")
+
+
+def test_todo_badge_qualifier_grouping_and_bullets():
+    body = tp.render_body(_TODO_MD)
+    assert 'class="badge st-doing">doing: chain running</span>' in body        # qualifier kept on the badge
+    assert body.index("Your input needed") < body.index("CEO / agents")        # user section first
+    ceo = body[body.index("<h2>CEO / agents"):]
+    assert ceo.index("Doing (1)") < ceo.index("Done and dropped")               # doing group, closed group last
+    assert "<b class=\"ttl\">Re-fit the model.</b>" in body                     # first sentence is the bold title
+    assert body.count("<li>") >= 8 and "more (" in body                          # long item: bullets, overflow behind <details>
+    assert body.count("<li>[29") == 2                                            # case list: one bullet each
+    assert '<details class="closed">' in body and "Finished thing" in body      # done is collapsed, not dropped
+    assert '<b>Latest:</b> eval 97' in body and "T3" in body
+    assert tp.render_body(_TODO_MD, show="all").count("<details class=\"closed\" open>") == 1
+
+
+_DEC_MD = ("# Decisions\n\n## D28 New layout\nstatus: open\nowner: user\n\n**Situation.** First fact. Second fact.\n\n"
+           "**Complication.** A problem. Another one.\n\n"
+           "**Options.** (A) Keep it. Repercussion: cheap. (B) Change it (a bit). Repercussion: one night. (C) (B) plus more.\n\n"
+           "**Recommendation.** (B) now. Decision requested: B, A, or C.\n\n"
+           "## D27 Decided one\nstatus: decided 2026-12-10: **(B)** widen the range; then re-fit.\nowner: user\n\n"
+           "**Situation.** Old fact.\n\n**Options.** (A) No. (B) Yes.\n\n"
+           "## D1 Old format\nstatus: decided 2026-12-07: COMRAD\nowner: user\nblocks: model\n"
+           "options: (a) pilot and main. (b) keep the June point.\nrecommendation: (a); confirm the probe.\n\n"
+           "## D2 Free text\nstatus: decided 2026-12-08 (user)\nowner: user\nSome plain paragraph.\n\n- item one\n- item two\n")
+
+
+def test_decisions_labelled_layout_and_ordering():
+    body = dp.render_body(_DEC_MD)
+    for head in ("Situation", "Complication", "Options", "Recommendation"):
+        assert f"<h4>{head}</h4>" in body
+    d28 = body[body.index("D28 New layout"):body.index("Decided (")]
+    assert d28.count('<ul class="opts"><li>') == 1 and d28.count("<li><b>(") == 3  # one bullet per option
+    assert "<b>Repercussion:</b> one night" in d28 and "(C)</b> (B) plus more" in d28
+    assert body.index("Awaiting your decision") < body.index("D28 New layout") < body.index("Decided (")
+    assert body.index("D27 Decided one") < body.index("D1 Old format")           # decided: most recent first
+    assert "Decided: B" in body and 'class="badge st-decided">decided 2026-12-10' in body
+    assert '<details class="grp">' in body and '<details class="old">' in body    # decided ones collapsed
+
+
+def test_decisions_old_formats_still_render():
+    body = dp.render_body(_DEC_MD)
+    old = body[body.index("D1 Old format"):]
+    assert "<h4>Options</h4>" in old and "<b>(b)</b> keep the June point" in old   # inline-field layout gets option bullets
+    assert "<h4>Recommendation</h4>" in old
+    free = body[body.index("D2 Free text"):]
+    assert "Some plain paragraph." in free and "<li>item one</li>" in free         # unlabelled body goes through dashboard_md
+    decisions, _ = dp.parse(_DEC_MD)
+    assert [d["owner"] for d in decisions] == ["user"] * 4                         # body text never leaks into owner
+
+
+def test_split_bullets_helpers():
+    assert md.split_bullets("One thing (e.g. this. That). Two; three.") == ["One thing (e.g. this. That).", "Two", "three."]
+    assert md.split_options("Pick: (A) x (B) y")[1] == [("A", "x"), ("B", "y")]
