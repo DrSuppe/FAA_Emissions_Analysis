@@ -24,6 +24,7 @@ sys.path.insert(0, str(REPO / "src"))
 
 from faa_emissions_analysis.calibration import morris_setup as ms  # noqa: E402
 from faa_emissions_analysis.calibration.context import make_context  # noqa: E402
+from faa_emissions_analysis.calibration.params import ParamSet  # noqa: E402
 
 
 def plot(df: pd.DataFrame, path: Path) -> None:
@@ -68,7 +69,7 @@ def main() -> None:
         print(sub[["case", "fuel", "mode", "config", "phi_metered", "t_fuel_k"]].to_string(index=False))
         return
     workers = a.workers or cfg["workers"]
-    runner = ms.ModelRunner(ctx.cases, workers, stage="screening", solver=cfg.get("solver"))
+    runner = ms.ModelRunner(ctx.cases, workers, stage="screening", solver=cfg.get("solver"), params=ParamSet.legacy())
     (ctx.out / "run.json").write_text(json.dumps({"stage": "screening", "cells": cfg["cells"]["screening"], "solver": runner.tolerance}, indent=2))
     runs, case_rows, t0 = [], [], time.perf_counter()
 

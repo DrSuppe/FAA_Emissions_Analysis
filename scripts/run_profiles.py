@@ -22,6 +22,7 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
+from faa_emissions_analysis.calibration.params import ParamSet  # noqa: E402
 from faa_emissions_analysis.calibration.profiles import full_profile_point, grid  # noqa: E402
 from faa_emissions_analysis.calibration.targets import load_cal_config  # noqa: E402
 
@@ -32,15 +33,18 @@ def main() -> None:
     ap.add_argument("--param")
     ap.add_argument("--point", type=int)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--config", help="calibration config (default configs/calibration.yaml)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--write-jobs")
     a = ap.parse_args()
-    cfg = load_cal_config()
-    names = [p["name"] for p in cfg["free"]]
+    cfg = load_cal_config(a.config)
+    ps = ParamSet.from_config(cfg)
+    names = ps.names
     n_pts = cfg["profiles"]["points"]
     out = Path(a.out).resolve()
     if a.write_jobs:
-        lines = [f"python scripts/run_profiles.py --out {out} --param {n} --point {k} --workers {a.workers}" for n in names for k in range(n_pts)]
+        cfg_arg = f" --config {Path(a.config).resolve()}" if a.config else ""
+        lines = [f"python scripts/run_profiles.py --out {out} --param {n} --point {k} --workers {a.workers}{cfg_arg}" for n in names for k in range(n_pts)]
         header = ["#!/usr/bin/env bash", f"# {len(lines)} full-profile jobs (docs/specs/calibration.md 7); one line = one job, run from the repo root.",
                   "# SLURM array: #SBATCH --array=1-%d ; body: grep -v '^#' jobs/profiles.sh | sed -n \"${SLURM_ARRAY_TASK_ID}p\" | bash" % len(lines),
                   "# GNU parallel: parallel -j4 < jobs/profiles.sh   (comment lines are no-ops)"]
@@ -65,8 +69,8 @@ def main() -> None:
     from faa_emissions_analysis.calibration.fit import Box
     from faa_emissions_analysis.calibration.objective import Objective
 
-    ctx = make_context(out=str(out))
-    runner = ms.ModelRunner(ctx.cases, a.workers, stage="fit", solver=ctx.cfg.get("solver"))
+    ctx = make_context(a.config, str(out))
+    runner = ms.ModelRunner(ctx.cases, a.workers, stage="fit", solver=ctx.cfg.get("solver"), params=ctx.params)
     try:
         obj = Objective(ctx.targets, ctx.sigma_fit, ctx.sets["CAL"], runner, cfg["cells"]["fit"], cfg["clip"], cfg.get("loss"))
         d = out / "profiles_full"

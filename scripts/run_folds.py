@@ -29,16 +29,18 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--fold")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--config", help="calibration config (default configs/calibration.yaml)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--write-jobs")
     ap.add_argument("--merge", action="store_true")
     a = ap.parse_args()
     out = Path(a.out).resolve()
-    cfg = load_cal_config()
+    cfg = load_cal_config(a.config)
     targets, _ = load_targets(cfg)
     folds = {f.name: f for f in make_folds(targets, cfg.get("cal_phi_min"))}
     if a.write_jobs:
-        lines = [f"python scripts/run_folds.py --out {out} --fold {n} --workers {a.workers}" for n in folds]
+        cfg_arg = f" --config {Path(a.config).resolve()}" if a.config else ""
+        lines = [f"python scripts/run_folds.py --out {out} --fold {n} --workers {a.workers}{cfg_arg}" for n in folds]
         p = Path(a.write_jobs)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text("\n".join(["#!/usr/bin/env bash", f"# {len(lines)} fold refits (docs/specs/calibration.md 7); one line = one job, run from the repo root.",
@@ -60,13 +62,13 @@ def main() -> None:
     from faa_emissions_analysis.calibration.context import make_context
     from faa_emissions_analysis.calibration.folds import run_fold
 
-    ctx = make_context(out=str(out))
-    runner = ms.ModelRunner(ctx.cases, a.workers, stage="fit", solver=ctx.cfg.get("solver"))
+    ctx = make_context(a.config, str(out))
+    runner = ms.ModelRunner(ctx.cases, a.workers, stage="fit", solver=ctx.cfg.get("solver"), params=ctx.params)
     try:
         d = out / "folds"
         d.mkdir(exist_ok=True)
         name = f.name.replace(":", "_")
-        df = run_fold(f, ctx.targets, ctx.sigma_fit, runner, ctx.box, cfg["start"], cfg["fit"], cfg["cells"]["fit"], cfg["clip"], d / f"{name}.log", cfg.get("loss"))
+        df = run_fold(f, ctx.targets, ctx.sigma_fit, runner, ctx.box, cfg["start"], cfg["fit"], cfg["cells"]["fit"], cfg["clip"], d / f"{name}.log", cfg.get("loss"), ctx.names)
         df.to_csv(d / f"{name}.csv", index=False)
         print(df.to_string(index=False))
     finally:

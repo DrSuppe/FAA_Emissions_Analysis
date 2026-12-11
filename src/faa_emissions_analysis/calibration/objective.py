@@ -4,7 +4,7 @@ r_i = ln(EI_model,i / EI_meas,i) / sigma_fit, sigma_fit = sqrt(sigma_ln^2 + sigm
 A failed or non-positive model value is assigned r = +clip and counted (clipped and failed).
 Loss option (spec 2c): `loss = {kind: huber, delta, r_fail}` replaces the clip by rho(r) = r^2 (|r| <= delta), 2 delta |r| - delta^2 (beyond); a failed value gets r = r_fail. loss None or {kind: clip} is the clip objective above, bit-identical.
 `run_cases(theta, case_ids, n_cells) -> DataFrame` (columns case, EI_NOx_model, EI_CO_model, optional error) is injected,
-so tests can use a synthetic model. theta = (S0, S1, q, L_e).
+so tests can use a synthetic model. theta = the config `free` list in order (spec 4b); the runner maps it to FreeParameters and overrides.
 """
 
 from __future__ import annotations

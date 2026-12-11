@@ -1,7 +1,7 @@
 """Apply flow-field / hardware overrides and the cell count to a network config (spec calibration.md section 4).
 
-The four free parameters (S0, S1, q, L_e) go to ``FreeParameters``; everything else the Morris screening varies is
-a config override handled here. Keys of ``overrides``:
+The network FreeParameters (S0, S1, q, L_e) are free or fixed per the config (params.py, spec 4b); a free-list entry of kind
+override, and everything else the Morris screening varies, is a config override handled here. Keys of ``overrides``:
 
     r_p, r_m, r_back_main            recirculation split (both modes)
     flame_zone_fraction_of_window    fraction of the window section that is flame zone
@@ -21,6 +21,8 @@ from typing import Mapping
 
 WINDOW_WALL_K = (700.0, 1100.0)
 METAL_WALL_K = (450.0, 800.0)
+# keys a calibration `free` entry of kind override may name (solver_rtol/atol are added by the runner per stage)
+OVERRIDE_KEYS = frozenset({"r_p", "r_m", "r_back_main", "flame_zone_fraction_of_window", "R_share", "t_wall_u", "a_pilot"})
 
 
 def apply_overrides(cfg, overrides: Mapping[str, float] | None = None, n_cells: int | None = None):
