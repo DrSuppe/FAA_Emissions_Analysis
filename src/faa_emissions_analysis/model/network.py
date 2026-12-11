@@ -30,7 +30,7 @@ from .network_types import (
 
 SECTION_KEYS = {"pilot_primary": "PP", "pilot_secondary": "PS", "main": "M"}
 PHI_FLOOR = 0.05  # spec 3.1: nodes below this are clipped
-W_EXT_FLOOR = 1.0e-8  # minimum air mass fraction of the extinguished node (split quadrature, see split_quadrature)
+W_EXT_FLOOR = 1.0e-8  # minimum air mass fraction of every node of the split quadrature (see split_quadrature)
 TRACKED = ("CO2", "H2O", "O2", "N2", "CO", "NO", "NO2", "N2O")
 M_NO2 = 46.0055  # g/mol
 PRESSURE_K_REL = 1.0e-2  # pressure-controller gain: a 1 % pressure error changes the flow by 100 % of the edge flow
@@ -103,17 +103,21 @@ def split_quadrature(phi_mean: float, s: float, phi_ext: float, n_burning: int) 
     s = max(float(s), 1.0e-9)
     z_ext = float(np.clip((phi_ext / phi_mean - 1.0) / s, -37.0, 37.0))
     p_ext = float(ndtr(z_ext))  # Gaussian mass below the cut
-    # Mass floor: w = (1 - W) p + W. The panel mass of a lean-tail node can fall to 1e-22; a reactor that small makes
-    # Cantera's steady-state march ~15x slower (measured, case 62: 135 s against 9 s per network solve), so the
-    # extinguished node keeps a constant minimum mass W_EXT_FLOOR. The map is affine in p, hence as smooth as p.
-    w_ext = (1.0 - W_EXT_FLOOR) * p_ext + W_EXT_FLOOR
-    w_burn = (1.0 - W_EXT_FLOOR) * float(ndtr(-z_ext))
     p_burn = float(ndtr(-z_ext))  # = 1 - p_ext, accurate in the tail
+    # Mass floor on EVERY node: w = (1 - m W) p + W with m = n_burning + 1 nodes. A node whose panel mass is 1e-22 to
+    # 1e-39 (lean tail with large |z_ext|, or the burning panel when the whole bank is below the cut, case 65) makes
+    # Cantera's march fail (negative reactor mass, density < 0) or crawl (135 s instead of 9 s, case 62). The map is
+    # affine in the panel masses, so it is as smooth as they are, the weights still sum to 1, and the bias is at most
+    # m W = 6e-8 of the air.
+    n_nodes = n_burning + 1
+    scale = 1.0 - n_nodes * W_EXT_FLOOR
+    w_ext = scale * p_ext + W_EXT_FLOOR
+    w_burn = scale * p_burn
     xg, wg = np.polynomial.legendre.leggauss(n_burning)
     x, wl = 0.5 * (xg + 1.0), 0.5 * wg  # nodes/weights on [0, 1]
     z_b = -ndtri(p_burn * (1.0 - x))  # upper-tail probability p_burn (1 - x) -> z above the cut
     order = np.argsort(-z_b)
-    z_b, w_b = z_b[order], (w_burn * wl)[order]
+    z_b, w_b = z_b[order], (w_burn * wl + W_EXT_FLOOR)[order]
     lam = math.exp(-0.5 * z_ext * z_ext - 0.5 * math.log(2.0 * math.pi) - float(log_ndtr(z_ext)))
     z_e = -lam
     return {
@@ -653,8 +657,11 @@ def build_network(
         back_bins = [(n, b, rc) for n, b, rc in bin_reactors if b["rec_in"] > 0.0]
         for i, (name, b, reac) in enumerate(bin_reactors):
             mass_edge(reac, reac_r, b["to_R"], f"{name}>R")
+        # R's pressure controller needs authority: with the split scheme attach it to the bin with the largest recycle
+        # flow (a bank of negligible weight cannot hold R's pressure); legacy banks keep the first bin (bit-identity)
+        lead = max(range(len(back_bins)), key=lambda j: back_bins[j][1]["rec_in"]) if any("branch" in bb for _, bb, _ in back_bins) else 0
         for i, (name, b, reac) in enumerate(back_bins):
-            if i == 0:
+            if i == lead:
                 pressure_edge(reac_r, reac, b["rec_in"], f"R>{name}")
             else:
                 mass_edge(reac_r, reac, b["rec_in"], f"R>{name}")
@@ -977,6 +984,7 @@ def run_case(
         # continuation passes (spec 1.6): R and the burning bins start from the previous pass; phi_ext is recomputed with
         # R's converged state; at least `passes` passes in all, then until phi_ext changes by < 1e-3 (cap 6)
         prev_phi = list(phi_ext_hist)
+        t_r_prev = float(reg["reactors"]["R"].phase.T)
         while n_passes < 6:
             rr = reg["reactors"]["R"].phase
             warm = {nm: (float(rc.phase.T), rc.phase.Y.copy()) for nm, rc in reg["reactors"].items()}
@@ -989,7 +997,10 @@ def run_case(
                 reg["error"] = str(exc)
             n_passes += 1
             new_phi = [reg["flows"]["sections"][n]["phi_ext"] for n in split_secs]
-            done = max(abs(a - b) for a, b in zip(new_phi, prev_phi)) < 1.0e-3
+            t_r_new = float(reg["reactors"]["R"].phase.T)
+            done = (max(abs(a - b) for a, b in zip(new_phi, prev_phi)) < 1.0e-3 or abs(t_r_new - t_r_prev) < 2.0
+                    or not converged)  # R within 2 K: a further pass only confirms (verifier, case 62)
+            t_r_prev = t_r_new
             prev_phi = new_phi
             if done and n_passes >= int(qd["passes"]):
                 break

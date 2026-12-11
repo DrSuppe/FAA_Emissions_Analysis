@@ -207,3 +207,28 @@ def test_case62_s0_scan_has_no_jump_and_no_lost_nodes(cfg):
         co.append(r.ei["EI_CO"])
     dln = np.abs(np.diff(np.log(co))) * (2.0e-3 / (np.diff(s0s) / 0.5))
     assert dln.max() <= 0.02, dln
+
+
+def test_every_node_weight_is_floored_and_sums_to_one():
+    """Case-65 regression: with the whole bank far below the cut (z_ext = 12.9) the burning nodes carried 1e-39 of the air
+    and Cantera's march produced negative reactor mass. Every node now has at least W_EXT_FLOOR."""
+    for phi_ext in (0.2, 0.354, 0.6):
+        q = N.split_quadrature(0.27, 0.024, phi_ext, 5)
+        w = np.concatenate([q["w_b"], [q["w_ext"]]])
+        assert w.min() >= N.W_EXT_FLOOR and abs(w.sum() - 1.0) < 1e-14
+
+
+@needs_cases
+def test_case65_split_matches_legacy_when_bank_is_below_the_cut(cfg):
+    """Case 65 at the D21 theta: main-bank mean phi 0.27 is below phi_ext (all legacy main bins sit at ~860 K, unburnt).
+    Before the floor/pressure-edge fix the split gave EI_NOx 53 and EI_CO 139 (legacy 3.6 / 98)."""
+    ci = _inputs(cfg, 65.0)
+    prm = FreeParameters(S0=0.4008, S1=-0.00172, q=3.0, L_e=0.5225)
+    leg = N.run_case(ci, cfg, prm)
+    c2 = dataclasses.replace(cfg, defaults=dataclasses.replace(
+        cfg.defaults, quadrature={**cfg.defaults.quadrature, "scheme": "extinction_split"}, s_floor={"kind": "softplus", "eps": 0.01}))
+    sp = N.run_case(ci, c2, prm)
+    assert sp.closure["converged"] == 1.0 and sp.closure["n_burning_started_extinguished"] == 0.0
+    assert sp.ei["EI_NOx"] <= 1.2 * leg.ei["EI_NOx"]
+    assert sp.ei["EI_NOx"] == pytest.approx(leg.ei["EI_NOx"], rel=0.05)
+    assert sp.ei["EI_CO"] == pytest.approx(leg.ei["EI_CO"], rel=0.05)
