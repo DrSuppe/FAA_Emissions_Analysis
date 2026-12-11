@@ -32,6 +32,7 @@ def resolve_mechanism(path: str) -> str:
 
 QUADRATURE_DEFAULT = {"scheme": "gauss_hermite", "n_burning": 5, "phi_ext_tol": 1.0e-4, "passes": 2, "sections": ("main",)}
 S_FLOOR_DEFAULT = {"kind": "hard", "eps": 0.01}
+STOICH_MAIN_DEFAULT = {"enabled": False, "phi_d": 1.0, "t_ref_k": 366.0, "eps_k": 5.0}
 _SECTION_NAMES = ("main", "pilot_primary", "pilot_secondary")
 
 
@@ -59,6 +60,15 @@ def _parse_s_floor(f: Mapping[str, Any] | None) -> dict[str, Any]:
     out = {"kind": str(raw["kind"]), "eps": float(raw["eps"])}
     if out["kind"] not in ("hard", "softplus") or out["eps"] <= 0.0:
         raise ValueError("s_floor: kind hard | softplus, eps > 0")
+    return out
+
+
+def _parse_stoich_main(m: Mapping[str, Any] | None) -> dict[str, Any]:
+    """defaults.stoich_main (spec crn_stage_b.md 5); absent = E1 off."""
+    raw = {**STOICH_MAIN_DEFAULT, **(m or {})}
+    out = {"enabled": bool(raw["enabled"]), "phi_d": float(raw["phi_d"]), "t_ref_k": float(raw["t_ref_k"]), "eps_k": float(raw["eps_k"])}
+    if out["phi_d"] <= 0.0 or out["eps_k"] <= 0.0:
+        raise ValueError("stoich_main: phi_d > 0, eps_k > 0")
     return out
 
 
@@ -105,6 +115,7 @@ def parse_network_config(payload: Mapping[str, Any]) -> CombustorNetworkConfig:
         solver_atol=float((payload.get("solver") or {}).get("atol", 1.0e-15)),
         quadrature=_parse_quadrature(d.get("quadrature")),
         s_floor=_parse_s_floor(d.get("s_floor")),
+        stoich_main=_parse_stoich_main(d.get("stoich_main")),
     )
     sections = tuple(
         SectionConfig(
@@ -146,6 +157,8 @@ def config_to_dict(cfg: CombustorNetworkConfig) -> dict[str, Any]:
         stage_b["quadrature"] = {**d_.quadrature, "sections": list(d_.quadrature["sections"])}
     if dict(d_.s_floor) != S_FLOOR_DEFAULT:
         stage_b["s_floor"] = dict(d_.s_floor)
+    if dict(d_.stoich_main) != STOICH_MAIN_DEFAULT:
+        stage_b["stoich_main"] = dict(d_.stoich_main)
     return {
         **solver,
         "mechanism": cfg.mechanism,

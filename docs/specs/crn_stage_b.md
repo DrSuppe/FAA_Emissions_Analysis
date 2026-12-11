@@ -348,3 +348,9 @@ also consistent with the inward and upstream movement of the reaction zones towa
 - **Hold-out:** `holdout_pressure: true` moves CAL cases with P4 > 15 bar to the set H-P20.
 - **Network:** a pass that follows a failed pass is restarted cold (r_state None, no warm bins); `closure["recovered_after_failure"]` records it.
 - **Configs:** `configs/calibration_stageb.yaml`, `configs/crn_stage_b.yaml` (the Stage A network plus quadrature extinction_split N_b = 5 and softplus S). kappa_d is not in the config: E1 is not implemented.
+
+## 10. Phase 3 implementation notes (coder, 2026-12-11): E1 two-mode main bank
+- **Keys:** `defaults.stoich_main: {enabled, phi_d 1.0, t_ref_k 366, eps_k 5}` (off by default; on in `crn_stage_b.yaml`, inert at kappa_d = 0); `FreeParameters.kappa_d` (default 0). `ParamSet`: kappa_d is an optional `kind: free` field, so phase-2 configs map unchanged (kappa_d = 0). `configs/calibration_stageb_e1.yaml` = stageb plus kappa_d in [0, 3e-3], starts: D21 at kappa_d 0 and 1.5e-3 plus 2 LHS.
+- **Network:** f = kappa_d softplus_5K(T_fuel_main - 366 K) (`network.stoich_fraction`), cap f <= 1 only. Bin D (fuel f m_fuel, air f m_fuel/(phi_D FAR_st), branch burning, `stoich: True`) is appended after the extinguished bin of the main section; the rest is the extinction-split bank at phi_rest. Volume, recycle and wall share follow the fresh-flow convention. Section fuel and air totals unchanged (1e-12).
+- **Falsifier:** `network.e1_falsified` (f(589 K) > 0.6, i.e. kappa_d > 2.69e-3). With E1 active the closure dict carries `e1_f_main`, `e1_f_589K`, `e1_falsified`; nothing is clipped. Note the spec box upper bound 3e-3 lies inside the falsified zone.
+- **Design check (10 cells, D21 theta, q 2, N_b 3):** see the coder report; kappa_d 1.0e-3 / 2.0e-3 give model slopes 0.030 / 0.044 g/kg/K between cases 30 and 245 against 0.042 measured.
