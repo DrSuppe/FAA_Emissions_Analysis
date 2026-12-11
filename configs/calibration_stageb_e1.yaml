@@ -38,7 +38,7 @@ free:
 # Also fixed (network defaults): r_p 0.5, r_back_main 0.5, flame_zone_fraction_of_window 0.4, a_pilot from the sheet.
 fixed: {q: 2.0}
 # D21 theta mapped (S0 0.40, S1 -0.00172 -> S_589 = 0.0164, below the 0.02 floor, so 0.03 is used), L_e 0.52, r_m 0.05
-start: [0.40, 0.03, 0.52, 0.05, 1.5e-3]
+start: [0.1554, 0.0919, 0.7141, 0.0819, 1.5e-3]   # architect 2026-12-11: warm start at the converged Stage B theta* (run 2026-12-11_stageb), E1 nests it at kappa 0
 
 # spec 4 (optimiser) and 3 (identifiability)
 optimizer:
@@ -49,7 +49,7 @@ optimizer:
   j_agree: 0.005             # starts agree if their J is within this of the best
   cliff: {delta: 2.0e-3, dj_max: 0.01}   # at the stop, +/- 2e-3 in each coordinate; |dJ| > 0.01 -> cliff_bounded
   # spec 4: two D21 starts (kappa_d = 0 and 1.5e-3) plus two Latin-hypercube points
-  starts: {explicit: [[0.40, 0.03, 0.52, 0.05, 0.0], [0.40, 0.03, 0.52, 0.05, 1.5e-3]], lhs: 2, seed: 20261211}
+  starts: {explicit: [[0.1554, 0.0919, 0.7141, 0.0819, 0.0], [0.1554, 0.0919, 0.7141, 0.0819, 1.5e-3]], lhs: 2, seed: 20261211}   # Stage B theta* with kappa 0 and 1.5e-3
 identifiability:
   jacobian_check: true
   cond_max: 100.0
