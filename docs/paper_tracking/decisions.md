@@ -258,7 +258,7 @@ owner: user
 **Recommendation.** (A) in the GT2027 draft now; (B) started as soon as T88 is answered, aimed at the draft if it lands by 12-18 and at the journal otherwise; (C) journal. Decision requested after T88: B (recommended), A, or C.
 
 ## D31 Fix the calibration before any further fit (T90 diagnosis, F14)
-status: open (briefing 2026-12-10; recommendation below)
+status: decided 2026-12-10: **(C)**: fix the model and the fit (B: smooth ignition, finer quadrature, reparameterised flat direction, parameter-tolerance multi-start), then replace what q absorbs with new physics (a fuel-temperature-dependent zone split or recirculation element). The GT2027 draft reports honestly (A) until the new model lands. Design by a modelling specialist first (spec docs/specs/crn_stage_b.md, T91), then coder and verifier. LNG session notified at the user's request.
 owner: user
 
 **Situation.** The optimum keeps moving because of two things acting together (F14). First, a near-flat valley: q, S0 and S1 trade against each other along one direction that the data barely constrain. Second, deterministic jumps: a lean main bin can either burn or extinguish (case 62 flips at a unit-box step of 0.002 and moves J by 0.22), so the objective is a staircase. Nelder-Mead stops when it is boxed in by a step and calls that convergence; a restart then slides along the valley. Tighter solver tolerances do not change it. The q drift itself is driven by NOx at 366 K, i.e. q is compensating the missing fuel-temperature NOx response (F13). The paper quotes no fitted values yet ([U6] placeholders), so nothing published is affected.
