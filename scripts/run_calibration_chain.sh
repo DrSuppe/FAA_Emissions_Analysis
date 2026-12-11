@@ -14,6 +14,12 @@ mkdir -p "$OUT"; LOG="$OUT/chain.log"
 caffeinate -i -w $$ &   # keep the laptop awake while this script runs; ends with it
 run() { echo "=== stage $1 start $(date)" | tee -a "$LOG"; $PY scripts/run_calibration.py --config "$CFG" --out "$OUT" --stage "$1" "${@:2}" 2>&1 | tee -a "$OUT/stage_$1.out"; echo "=== stage $1 exit ${pipestatus[1]} $(date)" | tee -a "$LOG"; }
 if pgrep -f "run_calibration.py --config $CFG --out $OUT --stage fit" >/dev/null; then echo "fit still running (tail -f $OUT/fit.log)" | tee -a "$LOG"; exit 0; fi
+# Stage B: a-priori identifiability (spec crn_stage_b.md 3) when the config asks for it; a condition number above cond_max stops the chain
+if grep -q "jacobian_check: true" "$CFG" && [[ ! -f $OUT/identify.json ]]; then
+  run identify
+  [[ -f $OUT/identify.json ]] || { echo "identify failed (condition number above the limit?); stopping before the fit" | tee -a "$LOG"; exit 1; }
+fi
+if [[ -f $OUT/identify.json ]] && grep -q '"pass_condition": false' "$OUT/identify.json"; then echo "identify.json: condition number above the limit; stopping" | tee -a "$LOG"; exit 1; fi
 if [[ ! -f $OUT/fit.json ]]; then
   if [[ -f $OUT/fit.log ]]; then run recover; else run fit --max-hours "$MAXH"; fi
 fi

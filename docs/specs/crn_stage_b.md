@@ -339,3 +339,12 @@ also consistent with the inward and upstream movement of the reaction zones towa
 - **Total effort:** 3.5-5 coder days and 1 verifier day before 12-18, plus two overnight runs.
 - **Do not change:** the U9 and T86 configs keep their semantics. They should be re-run on the B1 model, not on the
   Stage A staircase.
+
+## 9. Phase 2 implementation notes (coder, 2026-12-11)
+- **Mapping:** `kind: s_level` entries S_366, S_589 in `calibration/params.py`: S0 = S_366, S1 = (S_589 - S_366) / 223 K (inverse `s0_s1_to_s_levels`). Both names must be present; S0/S1 may not also be free.
+- **Fitter:** `calibration/lsq_fit.py`. `scipy.optimize.least_squares(method='trf', loss='huber', f_scale=delta)` on (r_nox, r_co) per CAL case; J = mean huber_rho = 2 cost / n_residuals. Jacobian passed as a callable (forward differences, unit-box step 1e-2, backward at an upper bound), so scipy asks for it at the accepted iterates, where the stop is tested: every step < 0.1 sigma_i, sigma from (J^T W J)^-1 with Huber weights min(1, delta/|r|). Cap 60 iterations. Cliff check (+/- 2e-3 per coordinate, |dJ| > 0.01) at the best end point only. fit.log lines carry ` start=<k>`.
+- **Starts:** `optimizer.starts: {explicit, lhs, seed}`. Without kappa_d the spec's two D21 starts (kappa 0 and 1.5e-3) coincide, so the config has one D21 start plus 3 LHS points.
+- **Identify stage:** `run_calibration.py --stage identify` writes identify.json (SVD, condition number, weakest singular vector, Brun collinearity index, the flame-zone fraction as an extra 6th column in `extended`). The gate is the condition number of the free set; the chain script stops if it is >= cond_max.
+- **Hold-out:** `holdout_pressure: true` moves CAL cases with P4 > 15 bar to the set H-P20.
+- **Network:** a pass that follows a failed pass is restarted cold (r_state None, no warm bins); `closure["recovered_after_failure"]` records it.
+- **Configs:** `configs/calibration_stageb.yaml`, `configs/crn_stage_b.yaml` (the Stage A network plus quadrature extinction_split N_b = 5 and softplus S). kappa_d is not in the config: E1 is not implemented.

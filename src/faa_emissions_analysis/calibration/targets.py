@@ -18,7 +18,8 @@ from faa_emissions_analysis._yaml import load_yaml
 
 REPO = Path(__file__).resolve().parents[3]
 OFF = "off_level"
-SET_NAMES = ("CAL", "H-T", "H-HEFA", "H-GS190", "H-PO", "H-ERA", "H-LEAN")
+SET_NAMES = ("CAL", "H-T", "H-HEFA", "H-GS190", "H-PO", "H-ERA", "H-LEAN", "H-P20")
+P20_MIN_PA = 15.0e5  # `holdout_pressure: true` (spec crn_stage_b.md 5, D32 F2): CAL cases with P4 above this (the 20 bar Jet A cases) leave CAL
 
 
 def load_cal_config(path: str | Path | None = None) -> dict:
@@ -165,6 +166,10 @@ def make_sets(t: pd.DataFrame, cfg: Mapping) -> dict[str, np.ndarray]:
     }
     if cfg.get("cal_phi_min") is not None:
         s["H-LEAN"] = t[lean].case.to_numpy()
+    if cfg.get("holdout_pressure"):  # D32 F2: the pressure exponent is a prediction, so the 20 bar cases are not fitted
+        hp = np.isin(t.case.to_numpy(), s["CAL"]) & (t.p4_pa.to_numpy() > P20_MIN_PA)
+        s["H-P20"] = t[hp].case.to_numpy()
+        s["CAL"] = np.setdiff1d(s["CAL"], s["H-P20"])
     ep = era_pairs(t, cfg["era_match"])
     s["H-ERA"] = np.unique(np.concatenate([ep.case_2026.to_numpy(), ep.case_2025.to_numpy()])) if len(ep) else np.array([])
     assert_disjoint({k: v for k, v in s.items() if k != "H-ERA"})
