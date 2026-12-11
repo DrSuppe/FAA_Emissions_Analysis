@@ -101,22 +101,32 @@
 %%%%%  ABSTRACT  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%
 %% Abstract should be 200 words or less
+%% BEGIN section:abstract (from sections/abstract.tex)
 \begin{abstract}
 
-Product gas emissions were characterized for three fuels, Jet~A, HEFA-SPK, and a Shell gas-to-liquid solvent GS190, in a piloted, partially premixed, liquid-fueled swirl combustor operating at 1 MPa. gas emissions samples were extractively sampled per SAE ARP1256D standard, and their quantification was based on Fourier-transform infrared (FTIR) spectroscopy. Exhaust gas first passed through a water-cooled blunt-body probe, then along a heated sample line and through a flow-control venturi, before entering the analyzer. At the analyzer, CO\textsubscript{2}, CO, H\textsubscript{2}O, NO, NO\textsubscript{2}, and unburned hydrocarbons were recorded at a rate of 1~Hz.
+Gaseous emissions of three fuels, Jet~A, HEFA-SPK, and the Shell gas-to-liquid solvent GS190, were measured in a piloted, partially premixed, liquid-fueled swirl combustor.
+Samples were extracted per SAE ARP1256 through a water-cooled blunt-body probe and a heated sample line and quantified by Fourier-transform infrared (FTIR) spectroscopy, which recorded CO\textsubscript{2}, CO, H\textsubscript{2}O, NO, NO\textsubscript{2}, and unburned hydrocarbons at 1~Hz.
+The data set comprises 262 steady cases from 21 test days, in pilot-and-main and pilot-only operation, with fuel temperatures of 291 to 596~K and equivalence ratios of 0.26 to 0.61.
+Most pilot-and-main cases (203 of 262) lie at about 1~MPa; pilot-only cases run at 0.48 to 0.57~MPa.
 
-Two combustor operating regimes were examined. The first, pilot-and-main operation, is taken as representative of cruise; here the overall equivalence ratio was held fixed while fuel temperature was varied from approximately 290~K to 590~K. The second, pilot-only operation, stands in for taxiing and approach. In addition, equivalence-ratio sweeps spanning 0.26 to 0.61 were performed at fuel temperatures of 366~K, 478~K, and 589~K. Taken together, these data reveal how NO\textsubscript{x}, CO, and unburned-hydrocarbon emissions respond to changes in fuel temperature, overall equivalence ratio, and fuel aromatic content.
+Combustion efficiency in pilot-and-main operation is 99.92\% at the median and at least 98.8\%; it falls below 99.8\% only toward the lean limit, and pilot-only operation reaches 99.54\% at the median.
+At about 1~MPa the NO\textsubscript{x} emission index rises by 5.5~$\pm$~0.2~g/kg per 0.1 in equivalence ratio (pooled).
+At matched equivalence ratio it rises with fuel temperature by 0.040~$\pm$~0.002~g/kg per kelvin for Jet~A and 0.024~$\pm$~0.006~g/kg per kelvin for HEFA-SPK.
+The CO emission index falls by about 15 to 20\% per 100~K of fuel heating.
+GS190 emits less CO than Jet~A (median ratio 0.83), whereas HEFA-SPK does not (1.30).
+The air temperature varied by only 7~K at 1~MPa, so its effect is not resolved.
 
-To determine the sensitivity of the product to the sampling system a physics-based chemical-reactor-network model was constructed. This model represents both the combustor and the entire sampling train, is implemented in Cantera, and employs a skeletal Jet~A mechanism (HyChem~A2) that has been extended with NO\textsubscript{x} chemistry. The sampling configuration is in accordance with SAE ARP 1256 and 1533 and follows AIR5917 guidelines.
+Between 10 and 20~bar, at a fuel temperature of 589~K, the NO\textsubscript{x} pressure exponent is 0.57~$\pm$~0.03 for Jet~A and 0.43~$\pm$~0.06 for GS190 from matched pairs, and it rises with equivalence ratio.
+These data do not constrain the exponent at 366 or 478~K or for HEFA-SPK, and, to the authors' knowledge, no independent study of heated liquid fuel at these pressures in a staged swirl injector has been reported.
 
-The data collected over 166 steady state points show an overall combustion efficiency of 99.8\% and higher for all cases. The strongest indicator for NO\textsubscript{x} emissions is the air temperature and equivalence ratio. The NO\textsubscript{x} emissions index is increasing by about 5 g/kg per for each 0.1 step in equivalence ratio. The impact of fuel temperature at matched equivalence ratios exhibits a 0.02 g/kg increase in NO\textsubscript{x} emissions index per degree $^\circ C$. The CO emissions index falls in that same range with about 14\% per $100^\circ C$. Between the different fuels a lower CO emissions index can be observed for the paraffinic fuels.
-
-Several quantities, measured air and fuel flow rates, inlet conditions, and sample-line temperatures, serve to constrain the model. By combining extractive measurements with reactor-network inference, the resulting emission indices are referenced to the combustor rather than to the analyzer. This enables direct comparison among fuels, fuel temperatures, and equivalence ratios.
-
-
-
+A physics-based chemical reactor network of the combustor and the sampling train, implemented in Cantera with the HyChem~A2 skeletal Jet~A mechanism extended with NO\textsubscript{x} chemistry, is calibrated with four parameters.
+Inside its regime (equivalence ratio of 0.42 or more, pilot-and-main operation), it reproduces NO\textsubscript{x} within a factor of two for every calibration and hold-out case, and CO for 89 to 95\% of the calibration, fuel-temperature, and HEFA-SPK hold-out cases.
+The lean branch and pilot-only operation lie outside this regime, where the model overpredicts CO.
+The NO\textsubscript{x} prediction depends most on the recirculation and flow-split inputs, and the film entrainment length governs CO.
+Referencing the measured indices to the combustor rather than to the analyzer permits direct comparison among fuels, fuel temperatures, and equivalence ratios.
 
 \end{abstract}
+%% END section:abstract
 
 
 %%%%%%%%%  NOMENCLATURE (OPTIONAL) %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

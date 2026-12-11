@@ -1,3 +1,5 @@
+Adopted into the paper on 2026-12-10 (user approval); the LaTeX carries no comments, sources are listed here.
+
 # Proposed abstract: number and claim table (D20, T68)
 
 Proposal: `sections/abstract_proposed.tex` (409 words by `wc -w` after stripping comments; accepted abstract 392, +4 %).
