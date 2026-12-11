@@ -1,0 +1,101 @@
+# FAA skeleton (port 8771). Copy to <FAA>/docs/dashboard.toml. Spec 3.1 and 3.5.
+[project]
+name = "FAA"
+root = ".."
+worktrees_glob = ".claude/worktrees/*"
+format = "faa"
+
+[server]
+port = 8771                  # explicit: the FAA dashboard port
+refresh_s = 300
+compute_refresh_s = 30
+
+[nav]
+order = ["/", "/paper", "/paper-diff", "/decisions", "/todo", "/data", "/compute"]
+hidden = ["/results"]
+
+[registers]
+todo = "docs/paper_tracking/todo.md"
+todo_log = "docs/paper_tracking/todo_log.md"
+decisions = "docs/paper_tracking/decisions.md"
+findings = "docs/findings.md"
+changes = "docs/dashboard/changes.yaml"
+
+[findings]
+results_roots = ["data/processed"]
+
+[results]
+show_unregistered = false   # FAA lists only findings-register rows
+climb_roots = ["docs/results"]   # FAA old gallery climbed only docs/results: data/processed paths contribute only the PNGs they name
+topic_names = { figures = "Data", test_article = "Test article", presentation = "Presentation" }
+
+[paper]
+extra = ["docs/paper_sections/paper_review_*.md"]
+
+[paper_diff]
+ideal_dir = "docs/paper_ideal"
+assemble_cmd = "python3 scripts/assemble_paper.py"
+fetch_min_interval_s = 60
+figures_dir = "docs/figures/paper"
+draft_dirs = ["docs/paper_draft/addition", "docs/paper_draft/figures"]
+
+[[paper_diff.targets]]
+name = "main"
+label = "Live (main.tex)"
+repo = "papers/2027_TurboExpo_Kayser_Emissions"
+ref = "origin/main"
+tex = "main.tex"
+bib = "references.bib"
+ideal_tex = "main.tex"
+default = true
+clone_hint = "git clone https://github.com/DrSuppe/2027_TurboExpo_Kayser_Emissions.git papers/2027_TurboExpo_Kayser_Emissions"
+
+[files]
+img_suffixes = [".png"]
+
+[compute]
+enabled = true
+results_title = "Result folders (data/processed/*, main checkout and agent worktrees, newest first)"
+control_script = "scripts/compute_control.sh"
+result_globs = ["data/processed/{crn_stage_a,emissions,film_balance,morris,calibration}"]   # a match holding sub-folders contributes them, else itself
+note = "Jobs matched by script name (scripts/compute_control.sh PATTERNS). Pause is lossless (SIGSTOP on the process tree, caffeinate dropped); resume re-arms caffeinate. A paused job that holds a file open on kaysert or crank fails if that volume disconnects while the laptop sleeps: finish or kill such jobs before closing the lid."
+
+[[data.tables]]
+name = "cases"
+title = "Data"
+noun = "cases"
+group_noun = "test days"
+table_filter_label = "FTIR"
+group_fields = [{ label = "config", col = "config" }]
+flag_count_labels = { simultaneous_lii = "simultaneous LII" }
+summary_filters = ["fuel"]
+filter_labels = { fuel = "fuel", test_type = "test type" }
+filter_params = { test_type = "type" }
+csv = "data/processed/cases.csv"
+build_hint = "run python3 scripts/build_cases.py (it needs references/FAA_TestSummary.xlsx)"
+group_by = "test_date"
+card_counts = ["test_type"]
+flags = { simultaneous_lii = "sim. LII", is_lii_day = "LII day" }
+filters = ["fuel", "test_type"]
+table_filter = "has_ftir"
+columns = [{ col = "case" }, { col = "test_name" }, { col = "p3_pa", label = "P3 (MPa)", scale = 1e-6, fmt = ".3f" },
+           { col = "t3_k", label = "T3 (K)", fmt = ".0f" }, { col = "phi_total", label = "phi total", fmt = ".3f" },
+           { col = "phi_pilot", label = "phi pilot", fmt = ".3f" }, { col = "phi_main", label = "phi main", fmt = ".3f" },
+           { col = "t_fuel_avg_k", label = "t_fuel_avg (K)", fmt = ".0f" },
+           { col = "mdot_film_kg_s", label = "mdot_film (kg/s)", fmt = ".3f" },
+           { col = "ei_nox_g_kg", label = "EI NOx", fmt = ".2f" }, { col = "ei_co_g_kg", label = "EI CO", fmt = ".2f" },
+           { col = "ei_uhc_g_kg", label = "EI UHC", fmt = ".2f" }]
+figures = ["docs/figures/data/matrix_phi_vs_tfuel.png"]
+figure_title = "Test matrix"
+figure_caption = "phi_total vs average fuel temperature, FTIR cases, colour = fuel, marker = test type (scripts/make_matrix_figure.py)"
+figure_missing_hint = "matrix figure not built yet: run python3 scripts/make_matrix_figure.py"
+highlight_values = ["UNMAPPED"]
+
+[refresh]
+cmds = ["python3 scripts/make_matrix_figure.py"]
+interval_s = 3600
+
+[fits]
+enabled = true
+runs_glob = "data/processed/calibration/*"
+log_format = "faa-fitlog"

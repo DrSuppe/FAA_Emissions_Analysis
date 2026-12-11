@@ -1,3 +1,7 @@
+> **Superseded 2026-12-11.** The FAA board now runs on the unified research-dashboard scaffold
+> (/Users/timkayser/Documents/ProgrammSupport/PyCharm/research-dashboard, spec docs/SPEC.md there; FAA config
+> docs/dashboard.toml). This file describes the legacy server kept as scripts/dashboard_ctl_legacy.sh.
+
 # Spec: FAA project dashboard (architect, 2026-11-17)
 
 ## Goal
