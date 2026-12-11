@@ -104,8 +104,10 @@ def stage_identify(ctx: Context, runner, a) -> None:
     (ctx.out / "identify.json").write_text(json.dumps(out, indent=2, default=float))
     print(f"identify: cond {out['condition_number']:.3g} (max {out['cond_max']:g}), collinearity {out['collinearity_index_max']:.3g} (max {out['collinearity_max']:g}); "
           f"weakest direction {out['weakest_singular_vector']}", flush=True)
-    if not out["pass_condition"]:
-        raise SystemExit(f"identify FAILED: condition number {out['condition_number']:.3g} >= {out['cond_max']:g}; fix the weakest parameter (identify.json) before fitting")
+    if not out["pass"]:
+        why = [m for ok, m in ((out["pass_condition"], f"condition number {out['condition_number']:.3g} >= {out['cond_max']:g}"),
+                               (out["pass_collinearity"], f"collinearity index {out['collinearity_index_max']:.3g} >= {out['collinearity_max']:g}")) if not ok]
+        raise SystemExit(f"identify FAILED: {'; '.join(why)}; fix the weakest parameter (identify.json) before fitting")
 
 
 def stage_fit_lsq(ctx: Context, runner, a) -> None:
@@ -216,9 +218,14 @@ def stage_recover(ctx: Context, runner, a) -> None:
 
 
 def stage_profiles(ctx: Context, runner, a) -> None:
+    if optimizer_kind(ctx) == "least_squares" and not (ctx.out / "fit.json").exists():
+        raise SystemExit(f"profiles refused: {ctx.out / 'fit.json'} is missing (run --stage fit first)")
     fit = load_fit(ctx)
     th = theta_star(ctx, fit)
-    if optimizer_kind(ctx) == "least_squares":  # spec 4: full re-optimised profiles with the same fitter, continuation along the grid
+    if optimizer_kind(ctx) == "least_squares":  # spec 4
+        if not fit.get("converged"):
+            raise SystemExit("profiles refused: fit.json is not converged (converged false: starts disagree, a cliff flag, a deadline, or a recovered fit.json). "
+                             "Profiles of an unconverged least-squares fit would be quoted around the wrong point; resolve the fit first")
         oc = ctx.cfg["optimizer"]
         f, _ = resid_fn(ctx, runner)
         t0 = time.perf_counter()

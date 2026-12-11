@@ -4,7 +4,7 @@
 # Measured EI, cases and hold-out definitions as calibration_u9.yaml. Paths relative to the repo root.
 u3_run: data/processed/emissions/2026-12-08_0f94eda   # measured EI on the carbon-balance basis (calibration.md 2); never the sheet EI
 cases: data/processed/cases.csv
-network_config: configs/crn_stage_b.yaml   # extinction_split quadrature, N_b = 5 (spec 1.3 default), softplus S floor
+network_config: configs/crn_stage_b.yaml   # extinction_split quadrature, N_b = 3 (phase-1 study: meets spec 1.5, max |d ln CO| 0.0020, |d ln NOx| 0.0106 vs N_b 17, ~30 % cheaper than 5), softplus S floor
 out_root: data/processed/calibration
 
 levels_k: [366.0, 478.0, 589.0]

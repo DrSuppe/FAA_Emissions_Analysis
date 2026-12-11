@@ -62,7 +62,9 @@ def main() -> None:
     theta = [fit["theta"][n] for n in names]
     if a.dry_run:
         print(f"dry run: {a.param} = {value:g} (point {a.point} of {n_pts}, range {spec['low']} to {spec['high']}); others start at theta* = {theta}; "
-              f"maxfev {cfg['profiles']['maxfev_full']}; result -> {out / 'profiles_full' / f'{a.param}_{a.point}.json'}")
+              + (f"fitter least_squares (trf, Huber delta {cfg['loss']['delta']}, xtol_sigma {cfg['optimizer'].get('xtol_sigma', 0.1)}, diff_step {cfg['optimizer'].get('diff_step', 1e-2)}, max_iter {cfg['optimizer'].get('max_iter', 60)}, start from the neighbouring point if done); "
+                 if (cfg.get('optimizer') or {}).get('kind') == 'least_squares' else f"maxfev {cfg['profiles']['maxfev_full']}; ")
+              + f"result -> {out / 'profiles_full' / f'{a.param}_{a.point}.json'}")
         return
     from faa_emissions_analysis.calibration import morris_setup as ms
     from faa_emissions_analysis.calibration.context import make_context

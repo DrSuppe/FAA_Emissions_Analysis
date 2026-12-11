@@ -167,7 +167,7 @@ def identify(resid: ResidFn, box: Box, names: Sequence[str], theta0: Sequence[fl
 def fit_lsq(ev: Evaluator, x0: np.ndarray, delta: float, xtol_sigma: float = 0.1, diff_step: float = 1e-2, max_iter: int = 60) -> dict:
     """One trust-region least-squares run from x0 (unit box). Stops when every accepted step is < xtol_sigma * sigma_i."""
     n_eval0 = len(ev.hist)
-    state = {"prev": None, "n_jac": 0, "last_x": None, "last_J": None, "stop": None}
+    state = {"prev": None, "n_jac": 0, "last_x": None, "last_J": None, "stop": None, "accepted": [np.clip(np.asarray(x0, float), 0.0, 1.0)]}
 
     def fun(x):
         return ev.r(x)
@@ -177,6 +177,7 @@ def fit_lsq(ev: Evaluator, x0: np.ndarray, delta: float, xtol_sigma: float = 0.1
         J = fd_jacobian(ev, x, diff_step)
         state["n_jac"] += 1
         state["last_x"], state["last_J"] = x.copy(), J
+        state["accepted"].append(x.copy())  # scipy evaluates the Jacobian only at accepted iterates
         if state["prev"] is not None:
             cov = covariance(J, ev.r(x), delta)
             sig = np.sqrt(np.clip(np.diag(cov), 0.0, None))
@@ -195,12 +196,19 @@ def fit_lsq(ev: Evaluator, x0: np.ndarray, delta: float, xtol_sigma: float = 0.1
         res = least_squares(fun, x0, jac=jac, bounds=(np.zeros_like(x0), np.ones_like(x0)), method="trf", loss="huber", f_scale=delta,
                             xtol=1e-12, ftol=1e-12, gtol=1e-8, max_nfev=3 * max_iter)
         reason = f"scipy: {res.message}"
+        state["accepted"].append(np.asarray(res.x, float))
     except StopFit as e:
         reason = e.reason
     except DeadlineReached:
         reason = "deadline"
-    mine = [h for h in ev.hist[n_eval0:]]
-    best = min(mine, key=lambda h: h["J"]) if mine else {"x": x0, "J": ev.j(x0)}
+    # the reported point is the best ACCEPTED iterate, never a finite-difference probe (which may sit at a lower J by noise)
+    acc = []
+    for xa in state["accepted"]:
+        try:
+            acc.append({"x": xa, "J": ev.j(xa)})
+        except DeadlineReached:
+            pass
+    best = min(acc, key=lambda h: h["J"]) if acc else {"x": x0, "J": float("inf")}
     xb = best["x"]
     J = state["last_J"] if state["last_x"] is not None and np.allclose(state["last_x"], xb, atol=1e-12) else None
     if J is None:
@@ -250,14 +258,17 @@ def multistart(resid: ResidFn, box: Box, names: Sequence[str], starts: Sequence[
     for k, x0 in enumerate(starts):
         ev.start = k
         try:
-            runs.append(fit_lsq(ev, x0, delta, xtol_sigma, diff_step, max_iter))
+            run = fit_lsq(ev, x0, delta, xtol_sigma, diff_step, max_iter)
         except DeadlineReached:
             break
-        if ev.deadline_s is not None and time.perf_counter() - ev.t0 > ev.deadline_s:
+        run["finished"] = run["termination"] != "deadline"  # a start cut by --max-hours is recorded but not counted as finished
+        runs.append(run)
+        if not run["finished"]:
             break
-    if not runs:
+    if not runs or not np.isfinite(min(r["J"] for r in runs)):
         raise DeadlineReached
-    ib = int(np.argmin([r["J"] for r in runs]))
+    pool = [i for i, r in enumerate(runs) if r["finished"]] or list(range(len(runs)))
+    ib = min(pool, key=lambda i: runs[i]["J"])
     b = runs[ib]
     th_b = box.to_theta(b["x"])
     sig = sigma_theta(b["cov_unit"], box) if "cov_unit" in b else np.full(len(names), np.nan)
@@ -268,18 +279,23 @@ def multistart(resid: ResidFn, box: Box, names: Sequence[str], starts: Sequence[
         dth = np.abs(th - th_b)
         within = [bool(v) for v in (dth <= xtol_sigma * sig)]
         ends.append({"start": k, "theta": dict(zip(names, map(float, th))), "J": r["J"], "n_eval": r["n_eval"], "n_iter": r["n_iter"], "termination": r["termination"],
-                     "converged_xtol_sigma": r["converged_xtol_sigma"], "dJ_vs_best": float(r["J"] - b["J"]), "within_0.1_sigma": dict(zip(names, within))})
-    agree = bool(len(runs) == len(starts) and all(all(e["within_0.1_sigma"].values()) and abs(e["dJ_vs_best"]) <= j_agree for e in ends))
-    cl = cliff_check(ev, b["x"], **(dict(cliff or {}))) if cliff is not None else None
+                     "converged_xtol_sigma": r["converged_xtol_sigma"], "finished": r["finished"], "dJ_vs_best": float(r["J"] - b["J"]), "within_0.1_sigma": dict(zip(names, within))})
+    fin = [e for e in ends if e["finished"]]
+    agree = bool(len(fin) >= 2 and all(all(e["within_0.1_sigma"].values()) and abs(e["dJ_vs_best"]) <= j_agree for e in fin))  # over the finished starts only
+    try:
+        cl = cliff_check(ev, b["x"], **(dict(cliff or {}))) if cliff is not None else None
+    except DeadlineReached:
+        cl = None
+    deadline = len(runs) < len(starts) or not runs[-1]["finished"]
     return {
         "best_start": ib, "theta": dict(zip(names, map(float, th_b))), "J": b["J"], "ends": ends, "n_starts_run": len(runs), "n_starts": len(starts),
         "sigma_theta": dict(zip(names, map(float, sig))),
         "covariance": ({"unit_box": b["cov_unit"].tolist(), "physical": (b["cov_unit"] * np.outer(box.hi - box.lo, box.hi - box.lo)).tolist(), "order": list(names)} if "cov_unit" in b else None),
         "condition_number": diag.get("condition_number"), "jacobian_diagnostics": diag,
-        "starts_agree": agree, "reading": "starts agree" if agree else "multimodal or not converged: the end points differ by more than 0.1 sigma or 0.005 in J (see `ends`)",
-        "cliff": cl, "n_eval": len(ev.hist), "converged": bool(b["converged_xtol_sigma"] and agree and not (cl and cl["cliff_bounded"])),
+        "starts_agree": agree, "n_starts_finished": len(fin), "finished_starts": [e["start"] for e in fin], "reading": "starts agree" if agree else "multimodal or not converged: the end points differ by more than 0.1 sigma or 0.005 in J (see `ends`)",
+        "cliff": cl, "n_eval": len(ev.hist), "converged": bool(b["finished"] and b["converged_xtol_sigma"] and agree and cl is not None and not cl["cliff_bounded"]),
         "history": [{"eval": i + 1, "start": h["start"], "J": h["J"], "theta": box.to_theta(h["x"]).tolist()} for i, h in enumerate(ev.hist)],
-        "deadline_reached": bool(len(runs) < len(starts)),
+        "deadline_reached": bool(deadline),
     }
 
 

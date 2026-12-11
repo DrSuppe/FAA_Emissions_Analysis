@@ -238,7 +238,7 @@ def test_stageb_config_sets_and_old_configs_untouched(tmp_path):
 
 # ---- network: cold restart after a failed pass -----------------------------------------------------------------
 @needs_cases
-def test_pass_after_failed_pass_restarts_cold_and_is_recorded(monkeypatch):
+def test_failed_later_pass_returns_last_converged_pass_and_is_recorded(monkeypatch):
     from faa_emissions_analysis.calibration.overrides import apply_overrides
     from faa_emissions_analysis.model import network as N
     from faa_emissions_analysis.model.case_inputs import build_case_inputs
@@ -259,16 +259,15 @@ def test_pass_after_failed_pass_restarts_cold_and_is_recorded(monkeypatch):
     def fake(*a, **k):
         calls.append(dict(k))
         net, reg = real(*a, **k)
-        return (_Failing() if len(calls) == 1 else net), reg
+        return (_Failing() if len(calls) == 2 else net), reg  # pass 1 converges, pass 2 fails
 
     monkeypatch.setattr(N, "build_network", fake)
     res = N.run_case(ci, cfg, prm)
-    assert calls[0].get("r_state") is None and calls[1].get("r_state") is None and calls[1].get("warm_bins") is None  # pass 2 is cold
-    assert res.error == "" and res.closure["converged"] == 1.0 and res.closure["recovered_after_failure"] == 1.0
+    assert len(calls) == 2 and res.error == "" and res.closure["converged"] == 1.0 and res.closure["recovered_from_pass"] == 1.0 and res.closure["passes_used"] == 1.0
     calls.clear()
     monkeypatch.setattr(N, "build_network", lambda *a, **k: (calls.append(dict(k)), real(*a, **k))[1])
     ok = N.run_case(ci, cfg, prm)
-    assert ok.closure["recovered_after_failure"] == 0.0 and calls[1].get("r_state") is not None  # no failure: the normal warm continuation
+    assert ok.closure["recovered_from_pass"] == 0.0 and calls[1].get("r_state") is not None  # no failure: the normal warm continuation
 
 
 # ---- profiles with the least-squares fitter; network config and final-stage tolerances ------------------------------
@@ -323,3 +322,65 @@ def test_runner_gets_network_config_and_final_stage_tolerances(monkeypatch, tmp_
     assert seen[0]["stage"] == "final" and seen[0]["solver"]["final"] == {"rtol": 1.0e-9, "atol": 1.0e-15} and seen[1]["stage"] == "fit"
     nc = load_network_config(REPO / "configs" / "crn_stage_b.yaml")
     assert nc.defaults.quadrature["scheme"] == "extinction_split" and nc.defaults.s_floor["kind"] == "softplus"
+
+
+# ---- verifier findings ---------------------------------------------------------------------------------------------
+def test_best_is_an_accepted_iterate_not_a_probe():
+    """A finite-difference probe with a lower J than anything reachable must not be reported (accepted iterates only)."""
+    box = Box(np.zeros(1), np.ones(1))
+
+    def f(th):
+        if abs(th[0] - 0.81) < 1e-9:  # the forward probe from x0 = 0.8
+            return np.array([0.0, 0.0])  # J = 0, below the true floor 0.5
+        return np.array([th[0] - 0.5, 1.0])
+
+    ev = L.Evaluator(f, box, 2.0, None, verbose=False)
+    out = L.fit_lsq(ev, np.array([0.8]), 2.0)
+    assert out["J"] >= 0.5 - 1e-9 and abs(out["x"][0] - 0.81) > 1e-9
+
+
+def test_deadline_records_finished_starts_and_never_converges_on_one():
+    import time
+
+    box = Box(LO, HI)
+    names = ["a", "b", "c"]
+    cl = {"delta_unit": 2e-3, "dj_max": 0.01}
+    starts = L.make_starts(box, [[0.8, 1.7, 0.02]], 3, seed=1)
+    one = L.multistart(toy_resid, box, names, starts[:1], 2.0, verbose=False, cliff=cl)
+    assert one["n_starts_finished"] == 1 and not one["starts_agree"] and not one["converged"]  # fewer than 2 finished
+    full = L.multistart(toy_resid, box, names, starts, 2.0, verbose=False, cliff=cl)
+    assert full["n_starts_finished"] == 4 and full["finished_starts"] == [0, 1, 2, 3] and full["converged"] and not full["deadline_reached"]
+
+    def slow(th):
+        time.sleep(0.01)
+        return toy_resid(th)
+
+    cut = L.multistart(slow, box, names, starts, 2.0, verbose=False, cliff=cl, deadline_s=0.3)
+    assert cut["deadline_reached"] and cut["n_starts_finished"] < 4 and not cut["converged"]
+    assert all(e["finished"] == (e["start"] in cut["finished_starts"]) for e in cut["ends"])
+
+
+@needs_cases
+def test_identify_stage_also_enforces_collinearity(tmp_path, monkeypatch):
+    import run_calibration as rc
+
+    ctx = make_context(SB, str(tmp_path))
+    stub = {"names": ctx.names, "condition_number": 5.0, "cond_max": 100.0, "collinearity_index_max": 20.0, "collinearity_max": 15.0,
+            "pass_condition": True, "pass_collinearity": False, "pass": False, "weakest_singular_vector": {}}
+    monkeypatch.setattr(L, "identify", lambda *a, **k: dict(stub))
+    runner = SimpleNamespace(params=ctx.params, tolerance=None)
+    with pytest.raises(SystemExit, match="collinearity index"):
+        rc.stage_identify(ctx, runner, SimpleNamespace(max_hours=1.0))
+    assert json.loads((tmp_path / "identify.json").read_text())["pass"] is False
+
+
+@needs_cases
+def test_profiles_refuse_without_converged_fit(tmp_path):
+    import run_calibration as rc
+
+    ctx = make_context(SB, str(tmp_path))
+    with pytest.raises(SystemExit, match="missing"):
+        rc.stage_profiles(ctx, None, None)
+    (tmp_path / "fit.json").write_text(json.dumps({"theta": dict(zip(ctx.names, [0.3, 0.1, 0.5, 0.05])), "J": 1.0, "converged": False}))
+    with pytest.raises(SystemExit, match="not converged"):
+        rc.stage_profiles(ctx, None, None)
