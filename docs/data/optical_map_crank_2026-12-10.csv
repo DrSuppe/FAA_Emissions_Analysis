@@ -1,0 +1,25 @@
+day,folder,diagnostic_guess,file_extension,n_files,naming_pattern,example_file,maps_to_test
+20220119,CL,chemiluminescence (Photron/Phantom cine),cine,8,CineF1..F7 + DTCal,CL/CineF1.cine,no
+20220119,PLIF,PLIF (Photron mraw/cihx + tif),tif/cihx/mraw,4910 tif/23 cihx/13 mraw,TestNNN_C001H001S0001 folders (also PPIgnition/PSIgnition/DTCal/WhiteField/Dark),PLIF/Test001_C001H001S0001,yes (TestNNN; 2022-01-19 has no FTIR cases)
+20220228,(root),LabVIEW .LAB/.prn only,LAB,753,YYYYMMDD_NNNN.LAB,20220228_0001.LAB,no optical
+20251022,LII,LII,cine,4313,F3.cine + Test001..Test010_PilotHot/N.cine (~1.5MB each),LII/Test001/1.cine,yes (folder=TestNNN)
+20251022,OHCL,OH* chemiluminescence,cine,1,F165.cine (77 MB),OHCL/F165.cine,no (single file)
+20251022,LF_Cameras,empty Export_ folders,none,0,Export_2025-10-22_..,,no
+20251029,LII,LII,cine,7156,F15,F16 + Test002..Test007+/N.cine,LII/Test002/1.cine,yes
+20251110,LII,LII,cine,7667,F27,F28 + TestNNN/N.cine,LII/Test001/1.cine,yes
+20251110,DSLR,DSLR photos,jpg,16/test,TestNNN/ImgXXX.jpg (+PP PS),DSLR/Test002/Img075.jpg,yes
+20251110,Emissions_V2,FTIR prn,prn,1,20241110_TEST_001_Diesel_Extended_R4.prn,,n/a
+20251112,LII,LII,cine,9200,F29,F30 + TestNNN/N.cine (511 files in Test012),LII/Test001/1.cine,yes
+20251112,DSLR,DSLR photos,jpg,2-32/test,TestNNN|Main|MainShutoff|PilotShutoff|PP/ImgXXX.jpg,DSLR/Test004/Img332.jpg,yes
+20261012,OHCL,OH* chemiluminescence,cine,5,DT_Cal + F176..F179 (590 MB each),OHCL/F176.cine,no (F-number)
+20261015,OHPLIF,OH-PLIF raw + DaVis corrected,cine/tif,53 cine/15050 tif,Raw/F181..; Corrected/F184/B0001.tif,OHPLIF/Raw/F181.cine,no (F-number)
+20261015,SHEET,laser-sheet correction,cine,45,Sheet_F193.cine; DT_Cal; Spatial_Cal,SHEET/Sheet_F193.cine,no (F-number)
+20261019,OHPLIF_NORTH,OH-PLIF raw + corrected,cine/tif,48 cine/14147 tif,Raw/F411..; Corrected/F412/B####.tif,Raw/F411.cine,no (F-number)
+20261019,OHPLIF_SOUTH,OH-PLIF raw + corrected,cine/tif,47 cine/13846 tif,Raw/F234..,Raw/F234.cine,no (F-number)
+20261019,SHEET,laser-sheet correction,cine/tif,32 cine/9331 tif,Raw/SheetF430andF252.cine; Spatial_Cal_North/South,SHEET/Raw/SheetF430andF252.cine,no
+20261022,OHPLIF,OH-PLIF raw + DaVis corrected,cine/tif,73 cine/20368 tif,Raw/F283..F351; Corrected/D__FAA-HFC_FAA_20261022_OH_F284_ImageCorrection_B00001.im7/B0001.tif,OHPLIF/Raw/F284.cine (89 MB),no (F-number)
+20261022,FUELPLIF,fuel PLIF,cine,69,Raw/F1..F67 + Fuel_DT + Fuel_Spatial_Cal (89 MB each),FUELPLIF/Raw/F1.cine,no (F-number)
+20261022,SHEET,laser-sheet correction,cine,39,Raw/Test001..Test035.cine + DT_Cal + Spatial_Cal_OH/_Fuel (19.7 MB),SHEET/Raw/Test001.cine,yes (TestNNN)
+20261022,LF_dupedmaybe,duplicate tdms,tdms,37,DataLog_..,,n/a
+LII_data (root),20230901..20241025,LII (Ben),cine/im7/jpg/lbp2Data,varied,date folders; Raw/Avg/Processed,LII_data/20231205/,no (other campaign)
+DaVis (root),(empty),none,none,0,,,no
