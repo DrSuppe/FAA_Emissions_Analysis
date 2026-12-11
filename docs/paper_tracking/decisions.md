@@ -257,3 +257,18 @@ owner: user
 
 **Recommendation.** (A) in the GT2027 draft now; (B) started as soon as T88 is answered, aimed at the draft if it lands by 12-18 and at the journal otherwise; (C) journal. Decision requested after T88: B (recommended), A, or C.
 
+## D31 Fix the calibration before any further fit (T90 diagnosis, F14)
+status: open (briefing 2026-12-10; recommendation below)
+owner: user
+
+**Situation.** The optimum keeps moving because of two things acting together (F14). First, a near-flat valley: q, S0 and S1 trade against each other along one direction that the data barely constrain. Second, deterministic jumps: a lean main bin can either burn or extinguish (case 62 flips at a unit-box step of 0.002 and moves J by 0.22), so the objective is a staircase. Nelder-Mead stops when it is boxed in by a step and calls that convergence; a restart then slides along the valley. Tighter solver tolerances do not change it. The q drift itself is driven by NOx at 366 K, i.e. q is compensating the missing fuel-temperature NOx response (F13). The paper quotes no fitted values yet ([U6] placeholders), so nothing published is affected.
+
+**Complication.** Every option that yields quotable parameters needs a model change (the bistable 3-bin ignition) and a different fit procedure; LNG needed the same kind of change. Eleven days to the GT2027 draft; the model is a check in that paper (D29), not its headline.
+
+**Options.**
+(A) Report only: no new fit; the paper states the network with its profile likelihoods and says which parameters are unidentified and why (F14), using the D21 run as the reference. Repercussion: honest and fast; no identified parameter set; the zone budget and U9 would run on a point we know is not an optimum.
+(B) Fix and re-fit: make main-bin ignition continuous (more quadrature bins with smoothing of the ignition switch and of the max(S, 0) clip), reparameterise the flat direction (S at 366 K and S at 589 K fitted directly; q fixed or given a prior), stop on a parameter tolerance with multi-start and flag stops at a jump; then re-run U9 with that model. Repercussion: about one to two days of coder and verifier work plus overnight runs; a model change that must be documented and checked against the T65 results; the zone budget and the per-level fits (D29 C) run on a defensible point.
+(C) (B) and put the missing physics in place of q: a fuel-temperature-dependent zone split or recirculation as a model element (the hypothesis of F13 and D29), instead of letting q absorb it. Repercussion: the scientific step the follow-up paper needs; more than the GT2027 window allows.
+
+**Recommendation.** (B) now, with (A)'s honest reporting in the GT2027 draft until (B) lands; (C) as the core of the follow-up paper. The LNG project should get the same note (same outcome, different mechanism); the user decides whether to pass it to the LNG session. Decision requested: B (recommended), A, or C.
+
