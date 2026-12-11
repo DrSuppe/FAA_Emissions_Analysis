@@ -281,3 +281,43 @@ def multistart(resid: ResidFn, box: Box, names: Sequence[str], starts: Sequence[
         "history": [{"eval": i + 1, "start": h["start"], "J": h["J"], "theta": box.to_theta(h["x"]).tolist()} for i, h in enumerate(ev.hist)],
         "deadline_reached": bool(len(runs) < len(starts)),
     }
+
+
+def profile_point_lsq(resid: ResidFn, box: Box, theta_start: Sequence[float], i_fixed: int, value: float, delta: float, xtol_sigma: float = 0.1,
+                      diff_step: float = 1e-2, max_iter: int = 60, log_path: Path | None = None, tag: int = 0, verbose: bool = False) -> dict:
+    """Full (re-optimised) profile point (spec 4): parameter i_fixed pinned at `value`, the others fitted by the same
+    least-squares fit (Huber loss, bounds, step, 0.1 sigma stop) from theta_start (one start; continuation along the grid)."""
+    ts = np.asarray(theta_start, float).copy()
+    free = [j for j in range(len(ts)) if j != i_fixed]
+    sub = Box(box.lo[free], box.hi[free])
+
+    def full(th_free):
+        th = ts.copy()
+        th[free] = th_free
+        th[i_fixed] = value
+        return th
+
+    ev = Evaluator(lambda th_free: resid(full(th_free)), sub, delta, log_path, verbose)
+    ev.start = tag
+    r = fit_lsq(ev, sub.to_unit(ts[free]), delta, xtol_sigma, diff_step, max_iter)
+    return {"theta": full(sub.to_theta(r["x"])).tolist(), "J": r["J"], "n_eval": len(ev.hist), "converged": bool(r["converged_xtol_sigma"]), "termination": r["termination"]}
+
+
+def profile_grid_lsq(resid: ResidFn, box: Box, names: Sequence[str], theta_star: Sequence[float], points: int, delta: float, xtol_sigma: float = 0.1,
+                     diff_step: float = 1e-2, max_iter: int = 60, log_path: Path | None = None):
+    """Full profiles of every parameter on `points` grid values over its range: from the grid point nearest theta*, walk outward
+    in both directions, each point started from its neighbour's optimum (continuation). Rows: param, point, value, J, n_eval, converged, theta."""
+    import pandas as pd
+
+    ts = np.asarray(theta_star, float)
+    rows = []
+    for i, n in enumerate(names):
+        vals = np.linspace(box.lo[i], box.hi[i], points)
+        k0 = int(np.argmin(np.abs(vals - ts[i])))
+        for ks in (range(k0, points), range(k0 - 1, -1, -1)):
+            prev = ts
+            for k in ks:
+                p = profile_point_lsq(resid, box, prev, i, float(vals[k]), delta, xtol_sigma, diff_step, max_iter, log_path, k)
+                prev = np.asarray(p["theta"])
+                rows.append({"param": n, "point": k, "value": float(vals[k]), "J": p["J"], "n_eval": p["n_eval"], "converged": p["converged"], **dict(zip(names, p["theta"]))})
+    return pd.DataFrame(rows).sort_values(["param", "point"], kind="stable").reset_index(drop=True)

@@ -269,3 +269,57 @@ def test_pass_after_failed_pass_restarts_cold_and_is_recorded(monkeypatch):
     monkeypatch.setattr(N, "build_network", lambda *a, **k: (calls.append(dict(k)), real(*a, **k))[1])
     ok = N.run_case(ci, cfg, prm)
     assert ok.closure["recovered_after_failure"] == 0.0 and calls[1].get("r_state") is not None  # no failure: the normal warm continuation
+
+
+# ---- profiles with the least-squares fitter; network config and final-stage tolerances ------------------------------
+def test_lsq_profile_minimum_equals_fit_and_band_matches_analytic():
+    from faa_emissions_analysis.calibration.profiles import band
+
+    box = Box(np.zeros(3), np.ones(3))
+    Am = np.random.default_rng(7).normal(size=(30, 3))
+    ts = np.array([0.4, 0.55, 0.3])
+    resid = lambda th: Am @ (np.asarray(th) - ts) * 0.5  # noqa: E731  (delta huge: pure quadratic, J = mean r^2)
+    delta = 1.0e6
+    fit = L.multistart(resid, box, ["a", "b", "c"], [np.array([0.8, 0.2, 0.7])], delta, verbose=False)
+    assert fit["J"] == pytest.approx(0.0, abs=1e-4)
+    prof = L.profile_grid_lsq(resid, box, ["a", "b", "c"], list(fit["theta"].values()), 11, delta)
+    assert len(prof) == 33 and prof.converged.all()
+    for i, n in enumerate("abc"):
+        p = prof[prof.param == n]
+        others = [j for j in range(3) if j != i]
+        Q, _ = np.linalg.qr(Am[:, others])
+        perp = Am[:, i] - Q @ (Q.T @ Am[:, i])
+        c = 0.25 * float(perp @ perp) / len(Am)  # J_profile(v) = c (v - ts_i)^2
+        assert np.allclose(p.J.to_numpy(), c * (p.value.to_numpy() - ts[i]) ** 2, atol=1e-4)
+        b = band(p.value.to_numpy(), p.J.to_numpy(), ts[i], 0.0, 0.0, 1.0, 1.0)  # J <= J_min + 1
+        for got, an, lim in ((b["lower"], ts[i] - 1 / np.sqrt(c), b["at_lower_limit"]), (b["upper"], ts[i] + 1 / np.sqrt(c), b["at_upper_limit"])):
+            if an < 0 or an > 1:
+                assert lim  # analytic band beyond the range: reported at the limit
+            else:
+                assert abs(got - an) <= 0.1 + 1e-9  # one grid spacing (linear interpolation of a parabola)
+    assert prof.J.min() <= 1e-4 and prof.J.min() == pytest.approx(fit["J"], abs=1e-4)
+
+
+@needs_cases
+def test_runner_gets_network_config_and_final_stage_tolerances(monkeypatch, tmp_path):
+    import run_calibration as rc
+    from faa_emissions_analysis.calibration import morris_setup as ms
+    from faa_emissions_analysis.model.network_config import load_network_config
+
+    seen = []
+
+    class R:
+        def __init__(self, cases, workers, **kw):
+            seen.append(kw)
+            raise RuntimeError("stop")
+
+    (tmp_path / "fit.json").write_text(json.dumps({"theta": dict(zip(["S_366", "S_589", "L_e", "r_m"], [0.3, 0.1, 0.5, 0.05])), "J": 1.0}))
+    monkeypatch.setattr(ms, "ModelRunner", R)
+    for stage in ("final", "profiles"):
+        monkeypatch.setattr(sys, "argv", ["x", "--config", SB, "--out", str(tmp_path), "--stage", stage])
+        with pytest.raises(RuntimeError):
+            rc.main()
+    assert all(k["config_path"].endswith("configs/crn_stage_b.yaml") for k in seen)
+    assert seen[0]["stage"] == "final" and seen[0]["solver"]["final"] == {"rtol": 1.0e-9, "atol": 1.0e-15} and seen[1]["stage"] == "fit"
+    nc = load_network_config(REPO / "configs" / "crn_stage_b.yaml")
+    assert nc.defaults.quadrature["scheme"] == "extinction_split" and nc.defaults.s_floor["kind"] == "softplus"

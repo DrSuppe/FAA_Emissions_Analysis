@@ -218,6 +218,16 @@ def stage_recover(ctx: Context, runner, a) -> None:
 def stage_profiles(ctx: Context, runner, a) -> None:
     fit = load_fit(ctx)
     th = theta_star(ctx, fit)
+    if optimizer_kind(ctx) == "least_squares":  # spec 4: full re-optimised profiles with the same fitter, continuation along the grid
+        oc = ctx.cfg["optimizer"]
+        f, _ = resid_fn(ctx, runner)
+        t0 = time.perf_counter()
+        prof = lsq_fit.profile_grid_lsq(f, ctx.box, ctx.names, th, ctx.cfg["profiles"]["points"], float(ctx.cfg["loss"]["delta"]), float(oc.get("xtol_sigma", 0.1)),
+                                        float(oc.get("diff_step", 1e-2)), int(oc.get("max_iter", 60)), ctx.out / "profiles.log")
+        prof.to_csv(ctx.out / "profiles_full.csv", index=False)
+        prof[["param", "point", "value", "J"]].to_csv(ctx.out / "profiles_conditional.csv", index=False)  # the file the chain and write_bands read
+        write_bands(ctx, prof, th, fit, time.perf_counter() - t0)
+        return
     obj = Objective(ctx.targets, ctx.sigma_fit, ctx.sets["CAL"], runner, ctx.cfg["cells"]["fit"], ctx.cfg["clip"], ctx.cfg.get("loss"))
     t0 = time.perf_counter()
     prof = conditional_profile(obj, th, ctx.names, ctx.box, ctx.cfg["profiles"]["points"])
@@ -385,7 +395,7 @@ def main() -> None:
     if a.bands_only:
         stage_bands_only(ctx)
         return
-    runner = ms.ModelRunner(ctx.cases, a.workers or ctx.cfg["workers"], stage="final" if a.stage == "final" else "fit", solver=ctx.cfg.get("solver"), params=ctx.params)
+    runner = ms.ModelRunner(ctx.cases, a.workers or ctx.cfg["workers"], stage="final" if a.stage == "final" else "fit", solver=ctx.cfg.get("solver"), params=ctx.params, config_path=str(Path(__file__).resolve().parents[1] / ctx.cfg["network_config"]))
     try:
         {"identify": stage_identify, "fit": stage_fit, "recover": stage_recover, "profiles": stage_profiles, "final": stage_final}[a.stage](ctx, runner, a)
     finally:
