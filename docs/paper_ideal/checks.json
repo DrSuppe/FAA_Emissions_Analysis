@@ -1,112 +1,117 @@
 {
- "055c6e794676201de12cc4b90fe0c931cf08134d": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T14:01:51"
+ "targets": {
+  "main": {
+   "055c6e794676201de12cc4b90fe0c931cf08134d": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T14:01:51"
+   },
+   "0ae96241696f4429a78324d857b9f513ab620ec8": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T14:01:05"
+   },
+   "10378731c5c7d6953e88a7cf6481d57d88715ecb": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T14:01:45"
+   },
+   "28592e8b4ddef0ef3cc0ad61d1944bd5ceb2e247": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T14:01:13"
+   },
+   "313153b448f3033c44fbf18cb9169b6b3a6c175c": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T14:00:18"
+   },
+   "3b60c35f99131efb0c4cac55a2e5f56b320840a9": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T13:32:48"
+   },
+   "46fae794173a6cb2681f8f5bbfedb938f08d84bb": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T14:00:35"
+   },
+   "47e9042ef899fe206ce37709749edd9fc79db263": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T13:28:05"
+   },
+   "6c7b826ee40cb9e607d90c99aae95041b1be6d8b": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T14:01:24"
+   },
+   "89d8c7aa4ffe0c45e12fc95a94905ef0276fd7c8": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T13:34:25"
+   },
+   "8b395226b519729c28dd894f22517044aa083f46": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T13:38:40"
+   },
+   "954dc798fd1b433c163ca91d7b6ed150c6f30935": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T14:01:31"
+   },
+   "aaeb4a440667c8ef9b454401c7778e8be7646126": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T14:00:43"
+   },
+   "b0014960a749795ab5091ed8ce3185550bf9a8da": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T14:00:28"
+   },
+   "b02b496f17a359f4e0dbf881998481988d0c35e6": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T14:00:10"
+   },
+   "cbdb117b2a22de8f36b55cd916edc1d77c04df9a": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T14:00:58"
+   },
+   "dd6005e8841cffcf6f3db504f2085f18ee6ef796": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T13:29:30"
+   },
+   "df19f03c6872b1f88c410afb79bd591639fd8e1f": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T13:27:20"
+   },
+   "e819c116cc2c33f89313fa08c469ba4084dcc8dc": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T13:32:08"
+   },
+   "ecabd3c0ef7f8bda4c183ffbcd669d5ec066e902": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T14:00:51"
+   },
+   "ecff78e406481c7df8b5e57c0b2bcc8fc9f230a0": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T14:01:38"
+   },
+   "f52a7d5fbe949c38e6b7d54c9b856a8f45c80f72": {
+    "checked": true,
+    "note": "",
+    "when": "2026-12-09T13:33:32"
+   }
+  }
  },
- "0ae96241696f4429a78324d857b9f513ab620ec8": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T14:01:05"
- },
- "10378731c5c7d6953e88a7cf6481d57d88715ecb": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T14:01:45"
- },
- "28592e8b4ddef0ef3cc0ad61d1944bd5ceb2e247": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T14:01:13"
- },
- "313153b448f3033c44fbf18cb9169b6b3a6c175c": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T14:00:18"
- },
- "3b60c35f99131efb0c4cac55a2e5f56b320840a9": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T13:32:48"
- },
- "46fae794173a6cb2681f8f5bbfedb938f08d84bb": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T14:00:35"
- },
- "47e9042ef899fe206ce37709749edd9fc79db263": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T13:28:05"
- },
- "6c7b826ee40cb9e607d90c99aae95041b1be6d8b": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T14:01:24"
- },
- "89d8c7aa4ffe0c45e12fc95a94905ef0276fd7c8": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T13:34:25"
- },
- "8b395226b519729c28dd894f22517044aa083f46": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T13:38:40"
- },
- "954dc798fd1b433c163ca91d7b6ed150c6f30935": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T14:01:31"
- },
- "aaeb4a440667c8ef9b454401c7778e8be7646126": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T14:00:43"
- },
- "b0014960a749795ab5091ed8ce3185550bf9a8da": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T14:00:28"
- },
- "b02b496f17a359f4e0dbf881998481988d0c35e6": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T14:00:10"
- },
- "cbdb117b2a22de8f36b55cd916edc1d77c04df9a": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T14:00:58"
- },
- "dd6005e8841cffcf6f3db504f2085f18ee6ef796": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T13:29:30"
- },
- "df19f03c6872b1f88c410afb79bd591639fd8e1f": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T13:27:20"
- },
- "e819c116cc2c33f89313fa08c469ba4084dcc8dc": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T13:32:08"
- },
- "ecabd3c0ef7f8bda4c183ffbcd669d5ec066e902": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T14:00:51"
- },
- "ecff78e406481c7df8b5e57c0b2bcc8fc9f230a0": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T14:01:38"
- },
- "f52a7d5fbe949c38e6b7d54c9b856a8f45c80f72": {
-  "checked": true,
-  "note": "",
-  "when": "2026-12-09T13:33:32"
- }
+ "version": 2
 }
