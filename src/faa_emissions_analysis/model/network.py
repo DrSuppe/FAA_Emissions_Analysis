@@ -15,6 +15,7 @@ from dataclasses import replace
 from typing import Any, Mapping
 
 import numpy as np
+from scipy.special import log_ndtr, ndtr, ndtri
 
 from .case_inputs import air_composition, section_air_flows
 from .network_config import resolve_mechanism
@@ -29,6 +30,7 @@ from .network_types import (
 
 SECTION_KEYS = {"pilot_primary": "PP", "pilot_secondary": "PS", "main": "M"}
 PHI_FLOOR = 0.05  # spec 3.1: nodes below this are clipped
+W_EXT_FLOOR = 1.0e-8  # minimum air mass fraction of every node of the split quadrature (see split_quadrature)
 TRACKED = ("CO2", "H2O", "O2", "N2", "CO", "NO", "NO2", "N2O")
 M_NO2 = 46.0055  # g/mol
 PRESSURE_K_REL = 1.0e-2  # pressure-controller gain: a 1 % pressure error changes the flow by 100 % of the edge flow
@@ -78,6 +80,134 @@ def bank_bins(phi_mean: float, s: float, n_bins: int, fuel: float, air: float, f
         {"w": float(w[k]), "phi": float(phi_k[k]), "fuel": float(fuel_k[k]), "air": float(w[k] * air)}
         for k in range(len(w))
     ]
+
+
+def effective_s(s_raw: float, floor: Mapping[str, Any]) -> float:
+    """Unmixedness S after the floor (spec crn_stage_b.md 1.4). hard: max(S, 0), Stage A. softplus:
+    eps log(1 + exp(S/eps)) written overflow-safe as max(S, 0) + eps log1p(exp(-|S|/eps)); it is smooth, positive,
+    and within eps exp(-|S|/eps) of max(S, 0) away from 0 (value eps log 2 at S = 0)."""
+    if floor["kind"] == "hard":
+        return max(s_raw, 0.0)
+    eps = float(floor["eps"])
+    return max(s_raw, 0.0) + eps * math.log1p(math.exp(-abs(s_raw) / eps))
+
+
+def split_quadrature(phi_mean: float, s: float, phi_ext: float, n_burning: int) -> dict[str, np.ndarray | float]:
+    """Extinction-split quadrature of the Gaussian phi ~ N(phi_mean, (S phi_mean)^2) cut at phi_ext (spec 1.3).
+
+    Burning panel (z > z_ext, z_ext = (phi_ext/phi_mean - 1)/S): n_burning Gauss-Legendre nodes in probability
+    space, i.e. the node probabilities are uniform-rule points on the upper tail [Phi(z_ext), 1], so every node is
+    interior; panel mass 1 - Phi(z_ext). Extinguished panel: one node at the truncated-normal conditional mean
+    z = -phi_n(z_ext)/Phi(z_ext) (inverse Mills ratio), mass Phi(z_ext). All weights are smooth in
+    (S, phi_mean, phi_ext). Returns z/phi/w of the burning nodes (descending z) and of the extinguished node."""
+    s = max(float(s), 1.0e-9)
+    z_ext = float(np.clip((phi_ext / phi_mean - 1.0) / s, -37.0, 37.0))
+    p_ext = float(ndtr(z_ext))  # Gaussian mass below the cut
+    p_burn = float(ndtr(-z_ext))  # = 1 - p_ext, accurate in the tail
+    # Mass floor on EVERY node: w = (1 - m W) p + W with m = n_burning + 1 nodes. A node whose panel mass is 1e-22 to
+    # 1e-39 (lean tail with large |z_ext|, or the burning panel when the whole bank is below the cut, case 65) makes
+    # Cantera's march fail (negative reactor mass, density < 0) or crawl (135 s instead of 9 s, case 62). The map is
+    # affine in the panel masses, so it is as smooth as they are, the weights still sum to 1, and the bias is at most
+    # m W = 6e-8 of the air.
+    n_nodes = n_burning + 1
+    scale = 1.0 - n_nodes * W_EXT_FLOOR
+    w_ext = scale * p_ext + W_EXT_FLOOR
+    w_burn = scale * p_burn
+    xg, wg = np.polynomial.legendre.leggauss(n_burning)
+    x, wl = 0.5 * (xg + 1.0), 0.5 * wg  # nodes/weights on [0, 1]
+    z_b = -ndtri(p_burn * (1.0 - x))  # upper-tail probability p_burn (1 - x) -> z above the cut
+    order = np.argsort(-z_b)
+    z_b, w_b = z_b[order], (w_burn * wl + W_EXT_FLOOR)[order]
+    lam = math.exp(-0.5 * z_ext * z_ext - 0.5 * math.log(2.0 * math.pi) - float(log_ndtr(z_ext)))
+    z_e = -lam
+    return {
+        "z_ext": z_ext, "w_ext": w_ext,
+        "z_b": z_b, "w_b": w_b, "phi_b": phi_mean * (1.0 + s * z_b),
+        "z_e": z_e, "phi_e": phi_mean * (1.0 + s * z_e),
+    }
+
+
+def bank_bins_split(phi_mean: float, s: float, n_burning: int, fuel: float, air: float, far: float, phi_ext: float):
+    """Bins of a section under the extinction-split scheme: n_burning burning bins (descending phi) followed by the
+    extinguished bin (branch 'extinguished', started from the non-reacting inflow in build_network). Weights go on
+    air as in `bank_bins` (air total exact); fuel is rescaled to the section total (asserted to 1e-12)."""
+    if fuel <= 0.0:
+        return [{"w": 1.0, "phi": 0.0, "fuel": 0.0, "air": air}]
+    q = split_quadrature(phi_mean, s, phi_ext, n_burning)
+    w = np.concatenate([q["w_b"], [q["w_ext"]]])
+    phi_k = np.maximum(np.concatenate([q["phi_b"], [q["phi_e"]]]), PHI_FLOOR)
+    fuel_k = w * phi_k * air * far
+    fuel_k = fuel_k * (fuel / fuel_k.sum())
+    assert abs(fuel_k.sum() - fuel) <= 1e-12 * fuel and abs(w.sum() - 1.0) <= 1e-12
+    out = []
+    for k in range(len(w)):
+        out.append({"w": float(w[k]), "phi": float(phi_k[k]), "fuel": float(fuel_k[k]), "air": float(w[k] * air),
+                    "branch": "extinguished" if k == len(w) - 1 else "burning"})
+    return out
+
+
+_EXT_CACHE: dict[tuple, float] = {}
+
+
+def psr_eval(gas, cs, ctx: Mapping[str, Any], phi: float) -> dict[str, Any]:
+    """Isolated-PSR probe of one bin (spec 1.3, 1.6): time march from the HP equilibrium of the bin's own inflow.
+
+    ctx: p4, y_air, y_fuel, t3, t_fuel, far, v (m3 per kg/s of fresh), c (recycle per fresh), r_state (T, Y of R),
+    wall (area per unit volume, T_wall, U), rtol, atol. Returns the residual g = T_out - (T_in + T_eq)/2 (> 0 =
+    burning branch; smooth on each branch), the final state and the unreacted-mix / equilibrium temperatures."""
+    p4, far, c = ctx["p4"], ctx["far"], ctx["c"]
+    t_r, y_r = ctx["r_state"]
+    wall, v = ctx["wall"], ctx["v"]
+    f = phi * far / (1.0 + phi * far)
+    _mix_hp(gas, p4, [(1.0 - f, ctx["t3"], ctx["y_air"]), (f, ctx["t_fuel"], ctx["y_fuel"]), (c, t_r, y_r)])
+    t_in, y_in = gas.T, gas.Y.copy()
+    _equilibrate_hp(gas)
+    t_eq, y_eq = gas.T, gas.Y.copy()
+    net_wall = (wall[0] * v, wall[1]) if wall[0] > 0.0 else None
+    try:
+        cs.solve(gas, p4, v, (1.0 + c, t_in, y_in), net_wall, wall[2], ctx["y_air"], init=(t_eq, y_eq),
+                 rtol=ctx["rtol"], atol=ctx["atol"])
+    except Exception:  # noqa: BLE001 - Cantera failure to converge = no burning solution found
+        return {"g": -(0.5 * (t_eq - t_in)), "T": t_in, "Y": y_in, "t_in": t_in, "t_eq": t_eq}
+    t_out = float(cs.reac.phase.T)
+    return {"g": t_out - 0.5 * (t_in + t_eq), "T": t_out, "Y": cs.reac.phase.Y.copy(), "t_in": t_in, "t_eq": t_eq}
+
+
+def make_psr_stream(gas, ctx: Mapping[str, Any]):
+    return _CellStream(gas, ctx["p4"], ctx["y_air"], with_wall=ctx["wall"][0] > 0.0 and ctx["wall"][2] > 0.0)
+
+
+def extinction_limit(gas, ctx: Mapping[str, Any], phi_hi: float, tol: float) -> float:
+    """phi_ext: the lowest bin phi at which an isolated PSR still has a burning solution (spec 1.3, 1.6).
+
+    Bisection to `tol` between PHI_FLOOR and `phi_hi` on the sign of the PSR residual g (see `psr_eval`); the result
+    is interpolated linearly in g between the last two brackets (lo extinguished, hi burning), so it moves smoothly
+    with the inputs instead of in steps of `tol`. Cached per process on every input."""
+    t_r, y_r = ctx["r_state"]
+    key = (id(gas), round(ctx["p4"], 3), ctx["t3"], ctx["t_fuel"], ctx["far"], ctx["v"], ctx["c"], t_r, y_r.tobytes(),
+           tuple(ctx["y_air"]), phi_hi, ctx["wall"], tol, ctx["rtol"], ctx["atol"])
+    if key in _EXT_CACHE:
+        return _EXT_CACHE[key]
+    cs = make_psr_stream(gas, ctx)
+    lo, hi = PHI_FLOOR, max(phi_hi, 2.0 * PHI_FLOOR)
+    glo = psr_eval(gas, cs, ctx, lo)["g"]
+    if glo > 0.0:
+        res = lo
+    else:
+        ghi = psr_eval(gas, cs, ctx, hi)["g"]
+        if ghi <= 0.0:
+            res = hi
+        else:
+            while hi - lo > tol:
+                mid = 0.5 * (lo + hi)
+                gm = psr_eval(gas, cs, ctx, mid)["g"]
+                if gm > 0.0:
+                    hi, ghi = mid, gm
+                else:
+                    lo, glo = mid, gm
+            res = lo + (hi - lo) * (-glo) / (ghi - glo)
+    _EXT_CACHE[key] = res
+    return res
 
 
 def default_recycle(cfg: CombustorNetworkConfig, mode: str) -> tuple[float, float]:
@@ -160,6 +290,7 @@ def solve_mass_flows(
     cfg: CombustorNetworkConfig,
     r: float | tuple[float, ...] | None = None,
     params: FreeParameters | None = None,
+    r_state: tuple[float, np.ndarray] | None = None,
 ) -> dict[str, Any]:
     """Closed-form controller settings: every reactor satisfies in = out by construction.
 
@@ -172,6 +303,8 @@ def solve_mass_flows(
     b = 0 recovers m_R = (r_p P + r_m M) / (1 - r_p) (the merged Stage A). The remainder of every bank outflow
     goes to the PFR chain, whose inflow is therefore F = P + M (plus the films).
     `r` is None (config), a float (uniform r), (r_p, r_m) or (r_p, r_m, r_back_main).
+    `r_state` = (T, Y) of the recirculation PSR used for the extinction limits of the extinction-split scheme
+    (None = HP equilibrium of the whole fresh stream, pass 0; spec crn_stage_b.md 1.3).
     """
     r_back = default_r_back_main(cfg, inputs.mode)
     if r is None:
@@ -204,13 +337,25 @@ def solve_mass_flows(
     }
     air = section_air_flows(cfg, inputs.mdot_air_kg_s, fuel)
     sections: dict[str, dict] = {}
+    split_names = set(d.quadrature["sections"]) if d.quadrature["scheme"] == "extinction_split" else set()
     for sc in cfg.sections:
         if fuel[sc.name] <= 0.0 and air[sc.name] <= 0.0:
             continue  # a section with no fresh flow (e.g. zero pilot-secondary fuel) gets no bank and no recycle
         phi_mean = (fuel[sc.name] / air[sc.name]) / inputs.far_stoich if air[sc.name] > 0 else 0.0
-        s_val = max(params.S0 + params.S1 * (t_fuel[sc.name] - d.t_ref_k), 0.0)
-        bins = bank_bins(phi_mean, s_val, sc.n_bins, fuel[sc.name], air[sc.name], inputs.far_stoich)
-        sections[sc.name] = {
+        if d.s_floor["kind"] == "hard":
+            s_val = max(params.S0 + params.S1 * (t_fuel[sc.name] - d.t_ref_k), 0.0)  # Stage A, bit-identical
+        else:
+            s_val = effective_s(params.S0 + params.S1 * (t_fuel[sc.name] - d.t_ref_k), d.s_floor)
+        ext_info: dict[str, float] = {}
+        if sc.name in split_names and fuel[sc.name] > 0.0:
+            phi_ext, psr_ctx = _section_phi_ext(inputs, cfg, params, sc.name, fuel, air, t_fuel, r_p, r_m, r_back, r_state, phi_mean)
+            bins = bank_bins_split(phi_mean, s_val, int(d.quadrature["n_burning"]), fuel[sc.name], air[sc.name],
+                                   inputs.far_stoich, phi_ext)
+            z_ext = float(np.clip((phi_ext / phi_mean - 1.0) / max(s_val, 1.0e-9), -37.0, 37.0))
+            ext_info = {"phi_ext": phi_ext, "z_ext": z_ext, "w_ext": float(ndtr(z_ext)), "psr_ctx": psr_ctx}
+        else:
+            bins = bank_bins(phi_mean, s_val, sc.n_bins, fuel[sc.name], air[sc.name], inputs.far_stoich)
+        sections[sc.name] = {**ext_info,
             "fuel": fuel[sc.name],
             "air": air[sc.name],
             "fuel_T": t_fuel[sc.name],
@@ -273,6 +418,56 @@ def solve_mass_flows(
     }
 
 
+def _fresh_equilibrium(inputs: CaseInputs, cfg: CombustorNetworkConfig, gas, y_air, y_fuel, y_n2) -> tuple[float, np.ndarray]:
+    """(T, Y) of the HP equilibrium of the whole fresh stream: pass-0 state of R (continuous in theta)."""
+    p4 = inputs.p4_pa
+    streams = [(inputs.mdot_air_kg_s, inputs.t3_k, y_air), (inputs.mdot_film_kg_s, inputs.t_film_k, y_n2),
+               (inputs.mdot_film_down_kg_s, inputs.t_film_down_k, y_n2)]
+    for name in ("pilot_primary", "pilot_secondary", "main"):
+        m = {"pilot_primary": inputs.mdot_fuel_pilot_primary_kg_s, "pilot_secondary": inputs.mdot_fuel_pilot_secondary_kg_s,
+             "main": inputs.mdot_fuel_main_kg_s}[name]
+        t = {"pilot_primary": inputs.t_fuel_pilot_primary_k, "pilot_secondary": inputs.t_fuel_pilot_secondary_k,
+             "main": inputs.t_fuel_main_k}[name]
+        if m > 0.0:
+            streams.append((m, t, y_fuel))
+    _mix_hp(gas, p4, [s for s in streams if s[0] > 0.0])
+    _equilibrate_hp(gas)
+    return float(gas.T), gas.Y.copy()
+
+
+def _section_phi_ext(inputs, cfg, params, name, fuel, air, t_fuel, r_p, r_m, r_back, r_state, phi_mean) -> float:
+    """Extinction limit of one section's bins. Per unit fresh flow every bin of a section has the same volume
+    v = V_sec/fresh_sec and recycle ratio c = rec_sec/fresh_sec; both depend only on section totals (the fresh air
+    is exact and the fuel conserved), so they are known before the bins (closed form of `solve_mass_flows`)."""
+    d, geo = cfg.defaults, cfg.geometry
+    gas = get_gas(cfg.mechanism)
+    p4 = inputs.p4_pa
+    gas.TPX = 300.0, p4, dict(air_composition(inputs.x_water))
+    y_air = gas.Y.copy()
+    y_fuel = np.zeros(gas.n_species)
+    y_fuel[gas.species_index(cfg.fuel_species)] = 1.0
+    gas.TPX = 300.0, p4, {"N2": 1.0}
+    y_n2 = gas.Y.copy()
+    tot = {n: fuel[n] + air[n] for n in fuel if fuel[n] > 0.0 or air[n] > 0.0}
+    pilot = [n for n in ("pilot_primary", "pilot_secondary") if n in tot]
+    pilot_fresh = sum(tot[n] for n in pilot)
+    main_fresh = tot.get("main", 0.0)
+    m_r = (r_p * pilot_fresh + r_m * main_fresh) / (1.0 - (r_p * (1.0 - r_back) + r_m * r_back))
+    if name in pilot:
+        c = m_r * (1.0 - r_back) / pilot_fresh
+    else:
+        c = m_r * r_back / main_fresh
+    frac_w = d.flame_zone_fraction_of_window
+    v = d.flame_zone_split[SECTION_KEYS[name]] * frac_w * geo.window_volume_m3 / tot[name]
+    rs = r_state if r_state is not None else _fresh_equilibrium(inputs, cfg, gas, y_air, y_fuel, y_n2)
+    u_wall = params.q * d.h_ref_w_m2_k
+    wall = (geo.window_wall_area_m2 / geo.window_volume_m3, geo.window_wall_temperature_k, u_wall)
+    phi_hi = min(1.0, max(2.0 * phi_mean, 0.3))
+    ctx = {"p4": p4, "y_air": y_air, "y_fuel": y_fuel, "t3": inputs.t3_k, "t_fuel": t_fuel[name], "far": inputs.far_stoich,
+           "v": v, "c": c, "r_state": rs, "wall": wall, "rtol": d.solver_rtol, "atol": d.solver_atol}
+    return extinction_limit(gas, ctx, phi_hi, float(d.quadrature["phi_ext_tol"])), ctx
+
+
 def total_volume(flows: Mapping[str, Any]) -> float:
     v = flows["R_volume"] + sum(sec["volume"] for sec in flows["sections"].values())
     return v + sum(c["volume"] for c in flows["cells"])
@@ -309,13 +504,20 @@ def build_network(
     params: FreeParameters,
     r: float | tuple[float, float] | None = None,
     chain: bool = True,
+    r_state: tuple[float, np.ndarray] | None = None,
+    warm_bins: Mapping[str, tuple[float, np.ndarray]] | None = None,
 ):
     """Return (ReactorNet, registry). With chain=False the PFR cells are left out and the bank outflows go to a
-    pressure-holding outlet (the staged solve of `run_case` then marches the chain, see `march_chain`). The registry holds reactors, flow devices, inlet streams and the closed-form flows."""
+    pressure-holding outlet (the staged solve of `run_case` then marches the chain, see `march_chain`). The registry holds reactors, flow devices, inlet streams and the closed-form flows.
+
+    Continuation start (spec crn_stage_b.md 1.6), pass >= 1 of the extinction-split scheme: `r_state` also sets the
+    initial state of R, and `warm_bins` (reactor name -> (T, Y) of the previous pass) the initial state of every bin
+    above the cut that was burning there; a burning-panel bin without a burning previous state starts at the
+    isolated-PSR burning state at its own inflow. Bins below the cut start from the non-reacting inflow."""
     import cantera as ct
 
     d = cfg.defaults
-    flows = solve_mass_flows(inputs, cfg, r, params)
+    flows = solve_mass_flows(inputs, cfg, r, params, r_state=r_state)
     r = (flows["r_p"], flows["r_m"])
     gas = get_gas(cfg.mechanism)
     p4 = inputs.p4_pa
@@ -365,6 +567,8 @@ def build_network(
     ]
     sections = flows["sections"]
     bin_reactors: list[tuple[str, dict, Any]] = []
+    burn_thresh: dict[str, float] = {}
+    psr_cs: dict[str, Any] = {}
     for name, sec in sections.items():
         key = SECTION_KEYS[name]
         res_fuel = reservoir(sec["fuel_T"], y_fuel)
@@ -377,7 +581,25 @@ def build_network(
             if b["fuel"] > 0.0:
                 st.append((b["fuel"], sec["fuel_T"], y_fuel))
             _mix_hp(gas, p4, st)
-            _equilibrate_hp(gas)
+            if b.get("branch") != "extinguished":  # extinguished panel starts from the non-reacting mixed inflow
+                t_mix = gas.T
+                _equilibrate_hp(gas)
+                if "branch" in b:
+                    burn_thresh[f"{key}{k + 1}"] = 0.5 * (t_mix + gas.T)
+                if r_state is not None and "branch" in b:  # continuation start
+                    prev = (warm_bins or {}).get(f"{key}{k + 1}")
+                    if prev is not None and prev[0] > burn_thresh[f"{key}{k + 1}"]:
+                        gas.TPY = prev[0], p4, prev[1]
+                    else:
+                        ctx = sec["psr_ctx"]
+                        if name not in psr_cs:
+                            psr_cs[name] = make_psr_stream(gas, ctx)
+                        ev = psr_eval(gas, psr_cs[name], ctx, b["phi"])
+                        if ev["g"] > 0.0:  # burning state of the isolated PSR at the bin's own inflow
+                            gas.TPY = ev["T"], p4, ev["Y"]
+                        else:  # no burning solution found: fall back to the equilibrium guess
+                            _mix_hp(gas, p4, st)
+                            _equilibrate_hp(gas)
             reac = ct.IdealGasReactor(gas, volume=b["volume"], clone=True, name=f"{key}{k + 1}")
             reactors[f"{key}{k + 1}"] = reac
             ct.MassFlowController(res_air, reac, mdot=b["air"])
@@ -426,7 +648,7 @@ def build_network(
             pressure_edge(reac, first, b["to_chain"], f"{name}>chain")
     # recirculation reactor
     if flows["m_R"] > 0.0:
-        reac_r = make_reactor("R", flows["R_volume"], t_eq, y_eq)
+        reac_r = make_reactor("R", flows["R_volume"], *(r_state if r_state is not None else (t_eq, y_eq)))
         add_wall(
             reac_r,
             cfg.geometry.window_wall_area_m2 * flows["R_volume"] / cfg.geometry.window_volume_m3,
@@ -435,8 +657,11 @@ def build_network(
         back_bins = [(n, b, rc) for n, b, rc in bin_reactors if b["rec_in"] > 0.0]
         for i, (name, b, reac) in enumerate(bin_reactors):
             mass_edge(reac, reac_r, b["to_R"], f"{name}>R")
+        # R's pressure controller needs authority: with the split scheme attach it to the bin with the largest recycle
+        # flow (a bank of negligible weight cannot hold R's pressure); legacy banks keep the first bin (bit-identity)
+        lead = max(range(len(back_bins)), key=lambda j: back_bins[j][1]["rec_in"]) if any("branch" in bb for _, bb, _ in back_bins) else 0
         for i, (name, b, reac) in enumerate(back_bins):
-            if i == 0:
+            if i == lead:
                 pressure_edge(reac_r, reac, b["rec_in"], f"R>{name}")
             else:
                 mass_edge(reac_r, reac, b["rec_in"], f"R>{name}")
@@ -472,6 +697,7 @@ def build_network(
         "y_n2": y_n2,
         "bin_names": [n for n, _, _ in bin_reactors],
         "wall_u": u_wall,
+        "burn_thresh": burn_thresh,
     }
     return net, registry
 
@@ -584,12 +810,12 @@ class _CellStream:
         self.net = ct.ReactorNet([self.reac])
         self.net.rtol, self.net.atol = RTOL, ATOL
 
-    def solve(self, gas, p4, volume, stream, wall, u_wall, y_air):
+    def solve(self, gas, p4, volume, stream, wall, u_wall, y_air, init=None, rtol=RTOL, atol=ATOL):
         m, t, y = stream
         use_wall = wall is not None and u_wall > 0.0 and wall[0] > 0.0
         self.up.phase.TPY = t, p4, y
         self.up.syncState()
-        self.reac.phase.TPY = t, p4, y
+        self.reac.phase.TPY = (t, p4, y) if init is None else (init[0], p4, init[1])  # init: burning-branch start
         self.reac.volume = volume
         self.reac.syncState()
         self.mfc.mass_flow_coeff = m
@@ -606,7 +832,7 @@ class _CellStream:
         elif self.wall is not None:
             self.wall.area = 0.0
         self.net = self.ct.ReactorNet([self.reac])  # fresh integrator per cell: no solver history carried over
-        self.net.rtol, self.net.atol = RTOL, ATOL
+        self.net.rtol, self.net.atol = rtol, atol
         self.net.advance_to_steady_state(residual_threshold=STEADY_RESIDUAL)
 
 
@@ -745,12 +971,52 @@ def run_case(
     t0 = time.perf_counter()
     params = params or FreeParameters()
     net, reg = build_network(inputs, cfg, params, r, chain=not staged)
-    converged = True
+    converged, fail = True, ""
     try:
         net.advance_to_steady_state(residual_threshold=STEADY_RESIDUAL)
     except Exception as exc:  # noqa: BLE001 - Cantera raises CanteraError on failure to converge
         converged = False
         reg["error"] = str(exc)
+        fail = f"{type(exc).__name__} in pass 1"
+    qd = cfg.defaults.quadrature
+    split_secs = [n for n in qd["sections"] if n in reg["flows"]["sections"] and "phi_ext" in reg["flows"]["sections"][n]]
+    n_passes, phi_ext_hist = 1, [reg["flows"]["sections"][n]["phi_ext"] for n in split_secs]
+    if qd["scheme"] == "extinction_split" and split_secs and "R" in reg["reactors"]:
+        # continuation passes (spec 1.6): R and the burning bins start from the previous pass; phi_ext is recomputed with
+        # R's converged state; at least `passes` passes in all, then until phi_ext changes by < 1e-3 (cap 6)
+        prev_phi = list(phi_ext_hist)
+        t_r_prev = float(reg["reactors"]["R"].phase.T)
+        while n_passes < 6:
+            rr = reg["reactors"]["R"].phase
+            warm = {nm: (float(rc.phase.T), rc.phase.Y.copy()) for nm, rc in reg["reactors"].items()}
+            net, reg = build_network(inputs, cfg, params, r, chain=not staged, r_state=(float(rr.T), rr.Y.copy()), warm_bins=warm)
+            converged, fail = True, ""
+            try:
+                net.advance_to_steady_state(residual_threshold=STEADY_RESIDUAL)
+            except Exception as exc:  # noqa: BLE001
+                converged = False
+                reg["error"] = str(exc)
+                fail = f"{type(exc).__name__} in pass {n_passes + 1}"
+            n_passes += 1
+            if not converged:
+                break
+            new_phi = [reg["flows"]["sections"][n]["phi_ext"] for n in split_secs]
+            t_r_new = float(reg["reactors"]["R"].phase.T)
+            done = (max(abs(a - b) for a, b in zip(new_phi, prev_phi)) < 1.0e-3 or abs(t_r_new - t_r_prev) < 2.0
+                    or not converged)  # R within 2 K: a further pass only confirms (verifier, case 62)
+            t_r_prev = t_r_new
+            prev_phi = new_phi
+            if done and n_passes >= int(qd["passes"]):
+                break
+        phi_ext_hist = prev_phi
+    if not converged:
+        # never let a half-integrated state become a result: the caller counts the case as failed (r_fail)
+        nan = float("nan")
+        return NetworkResult(
+            case=inputs.case, states=(), sampling_plane=GasState(nan, inputs.p4_pa, nan, {}),
+            beta_model={"total": nan, "set1": nan, "set2": nan}, closure={"converged": 0.0},
+            wall_clock_s=time.perf_counter() - t0, ei={"EI_NOx": nan, "EI_CO": nan}, error=f"not converged: {fail}",
+        )
     reactors, devices, gas = reg["reactors"], reg["devices"], reg["gas"]
     flows = reg["flows"]
 
@@ -804,6 +1070,15 @@ def run_case(
         "converged": float(converged),
         "pressure_worst_rel": p_err,
     }
+    if qd["scheme"] == "extinction_split" and split_secs:
+        # burning-branch bins of the split sections that ended extinguished in the coupled solve (spec 1.6: must be 0)
+        lost = 0
+        for nm, thr in reg.get("burn_thresh", {}).items():
+            if nm[0] == "M" and reactors[nm].phase.T < thr:
+                lost += 1
+        closure["n_burning_started_extinguished"] = float(lost)
+        closure["passes_used"] = float(n_passes)
+        closure["phi_ext_main"] = float(phi_ext_hist[0])
     if staged and cfg.defaults.film_model == "two_stream":
         closure["enthalpy_rel"] = ch["enthalpy_rel"]  # meaningful with q = 0 (walls remove heat otherwise)
     ei = emission_indices(sp.X, gas, cfg.fuel_species)
@@ -840,8 +1115,13 @@ __all__ = [
     "default_recycle",
     "bank_bins",
     "build_network",
+    "bank_bins_split",
+    "effective_s",
     "emission_indices",
+    "extinction_limit",
+    "psr_eval",
     "gauss_hermite",
+    "split_quadrature",
     "run_case",
     "sampling_plane_state",
     "solve_mass_flows",

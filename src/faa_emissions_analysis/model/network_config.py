@@ -30,6 +30,38 @@ def resolve_mechanism(path: str) -> str:
     return str(cand) if cand.exists() else path
 
 
+QUADRATURE_DEFAULT = {"scheme": "gauss_hermite", "n_burning": 5, "phi_ext_tol": 1.0e-4, "passes": 2, "sections": ("main",)}
+S_FLOOR_DEFAULT = {"kind": "hard", "eps": 0.01}
+_SECTION_NAMES = ("main", "pilot_primary", "pilot_secondary")
+
+
+def _parse_quadrature(q: Mapping[str, Any] | None) -> dict[str, Any]:
+    """defaults.quadrature (spec crn_stage_b.md 5); absent = legacy Gauss-Hermite on every section."""
+    raw = {**QUADRATURE_DEFAULT, **(q or {})}
+    out = {
+        "scheme": str(raw["scheme"]),
+        "n_burning": int(raw["n_burning"]),
+        "phi_ext_tol": float(raw["phi_ext_tol"]),
+        "passes": int(raw["passes"]),
+        "sections": tuple(str(x) for x in raw["sections"]),
+    }
+    if out["scheme"] not in ("gauss_hermite", "extinction_split"):
+        raise ValueError(f"quadrature.scheme must be gauss_hermite or extinction_split, got {out['scheme']!r}")
+    if out["n_burning"] < 1 or out["passes"] < 1 or out["phi_ext_tol"] <= 0.0:
+        raise ValueError("quadrature: n_burning >= 1, passes >= 1, phi_ext_tol > 0")
+    if not set(out["sections"]) <= set(_SECTION_NAMES):
+        raise ValueError(f"quadrature.sections must be a subset of {_SECTION_NAMES}")
+    return out
+
+
+def _parse_s_floor(f: Mapping[str, Any] | None) -> dict[str, Any]:
+    raw = {**S_FLOOR_DEFAULT, **(f or {})}
+    out = {"kind": str(raw["kind"]), "eps": float(raw["eps"])}
+    if out["kind"] not in ("hard", "softplus") or out["eps"] <= 0.0:
+        raise ValueError("s_floor: kind hard | softplus, eps > 0")
+    return out
+
+
 def parse_network_config(payload: Mapping[str, Any]) -> CombustorNetworkConfig:
     geo = payload["geometry"]
     segments = tuple(
@@ -71,6 +103,8 @@ def parse_network_config(payload: Mapping[str, Any]) -> CombustorNetworkConfig:
         l_e_m=float(d.get("l_e_m", 0.5)),
         solver_rtol=float((payload.get("solver") or {}).get("rtol", 1.0e-9)),
         solver_atol=float((payload.get("solver") or {}).get("atol", 1.0e-15)),
+        quadrature=_parse_quadrature(d.get("quadrature")),
+        s_floor=_parse_s_floor(d.get("s_floor")),
     )
     sections = tuple(
         SectionConfig(
@@ -106,6 +140,12 @@ def config_to_dict(cfg: CombustorNetworkConfig) -> dict[str, Any]:
     solver = {} if (cfg.defaults.solver_rtol, cfg.defaults.solver_atol) == (1.0e-9, 1.0e-15) else {
         "solver": {"rtol": cfg.defaults.solver_rtol, "atol": cfg.defaults.solver_atol}
     }
+    d_ = cfg.defaults
+    stage_b = {}  # emitted only when non-default, so Stage A config dumps stay unchanged
+    if dict(d_.quadrature) != QUADRATURE_DEFAULT:
+        stage_b["quadrature"] = {**d_.quadrature, "sections": list(d_.quadrature["sections"])}
+    if dict(d_.s_floor) != S_FLOOR_DEFAULT:
+        stage_b["s_floor"] = dict(d_.s_floor)
     return {
         **solver,
         "mechanism": cfg.mechanism,
@@ -142,6 +182,7 @@ def config_to_dict(cfg: CombustorNetworkConfig) -> dict[str, Any]:
             "flame_zone_fraction_of_window": cfg.defaults.flame_zone_fraction_of_window,
             "film_model": cfg.defaults.film_model,
             "l_e_m": cfg.defaults.l_e_m,
+            **stage_b,
         },
         "tags": dict(cfg.tags),
     }

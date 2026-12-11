@@ -83,6 +83,17 @@ class NetworkDefaults:
     # chain when staged=False; the per-cell PSR solves of the march keep network.RTOL/ATOL
     solver_rtol: float = 1.0e-9
     solver_atol: float = 1.0e-15
+    # Stage B phase 1 (spec crn_stage_b.md 1.3-1.4, 5). Defaults reproduce Stage A bit for bit.
+    # quadrature: scheme gauss_hermite (legacy, n_bins of the section) | extinction_split (n_burning Gauss-Legendre
+    # nodes above the bank's extinction limit plus one extinguished node); sections: the sections that use the scheme;
+    # passes: 1 = recycle state of the fresh-stream HP equilibrium, 2 = recomputed from the pass-0 network R state
+    quadrature: Mapping[str, object] = field(
+        default_factory=lambda: {
+            "scheme": "gauss_hermite", "n_burning": 5, "phi_ext_tol": 1.0e-4, "passes": 2, "sections": ("main",)
+        }
+    )
+    # s_floor: kind hard = max(S, 0) (Stage A) | softplus = eps log(1 + exp(S/eps))
+    s_floor: Mapping[str, object] = field(default_factory=lambda: {"kind": "hard", "eps": 0.01})
 
 
 @dataclass(frozen=True)
@@ -168,4 +179,5 @@ class NetworkResult:
     closure: Mapping[str, float]
     wall_clock_s: float = 0.0
     ei: Mapping[str, float] = field(default_factory=dict)  # EI_NOx (as NO2), EI_CO on the carbon-balance basis
+    error: str = ""  # non-empty = the network solve did not converge; ei is NaN and the case counts as failed
     extra: Mapping[str, float] = field(default_factory=dict)  # T_film_probe, T_core_probe (two-stream model)

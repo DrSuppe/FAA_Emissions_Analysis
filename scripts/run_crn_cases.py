@@ -69,6 +69,10 @@ def _worker(job):
         out["error"] = f"{type(exc).__name__}: {str(exc)[:200]}"
         out["wall_clock_s"] = time.perf_counter() - t0
         return out
+    if res.error:  # unconverged solve: failed case (EI columns absent -> NaN), never a half-integrated state
+        out["error"] = res.error
+        out["wall_clock_s"] = time.perf_counter() - t0
+        return out
     sp = res.sampling_plane
     out.update({"T_sample_k": sp.T_k, "p_sample_pa": sp.p_pa, "mdot_sample_kg_s": sp.mdot_kg_s})
     for s in SPECIES:
