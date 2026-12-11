@@ -1,7 +1,9 @@
 """Free-parameter set v2 (spec calibration.md 4b): one mapping from theta to (FreeParameters values, config overrides).
 
 `free` entries are {name, kind, low, high}; kind `free` = a network FreeParameters field (S0, S1, q, L_e), kind
-`override` = a key of `apply_overrides`; kind absent = `free`, so configs written before 4b are unchanged. `fixed`
+`override` = a key of `apply_overrides`, kind `s_level` (Stage B, spec crn_stage_b.md 3) = S at a fuel-temperature level:
+the pair S_366, S_589 maps to S0 = S_366, S1 = (S_589 - S_366) / (589 - 366) K, which is S(T_f) = S0 + S1 (T_f - 366 K)
+of the network (t_ref_k = 366) evaluated at the two levels, so S_366 and S_589 are exactly the S of the CAL levels; kind absent = `free`, so configs written before 4b are unchanged. `fixed`
 gives the value of every FreeParameters field that is not free. theta is the `free` list in order. The model runner,
 and therefore Objective, the restart check, profiles, folds and the final run, all go through `split`.
 """
@@ -17,6 +19,18 @@ from faa_emissions_analysis.model.network_types import FreeParameters
 from .overrides import OVERRIDE_KEYS
 
 FREE_FIELDS = tuple(f.name for f in dataclasses.fields(FreeParameters))  # S0, S1, q, L_e
+S_LEVEL_LOW_K, S_LEVEL_HIGH_K = 366.0, 589.0  # the two CAL fuel-temperature levels; S_366 = S at the network's t_ref_k
+S_LEVEL_NAMES = ("S_366", "S_589")
+
+
+def s_levels_to_s0_s1(s_366: float, s_589: float) -> tuple[float, float]:
+    """(S0, S1) of the network's S law from the S values at the two levels (spec crn_stage_b.md 3)."""
+    return float(s_366), float((s_589 - s_366) / (S_LEVEL_HIGH_K - S_LEVEL_LOW_K))
+
+
+def s0_s1_to_s_levels(s0: float, s1: float) -> tuple[float, float]:
+    """Inverse of `s_levels_to_s0_s1`: (S_366, S_589)."""
+    return float(s0), float(s0 + s1 * (S_LEVEL_HIGH_K - S_LEVEL_LOW_K))
 
 
 @dataclass(frozen=True)
@@ -45,13 +59,22 @@ class ParamSet:
         for p in self.free:
             if not p["low"] < p["high"]:
                 raise ValueError(f"parameter {p['name']!r}: need low < high, got {p['low']} and {p['high']}")
-            if p["kind"] not in ("free", "override"):
-                raise ValueError(f"parameter {p['name']!r}: kind must be 'free' or 'override', got {p['kind']!r}")
+            if p["kind"] not in ("free", "override", "s_level"):
+                raise ValueError(f"parameter {p['name']!r}: kind must be 'free', 'override' or 's_level', got {p['kind']!r}")
+            if p["kind"] == "s_level" and p["name"] not in S_LEVEL_NAMES:
+                raise ValueError(f"s_level parameter {p['name']!r} must be one of {S_LEVEL_NAMES}")
             if p["kind"] == "free" and p["name"] not in FREE_FIELDS:
                 raise ValueError(f"free parameter {p['name']!r} is not a FreeParameters field {FREE_FIELDS}; use kind: override for config overrides")
             if p["kind"] == "override" and p["name"] not in OVERRIDE_KEYS:
                 raise ValueError(f"override parameter {p['name']!r} is not an accepted override key {sorted(OVERRIDE_KEYS)}")
         free_fields = {p["name"] for p in self.free if p["kind"] == "free"}
+        lv = {p["name"] for p in self.free if p["kind"] == "s_level"}
+        if lv:
+            if lv != set(S_LEVEL_NAMES):
+                raise ValueError(f"kind s_level needs both {S_LEVEL_NAMES} in the free list, got {sorted(lv)}")
+            if free_fields & {"S0", "S1"}:
+                raise ValueError("S_366/S_589 (s_level) and S0/S1 (free) cannot both be free")
+            free_fields |= {"S0", "S1"}  # supplied by the level mapping
         for k in self.fixed:
             if k not in FREE_FIELDS:
                 raise ValueError(f"fixed entry {k!r} is not a FreeParameters field {FREE_FIELDS}")
@@ -80,8 +103,11 @@ class ParamSet:
             raise ValueError(f"theta has {len(theta)} values, the free set has {len(self.free)}: {self.names}")
         free4 = {k: float(v) for k, v in self.fixed.items()}
         ov: dict[str, float] = {}
+        lev: dict[str, float] = {}
         for p, v in zip(self.free, theta):
-            (free4 if p["kind"] == "free" else ov)[p["name"]] = float(v)
+            {"free": free4, "override": ov, "s_level": lev}[p["kind"]][p["name"]] = float(v)
+        if lev:
+            free4["S0"], free4["S1"] = s_levels_to_s0_s1(lev["S_366"], lev["S_589"])
         return {f: free4[f] for f in FREE_FIELDS}, ov
 
     def record(self) -> dict:

@@ -981,12 +981,14 @@ def run_case(
     qd = cfg.defaults.quadrature
     split_secs = [n for n in qd["sections"] if n in reg["flows"]["sections"] and "phi_ext" in reg["flows"]["sections"][n]]
     n_passes, phi_ext_hist = 1, [reg["flows"]["sections"][n]["phi_ext"] for n in split_secs]
-    if qd["scheme"] == "extinction_split" and split_secs and "R" in reg["reactors"]:
+    recovered_from = 0  # pass number whose result is returned because a later pass failed (0 = none)
+    if qd["scheme"] == "extinction_split" and split_secs and "R" in reg["reactors"] and converged:
         # continuation passes (spec 1.6): R and the burning bins start from the previous pass; phi_ext is recomputed with
         # R's converged state; at least `passes` passes in all, then until phi_ext changes by < 1e-3 (cap 6)
         prev_phi = list(phi_ext_hist)
         t_r_prev = float(reg["reactors"]["R"].phase.T)
         while n_passes < 6:
+            good = (net, reg, n_passes)  # the last converged pass: returned if the next pass fails (a cold retry would repeat pass 1's inputs)
             rr = reg["reactors"]["R"].phase
             warm = {nm: (float(rc.phase.T), rc.phase.Y.copy()) for nm, rc in reg["reactors"].items()}
             net, reg = build_network(inputs, cfg, params, r, chain=not staged, r_state=(float(rr.T), rr.Y.copy()), warm_bins=warm)
@@ -999,6 +1001,8 @@ def run_case(
                 fail = f"{type(exc).__name__} in pass {n_passes + 1}"
             n_passes += 1
             if not converged:
+                net, reg, recovered_from = good  # earlier pass converged: its result stands, flagged in the closure record
+                n_passes, converged, fail = recovered_from, True, ""
                 break
             new_phi = [reg["flows"]["sections"][n]["phi_ext"] for n in split_secs]
             t_r_new = float(reg["reactors"]["R"].phase.T)
@@ -1078,6 +1082,7 @@ def run_case(
                 lost += 1
         closure["n_burning_started_extinguished"] = float(lost)
         closure["passes_used"] = float(n_passes)
+        closure["recovered_from_pass"] = float(recovered_from)
         closure["phi_ext_main"] = float(phi_ext_hist[0])
     if staged and cfg.defaults.film_model == "two_stream":
         closure["enthalpy_rel"] = ch["enthalpy_rel"]  # meaningful with q = 0 (walls remove heat otherwise)

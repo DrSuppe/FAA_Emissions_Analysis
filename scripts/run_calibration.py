@@ -2,6 +2,7 @@
 """Calibration driver (docs/specs/calibration.md 6-8): fit on CAL, restart check, conditional profiles, final 20-cell run.
 
     python scripts/run_calibration.py --out data/processed/calibration/<run> --stage fit        # Nelder-Mead + restart check
+    python scripts/run_calibration.py --out <run> --stage identify                              # Stage B: a-priori Jacobian condition check -> identify.json
     python scripts/run_calibration.py --out <run> --stage recover                               # fit.json from fit.log after an interrupted fit
     python scripts/run_calibration.py --out <run> --stage profiles                              # conditional profiles (28 evals)
            python scripts/run_calibration.py --out <run> --stage profiles --bands-only   # bands + figure from existing profiles_conditional.csv
@@ -31,6 +32,7 @@ from faa_emissions_analysis.calibration import morris_setup as ms  # noqa: E402
 from faa_emissions_analysis.calibration.context import Context, make_context  # noqa: E402
 from faa_emissions_analysis.calibration.fit import at_limits, nelder_mead, restart_check  # noqa: E402
 from faa_emissions_analysis.calibration.objective import Objective, j_value, loss_kind, n_clipped, residual_table  # noqa: E402
+from faa_emissions_analysis.calibration import lsq_fit  # noqa: E402
 from faa_emissions_analysis.calibration.profiles import conditional_profile, profile_bands  # noqa: E402
 from faa_emissions_analysis.calibration.report import final_figure, holdout_table  # noqa: E402
 
@@ -66,7 +68,82 @@ def theta_star(ctx: Context, fit: dict) -> list[float]:
     return [fit["theta"][n] for n in ctx.names]
 
 
+def optimizer_kind(ctx: Context) -> str:
+    """cfg `optimizer.kind` (spec crn_stage_b.md 5): nelder_mead (default, absent = the pre-Stage-B behaviour) or least_squares."""
+    k = (ctx.cfg.get("optimizer") or {}).get("kind", "nelder_mead")
+    if k not in ("nelder_mead", "least_squares"):
+        raise ValueError(f"optimizer.kind must be nelder_mead or least_squares, got {k!r}")
+    return k
+
+
+def resid_fn(ctx: Context, runner, case_ids=None):
+    """theta -> residual vector (r_nox, r_co per CAL case, sigma_fit units, Huber; failed = r_fail) for the least-squares stages."""
+    if loss_kind(ctx.cfg.get("loss")) != "huber":
+        raise ValueError("the least-squares fitter needs loss: {kind: huber, delta} (spec crn_stage_b.md 4)")
+    obj = Objective(ctx.targets, ctx.sigma_fit, ctx.sets["CAL"] if case_ids is None else case_ids, runner, ctx.cfg["cells"]["fit"], ctx.cfg["clip"], ctx.cfg.get("loss"))
+    return lambda th: lsq_fit.residual_vector(obj.residuals(th)), obj
+
+
+def stage_identify(ctx: Context, runner, a) -> None:
+    """A-priori identifiability (spec 3): Jacobian rank / condition number at `start` on CAL; writes identify.json and exits non-zero
+    (the chain stops) if the condition number is not below identifiability.cond_max."""
+    from faa_emissions_analysis.calibration.params import ParamSet
+
+    ic = ctx.cfg.get("identifiability") or {}
+    delta = float(ctx.cfg["loss"]["delta"])
+    extra = list(ic.get("extra_columns") or [])  # fixed parameters kept as extra columns (spec 3: flame-zone fraction)
+    ps = ParamSet.from_config({"free": [dict(p) for p in ctx.params.free] + [{k: e[k] for k in ("name", "kind", "low", "high")} for e in extra], "fixed": ctx.params.fixed})
+    runner.params = ps  # the runner maps the extended theta
+    f, obj = resid_fn(ctx, runner)
+    names = ps.names
+    th0 = list(ctx.cfg["start"]) + [float(e["value"]) for e in extra]
+    t0 = time.perf_counter()
+    out = lsq_fit.identify(f, lsq_fit.Box(ps.low, ps.high), names, th0, delta, float((ctx.cfg.get("optimizer") or {}).get("diff_step", 1e-2)),
+                           float(ic.get("cond_max", 100.0)), float(ic.get("collinearity_max", 15.0)), len(ctx.names), ctx.out / "identify.log")
+    out.update(wall_time_s=time.perf_counter() - t0, n_cal=len(ctx.sets["CAL"]), **ctx.params.record(), config_sha256=ctx.hashes["calibration_yaml_sha256"])
+    (ctx.out / "identify.json").write_text(json.dumps(out, indent=2, default=float))
+    print(f"identify: cond {out['condition_number']:.3g} (max {out['cond_max']:g}), collinearity {out['collinearity_index_max']:.3g} (max {out['collinearity_max']:g}); "
+          f"weakest direction {out['weakest_singular_vector']}", flush=True)
+    if not out["pass"]:
+        why = [m for ok, m in ((out["pass_condition"], f"condition number {out['condition_number']:.3g} >= {out['cond_max']:g}"),
+                               (out["pass_collinearity"], f"collinearity index {out['collinearity_index_max']:.3g} >= {out['collinearity_max']:g}")) if not ok]
+        raise SystemExit(f"identify FAILED: {'; '.join(why)}; fix the weakest parameter (identify.json) before fitting")
+
+
+def stage_fit_lsq(ctx: Context, runner, a) -> None:
+    """Spec 4: multi-start trust-region least squares, parameter-tolerance stop, cliff check; fit.json / fit.log / fit_trace.csv / residuals_cal_fit.csv."""
+    cfg, oc = ctx.cfg, ctx.cfg["optimizer"]
+    cal = ctx.sets["CAL"]
+    delta = float(cfg["loss"]["delta"])
+    f, obj = resid_fn(ctx, runner)
+    st = oc.get("starts", {})
+    starts = lsq_fit.make_starts(ctx.box, st.get("explicit", [cfg["start"]]), int(st.get("lhs", 3)), int(st.get("seed", 0)))
+    log = ctx.out / "fit.log"
+    t0 = time.perf_counter()
+    print(f"least-squares fit on CAL: n = {len(cal)}, {cfg['cells']['fit']} cells, {len(starts)} starts, delta {delta}; log {log}", flush=True)
+    cl = oc.get("cliff", {})
+    r = lsq_fit.multistart(f, ctx.box, ctx.names, starts, delta, float(oc.get("xtol_sigma", 0.1)), float(oc.get("diff_step", 1e-2)), int(oc.get("max_iter", 60)),
+                           float(oc.get("j_agree", 0.005)), {"delta_unit": float(cl.get("delta", 2e-3)), "dj_max": float(cl.get("dj_max", 0.01))}, log, True, a.max_hours * 3600)
+    th = [r["theta"][n] for n in ctx.names]
+    res = obj.residuals(th)
+    hist = r.pop("history")
+    fit = {
+        **r, "optimizer": "least_squares", "J_recomputed": j_value(res), "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0,
+        "cells": cfg["cells"]["fit"], "solver": runner.tolerance, "message": r["reading"], "j_change_last_window": float("nan"), "simplex_converged": False,
+        "restart": {"multistart_agree": r["starts_agree"]}, "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit,
+        "loss": loss_record(ctx), "cal_phi_min": cfg.get("cal_phi_min"), "holdout_pressure": bool(cfg.get("holdout_pressure")), "optimizer_config": oc,
+        **ctx.params.record(), "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
+    }
+    fit["theta"] = dict(zip(ctx.names, map(float, th)))
+    (ctx.out / "fit.json").write_text(json.dumps(fit, indent=2, default=float))
+    pd.DataFrame([{"eval": h["eval"], "start": h["start"], "J": h["J"], **dict(zip(ctx.names, h["theta"]))} for h in hist]).to_csv(ctx.out / "fit_trace.csv", index=False)
+    res.to_csv(ctx.out / "residuals_cal_fit.csv", index=False)
+    print(f"fit done: J {fit['J']:.4f}, {fit['n_eval']} evals, starts agree {fit['starts_agree']}, cliff_bounded {(fit['cliff'] or {}).get('cliff_bounded')}, cond {fit['condition_number']}", flush=True)
+
+
 def stage_fit(ctx: Context, runner, a) -> None:
+    if optimizer_kind(ctx) == "least_squares":
+        return stage_fit_lsq(ctx, runner, a)
     cfg, fc = ctx.cfg, ctx.cfg["fit"]
     cal = ctx.sets["CAL"]
     obj = Objective(ctx.targets, ctx.sigma_fit, cal, runner, cfg["cells"]["fit"], cfg["clip"], cfg.get("loss"))
@@ -103,7 +180,7 @@ def parse_fit_log(log: Path) -> list[tuple[list[float], float]]:
     """``eval n J=<J> theta=[...] t=...s`` lines of the main fit (restart lines carry a trailing tag and are skipped)."""
     hist = []
     for line in log.read_text().splitlines():
-        m = re.match(r"eval \d+ J=([-\d.eE+]+) theta=\[([^\]]*)\] t=[\d.]+s$", line.strip())
+        m = re.match(r"eval \d+ J=([-\d.eE+]+) theta=\[([^\]]*)\] t=[\d.]+s( start=\d+)?$", line.strip())
         if m:
             hist.append(([float(v) for v in m.group(2).split(",")], float(m.group(1))))
     return hist
@@ -141,8 +218,23 @@ def stage_recover(ctx: Context, runner, a) -> None:
 
 
 def stage_profiles(ctx: Context, runner, a) -> None:
+    if optimizer_kind(ctx) == "least_squares" and not (ctx.out / "fit.json").exists():
+        raise SystemExit(f"profiles refused: {ctx.out / 'fit.json'} is missing (run --stage fit first)")
     fit = load_fit(ctx)
     th = theta_star(ctx, fit)
+    if optimizer_kind(ctx) == "least_squares":  # spec 4
+        if not fit.get("converged"):
+            raise SystemExit("profiles refused: fit.json is not converged (converged false: starts disagree, a cliff flag, a deadline, or a recovered fit.json). "
+                             "Profiles of an unconverged least-squares fit would be quoted around the wrong point; resolve the fit first")
+        oc = ctx.cfg["optimizer"]
+        f, _ = resid_fn(ctx, runner)
+        t0 = time.perf_counter()
+        prof = lsq_fit.profile_grid_lsq(f, ctx.box, ctx.names, th, ctx.cfg["profiles"]["points"], float(ctx.cfg["loss"]["delta"]), float(oc.get("xtol_sigma", 0.1)),
+                                        float(oc.get("diff_step", 1e-2)), int(oc.get("max_iter", 60)), ctx.out / "profiles.log")
+        prof.to_csv(ctx.out / "profiles_full.csv", index=False)
+        prof[["param", "point", "value", "J"]].to_csv(ctx.out / "profiles_conditional.csv", index=False)  # the file the chain and write_bands read
+        write_bands(ctx, prof, th, fit, time.perf_counter() - t0)
+        return
     obj = Objective(ctx.targets, ctx.sigma_fit, ctx.sets["CAL"], runner, ctx.cfg["cells"]["fit"], ctx.cfg["clip"], ctx.cfg.get("loss"))
     t0 = time.perf_counter()
     prof = conditional_profile(obj, th, ctx.names, ctx.box, ctx.cfg["profiles"]["points"])
@@ -290,7 +382,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out")
     ap.add_argument("--config")
-    ap.add_argument("--stage", choices=["fit", "recover", "profiles", "final", "readme"], default="fit")
+    ap.add_argument("--stage", choices=["identify", "fit", "recover", "profiles", "final", "readme"], default="fit")
     ap.add_argument("--workers", type=int)
     ap.add_argument("--max-hours", type=float, default=4.0)
     ap.add_argument("--dry-run", action="store_true")
@@ -310,9 +402,9 @@ def main() -> None:
     if a.bands_only:
         stage_bands_only(ctx)
         return
-    runner = ms.ModelRunner(ctx.cases, a.workers or ctx.cfg["workers"], stage="final" if a.stage == "final" else "fit", solver=ctx.cfg.get("solver"), params=ctx.params)
+    runner = ms.ModelRunner(ctx.cases, a.workers or ctx.cfg["workers"], stage="final" if a.stage == "final" else "fit", solver=ctx.cfg.get("solver"), params=ctx.params, config_path=str(Path(__file__).resolve().parents[1] / ctx.cfg["network_config"]))
     try:
-        {"fit": stage_fit, "recover": stage_recover, "profiles": stage_profiles, "final": stage_final}[a.stage](ctx, runner, a)
+        {"identify": stage_identify, "fit": stage_fit, "recover": stage_recover, "profiles": stage_profiles, "final": stage_final}[a.stage](ctx, runner, a)
     finally:
         runner.close()
 

@@ -62,7 +62,9 @@ def main() -> None:
     theta = [fit["theta"][n] for n in names]
     if a.dry_run:
         print(f"dry run: {a.param} = {value:g} (point {a.point} of {n_pts}, range {spec['low']} to {spec['high']}); others start at theta* = {theta}; "
-              f"maxfev {cfg['profiles']['maxfev_full']}; result -> {out / 'profiles_full' / f'{a.param}_{a.point}.json'}")
+              + (f"fitter least_squares (trf, Huber delta {cfg['loss']['delta']}, xtol_sigma {cfg['optimizer'].get('xtol_sigma', 0.1)}, diff_step {cfg['optimizer'].get('diff_step', 1e-2)}, max_iter {cfg['optimizer'].get('max_iter', 60)}, start from the neighbouring point if done); "
+                 if (cfg.get('optimizer') or {}).get('kind') == 'least_squares' else f"maxfev {cfg['profiles']['maxfev_full']}; ")
+              + f"result -> {out / 'profiles_full' / f'{a.param}_{a.point}.json'}")
         return
     from faa_emissions_analysis.calibration import morris_setup as ms
     from faa_emissions_analysis.calibration.context import make_context
@@ -70,12 +72,22 @@ def main() -> None:
     from faa_emissions_analysis.calibration.objective import Objective
 
     ctx = make_context(a.config, str(out))
-    runner = ms.ModelRunner(ctx.cases, a.workers, stage="fit", solver=ctx.cfg.get("solver"), params=ctx.params)
+    runner = ms.ModelRunner(ctx.cases, a.workers, stage="fit", solver=ctx.cfg.get("solver"), params=ctx.params, config_path=str(Path(__file__).resolve().parents[1] / ctx.cfg["network_config"]))
     try:
         obj = Objective(ctx.targets, ctx.sigma_fit, ctx.sets["CAL"], runner, cfg["cells"]["fit"], cfg["clip"], cfg.get("loss"))
         d = out / "profiles_full"
         d.mkdir(exist_ok=True)
-        r = full_profile_point(obj, Box(ctx.box.lo, ctx.box.hi), theta, i, value, cfg["profiles"]["maxfev_full"], cfg["fit"]["simplex_step"], cfg["fit"]["xatol"], cfg["fit"]["fatol"], d / f"{a.param}_{a.point}.log")
+        if (cfg.get("optimizer") or {}).get("kind") == "least_squares":  # Stage B: the fit stage's fitter; start from the neighbour nearer theta* if it is done
+            from faa_emissions_analysis.calibration import lsq_fit
+
+            oc = cfg["optimizer"]
+            g = grid(spec["low"], spec["high"], n_pts)
+            nb = a.point - 1 if a.point > int(np.argmin(np.abs(g - theta[i]))) else a.point + 1
+            start = json.loads((d / f"{a.param}_{nb}.json").read_text())["theta"] if (d / f"{a.param}_{nb}.json").exists() else theta
+            r = lsq_fit.profile_point_lsq(lambda th: lsq_fit.residual_vector(obj.residuals(th)), Box(ctx.box.lo, ctx.box.hi), start, i, value, float(cfg["loss"]["delta"]),
+                                          float(oc.get("xtol_sigma", 0.1)), float(oc.get("diff_step", 1e-2)), int(oc.get("max_iter", 60)), d / f"{a.param}_{a.point}.log", a.point)
+        else:
+            r = full_profile_point(obj, Box(ctx.box.lo, ctx.box.hi), theta, i, value, cfg["profiles"]["maxfev_full"], cfg["fit"]["simplex_step"], cfg["fit"]["xatol"], cfg["fit"]["fatol"], d / f"{a.param}_{a.point}.log")
         (d / f"{a.param}_{a.point}.json").write_text(json.dumps({"param": a.param, "point": a.point, "value": value, **r}, indent=2))
         print(f"{a.param} = {value:g}: J {r['J']:.4f} after {r['n_eval']} evaluations")
     finally:

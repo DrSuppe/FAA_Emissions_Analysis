@@ -63,7 +63,7 @@ def main() -> None:
     from faa_emissions_analysis.calibration.folds import run_fold
 
     ctx = make_context(a.config, str(out))
-    runner = ms.ModelRunner(ctx.cases, a.workers, stage="fit", solver=ctx.cfg.get("solver"), params=ctx.params)
+    runner = ms.ModelRunner(ctx.cases, a.workers, stage="fit", solver=ctx.cfg.get("solver"), params=ctx.params, config_path=str(Path(__file__).resolve().parents[1] / ctx.cfg["network_config"]))
     try:
         d = out / "folds"
         d.mkdir(exist_ok=True)
