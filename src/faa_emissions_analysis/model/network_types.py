@@ -94,6 +94,10 @@ class NetworkDefaults:
     )
     # s_floor: kind hard = max(S, 0) (Stage A) | softplus = eps log(1 + exp(S/eps))
     s_floor: Mapping[str, object] = field(default_factory=lambda: {"kind": "hard", "eps": 0.01})
+    # E1 two-mode main bank (spec crn_stage_b.md 2.4, 5): bin D at phi_d with fraction f of the main fuel; enabled False = off
+    stoich_main: Mapping[str, object] = field(
+        default_factory=lambda: {"enabled": False, "phi_d": 1.0, "t_ref_k": 366.0, "eps_k": 5.0}
+    )
 
 
 @dataclass(frozen=True)
@@ -104,6 +108,7 @@ class FreeParameters:
     S1: float = 0.0
     q: float = 1.0
     L_e: float | None = None  # None = config defaults.l_e_m (two-stream film model)
+    kappa_d: float = 0.0  # E1 (spec crn_stage_b.md 2.4): f = kappa_d softplus_eps(T_fuel_main - T_ref) [1/K]; 0 = no stoichiometric bin D
 
 
 @dataclass(frozen=True)

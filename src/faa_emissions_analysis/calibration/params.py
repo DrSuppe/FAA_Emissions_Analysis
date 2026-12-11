@@ -18,7 +18,9 @@ from faa_emissions_analysis.model.network_types import FreeParameters
 
 from .overrides import OVERRIDE_KEYS
 
-FREE_FIELDS = tuple(f.name for f in dataclasses.fields(FreeParameters))  # S0, S1, q, L_e
+FREE_FIELDS = tuple(f.name for f in dataclasses.fields(FreeParameters))  # S0, S1, q, L_e, kappa_d
+OPTIONAL_FIELDS = {"kappa_d": 0.0}  # E1 (spec crn_stage_b.md 2.4): may be absent from free and fixed, then held at its default (E1 off)
+REQUIRED_FIELDS = tuple(f for f in FREE_FIELDS if f not in OPTIONAL_FIELDS)  # S0, S1, q, L_e: the legacy four
 S_LEVEL_LOW_K, S_LEVEL_HIGH_K = 366.0, 589.0  # the two CAL fuel-temperature levels; S_366 = S at the network's t_ref_k
 S_LEVEL_NAMES = ("S_366", "S_589")
 
@@ -50,7 +52,7 @@ class ParamSet:
     @classmethod
     def legacy(cls) -> "ParamSet":
         """The four network parameters, all free, no ranges: what a runner built without a ParamSet maps theta through."""
-        return cls(tuple({"name": n, "kind": "free", "low": float("nan"), "high": float("nan")} for n in FREE_FIELDS), {})
+        return cls(tuple({"name": n, "kind": "free", "low": float("nan"), "high": float("nan")} for n in REQUIRED_FIELDS), {})
 
     def _validated(self) -> "ParamSet":
         names = [p["name"] for p in self.free]
@@ -80,7 +82,7 @@ class ParamSet:
                 raise ValueError(f"fixed entry {k!r} is not a FreeParameters field {FREE_FIELDS}")
             if k in free_fields:
                 raise ValueError(f"FreeParameters field {k!r} is both free and fixed")
-        for f in FREE_FIELDS:
+        for f in REQUIRED_FIELDS:
             if f not in free_fields and f not in self.fixed:
                 raise ValueError(f"FreeParameters field {f!r} is neither free nor fixed: add it to `fixed` in the calibration config")
         return self
@@ -98,7 +100,7 @@ class ParamSet:
         return [p["high"] for p in self.free]
 
     def split(self, theta: Sequence[float]) -> tuple[dict[str, float], dict[str, float]]:
-        """(FreeParameters values S0, S1, q, L_e; config overrides) for theta in `free` order."""
+        """(FreeParameters values S0, S1, q, L_e, kappa_d; config overrides) for theta in `free` order."""
         if len(theta) != len(self.free):
             raise ValueError(f"theta has {len(theta)} values, the free set has {len(self.free)}: {self.names}")
         free4 = {k: float(v) for k, v in self.fixed.items()}
@@ -108,7 +110,7 @@ class ParamSet:
             {"free": free4, "override": ov, "s_level": lev}[p["kind"]][p["name"]] = float(v)
         if lev:
             free4["S0"], free4["S1"] = s_levels_to_s0_s1(lev["S_366"], lev["S_589"])
-        return {f: free4[f] for f in FREE_FIELDS}, ov
+        return {f: free4[f] for f in FREE_FIELDS if f in free4 or f not in OPTIONAL_FIELDS}, ov  # optional fields (kappa_d) only when given: FreeParameters defaults them
 
     def record(self) -> dict:
         """free and fixed as written to fit.json / final_run.json."""

@@ -146,6 +146,23 @@ def bank_bins_split(phi_mean: float, s: float, n_burning: int, fuel: float, air:
     return out
 
 
+E1_FALSIFY_T_K, E1_FALSIFY_F = 589.0, 0.6  # spec 2.3: f(589 K) > 0.6 makes E1 physically implausible (fallback E2); reported, never clipped
+
+
+def stoich_fraction(kappa_d: float, t_fuel_main: float, sm: Mapping[str, Any]) -> float:
+    """E1 fraction f = kappa_d softplus_eps(T_fuel_main - T_ref) of the main fuel burnt in the stoichiometric bin D
+    (spec crn_stage_b.md 2.4; eps = sm['eps_k'] = 5 K, T_ref = 366 K). 0 when E1 is off or kappa_d = 0.
+    Physical cap f <= 1 only; the spec's falsification test f(589 K) > 0.6 is `e1_falsified`, not a clip."""
+    if not sm["enabled"] or kappa_d <= 0.0:
+        return 0.0
+    return min(1.0, float(kappa_d) * effective_s(t_fuel_main - float(sm["t_ref_k"]), {"kind": "softplus", "eps": sm["eps_k"]}))
+
+
+def e1_falsified(kappa_d: float, sm: Mapping[str, Any]) -> bool:
+    """Spec 2.3 falsifier: f(589 K) > 0.6 (E1 implausible; the E2 fallback takes over)."""
+    return stoich_fraction(kappa_d, E1_FALSIFY_T_K, sm) > E1_FALSIFY_F
+
+
 _EXT_CACHE: dict[tuple, float] = {}
 
 
@@ -347,15 +364,31 @@ def solve_mass_flows(
         else:
             s_val = effective_s(params.S0 + params.S1 * (t_fuel[sc.name] - d.t_ref_k), d.s_floor)
         ext_info: dict[str, float] = {}
+        f_d, bin_d = 0.0, None
+        if sc.name == "main" and fuel[sc.name] > 0.0:  # E1 (spec 2.4): bin D carries f of the main fuel at phi_d
+            f_d = stoich_fraction(params.kappa_d, t_fuel[sc.name], d.stoich_main)
+        if f_d > 0.0:
+            fuel_d = f_d * fuel[sc.name]
+            air_d = fuel_d / (float(d.stoich_main["phi_d"]) * inputs.far_stoich)
+            if air_d >= air[sc.name]:
+                raise ValueError("E1: the stoichiometric bin D needs more air than the main section has (f too large)")
+            bin_d = {"w": air_d / air[sc.name], "phi": float(d.stoich_main["phi_d"]), "fuel": fuel_d, "air": air_d,
+                     "branch": "burning", "stoich": True}
+            sec_fuel, sec_air = fuel[sc.name] - fuel_d, air[sc.name] - air_d  # the rest of the main bank
+            phi_rest = (sec_fuel / sec_air) / inputs.far_stoich
+        else:
+            sec_fuel, sec_air, phi_rest = fuel[sc.name], air[sc.name], phi_mean
         if sc.name in split_names and fuel[sc.name] > 0.0:
-            phi_ext, psr_ctx = _section_phi_ext(inputs, cfg, params, sc.name, fuel, air, t_fuel, r_p, r_m, r_back, r_state, phi_mean)
-            bins = bank_bins_split(phi_mean, s_val, int(d.quadrature["n_burning"]), fuel[sc.name], air[sc.name],
+            phi_ext, psr_ctx = _section_phi_ext(inputs, cfg, params, sc.name, fuel, air, t_fuel, r_p, r_m, r_back, r_state, phi_rest)
+            bins = bank_bins_split(phi_rest, s_val, int(d.quadrature["n_burning"]), sec_fuel, sec_air,
                                    inputs.far_stoich, phi_ext)
-            z_ext = float(np.clip((phi_ext / phi_mean - 1.0) / max(s_val, 1.0e-9), -37.0, 37.0))
+            z_ext = float(np.clip((phi_ext / phi_rest - 1.0) / max(s_val, 1.0e-9), -37.0, 37.0))
             ext_info = {"phi_ext": phi_ext, "z_ext": z_ext, "w_ext": float(ndtr(z_ext)), "psr_ctx": psr_ctx}
         else:
-            bins = bank_bins(phi_mean, s_val, sc.n_bins, fuel[sc.name], air[sc.name], inputs.far_stoich)
-        sections[sc.name] = {**ext_info,
+            bins = bank_bins(phi_rest, s_val, sc.n_bins, sec_fuel, sec_air, inputs.far_stoich)
+        if bin_d is not None:
+            bins = bins + [bin_d]
+        sections[sc.name] = {**ext_info, "f_stoich": f_d,
             "fuel": fuel[sc.name],
             "air": air[sc.name],
             "fuel_T": t_fuel[sc.name],
@@ -1084,6 +1117,10 @@ def run_case(
         closure["passes_used"] = float(n_passes)
         closure["recovered_from_pass"] = float(recovered_from)
         closure["phi_ext_main"] = float(phi_ext_hist[0])
+    if cfg.defaults.stoich_main["enabled"] and params.kappa_d > 0.0:  # E1 report (spec 2.3/2.4); keys absent when E1 is off
+        closure["e1_f_main"] = float(flows["sections"].get("main", {}).get("f_stoich", 0.0))
+        closure["e1_f_589K"] = stoich_fraction(params.kappa_d, E1_FALSIFY_T_K, cfg.defaults.stoich_main)
+        closure["e1_falsified"] = float(e1_falsified(params.kappa_d, cfg.defaults.stoich_main))
     if staged and cfg.defaults.film_model == "two_stream":
         closure["enthalpy_rel"] = ch["enthalpy_rel"]  # meaningful with q = 0 (walls remove heat otherwise)
     ei = emission_indices(sp.X, gas, cfg.fuel_species)
@@ -1122,6 +1159,8 @@ __all__ = [
     "build_network",
     "bank_bins_split",
     "effective_s",
+    "stoich_fraction",
+    "e1_falsified",
     "emission_indices",
     "extinction_limit",
     "psr_eval",

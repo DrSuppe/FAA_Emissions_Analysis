@@ -1,0 +1,143 @@
+"""Stage B phase 3 (spec docs/specs/crn_stage_b.md 2.4, 5, 6): E1 two-mode main bank (stoichiometric bin D)."""
+
+from __future__ import annotations
+
+import dataclasses
+import math
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from faa_emissions_analysis.calibration.overrides import apply_overrides
+from faa_emissions_analysis.calibration.params import ParamSet
+from faa_emissions_analysis.calibration.targets import load_cal_config
+from faa_emissions_analysis.model import network as N
+from faa_emissions_analysis.model.case_inputs import build_case_inputs
+from faa_emissions_analysis.model.network_config import config_to_dict, load_network_config, parse_network_config
+from faa_emissions_analysis.model.network_types import FreeParameters
+
+REPO = Path(__file__).resolve().parents[1]
+CASES = REPO / "data" / "processed" / "cases.csv"
+needs_cases = pytest.mark.skipif(not CASES.exists(), reason="data/processed/cases.csv not present")
+SM = {"enabled": True, "phi_d": 1.0, "t_ref_k": 366.0, "eps_k": 5.0}
+P = dict(S0=0.40, S1=-0.0017, q=2.0, L_e=0.52)
+
+
+@pytest.fixture(scope="module")
+def cfg():
+    return apply_overrides(load_network_config(REPO / "configs" / "crn_stage_b.yaml"), {}, 10)
+
+
+def _inputs(cfg, case: float):
+    cdf = pd.read_csv(CASES)
+    return build_case_inputs(cdf[cdf.case.astype(float) == case].iloc[0].to_dict(), cfg)
+
+
+# ---- f(T) --------------------------------------------------------------------------------------------------------
+def test_f_values_and_cap_and_off_switches():
+    k = 2.0e-3
+    sp = lambda x: 5.0 * math.log1p(math.exp(x / 5.0))  # softplus_5K, direct form
+    for t in (366.0, 478.0, 589.0):
+        assert N.stoich_fraction(k, t, SM) == pytest.approx(k * sp(t - 366.0), rel=1e-12)
+    assert N.stoich_fraction(k, 366.0, SM) == pytest.approx(k * 5.0 * math.log(2.0))  # 6.9e-3: "about 0" at the cold level
+    assert N.stoich_fraction(k, 478.0, SM) == pytest.approx(k * 112.0, rel=1e-9)
+    assert N.stoich_fraction(k, 589.0, SM) == pytest.approx(k * 223.0, rel=1e-9)
+    assert N.stoich_fraction(k, 300.0, SM) < 1e-4 * k  # below T_ref: about 0
+    assert N.stoich_fraction(0.0, 589.0, SM) == 0.0
+    assert N.stoich_fraction(k, 589.0, {**SM, "enabled": False}) == 0.0
+    assert N.stoich_fraction(1.0, 589.0, SM) == 1.0  # physical cap only
+
+
+def test_falsification_flag_f589_above_0p6():
+    assert not N.e1_falsified(2.0e-3, SM)  # 0.446
+    assert not N.e1_falsified(2.69e-3, SM)  # 0.600
+    assert N.e1_falsified(2.7e-3, SM)  # 0.602
+    assert N.e1_falsified(3.0e-3, SM)  # 0.669: the upper end of the spec box is in the falsified zone
+    assert not N.e1_falsified(0.0, SM)
+
+
+# ---- config / ParamSet ---------------------------------------------------------------------------------------
+def test_config_key_round_trip_and_default_dump_unchanged(cfg):
+    assert cfg.defaults.stoich_main == SM
+    assert config_to_dict(cfg)["defaults"]["stoich_main"] == SM
+    a = load_network_config(REPO / "configs" / "crn_stage_a.yaml")
+    assert "stoich_main" not in config_to_dict(a)["defaults"] and a.defaults.stoich_main["enabled"] is False
+    assert parse_network_config(config_to_dict(cfg)).defaults.stoich_main == SM
+
+
+def test_paramset_kappa_mapping():
+    ps = ParamSet.from_config(load_cal_config(str(REPO / "configs" / "calibration_stageb_e1.yaml")))
+    assert ps.names == ["S_366", "S_589", "L_e", "r_m", "kappa_d"] and ps.fixed == {"q": 2.0}
+    assert ps.low[-1] == 0.0 and ps.high[-1] == 3.0e-3
+    free, ov = ps.split([0.40, 0.05, 0.5, 0.07, 1.5e-3])
+    assert free["kappa_d"] == 1.5e-3 and free["S0"] == 0.40 and ov == {"r_m": 0.07}
+    FreeParameters(**free)
+    # phase-2 config (no kappa_d anywhere) still maps, kappa_d held at 0
+    ps2 = ParamSet.from_config(load_cal_config(str(REPO / "configs" / "calibration_stageb.yaml")))
+    assert "kappa_d" not in ps2.split([0.40, 0.05, 0.5, 0.07])[0] and FreeParameters(**ps2.split([0.40, 0.05, 0.5, 0.07])[0]).kappa_d == 0.0
+    with pytest.raises(ValueError, match="both free and fixed"):
+        ParamSet.from_config({"free": [{"name": "kappa_d", "low": 0.0, "high": 1e-3}, {"name": "L_e", "low": 0.1, "high": 2.0},
+                                       {"name": "S0", "low": 0.0, "high": 1.0}, {"name": "S1", "low": -0.01, "high": 0.01}],
+                              "fixed": {"q": 2.0, "kappa_d": 0.0}})
+
+
+# ---- bin D and conservation ----------------------------------------------------------------------------------
+@needs_cases
+def test_kappa_zero_flows_identical_to_e1_off(cfg):
+    off = dataclasses.replace(cfg, defaults=dataclasses.replace(cfg.defaults, stoich_main={**SM, "enabled": False}))
+    for case in (30.0, 245.0):
+        a = N.solve_mass_flows(_inputs(cfg, case), cfg, None, FreeParameters(**P, kappa_d=0.0))
+        b = N.solve_mass_flows(_inputs(off, case), off, None, FreeParameters(**P, kappa_d=1.0e-3))
+        c = N.solve_mass_flows(_inputs(off, case), off, None, FreeParameters(**P))
+        assert a["m_R"] == c["m_R"] == b["m_R"]
+        for sn in a["sections"]:
+            assert a["sections"][sn]["bins"] == c["sections"][sn]["bins"] == b["sections"][sn]["bins"]  # exact
+
+
+@needs_cases
+@pytest.mark.parametrize("case", [30.0, 245.0])
+def test_bin_d_flows_conserve_section_fuel_and_air(cfg, case):
+    ci = _inputs(cfg, case)
+    kap = 2.0e-3
+    f = N.solve_mass_flows(ci, cfg, None, FreeParameters(**P, kappa_d=kap))
+    base = N.solve_mass_flows(ci, cfg, None, FreeParameters(**P))
+    m, m0 = f["sections"]["main"], base["sections"]["main"]
+    fexp = N.stoich_fraction(kap, ci.t_fuel_main_k, SM)
+    assert fexp > 0 and m["f_stoich"] == fexp
+    d = m["bins"][-1]
+    assert d["stoich"] and d["phi"] == 1.0 and d["fuel"] == pytest.approx(fexp * m["fuel"], rel=1e-14)
+    assert d["fuel"] / d["air"] == pytest.approx(ci.far_stoich, rel=1e-12)  # phi_D = 1 exactly
+    assert sum(b["fuel"] for b in m["bins"]) == pytest.approx(m["fuel"], rel=1e-12)
+    assert sum(b["air"] for b in m["bins"]) == pytest.approx(m["air"], rel=1e-12)
+    assert m["fuel"] == m0["fuel"] and m["air"] == m0["air"]
+    rest = m["bins"][:-1]
+    phi_rest = sum(b["fuel"] for b in rest) / sum(b["air"] for b in rest) / ci.far_stoich
+    assert phi_rest < m["phi_mean"]  # the leaner remainder
+    # volume by fresh flow, recycle by fresh share (same convention as a main bin)
+    vsec = sum(b["volume"] for b in m["bins"])
+    assert vsec == pytest.approx(m["volume"], rel=1e-12)
+    assert d["volume"] / vsec == pytest.approx(d["fresh"] / sum(b["fresh"] for b in m["bins"]), rel=1e-12)
+    assert d["to_R"] == pytest.approx(f["r_m"] * d["out"], rel=1e-14)
+    assert f["mdot_total"] == pytest.approx(f["mdot_expected"], rel=1e-12)  # network mass closure (flows)
+    for sn in ("pilot_primary", "pilot_secondary"):  # pilot sections untouched
+        if sn in f["sections"]:
+            assert [b["fuel"] for b in f["sections"][sn]["bins"]] == [b["fuel"] for b in base["sections"][sn]["bins"]]
+
+
+@needs_cases
+def test_run_case_kappa_zero_identity_and_conservation_with_kappa(cfg):
+    ci = _inputs(cfg, 245.0)
+    r0 = N.run_case(ci, cfg, FreeParameters(**P, kappa_d=0.0))
+    off = dataclasses.replace(cfg, defaults=dataclasses.replace(cfg.defaults, stoich_main={**SM, "enabled": False}))
+    r_off = N.run_case(ci, off, FreeParameters(**P))
+    for k in ("EI_NOx", "EI_CO"):
+        assert r0.ei[k] == pytest.approx(r_off.ei[k], rel=1e-6)
+    assert "e1_f_main" not in r0.closure
+    r = N.run_case(ci, cfg, FreeParameters(**P, kappa_d=2.0e-3))
+    c = r.closure
+    assert c["converged"] == 1.0 and c["mass_sampling_rel"] < 1e-10 and c["mass_reactor_worst_rel"] < 1e-8
+    assert c["element_N_rel"] < 1e-7 and c["element_O_rel"] < 1e-7 and c["element_C_rel"] < 1e-6 and c["element_H_rel"] < 1e-6  # C, H sit at 3.6e-7, 3.4e-7 at kappa 0 too (Stage B baseline)
+    assert c["e1_f_main"] > 0.4 and c["e1_f_589K"] == pytest.approx(2.0e-3 * 223.0, rel=1e-6) and c["e1_falsified"] == 0.0
+    assert c["n_burning_started_extinguished"] == 0.0
+    assert r.ei["EI_NOx"] > r0.ei["EI_NOx"]  # spec 2.3: E1 raises NOx
