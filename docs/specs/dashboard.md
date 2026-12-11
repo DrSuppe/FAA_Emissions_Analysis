@@ -34,6 +34,10 @@ and `/img` stay available (harmless) but the tab is hidden until a results folde
 5. Default port 8771 (LNG keeps 8770). Title prefix "FAA".
 6. File formats unchanged from LNG: changes.yaml fields, decisions.md `## Dn title` blocks with
    `status/owner/blocks/options/recommendation` lines, todo.md pipe table, findings.md pipe table.
+   Rendering (2026-12-10): ToDo = per-owner status tiles, owner sections, status sub-headlines, one bullet card per
+   item (first sentence = title; done/dropped collapsed). Decisions = "Awaiting your decision" first, decided ones
+   collapsed (newest first); `**Situation./Complication./Options./Recommendation.**` paragraphs render as sub-headed
+   bullets, options one bullet per (A)/(B)/(C); unlabelled bodies fall back to `dashboard_md`.
 7. Nothing in `scripts/` imports from the LNG tree; the port is a copy, not a path reference.
 
 ## File layout (this repo)
