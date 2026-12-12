@@ -1,18 +1,11 @@
 # FAA skeleton (port 8771). Copy to <FAA>/docs/dashboard.toml. Spec 3.1 and 3.5.
 [project]
 name = "FAA"
-root = ".."
+root = "/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/FAA_Emissions_Analysis"
 worktrees_glob = ".claude/worktrees/*"
-format = "faa"
 
 [server]
 port = 8771                  # explicit: the FAA dashboard port
-refresh_s = 300
-compute_refresh_s = 30
-
-[nav]
-order = ["/", "/paper", "/paper-diff", "/decisions", "/todo", "/data", "/compute"]
-hidden = ["/results"]
 
 [registers]
 todo = "docs/paper_tracking/todo.md"
@@ -21,11 +14,26 @@ decisions = "docs/paper_tracking/decisions.md"
 findings = "docs/findings.md"
 changes = "docs/dashboard/changes.yaml"
 
+[owners]
+names = ["user", "CEO"]
+titles = { user = "Your input needed", CEO = "CEO / agents" }
+
+[[todo.milestones]]
+key = "gt-draft"
+name = "GT2027 draft paper"
+due = "2026-12-21"
+[[todo.milestones]]
+key = "gt-final"
+name = "GT2027 final paper"
+due = "2027-03-22"
+[[todo.milestones]]
+key = "journal"
+name = "Journal version"
+
 [findings]
 results_roots = ["data/processed"]
 
 [results]
-show_unregistered = false   # FAA lists only findings-register rows
 climb_roots = ["docs/results"]   # FAA old gallery climbed only docs/results: data/processed paths contribute only the PNGs they name
 topic_names = { figures = "Data", test_article = "Test article", presentation = "Presentation" }
 
@@ -50,8 +58,32 @@ ideal_tex = "main.tex"
 default = true
 clone_hint = "git clone https://github.com/DrSuppe/2027_TurboExpo_Kayser_Emissions.git papers/2027_TurboExpo_Kayser_Emissions"
 
-[files]
-img_suffixes = [".png"]
+[board]
+enabled = true
+dir = "docs/science_board"
+reply_cmd = ["claude", "-p", "--model", "{model}", "--allowedTools", "Read,Grep,Glob", "--max-turns", "8"]
+models = [{ label = "Opus", value = "opus" }, { label = "Sonnet", value = "sonnet" }, { label = "Fable", value = "fable" }]   # first = default
+reply_author = "CSO"
+system_authors = ["CEO"]
+notes_title = "CSO notes"
+form_hint = "one headless CSO call per post, Opus by default"
+pending_text = "CSO reply pending (page refreshes every 20 s)"
+[[board.context_files]]
+title = "DECISIONS"
+path = "docs/paper_tracking/decisions.md"
+max_chars = 8000
+[[board.context_files]]
+title = "FINDINGS rows (newest first)"
+path = "docs/findings.md"
+kind = "findings-rows"
+min_id = 1
+row_chars = 900
+max_chars = 9000
+[[board.context_files]]
+title = "HANDOFF STATE"
+path = "docs/paper_tracking/handoff_2026-12-11.md"
+section = "## 1. State"
+max_chars = 4000
 
 [compute]
 enabled = true
