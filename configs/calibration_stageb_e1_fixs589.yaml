@@ -38,7 +38,7 @@ free:
 # Also fixed (network defaults): r_p 0.5, r_back_main 0.5, flame_zone_fraction_of_window 0.4, a_pilot from the sheet.
 fixed: {q: 2.0, S_589: 0.092}   # S_589 held at the Stage B theta* of run 2026-12-11_stageb (D33 = A); S_366 stays free, S1 = (S_589 - S_366) / 223
 # D21 theta mapped (S0 0.40, S1 -0.00172 -> S_589 = 0.0164, below the 0.02 floor, so 0.03 is used), L_e 0.52, r_m 0.05
-start: [0.1554, 0.0919, 0.7141, 0.0819, 1.5e-3]   # architect 2026-12-11: warm start at the converged Stage B theta* (run 2026-12-11_stageb), E1 nests it at kappa 0
+start: [0.16020, 0.71793, 0.09416, 5.639e-4]   # (S_366, L_e, r_m, kappa_d): mean of the two best ends of run 2026-12-11_stageb_e1; S_589 fixed (D33 = A)
 
 # spec 4 (optimiser) and 3 (identifiability)
 optimizer:
