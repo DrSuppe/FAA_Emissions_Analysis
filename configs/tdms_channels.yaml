@@ -6,7 +6,7 @@ group_prefix: "Data"          # group name varies between days ("Data (100 Hz)",
 sample_rate_hz: 100.0         # LF logger rate; files carry no wf_increment, so a window [t0, t1] s maps to samples [t0*fs, t1*fs]
 min_date: "2025-09-30"        # earlier days have no stand TDMS on crank
 channels:
-  - {channel: pt-em-cd-001, column: p_venturi_up_pa, meaning: "emissions venturi upstream pressure [Medium: 'em' = emissions]"}
+  - {channel: pt-em-cd-001, column: p_venturi_up_pa, meaning: "sample tube pressure between the emissions probe and the sample metering venturi; reads the purge pressure while the probe is purged (user 2026-12-11)"}
   - {channel: tc-em-cd-001, column: t_line_up_k,     meaning: "emissions sample upstream venturi temperature (channel description)"}
   - {channel: tc-em-cd-005, column: t_line_down_k,   meaning: "emissions sample downstream venturi temperature (channel description)"}
   - {channel: pt-ftir-104,  column: p_ftir_pa,       meaning: "FTIR sample line pressure [Medium; absent before 2025-11-12]"}
