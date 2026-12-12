@@ -1,4 +1,4 @@
-# E1 refit with S_589 fixed (D33 = A, T96) = calibration_stageb_e1.yaml with S_589 removed from free and held at 0.092; 4 explicit starts = ends of 2026-12-11_stageb_e1.
+# E1 refit with S_589 fixed (D33 = A, T96) = calibration_stageb_e1.yaml with S_589 removed from free and held at 0.092; starts: the two best end points of 2026-12-11_stageb_e1 plus two Latin-hypercube points, so start agreement tests multimodality (architect).
 # Stage B phase 3 (E1) calibration = calibration_stageb.yaml plus kappa_d free (spec crn_stage_b.md 3: kappa_d in [0, 3e-3] per K;
 # 4 starts = two D21 starts (kappa_d 0 and 1.5e-3) plus two LHS points, spec 4). f(589 K) = kappa_d * 223 K > 0.6 falsifies E1 (spec 2.3).
 # Stage B phase 2 calibration (spec docs/specs/crn_stage_b.md 3-5; D31 = C, D32): S at the two fuel-temperature levels, L_e, r_m free;
@@ -49,10 +49,7 @@ optimizer:
   j_agree: 0.005             # starts agree if their J is within this of the best
   cliff: {delta: 2.0e-3, dj_max: 0.01}   # at the stop, +/- 2e-3 in each coordinate; |dJ| > 0.01 -> cliff_bounded
   # spec 4: two D21 starts (kappa_d = 0 and 1.5e-3) plus two Latin-hypercube points
-  starts: {explicit: [[0.16036220766072073, 0.7175497092090555, 0.09424088257203324, 0.0005640189302260508],
-                      [0.1600375560907914, 0.7183003636801225, 0.09407606177690112, 0.0005637261534464917],
-                      [0.16039200281369947, 0.7194565817427757, 0.0951162946297043, 0.000575810846050791],
-                      [0.1603988174682051, 0.7191812845587651, 0.09495767464426648, 0.0005721337454689932]], lhs: 0, seed: 20261211}   # the four ends of run 2026-12-11_stageb_e1 (S_589 dropped); no LHS
+  starts: {explicit: [[0.160362, 0.717550, 0.094241, 5.640e-4], [0.160038, 0.718300, 0.094076, 5.637e-4]], lhs: 2, seed: 20261211}   # the four ends of run 2026-12-11_stageb_e1 (S_589 dropped); no LHS
 identifiability:
   jacobian_check: true
   cond_max: 100.0
