@@ -280,3 +280,15 @@ owner: user
 
 **Options and choices.** Recorded in the status line; recommendations were adopted on all four forks.
 
+## D33 Adopt E1 for the GT2027 draft, and how to settle the 589 K unmixedness
+status: open (briefing 2026-12-12; recommendation below)
+owner: user
+
+**Situation.** The E1 fit (F21) reproduces the measured fuel-temperature NOx slope out of sample: Jet A 64 % (acceptance 60 %), and on the two hold-out fuels HEFA 108 % and GS190 94 %, where Stage B reached 31 / 57 / 44 %. It does so with a small near-stoichiometric fraction (f(589 K) about 0.13, falsification limit 0.6) and keeps the calibration cases unchanged (NOx 1.00, CO 0.90). Together with F20 (the PIV shows no change in recirculation with fuel temperature) this is the first quantitative mechanism for the paper's headline effect: heating the fuel puts more of the main fuel into near-stoichiometric gas.
+
+**Complication.** (1) The fit is formally not converged: the four starts agree in J (to 4e-4) and in four parameters but not in S_589 (0.021-0.027), which sits near its 0.02 bound: the 589 K unmixedness is not identified once E1 is present (only 8 CAL cases at 589 K). (2) E1 costs accuracy elsewhere: pilot-only NOx 1.54 -> 2.35x, GS190 CO within x2 84 -> 68 %, lean-branch CO 1.03 -> 1.32x. (3) The pressure exponent stays under-predicted (0.27 vs 0.57), as expected (needs the quench mixer, T44). (4) The verifier has not checked the run; D32 requires E1 verified by 2026-12-18 for the draft.
+
+**Options.** (A) Adopt E1 for the draft with S_589 fixed at the Stage B value (0.092) and refit the other four plus kappa (one overnight run, 4 starts); report S_589's non-identifiability and the costs. Repercussion: a converged, quotable fit; tests whether kappa survives a fixed S_589. (B) Adopt E1 with S_589 profiled (the band, open at the bound) and the best start as the point; no refit. Repercussion: fastest, but 'not converged' must be stated and S_589 cannot be quoted. (C) Keep Stage B for the draft and present E1 as the mechanism result in the discussion (a figure: slope per fuel, Stage B vs E1). Repercussion: safest for the 12-21 draft; the strongest result goes to the discussion rather than the model section.
+
+**Recommendation.** (A): it gives a converged fit by the 12-18 verifier deadline and makes the E1 result quotable; run it tonight, verifier tomorrow. Decision requested: A (recommended), B, or C.
+
