@@ -3,7 +3,8 @@
 `free` entries are {name, kind, low, high}; kind `free` = a network FreeParameters field (S0, S1, q, L_e), kind
 `override` = a key of `apply_overrides`, kind `s_level` (Stage B, spec crn_stage_b.md 3) = S at a fuel-temperature level:
 the pair S_366, S_589 maps to S0 = S_366, S1 = (S_589 - S_366) / (589 - 366) K, which is S(T_f) = S0 + S1 (T_f - 366 K)
-of the network (t_ref_k = 366) evaluated at the two levels, so S_366 and S_589 are exactly the S of the CAL levels; kind absent = `free`, so configs written before 4b are unchanged. `fixed`
+of the network (t_ref_k = 366) evaluated at the two levels, so S_366 and S_589 are exactly the S of the CAL levels. One level may be free while the
+other is a `fixed` entry (D33 = A: S_589 fixed at the Stage B theta*); the mapping then uses the fixed value for that level; kind absent = `free`, so configs written before 4b are unchanged. `fixed`
 gives the value of every FreeParameters field that is not free. theta is the `free` list in order. The model runner,
 and therefore Objective, the restart check, profiles, folds and the final run, all go through `split`.
 """
@@ -33,6 +34,11 @@ def s_levels_to_s0_s1(s_366: float, s_589: float) -> tuple[float, float]:
 def s0_s1_to_s_levels(s0: float, s1: float) -> tuple[float, float]:
     """Inverse of `s_levels_to_s0_s1`: (S_366, S_589)."""
     return float(s0), float(s0 + s1 * (S_LEVEL_HIGH_K - S_LEVEL_LOW_K))
+
+
+def one_fixed_level(free_levels: set, fixed: Mapping, name: str) -> bool:
+    """True when `name` is the s_level held in `fixed` while the other level is the one free s_level (D33 = A)."""
+    return name in S_LEVEL_NAMES and name not in free_levels and len(free_levels) == 1 and name in fixed
 
 
 @dataclass(frozen=True)
@@ -72,12 +78,15 @@ class ParamSet:
         free_fields = {p["name"] for p in self.free if p["kind"] == "free"}
         lv = {p["name"] for p in self.free if p["kind"] == "s_level"}
         if lv:
-            if lv != set(S_LEVEL_NAMES):
+            one_fixed = len(lv) == 1 and (set(S_LEVEL_NAMES) - lv) <= set(self.fixed)  # D33 = A: one level free, the other held in `fixed`
+            if lv != set(S_LEVEL_NAMES) and not one_fixed:
                 raise ValueError(f"kind s_level needs both {S_LEVEL_NAMES} in the free list, got {sorted(lv)}")
             if free_fields & {"S0", "S1"}:
                 raise ValueError("S_366/S_589 (s_level) and S0/S1 (free) cannot both be free")
             free_fields |= {"S0", "S1"}  # supplied by the level mapping
         for k in self.fixed:
+            if k in S_LEVEL_NAMES and one_fixed_level(lv, self.fixed, k):
+                continue
             if k not in FREE_FIELDS:
                 raise ValueError(f"fixed entry {k!r} is not a FreeParameters field {FREE_FIELDS}")
             if k in free_fields:
@@ -109,6 +118,9 @@ class ParamSet:
         for p, v in zip(self.free, theta):
             {"free": free4, "override": ov, "s_level": lev}[p["kind"]][p["name"]] = float(v)
         if lev:
+            for n in S_LEVEL_NAMES:  # the other level may sit in `fixed` (one s_level free, D33 = A)
+                if n not in lev:
+                    lev[n] = free4[n]
             free4["S0"], free4["S1"] = s_levels_to_s0_s1(lev["S_366"], lev["S_589"])
         return {f: free4[f] for f in FREE_FIELDS if f in free4 or f not in OPTIONAL_FIELDS}, ov  # optional fields (kappa_d) only when given: FreeParameters defaults them
 
