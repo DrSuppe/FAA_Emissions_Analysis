@@ -43,6 +43,19 @@ ambient, venturi diameters) and `Results` (rig conditions and the already-reduce
    PRNs on 2025-11-10, bare dates in Inputs).
 9. Determinism: running twice gives identical CSV. Runtime target: seconds without `--tdms`; `--tdms` may take
    minutes and must print progress per day.
+10. Case overrides (user rulings, T63/T73): `configs/case_overrides.csv` with columns `case, field, value, source`,
+    read by `build_cases.py` (`read_overrides`, `apply_overrides`) right after `has_ftir` is derived, so `basis` and
+    the fuel-temperature rule see the result. Allowed fields: `has_ftir` (bool) and `user_flag` (free text; column
+    exists on every row, '' = none). An unknown field, an unknown case, a non-boolean, or a row without `source`
+    stops the build. Generated tables are never hand-edited; a new ruling is a new row. Rows 2026-12-11: cases
+    295, 297 (GS190 2022-08-16), 449 (Jet A 2025-10-22, PRN name says 20241022 = typo; the U3 reduction matches by
+    the PRN's internal date, so no name fix is needed), 615, 623 -> `has_ftir = true`; 615 and 623 also
+    `user_flag = "added by user ruling 2026-12-11, verify"` so sensitivity runs can drop them. Case 641 (empty summary
+    row) stays out. U3 (`reduce_cases`) selects on non-empty EmissionsIntervals, not on `has_ftir`, so these cases
+    were already reduced; the overrides change `has_ftir`-filtered consumers (e.g. `calibration.targets.build_targets`).
+11. Fuel-temperature rule (user ruling 2026-12-09/11), FTIR cases only: `t_fuel_avg_k` = sheet value if listed
+    (`t_fuel_source = measured`), else the main fuel-line reading (`main_line`, cases 5-8 at ~291 K), else `tamb_k`
+    (`ambient`). Non-FTIR rows keep the sheet value, `t_fuel_source` = '' where NaN.
 
 ## U2: Data tab on the dashboard (`/data`)
 - New `scripts/data_page.py` + route and sixth tab "Data" in `scripts/fit_dashboard.py` (after ToDo).

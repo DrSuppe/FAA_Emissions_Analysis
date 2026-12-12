@@ -15,6 +15,8 @@ Source sheet: `/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/
 | `fuel` |  | kaysert FAA_TestMetadata.xlsx, sheet TestDays, by date; configs/fuel_days_override.csv wins (user-assigned days, with source) | normalised spelling; day missing or blank in the sheet -> 'UNMAPPED' (no LHV guessing) |
 | `has_ftir` | bool | Inputs: EmissionsIntervals + Results: NOx EI | EmissionsIntervals non-empty AND NOx EI populated (case carries reduced FTIR emissions) |
 | `basis` |  | inventory | 'wet' = FTIR hot undried; '' for cases without emissions |
+| `user_flag` |  | configs/case_overrides.csv | free text set by a user ruling ('' = none); lets sensitivity runs exclude user-added cases |
+| `t_fuel_source` |  | inventory | 'measured' = sheet average fuel temperature; 'main_line' = main fuel-line reading used because no pilot line is listed; 'ambient' = tamb_k because no fuel-line reading exists (FTIR cases only; user ruling 2026-12-09/11) |
 | `test_type_raw` |  | Inputs: Test Type | as given |
 | `lf_file` |  | Inputs: LF Filename | as given |
 | `hf_file` |  | Inputs: HF Filename | as given |
@@ -160,7 +162,7 @@ Source sheet: `/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/
 | `pilot_secondary_fuel_heater_inlet_pressure_pa` | Pa | derived from pilot_secondary_fuel_heater_inlet_pressure_psia | psia * 6894.757293168 |
 | `pilot_secondary_fuel_heater_inlet_temperature_k` | K | derived from pilot_secondary_fuel_heater_inlet_temperature_degf | (degF - 32) * 5/9 + 273.15 |
 | `pilot_secondary_fuel_heater_exit_temperature_k` | K | derived from pilot_secondary_fuel_heater_exit_temperature_degf | (degF - 32) * 5/9 + 273.15 |
-| `t_fuel_avg_k` | K | derived from t_fuel_avg_degf | (degF - 32) * 5/9 + 273.15 |
+| `t_fuel_avg_k` | K | derived from Results: Average Fuel Temperature [degF] | (degF - 32) * 5/9 + 273.15; where NaN on an FTIR case filled by the t_fuel_source rule (main line, else ambient) |
 | `seeding_mdot_kg_s` | kg/s | derived from seeding_mdot_lbm_s | lbm * 0.45359237 (/3600 if per hour) |
 | `water_inlet_temperature_k` | K | derived from water_inlet_temperature_degf | (degF - 32) * 5/9 + 273.15 |
 | `water_exit_temperature_contraction_k` | K | derived from water_exit_temperature_contraction_degf | (degF - 32) * 5/9 + 273.15 |
@@ -177,8 +179,8 @@ Source sheet: `/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/
 | `is_plif_day` | bool | Inputs: Test Type | this Test Date has at least one 'PLIF' row |
 | `is_mie_day` | bool | Inputs: Test Type | this Test Date has at least one 'Mie' row |
 | `simultaneous_lii` | bool | Inputs: Test Type, Test Name, LF Filename, CropIntervals | non-LII row; same Test Date as an LII row AND (same Test Name OR same LF log file with overlapping crop; empty crop = whole file). APPROXIMATION until the user confirms |
-| `p_venturi_up_pa` | Pa | LF TDMS channel pt-em-cd-001 (emissions venturi upstream pressure [Medium: 'em' = emissions]) | window mean; filled only by --tdms, else NaN |
-| `p_venturi_up_pa_std` | Pa | LF TDMS channel pt-em-cd-001 (emissions venturi upstream pressure [Medium: 'em' = emissions]) | window std (ddof=1); filled only by --tdms, else NaN |
+| `p_venturi_up_pa` | Pa | LF TDMS channel pt-em-cd-001 (sample tube pressure between the emissions probe and the sample metering venturi; reads the purge pressure while the probe is purged (user 2026-12-11)) | window mean; filled only by --tdms, else NaN |
+| `p_venturi_up_pa_std` | Pa | LF TDMS channel pt-em-cd-001 (sample tube pressure between the emissions probe and the sample metering venturi; reads the purge pressure while the probe is purged (user 2026-12-11)) | window std (ddof=1); filled only by --tdms, else NaN |
 | `t_line_up_k` | K | LF TDMS channel tc-em-cd-001 (emissions sample upstream venturi temperature (channel description)) | window mean; filled only by --tdms, else NaN |
 | `t_line_up_k_std` | K | LF TDMS channel tc-em-cd-001 (emissions sample upstream venturi temperature (channel description)) | window std (ddof=1); filled only by --tdms, else NaN |
 | `t_line_down_k` | K | LF TDMS channel tc-em-cd-005 (emissions sample downstream venturi temperature (channel description)) | window mean; filled only by --tdms, else NaN |
@@ -192,8 +194,10 @@ Source sheet: `/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/
 
 ## Run log
 
-- rows: 657; with FTIR (`has_ftir`): 256 on 21 days; test days: 39
+- rows: 657; with FTIR (`has_ftir`): 261 on 21 days; test days: 39
 - Results rows with blank `Case #` dropped: 103; sentinel cells (< -1e6) set to NaN: 26
+- case overrides applied from configs/case_overrides.csv: 7 rows (295 has_ftir=true; 297 has_ftir=true; 449 has_ftir=true; 615 has_ftir=true; 615 user_flag=added by user ruling 2026-12-11, verify; 623 has_ftir=true; 623 user_flag=added by user ruling 2026-12-11, verify)
+- fuel temperature source (FTIR cases): measured 257, main_line 4
 - UNMAPPED fuel days (16): 2021-06-08, 2021-06-15, 2021-07-30, 2021-08-05, 2021-08-26, 2021-09-13, 2022-01-14, 2022-01-19, 2022-02-11, 2022-03-15, 2022-04-25, 2022-08-29, 2024-03-29, 2024-04-04, 2024-04-15, 2025-09-18
 
 Cases per day per fuel:
@@ -221,7 +225,7 @@ Cases per day per fuel:
 | 2022-07-06 | Jet A | 10 | 5 |
 | 2022-08-05 | GS190 | 18 | 12 |
 | 2022-08-12 | GS190 | 11 | 5 |
-| 2022-08-16 | GS190 | 14 | 6 |
+| 2022-08-16 | GS190 | 14 | 8 |
 | 2022-08-17 | GS190 | 11 | 5 |
 | 2022-08-29 | UNMAPPED | 8 | 0 |
 | 2024-03-29 | UNMAPPED | 14 | 0 |
@@ -231,14 +235,14 @@ Cases per day per fuel:
 | 2025-09-18 | UNMAPPED | 1 | 0 |
 | 2025-09-30 | Jet A | 11 | 5 |
 | 2025-10-07 | Jet A | 10 | 5 |
-| 2025-10-22 | Jet A | 17 | 9 |
+| 2025-10-22 | Jet A | 17 | 10 |
 | 2025-10-29 | Jet A | 22 | 13 |
 | 2025-11-10 | HEFA | 22 | 15 |
 | 2025-11-12 | HEFA | 31 | 24 |
 | 2026-10-12 | Jet A | 5 | 0 |
 | 2026-10-15 | Jet A | 44 | 34 |
-| 2026-10-19 | HEFA | 33 | 26 |
-| 2026-10-22 | Jet A | 41 | 33 |
+| 2026-10-19 | HEFA | 33 | 27 |
+| 2026-10-22 | Jet A | 41 | 34 |
 
 File-name pitfalls hit:
 
@@ -247,15 +251,15 @@ File-name pitfalls hit:
 - Days with more than one PRN: 2021-05-12: 20210512, 20210513 (the sheet names one PRN for 2025-11-10, but the crank folder holds two, the second in Emissions_V2: duplicate PRNs on that day, see inventory)
 - Rows whose PRN entry is a bare date number instead of a name: 101 (stored as the 8-digit string)
 - Crop intervals with t1 < t0: 0 (treated as invalid -> whole file in the TDMS pass)
-- FTIR cases with empty CropIntervals: 164 of 256
+- FTIR cases with empty CropIntervals: 167 of 261
 
-TDMS pass: not run (sample-line columns are NaN). Run with `--tdms`.
+TDMS pass: not run in this build; the sample-line columns (p_venturi_up_pa ... tdms_status) were carried over by case id from the previous cases.csv (sheet inputs and LF files unchanged; the --tdms run stalled on I/O). Re-run with `--tdms` to regenerate.
 
 ## Assumptions
 
 Where the spec was silent the simplest reading was taken:
 
-1. `has_ftir` = EmissionsIntervals non-empty AND NOx EI populated. (EmissionsIntervals alone is non-empty on 264 rows, including 2 Ramp rows; the acceptance count 256 is the NOx-EI count from the inventory.)
+1. `has_ftir` = EmissionsIntervals non-empty AND NOx EI populated, then user overrides from `configs/case_overrides.csv` (cases 295, 297, 449, 615, 623 added by ruling 2026-12-11; case 641 stays out: empty summary row). (EmissionsIntervals alone is non-empty on 264 rows, including 2 Ramp rows; the acceptance count 256 is the NOx-EI count from the inventory.)
 2. Fuel: the metadata workbook labels are normalised (`Jet-A`/`Jet -A` -> `Jet A`, `GS-190` -> `GS190`); a day listed with a blank Fuel is UNMAPPED, same as a day absent from the sheet. The sheet lists only 27 days, so most non-FTIR days of 2020-22 are UNMAPPED.
 3. Results rows with blank `Case #` (103) are padding and are dropped; cases 656 and 657 have no Results row and keep NaN there.
 4. `test_type` normalises case/spelling (`cold-flow` -> `Cold-Flow`); the raw value stays in `test_type_raw`.
