@@ -292,3 +292,15 @@ owner: user
 
 **Recommendation.** (A): it gives a converged fit by the 12-18 verifier deadline and makes the E1 result quotable; run it tonight, verifier tomorrow. Decision requested: A (recommended), B, or C.
 
+## D34 Let S_589 go below its 0.02 bound (the optimum sits there), or report the bounded result
+status: open (briefing 2026-12-12; recommendation below)
+owner: user
+
+**Situation.** With S_589 fixed at 0.092 (D33 = A) the E1 fit converges cleanly but chooses almost no E1 and reproduces only 35 % of the Jet A fuel-temperature NOx slope (F22). With S_589 free (F21) the fit is better by delta J 0.055 (about 2.4 sigma for one parameter) and reproduces 64 % (Jet A), 108 % (HEFA) and 94 % (GS190) out of sample, but S_589 sits at its 0.02 lower bound (0.021-0.027 across starts), so the optimum is truncated. Physically, S_589 near zero means the main bank burns nearly premixed when the fuel is hot, which fits the spray's rapid boiling above about 450 K (Murdock) and the main flame moving upstream (Philo).
+
+**Complication.** The 0.02 bound came from the softplus floor of the S law (s_floor), not from physics; below it the effective S saturates at the floor, so lowering the box alone may just move the pile-up to the new bound unless s_floor is lowered too. Each refit costs about 5 h of compute (overnight); the draft is due 12-21, and D32 needs E1 verified by 12-18.
+
+**Options.** (A) Lower the S_589 bound to 0.002 and the softplus floor to match (s_floor 0.002), refit with S_589 free (4 starts incl. the F21 end points), verifier on 12-13/14. Repercussion: either an interior optimum (quotable S_589 and kappa) or S_589 at the new bound, which is itself a result ("main bank effectively premixed at 589 K"); still inside the deadline. (B) Report the F21 fit as is, with S_589 stated as "at or below 0.027 (lower bound)", no refit. Repercussion: fastest; a bounded parameter in the paper. (C) Take E1 out of the draft (the fixed-S_589 fit shows E1 alone does not carry the slope) and present the combined S_589 + E1 result as a discussion item for the journal version. Repercussion: safest, loses the strongest model result from the draft.
+
+**Recommendation.** (A): one more overnight run settles whether the optimum is interior, and both outcomes are reportable; then the verifier and the paper update. Decision requested: A (recommended), B, or C.
+
