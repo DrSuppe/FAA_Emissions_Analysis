@@ -384,3 +384,31 @@ def test_profiles_refuse_without_converged_fit(tmp_path):
     (tmp_path / "fit.json").write_text(json.dumps({"theta": dict(zip(ctx.names, [0.3, 0.1, 0.5, 0.05])), "J": 1.0, "converged": False}))
     with pytest.raises(SystemExit, match="not converged"):
         rc.stage_profiles(ctx, None, None)
+
+
+# ---- D33 = A: one s_level free, the other held in `fixed` -------------------------------------------------------
+def _lv(name):
+    return {"name": name, "kind": "s_level", "low": 0.0, "high": 1.0}
+
+
+def test_one_s_level_fixed_mapping_validation_and_bit_identity():
+    for free_name, fixed_name, fixed_val in (("S_366", "S_589", 0.092), ("S_589", "S_366", 0.16)):
+        ps = ParamSet.from_config({"free": [_lv(free_name), {"name": "L_e", "low": 0.1, "high": 2.0}], "fixed": {"q": 2.0, fixed_name: fixed_val}})
+        free4, ov = ps.split([0.3, 0.5])
+        lv = {free_name: 0.3, fixed_name: fixed_val}
+        s0, s1 = s_levels_to_s0_s1(lv["S_366"], lv["S_589"])
+        assert free4 == {"S0": s0, "S1": s1, "q": 2.0, "L_e": 0.5} and ov == {}
+        assert s0_s1_to_s_levels(free4["S0"], free4["S1"]) == pytest.approx((lv["S_366"], lv["S_589"]))  # round trip at 366 and 589 K
+        assert ps.record()["fixed"][fixed_name] == fixed_val
+    with pytest.raises(ValueError, match="not a FreeParameters field"):  # both levels fixed
+        ParamSet.from_config({"free": [{"name": "L_e", "low": 0.1, "high": 2.0}], "fixed": {"q": 2.0, "S_366": 0.1, "S_589": 0.1}})
+    with pytest.raises(ValueError, match="not a FreeParameters field"):  # a fixed level without the other free
+        ParamSet.from_config({"free": [{"name": "L_e", "low": 0.1, "high": 2.0}], "fixed": {"q": 2.0, "S_589": 0.1}})
+    with pytest.raises(ValueError, match="not a FreeParameters field"):  # both levels free and one also fixed
+        ParamSet.from_config({"free": [_lv("S_366"), _lv("S_589"), {"name": "L_e", "low": 0.1, "high": 2.0}], "fixed": {"q": 2.0, "S_589": 0.1}})
+    for cfg_name, theta in (("calibration_stageb.yaml", [0.40, 0.05, 0.5, 0.07]), ("calibration_stageb_e1.yaml", [0.40, 0.05, 0.5, 0.07, 1e-3])):
+        ps = ParamSet.from_config(load_cal_config(str(REPO / "configs" / cfg_name)))
+        free4, _ = ps.split(theta)
+        assert free4["S0"] == 0.40 and free4["S1"] == (0.05 - 0.40) / 223.0 and "S_589" not in ps.fixed  # unchanged mapping
+    e1fix = ParamSet.from_config(load_cal_config(str(REPO / "configs" / "calibration_stageb_e1_fixs589.yaml")))
+    assert e1fix.names == ["S_366", "L_e", "r_m", "kappa_d"] and e1fix.fixed == {"q": 2.0, "S_589": 0.092}
