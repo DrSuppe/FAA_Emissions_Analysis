@@ -69,6 +69,8 @@ UNIT_SLUG = {"degF": "degf", "psia": "psia", "lbm/s": "lbm_s", "lbm/hr": "lbm_hr
 LII_FAMILY = {"LII": "is_lii_day", "PIV": "is_piv_day", "PLIF": "is_plif_day", "Mie": "is_mie_day"}
 TDMS_META_COLS = ("tdms_window", "tdms_status")
 FUEL_OVERRIDE = ROOT / "configs" / "fuel_days_override.csv"   # user-assigned fuel per day (T28); tests may point it elsewhere
+CASE_OVERRIDES = ROOT / "configs" / "case_overrides.csv"      # user rulings per case (T63, T73): case, field, value, source
+OVERRIDE_FIELDS = {"has_ftir": bool, "user_flag": str}        # fields an override may set; anything else is refused
 
 
 def slug(header: str) -> str:
@@ -123,6 +125,63 @@ def read_fuel_map(metadata: Path | None) -> tuple[dict[str, str], str]:
     td = pd.read_excel(metadata, sheet_name="TestDays")
     td["d"] = pd.to_datetime(td["TestDate"]).dt.strftime("%Y-%m-%d")
     return {d: norm_fuel(f) for d, f in zip(td["d"], td["Fuel"])}, ""
+
+
+def read_overrides(path: Path | None) -> pd.DataFrame:
+    """configs/case_overrides.csv -> DataFrame(case:int, field, value, source); empty frame if the file is absent.
+    Refuses unknown fields and rows without a source, so every override is traceable to a user ruling."""
+    cols = ["case", "field", "value", "source"]
+    if path is None or not Path(path).is_file():
+        return pd.DataFrame(columns=cols)
+    ov = pd.read_csv(path, dtype=str, keep_default_na=False)
+    missing = [c for c in cols if c not in ov.columns]
+    if missing:
+        raise ValueError(f"{path}: missing columns {missing}")
+    bad = sorted(set(ov["field"]) - set(OVERRIDE_FIELDS))
+    if bad:
+        raise ValueError(f"{path}: field(s) {bad} not allowed; allowed: {sorted(OVERRIDE_FIELDS)}")
+    if (ov["source"].str.strip() == "").any():
+        raise ValueError(f"{path}: every override needs a source")
+    ov["case"] = ov["case"].astype(int)
+    return ov[cols]
+
+
+def apply_overrides(df: pd.DataFrame, ov: pd.DataFrame) -> pd.DataFrame:
+    """Set df[field] for the listed cases (in file order). Adds user_flag ('' default). Unknown case -> ValueError.
+    Booleans accept true/false (any case), 1/0, yes/no."""
+    df = df.copy()
+    if "user_flag" not in df:
+        df["user_flag"] = ""
+    for r in ov.itertuples():
+        hit = df["case"] == r.case
+        if not hit.any():
+            raise ValueError(f"override for case {r.case}: no such case in the table")
+        if OVERRIDE_FIELDS[r.field] is bool:
+            v = str(r.value).strip().lower()
+            if v not in ("true", "false", "1", "0", "yes", "no"):
+                raise ValueError(f"override case {r.case} {r.field}: value {r.value!r} is not a boolean")
+            df.loc[hit, r.field] = v in ("true", "1", "yes")
+        else:
+            df.loc[hit, r.field] = str(r.value)
+    return df
+
+
+def fuel_temperature_rule(df: pd.DataFrame) -> pd.DataFrame:
+    """Fill t_fuel_avg_k where the sheet has none, and record how (column t_fuel_source), for FTIR cases only.
+    measured = sheet average of the fuel-line readings; main_line = main fuel-line reading; ambient = tamb_k.
+    Non-FTIR rows keep their sheet value (NaN stays NaN) with t_fuel_source = measured if present, else ''."""
+    df = df.copy()
+    src = pd.Series("", index=df.index, dtype=object)
+    meas = df["t_fuel_avg_k"].notna()
+    src[meas] = "measured"
+    todo = df["has_ftir"].astype(bool) & ~meas
+    main = todo & df["t_fuel_main_k"].notna()
+    amb = todo & ~main & df["tamb_k"].notna()
+    df.loc[main, "t_fuel_avg_k"] = df.loc[main, "t_fuel_main_k"]
+    df.loc[amb, "t_fuel_avg_k"] = df.loc[amb, "tamb_k"]
+    src[main], src[amb] = "main_line", "ambient"
+    df["t_fuel_source"] = src
+    return df
 
 
 def prn_day(name) -> str | None:
@@ -218,6 +277,12 @@ def build(sheet: Path, metadata: Path | None) -> tuple[pd.DataFrame, dict, dict]
     doc["has_ftir"] = ("bool", "Inputs: EmissionsIntervals + Results: NOx EI", "EmissionsIntervals non-empty AND NOx EI populated (case carries reduced FTIR emissions)")
     df["basis"] = np.where(df["has_ftir"], "wet", "")
     doc["basis"] = ("", "inventory", "'wet' = FTIR hot undried; '' for cases without emissions")
+    # user rulings (configs/case_overrides.csv) are applied here, so basis and the later fuel rule see them
+    df = apply_overrides(df, read_overrides(CASE_OVERRIDES))
+    doc["user_flag"] = ("", "configs/case_overrides.csv", "free text set by a user ruling ('' = none); lets sensitivity runs exclude user-added cases")
+    log["overrides"] = read_overrides(CASE_OVERRIDES)
+    df["has_ftir"] = df["has_ftir"].astype(bool)
+    df["basis"] = np.where(df["has_ftir"], "wet", "")
     types_by_day = df.groupby("test_date")["test_type"].agg(set)
     for t, col in LII_FAMILY.items():
         df[col] = df["test_date"].map(lambda d, t=t: t in types_by_day[d])
@@ -236,6 +301,10 @@ def build(sheet: Path, metadata: Path | None) -> tuple[pd.DataFrame, dict, dict]
     doc["fuel"] = ("", "kaysert FAA_TestMetadata.xlsx, sheet TestDays, by date; configs/fuel_days_override.csv wins (user-assigned days, with source)", "normalised spelling; day missing or blank in the sheet -> 'UNMAPPED' (no LHV guessing)")
     log["fuel_warning"] = warn
 
+    df = fuel_temperature_rule(df)
+    doc["t_fuel_source"] = ("", "inventory", "'measured' = sheet average fuel temperature; 'main_line' = main fuel-line reading used because no pilot line is listed; 'ambient' = tamb_k because no fuel-line reading exists (FTIR cases only; user ruling 2026-12-09/11)")
+    doc["t_fuel_avg_k"] = ("K", "derived from Results: Average Fuel Temperature [degF]", "(degF - 32) * 5/9 + 273.15; where NaN on an FTIR case filled by the t_fuel_source rule (main line, else ambient)")
+
     # tdms columns exist always (NaN until --tdms); meaning is in configs/tdms_channels.yaml
     cfg = yaml.safe_load(TDMS_CONFIG.read_text(encoding="utf-8")) if TDMS_CONFIG.exists() else {"channels": []}
     for ch in cfg["channels"]:
@@ -248,7 +317,7 @@ def build(sheet: Path, metadata: Path | None) -> tuple[pd.DataFrame, dict, dict]
     doc["tdms_window"] = ("", "--tdms", "'crop' = CropIntervals used; 'whole_file' = crop empty or invalid; '' = not read")
     doc["tdms_status"] = ("", "--tdms", "'ok', 'no_file' (not on crank / before min_date), or comma list of missing channels")
 
-    front = ["case", "test_date", "test_name", "test_type", "config", "fuel", "has_ftir", "basis"]
+    front = ["case", "test_date", "test_name", "test_type", "config", "fuel", "has_ftir", "basis", "user_flag", "t_fuel_source"]
     df = df[front + [c for c in df.columns if c not in front]]
     log.update(prn=prn_pitfalls(df), unmapped_days=sorted(d for d in df["test_date"].unique() if fmap.get(d, "UNMAPPED") == "UNMAPPED"),
                lf_no_ext=int((df["lf_file"].ne("") & ~df["lf_file"].str.endswith(".tdms")).sum()),
@@ -332,6 +401,10 @@ def write_schema(df: pd.DataFrame, doc: dict, log: dict, tdms: dict | None, path
           f"- Results rows with blank `Case #` dropped: {log['n_results_blank']}; sentinel cells (< -1e6) set to NaN: {log['n_sentinel_cells']}"]
     if log["fuel_warning"]:
         L.append(f"- WARNING: {log['fuel_warning']}")
+    ov = log["overrides"]
+    L.append(f"- case overrides applied from configs/case_overrides.csv: {len(ov)} rows ("
+             + "; ".join(f"{r.case} {r.field}={r.value}" for r in ov.itertuples()) + ")")
+    L.append("- fuel temperature source (FTIR cases): " + ", ".join(f"{k} {v}" for k, v in df.loc[df["has_ftir"], "t_fuel_source"].value_counts().items()))
     L.append(f"- UNMAPPED fuel days ({len(log['unmapped_days'])}): {', '.join(log['unmapped_days']) or 'none'}")
     L += ["", "Cases per day per fuel:", "", "| day | fuel | cases | FTIR cases |", "|---|---|---|---|"]
     for (d, f), g in df.groupby(["test_date", "fuel"]):
@@ -354,7 +427,7 @@ def write_schema(df: pd.DataFrame, doc: dict, log: dict, tdms: dict | None, path
             L.append(f"- ... {len(set(tdms['missing'])) - 60} more")
     L += ["", "## Assumptions", "",
           "Where the spec was silent the simplest reading was taken:", "",
-          "1. `has_ftir` = EmissionsIntervals non-empty AND NOx EI populated. (EmissionsIntervals alone is non-empty on 264 rows, including 2 Ramp rows; the acceptance count 256 is the NOx-EI count from the inventory.)",
+          "1. `has_ftir` = EmissionsIntervals non-empty AND NOx EI populated, then user overrides from `configs/case_overrides.csv` (cases 295, 297, 449, 615, 623 added by ruling 2026-12-11; case 641 stays out: empty summary row). (EmissionsIntervals alone is non-empty on 264 rows, including 2 Ramp rows; the acceptance count 256 is the NOx-EI count from the inventory.)",
           "2. Fuel: the metadata workbook labels are normalised (`Jet-A`/`Jet -A` -> `Jet A`, `GS-190` -> `GS190`); a day listed with a blank Fuel is UNMAPPED, same as a day absent from the sheet. The sheet lists only 27 days, so most non-FTIR days of 2020-22 are UNMAPPED.",
           "3. Results rows with blank `Case #` (103) are padding and are dropped; cases 656 and 657 have no Results row and keep NaN there.",
           "4. `test_type` normalises case/spelling (`cold-flow` -> `Cold-Flow`); the raw value stays in `test_type_raw`.",
