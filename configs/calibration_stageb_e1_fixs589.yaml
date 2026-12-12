@@ -48,8 +48,8 @@ optimizer:
   max_iter: 60
   j_agree: 0.005             # starts agree if their J is within this of the best
   cliff: {delta: 2.0e-3, dj_max: 0.01}   # at the stop, +/- 2e-3 in each coordinate; |dJ| > 0.01 -> cliff_bounded
-  # spec 4: two D21 starts (kappa_d = 0 and 1.5e-3) plus two Latin-hypercube points
-  starts: {explicit: [[0.160362, 0.717550, 0.094241, 5.640e-4], [0.160038, 0.718300, 0.094076, 5.637e-4]], lhs: 2, seed: 20261211}   # the four ends of run 2026-12-11_stageb_e1 (S_589 dropped); no LHS
+  # D33 = A: two E1 end points plus two Latin-hypercube points
+  starts: {explicit: [[0.160362, 0.717550, 0.094241, 5.640e-4], [0.160038, 0.718300, 0.094076, 5.637e-4]], lhs: 2, seed: 20261211}   # two best ends of run 2026-12-11_stageb_e1 (S_589 dropped) plus 2 LHS
 identifiability:
   jacobian_check: true
   cond_max: 100.0
