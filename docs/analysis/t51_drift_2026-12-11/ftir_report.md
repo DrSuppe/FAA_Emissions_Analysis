@@ -1,0 +1,35 @@
+# FTIR instrument specialist report (T51/T53)
+
+Sources: PRN folder `/Volumes/kaysert/Projects/EMISSIONS/FAA/Emissions_PRNs/` (30 files, read-only); docs `/Volumes/block/Laboratory/Equipment/Emissions/FTIR/`; text extracts of the manuals in this folder. The PRN has NO metadata header: line 1 is the column-name row (154 columns: value/average/stdev triplets), line 2 onward are spectra. Method, path length, reference file and serial are not written to the PRN. What a PRN does carry: recipe-tagged column names, `Temp (C)`, `Pressure (Atm)`, `SNR 2500`, `sBeam @ 2500`, `Linearizer Check`, `Bad Scan counter`, `Igram`/laser/phase diagnostics.
+
+## Era table (all [Verified] from the PRN files; first row of each file)
+| Era (files) | Header cols (hash) | Recipe tag, CO2 / H2O columns | Cell T / P median | sBeam@2500 (rel.) | SNR | Hot-gas O2 median |
+|---|---|---|---|---|---|---|
+| 2020-08-17 | 139 (different set) | R4 raw-range names (`CO2% (20) ... R4`, `H2O% (25)`) | n/a | n/a | n/a | n/a |
+| 2020-11-13, 2021-03/04-01 | 151 (b47ee4) | `191C` set; `CO2% 191C`, `H2O% 191C` | 191.3-191.7 C / 0.99-1.01 atm | 1.03-1.04 | 480-520 | 7.3-8.3 % |
+| 2021-04-20 to 2022-09-29, 2024-04-19 | 154 (93dfe1) | same names | 191.4-192.0 C / 0.99-1.02 | 1.0 (04-20) then 0.70 (2021-05) then 0.62-0.66 (2022) | 310-560 | 6.8-8.2 % (2022-08: 6.8-6.9) |
+| 2025-09-30 to 2025-11-12 (files named 2024xxxx/2025xxxx) | 154 (93dfe1) | same | 191.6-191.8 / 0.99-1.01 | 0.48-0.49 | 316-332 | 7.3-9.0 % |
+| 2026-10-12 to 10-22 | 154 (93dfe1) | same | 191.6-192.0 / 0.99-1.0 | 0.37-0.42 | 240-290 | 7.5 % |
+
+Header column names are identical (hash 93dfe1) in every file from 2021-04-20 to 2026-10-22; the only header change in the campaign is 151 to 154 columns on 2021-04-20 (`FIDeq THC ppmC` split into `(old)`/`(new)`; hydrocarbon only). Nothing in header, columns, cell T/P or diagnostics steps at 2025-10-29: files 2025-10-22, 10-29, 11-10, 11-12 are indistinguishable from 2025-09-30/10-07 (sBeam 0.48-0.49, SNR 316-331, T 191.6-191.8, P 0.99-1.01). Hot-gas = rows with CO2 > 1 %.
+
+File names: base name is typed by the operator, not instrument-generated. Names `YYYYMMDD_TEST_001_FAA_HFC` carry a stale 2024 date for 2025 data (`20241022`, `20241028`, `20241110`, `20241112` files, plus LAB prefix `20240930_...`/`20241007_...` inside the 2025-09/10 files), so the run template was created in 2024 and never re-created: no new method set-up at 10-29 [Verified: names + first-row dates]. 2026-10 files carry 2026 prefixes (new run name). `20241028` file's first row is 10/29/2025 (name vs date off by one day; not an instrument change). `TEST` vs `Test` case difference is cosmetic. 2022-08-05 file contains a `20220706_15189.LAB` label (continued counter).
+
+## Documentation facts
+- Instrument: MKS MultiGas 2030 FTIR (`FTIR_Specs.docx`), "Most molecules except N2, H2, O2" measurable [Verified]. All readings are WET: "All of the FTIR readings are reported on a wet basis... Dry = reading/(1 - w/100)" for columns with "dry" in the name (`Engines Vehicles Recipes R4 Information.pdf` p.16; text extract line 719). `CO2% 191C` is the wet column; `CO2% autorange dry` is computed from it.
+- O2: not from the spectrum. MKS service email 2023-07-26 (`FTIR Manuals and Info/O2 sensor does not work - 7-26-2023.PNG`): the unit's part number indicates an internal O2 sensor, "likely non-functional", design discontinued for poor reliability [Verified]. The PRN `O2 (%)` column nevertheless varies (about 0 on non-exhaust days, 7-9 % in hot gas), so some live O2 signal reaches MG2000 (internal sensor, or external device via the AOXY "last oxygen reading, unit %" in `MG2030 User's Manual external devices AK interface.pdf`); the source is NOT identified in any file. The CAI 600 series NDIR/O2 sheet (paramagnetic or fuel-cell O2) is a separate analyser; nothing links it to the PRN [Medium that it is not the PRN source; Low either way].
+- Daily checks (`Procedures/MultiGas Daily Checks.docx`): new background with N2 flowing, single-beam at least 60 % of original, laser, phase, bad scans < ~10/day. This is a zero/background, not a CO2 span; no span-gas log found in the FTIR folder [Verified absence]. Calibrations are factory (`191C` = 191 C cell); the "How to create and tune a calibration" file lists T and P as acquisition inputs; the user's "chilled" statement refers to the detector/sample handling, not evidenced in files.
+- Recipes: `How to reprocess data with a new recipe.pdf` shows PRNs can be regenerated from LAB files with a different recipe; the PRN does not record which. Whether any 2025 PRN was reprocessed is unknown (no PRN field shows it).
+
+## FAA reduction assumptions (`src/faa_emissions_analysis/reduction/`)
+`prn.py` maps the first header matching `^co2` (= `CO2% 191C`, wet), `^h2o`, `^o2\b` (`O2 (%)`), `Temp`, `Pressure`; average/stdev columns dropped. Everything is treated as WET (`balances.py`: "Mole fractions are wet"); `dry_basis()` is applied explicitly; `water.py` re-wets only flagged condensing cases (CO2 scaled by 1-(dH2O)), legacy-ported. Cell T/P are read but no correction is applied (MKS already uses them in the recipe).
+
+## Hypotheses vs evidence
+- Wet/dry basis change: EXCLUDED as a recipe/PRN artefact. Same column names, same wet column read in both eras [Verified]. Only residual: the legacy `water.py` rewet fires on a few days (F7: 4 cases) [Medium].
+- Recipe change at 2025-10-29: not supported. Same recipe tag and header hash 2021-04-20 to 2026-10 [Verified]. Reprocessing with a different calibration cannot be excluded from the files [Low].
+- Cell pressure/temperature handling: no step; P 0.99-1.01 atm and T 191-192 C in both eras. A 1 % P error cannot give 10-15 % [Verified data; Medium inference].
+- Reference/zero practice: not testable from PRNs. The checklist covers background only; no span record. A 10-15 % CO2 span shift would not be seen by a daily zero [Medium]. Slow optical degradation is visible (sBeam 1.03 to 0.37, SNR 520 to 270), monotonic with no step at 2025-10-29; the daily check floor (60 %) was passed by the early era only, so the later signal is below the written limit [Verified numbers; whether the check was re-baselined is unknown]. It does not explain a step, and it moved in 2021-05 while beta did not [Medium].
+- O2 sensor: the 3-7 % high O2 reading is not independent evidence about the FTIR spectrum. The sensor is documented as unreliable/likely dead, yet delivers plausible values in both eras (2020-21 hot O2 7.3-8.7 %, 2022 6.8-8.0 %, 2025-26 7.3-9.0 %); O2 offsets/drift cannot be excluded and cannot be used as a constraint [Verified email; Medium on consequence]. No O2 step at 10-29 is seen in the medians, but they depend on load.
+
+## Bottom line
+The FTIR files give no instrument-side explanation of a step at 2025-10-29; suspicion shifts to span (not logged), metering, or sampling. Open questions for the user: where does `O2 (%)` come from; is there any CO2 span-gas record per era; was any PRN reprocessed with a new recipe.
