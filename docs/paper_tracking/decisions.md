@@ -281,7 +281,7 @@ owner: user
 **Options and choices.** Recorded in the status line; recommendations were adopted on all four forks.
 
 ## D33 Adopt E1 for the GT2027 draft, and how to settle the 589 K unmixedness
-status: open (briefing 2026-12-12; recommendation below)
+status: decided 2026-12-12: **(A)** fix S_589 at the Stage B value 0.092 and refit S_366, L_e, r_m, kappa_d (4 starts, warm from the E1 end points), verifier next day; ParamSet extended so one S level can be fixed (T96).
 owner: user
 
 **Situation.** The E1 fit (F21) reproduces the measured fuel-temperature NOx slope out of sample: Jet A 64 % (acceptance 60 %), and on the two hold-out fuels HEFA 108 % and GS190 94 %, where Stage B reached 31 / 57 / 44 %. It does so with a small near-stoichiometric fraction (f(589 K) about 0.13, falsification limit 0.6) and keeps the calibration cases unchanged (NOx 1.00, CO 0.90). Together with F20 (the PIV shows no change in recirculation with fuel temperature) this is the first quantitative mechanism for the paper's headline effect: heating the fuel puts more of the main fuel into near-stoichiometric gas.
