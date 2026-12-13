@@ -1,8 +1,12 @@
-"""Conditional and full profiles and the J <= J_min + 1 band (spec calibration.md 7).
+"""Conditional and full profiles and the profile band (spec calibration.md 7, D35).
 
 The band is a profile-likelihood-style interval, not a posterior: the set of values of one parameter for which the
-objective (mean squared scaled residual) is within one unit of its minimum, i.e. the shift that moves the typical
-residual by about one sigma. A band touching a range limit is reported as "at the limit", never as a value (D5).
+objective is within a width of its minimum. A band touching a range limit is reported as "at the limit", never as a
+value (D5). Two width rules (`band_width`):
+  - number w: J <= J_min + w (the old rule; w = 1 moves the typical residual by about one sigma, a sensitivity band);
+  - "chi2": J <= J_min + band_delta_chi2 / (2 N_cal). J is the MEAN over N_cal cases of (rho_NOx + rho_CO)/2, so
+    chi2 = 2 N_cal J for unclipped residuals and delta chi2 = 1 (a 1-sigma profile-likelihood interval) is
+    delta J = 1/(2 N_cal) (D35).
 """
 
 from __future__ import annotations
@@ -55,7 +59,17 @@ def band(values: Sequence[float], J: Sequence[float], x_star: float, j_min: floa
     return {"lower": lo, "upper": hi, "at_lower_limit": lo is None, "at_upper_limit": hi is None}
 
 
-def profile_bands(prof: pd.DataFrame, theta_star: Sequence[float], names: Sequence[str], j_min: float, box: Box, width: float = 1.0) -> pd.DataFrame:
+def band_width(profiles_cfg: dict, n_cal: int) -> tuple[str, float]:
+    """(rule, delta J) from the config `profiles` block (D35): a number = delta J itself, "chi2" = band_delta_chi2 / (2 n_cal)."""
+    b = profiles_cfg["band"]
+    if isinstance(b, str):
+        if b.lower() != "chi2":
+            raise ValueError(f"profiles.band must be a number or 'chi2', got {b!r}")
+        return "chi2", float(profiles_cfg.get("band_delta_chi2", 1.0)) / (2.0 * n_cal)
+    return "deltaJ", float(b)
+
+
+def profile_bands(prof: pd.DataFrame, theta_star: Sequence[float], names: Sequence[str], j_min: float, box: Box, width: float = 1.0, rule: str = "deltaJ") -> pd.DataFrame:
     rows = []
     for i, n in enumerate(names):
         p = prof[prof.param == n]
@@ -66,7 +80,7 @@ def profile_bands(prof: pd.DataFrame, theta_star: Sequence[float], names: Sequen
                f"{'<' + format(box.lo[i], 'g') if b['at_lower_limit'] else format(b['lower'], '.4g')} to "
                f"{'>' + format(box.hi[i], 'g') if b['at_upper_limit'] else format(b['upper'], '.4g')}")
         rows.append({"param": n, "theta_star": float(theta_star[i]), "J_min": j_min, "band_lower": b["lower"], "band_upper": b["upper"],
-                     "at_lower_limit": b["at_lower_limit"], "at_upper_limit": b["at_upper_limit"], "reading": txt, "method": "linear-grid"})
+                     "at_lower_limit": b["at_lower_limit"], "at_upper_limit": b["at_upper_limit"], "reading": txt, "method": "linear-grid", "rule": rule, "width": width})
     return pd.DataFrame(rows)
 
 

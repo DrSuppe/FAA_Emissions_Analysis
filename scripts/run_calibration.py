@@ -33,7 +33,7 @@ from faa_emissions_analysis.calibration.context import Context, make_context  # 
 from faa_emissions_analysis.calibration.fit import at_limits, nelder_mead, restart_check  # noqa: E402
 from faa_emissions_analysis.calibration.objective import Objective, j_value, loss_kind, n_clipped, residual_table  # noqa: E402
 from faa_emissions_analysis.calibration import lsq_fit  # noqa: E402
-from faa_emissions_analysis.calibration.profiles import conditional_profile, profile_bands  # noqa: E402
+from faa_emissions_analysis.calibration.profiles import band_width, conditional_profile, profile_bands  # noqa: E402
 from faa_emissions_analysis.calibration.report import final_figure, holdout_table  # noqa: E402
 
 
@@ -244,7 +244,8 @@ def stage_profiles(ctx: Context, runner, a) -> None:
 
 def write_bands(ctx: Context, prof: pd.DataFrame, th, fit: dict, dt: float = 0.0) -> None:
     j_min = min(fit["J"], float(prof.J.min()))
-    bands = profile_bands(prof, th, ctx.names, fit["J"], ctx.box, ctx.cfg["profiles"]["band"])
+    rule, width = band_width(ctx.cfg["profiles"], fit.get("n_cal", len(ctx.sets["CAL"])))
+    bands = profile_bands(prof, th, ctx.names, fit["J"], ctx.box, width, rule)
     bands["J_profile_min"] = float(prof.J.min())
     bands.to_csv(ctx.out / "profiles_conditional_bands.csv", index=False)
     plot_profiles(prof, bands, ctx, ctx.out / "profiles_conditional.png", fit["J"])
@@ -267,7 +268,7 @@ def plot_profiles(prof: pd.DataFrame, bands: pd.DataFrame, ctx: Context, path: P
     for ax, n in zip(axes, ctx.names):
         p = prof[prof.param == n]
         ax.plot(p.value, p.J, "o-")
-        ax.axhline(j_min + ctx.cfg["profiles"]["band"], c="k", ls="--", lw=0.8)
+        ax.axhline(j_min + band_width(ctx.cfg["profiles"], len(ctx.sets["CAL"]))[1], c="k", ls="--", lw=0.8)
         ax.axvline(float(bands[bands.param == n].theta_star.iloc[0]), c="tab:red", lw=0.8)
         ax.set(xlabel=n, title=bands[bands.param == n].reading.iloc[0])
     axes[0].set_ylabel("J (others at theta*)")
