@@ -6,7 +6,7 @@ per fuel x era (era = year of test_date), for linear EI and ln EI. Bootstrap res
 
 Case selection reproducing F23b (the original script was not found in the repo; this selection was reverse-engineered
 and reproduces Jet A 64/61 %, HEFA 109/89 %, per-era Jet A 2021/22/25/26 = 165/64/90/57 %): pilot_and_main cases with
-phi_metered in [0.47, 0.51], x = t_fuel_avg_k (cases.csv), measured EI_NOx = emissions_cases.csv ei_nox_g_kg (U3 run),
+phi_metered in the per-fuel band of F13 (GS190 0.51-0.56, others 0.47-0.51), x = t_fuel_avg_k (cases.csv), measured EI_NOx = emissions_cases.csv ei_nox_g_kg (U3 run),
 model EI_NOx = <run>/model_final.csv EI_NOx_model. Hold-out and CAL cases both included.
 
 Usage: slope_bootstrap.py --run <run_dir> [--run <ref_run_dir> ...] --out <dir> [--seed 0 --B 2000]
@@ -23,7 +23,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 MAIN = Path("/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/FAA_Emissions_Analysis")
-PHI_BAND = (0.47, 0.51)
+PHI_BAND = {"GS190": (0.51, 0.56)}  # per-fuel matched-phi band (F13); all other fuels use the default
+PHI_DEFAULT = (0.47, 0.51)
 
 
 def _first_existing(*rel):
@@ -41,7 +42,10 @@ def load(run: Path) -> pd.DataFrame:
     e = pd.read_csv(_first_existing("data/processed/emissions/2026-12-08_0f94eda/emissions_cases.csv"),
                     usecols=["case", "phi_metered", "ei_nox_g_kg"])
     d = m.merge(c, on="case", how="left").merge(e, on="case", how="left")
-    d = d[(d["mode"] == "pilot_and_main") & d.phi_metered.between(*PHI_BAND)]
+    d = d[d["mode"] == "pilot_and_main"]
+    lo = d.fuel.map(lambda f: PHI_BAND.get(f, PHI_DEFAULT)[0])
+    hi = d.fuel.map(lambda f: PHI_BAND.get(f, PHI_DEFAULT)[1])
+    d = d[(d.phi_metered >= lo) & (d.phi_metered <= hi)]
     d = d.dropna(subset=["t_fuel_avg_k", "ei_nox_g_kg", "EI_NOx_model"])
     d = d[(d.ei_nox_g_kg > 0) & (d.EI_NOx_model > 0)].copy()
     d["era"] = d.test_date.astype(str).str[:4]
@@ -108,7 +112,7 @@ def fmt(r):
 
 def write_md(df: pd.DataFrame, out: Path, main_label: str, ref_label: str | None, B: int, seed: int):
     L = [f"# Slope-ratio day bootstrap (B={B}, seed={seed})", "",
-         "Ratio = model slope / measured slope of NOx EI vs fuel temperature (pilot_and_main, phi_metered 0.47-0.51, "
+         "Ratio = model slope / measured slope of NOx EI vs fuel temperature (pilot_and_main, phi_metered per-fuel band: GS190 0.51-0.56, others 0.47-0.51 (F13), "
          "x = t_fuel_avg_k), % . CI = percentile interval of the day bootstrap; '--' = fewer than 3 test days "
          "(not estimable). `meas slope` = day-bootstrap mean +- std of the measured slope (g/kg/K for EI, 1/K for ln EI): "
          "the measurement-side share of the CI width.", ""]
@@ -144,7 +148,7 @@ def write_md(df: pd.DataFrame, out: Path, main_label: str, ref_label: str | None
     L.append(f"4. {len(wide)} of {len(m)} estimable groups have only 3-6 test days; their percentile CIs are unstable "
              "(draws with a near-zero measured slope give ratios of order +-10, so a CI end can be far from the point value).")
     L.append("5. Case selection is a reverse-engineered reproduction of the F23b set (see script header); "
-             "GS190 (5 cases) does not reproduce the F23b value and its CI is not informative.")
+             "GS190 uses its own phi band 0.51-0.56 (F13).")
     (out / "slope_bootstrap.md").write_text("\n".join(L) + "\n")
 
 
