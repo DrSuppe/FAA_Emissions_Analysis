@@ -293,7 +293,7 @@ owner: user
 **Recommendation.** (A): it gives a converged fit by the 12-18 verifier deadline and makes the E1 result quotable; run it tonight, verifier tomorrow. Decision requested: A (recommended), B, or C.
 
 ## D34 Let S_589 go below its 0.02 bound (the optimum sits there), or report the bounded result
-status: open (briefing 2026-12-12; recommendation below)
+status: decided 2026-12-13: **(A)** S_589 lower bound and the softplus floor to 0.002 (configs/calibration_stageb_e1_lowS.yaml, network configs/crn_stage_b_lowfloor.yaml), refit with S_589 free (two F21 end points plus two LHS starts), verifier next.
 owner: user
 
 **Situation.** With S_589 fixed at 0.092 (D33 = A) the E1 fit converges cleanly but chooses almost no E1 and reproduces only 35 % of the Jet A fuel-temperature NOx slope (F22). With S_589 free (F21) the fit is better by delta J 0.055 (about 2.4 sigma for one parameter) and reproduces 64 % (Jet A), 108 % (HEFA) and 94 % (GS190) out of sample, but S_589 sits at its 0.02 lower bound (0.021-0.027 across starts), so the optimum is truncated. Physically, S_589 near zero means the main bank burns nearly premixed when the fuel is hot, which fits the spray's rapid boiling above about 450 K (Murdock) and the main flame moving upstream (Philo).
