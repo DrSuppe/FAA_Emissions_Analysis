@@ -7,6 +7,9 @@ value (D5). Two width rules (`band_width`):
   - "chi2": J <= J_min + band_delta_chi2 / (2 N_cal). J is the MEAN over N_cal cases of (rho_NOx + rho_CO)/2, so
     chi2 = 2 N_cal J for unclipped residuals and delta chi2 = 1 (a 1-sigma profile-likelihood interval) is
     delta J = 1/(2 N_cal) (D35).
+On a coarse grid the piecewise-linear chord lies above the profile near its minimum and crosses the threshold too early, so
+under "chi2" the quoted band is a parabola fitted to the points within 5 sigma (`band_quadratic`); the chord band and the
+parabola misfit (rms / width) are reported next to it, and the chord is the fallback when fewer than 3 points qualify.
 """
 
 from __future__ import annotations
@@ -59,6 +62,25 @@ def band(values: Sequence[float], J: Sequence[float], x_star: float, j_min: floa
     return {"lower": lo, "upper": hi, "at_lower_limit": lo is None, "at_upper_limit": hi is None}
 
 
+def band_quadratic(values: Sequence[float], J: Sequence[float], x_star: float, j_min: float, width: float, window_sigma: float = 5.0) -> dict | None:
+    """Parabola band (T93): least-squares J = a (x - x0)^2 + c through the profile points with J - j_min <= window_sigma^2 * width
+    (within window_sigma sigma) plus the anchor (x_star, j_min); band = x0 +/- sqrt(width / a). None if fewer than 3 points
+    qualify or the fit is not convex (a <= 0); the caller then falls back to the chord band."""
+    x, y = np.asarray(values, float), np.asarray(J, float)
+    keep = (y - j_min) <= window_sigma**2 * width
+    x, y = np.append(x[keep], x_star), np.append(y[keep], j_min)
+    if len(x) < 3:
+        return None
+    p = np.polyfit(x, y, 2)
+    if not p[0] > 0:
+        return None
+    a, x0 = float(p[0]), float(-p[1] / (2 * p[0]))
+    c = float(p[2] - p[1] ** 2 / (4 * p[0]))
+    half = float(np.sqrt(width / a))
+    misfit = float(np.sqrt(np.mean((np.polyval(p, x) - y) ** 2)) / width)
+    return {"lower": x0 - half, "upper": x0 + half, "x0": x0, "a": a, "c": c, "n_points": int(len(x)), "misfit": misfit}
+
+
 def band_width(profiles_cfg: dict, n_cal: int) -> tuple[str, float]:
     """(rule, delta J) from the config `profiles` block (D35): a number = delta J itself, "chi2" = band_delta_chi2 / (2 n_cal)."""
     b = profiles_cfg["band"]
@@ -75,12 +97,20 @@ def profile_bands(prof: pd.DataFrame, theta_star: Sequence[float], names: Sequen
         p = prof[prof.param == n]
         if len(p) < 3:  # partial merge: not enough points yet
             continue
-        b = band(p.value.to_numpy(), p.J.to_numpy(), theta_star[i], j_min, box.lo[i], box.hi[i], width)
+        b = chord = band(p.value.to_numpy(), p.J.to_numpy(), theta_star[i], j_min, box.lo[i], box.hi[i], width)
+        extra = {}
+        if rule == "chi2":  # quoted band = parabola near the minimum; chord kept as a comparison (coarse grid, T93)
+            q = band_quadratic(p.value.to_numpy(), p.J.to_numpy(), theta_star[i], j_min, width)
+            extra = {"chord_lower": chord["lower"], "chord_upper": chord["upper"], "quad_x0": None, "quad_n_points": 0, "quad_misfit": None, "band_method": "chord-fallback"}
+            if q is not None:
+                lo_lim, hi_lim = q["lower"] <= box.lo[i], q["upper"] >= box.hi[i]
+                b = {"lower": None if lo_lim else q["lower"], "upper": None if hi_lim else q["upper"], "at_lower_limit": lo_lim, "at_upper_limit": hi_lim}
+                extra.update(quad_x0=q["x0"], quad_n_points=q["n_points"], quad_misfit=q["misfit"], quad_a=q["a"], band_method="quadratic")
         txt = ("at the limit" if b["at_lower_limit"] and b["at_upper_limit"] else
                f"{'<' + format(box.lo[i], 'g') if b['at_lower_limit'] else format(b['lower'], '.4g')} to "
                f"{'>' + format(box.hi[i], 'g') if b['at_upper_limit'] else format(b['upper'], '.4g')}")
         rows.append({"param": n, "theta_star": float(theta_star[i]), "J_min": j_min, "band_lower": b["lower"], "band_upper": b["upper"],
-                     "at_lower_limit": b["at_lower_limit"], "at_upper_limit": b["at_upper_limit"], "reading": txt, "method": "linear-grid", "rule": rule, "width": width})
+                     "at_lower_limit": b["at_lower_limit"], "at_upper_limit": b["at_upper_limit"], "reading": txt, "method": "linear-grid", "rule": rule, "width": width, **extra})
     return pd.DataFrame(rows)
 
 
