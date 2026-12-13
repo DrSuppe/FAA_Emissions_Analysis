@@ -291,3 +291,17 @@ per-fuel density table alone cannot explain it; it coincides with the F5 step in
 T53 O2 excess, which makes (5) leak/dilution and (9)/(1) metering convention the first checks. (7) is new in the 2025-26
 era because the quench-stage flows are populated only there. Size of the effect to explain: about +15 to +25 % in
 apparent dilution.
+
+## T51 (CEO) Carbon-closure drift (F19)
+- 2026-12-13 owner user -> CEO, status `waiting: user` -> `doing: CEO`. User answers (chat, 2026-12-13): PRN O2 comes from the integrated O2 sensor, which works despite the 2023-07-26 MKS email; coriolis K-factors are probably not on record (the meter is set to a range and derives its own scaling; the DAQ scales a 0-24 V (user's recollection) signal by that range); fuel purchase data at /Volumes/projects/FAA-HFC/Purchasing/PurdueAviation; the user will look for the old span PRN or run a span now (asked whether CO2: yes, see T98); probe holes have changed (TBC degradation), user will check. Split: T97 (coriolis range/DAQ scaling, user), T98 (span gas, user), T99 (probe holes, user), T103 (fuel purchase records, CEO).
+- before 2026-12-13, last read: 2026-12-11: four-specialist investigation complete (F19, docs/analysis/t51_drift_2026-12-11/SYNTHESIS.md); the paper carries a ~3 % per-era phi systematic meanwhile
+
+## T63 (CEO) Case rulings
+- 2026-12-13 status `waiting: user` -> `done`. User: (a) flip the inverted windows and sanity-check (T100); (b) 449 = 2025-10-22 confirmed.
+- before 2026-12-13, last read: 2026-12-12: rulings applied and merged; still open for the user: the inverted windows of 449 (5950/5600), 615 (14590/14540), 623 (6100/5130) in the sheet, and 449's date
+
+## T93 (CEO) Uncertainty before fitted values enter the paper
+- 2026-12-13 status `open` -> `doing`. Band rule decided (D35). Profile points 0-5: J = 1.1245, 1.053, 1.128, 1.906, 2.403, 2.863 at kappa_d = 0, 0.5, 1, 1.5, 2, 2.5 e-3 per K.
+
+## T94 (user) FTIR questions
+- 2026-12-13 status `waiting: user` -> `done`; answers in the last column; (c) spawns T101.

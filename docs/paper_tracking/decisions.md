@@ -304,3 +304,27 @@ owner: user
 
 **Recommendation.** (A): one more overnight run settles whether the optimum is interior, and both outcomes are reportable; then the verifier and the paper update. Decision requested: A (recommended), B, or C.
 
+
+## D35 Profile band rule: J <= J_min + 1 is a sensitivity band, not a confidence interval
+status: decided 2026-12-13: **(A)** the paper and T93 quote profile bands at delta chi2 = 1, i.e. J <= J_min + 1/(2 N_cal) (about 0.0096 for N_cal = 52), inflated for test-day clustering in T93; the old delta J = 1 band stays available as `sensitivity` but is not quoted as an uncertainty.
+owner: user
+
+**Situation.** `calibration.md` 7 defines the band as the set of parameter values with J <= J_min + 1 (`profiles.band: 1.0`). J (`objective.py`) is the *mean* over the N_cal cases of (r_NOx^2 + r_CO^2)/2, so J = chi2 / (2 N_cal) when the residuals are scaled to unit variance (J about 1 at the optimum says they are). The profile-likelihood rule that gives a 1 sigma (68 %) interval is delta chi2 = 1, which in J units is delta J = 1/(2 N_cal) = 0.0096, not 1.
+
+**Complication.** On the kappa_d profile of run 2026-12-13_stageb_e1_lowS (points 0 to 5 in `profile_kappa.log`) the delta J = 1 rule gives a band from 0 to about 1.6e-3 per K, which would read as "kappa_d not identified", whereas the delta chi2 = 1 rule gives +/- 1.8e-4 per K (parabola through the three central points, J'' about 5.9e5 K^2), matching the Hessian sigma 1.7e-4 of F23b. The two readings differ by a factor of about 10 and lead to opposite conclusions. Earlier band statements (F14 to F18) were read with delta J = 1 and need re-reading. Caveats: (1) delta chi2 = 1 assumes independent residuals; F23b shows day-level correlation, so T93 inflates the band with the day-clustered covariance; (2) Huber-clipped residuals (8 of 104) make the mapping approximate; (3) the band stays a profile (other parameters re-optimised), so it is correct for correlated parameters.
+
+**Options.** (A) delta chi2 = 1 band (delta J = 1/(2 N_cal)), day-clustered inflation in T93; config gains a rule switch and the old bands are re-read. Repercussion: statistically meaningful bands the paper can state as 1 sigma; a code change and re-reading of F14 to F18. (B) Keep delta J = 1. Repercussion: consistent with the earlier runs, but the band means "how far the parameter moves before the typical case misfit grows by one sigma", a ~10 sigma interval that overstates the uncertainty and cannot be quoted as a confidence interval.
+
+**Recommendation.** (A). Adopted by the user 2026-12-13 ("a statistically meaningful band is valuable").
+
+## D36 Which model the GT2027 draft quotes
+status: open: decide after T93 (profile band, day-clustered covariance, bootstrap-by-day slope CIs); needed by 2026-12-18 (D32)
+owner: user
+
+**Situation.** Stage B (2026-12-11_stageb) is the verified baseline: levels and CO reproduced in every regime incl. the lean branch (F18, F18b), but only 31 % of the Jet A fuel-temperature NOx slope. E1 (2026-12-13_stageb_e1_lowS, F23/F23b) is converged, kappa_d is identified ((5.7 +/- 1.7)e-4 per K), and it reproduces the fuel-temperature NOx slope out of sample (Jet A 64 %, HEFA 109 %, GS190 115 %, linear EI), but its gain over Stage B is not significant when grouped by test day (t 1.5 to 1.75, one day gives 56 % of the gain) and the slope agreement is era-dependent.
+
+**Complication.** The draft is due 2026-12-21 and D32 admits E1 only if verified by 12-18. Quoting E1 as *the* model would rest the headline on a day-level non-significant gain; quoting Stage B alone drops the only quantitative mechanism for the headline effect.
+
+**Options.** (A) Quote Stage B as the paper's model; present E1 as the mechanism result with the day-level caveat stated plainly and the per-era slopes. Repercussion: defensible, keeps the mechanism, two parameter tables. (B) Quote E1 as the model. Repercussion: stronger story, but the significance caveat sits under the headline. (C) Stage B only, E1 to the journal version. Repercussion: safest, weakest paper.
+
+**Recommendation.** (A), to be confirmed after T93's bootstrap CIs and day-clustered band are in (they decide whether B becomes defensible). Decision requested after T93 reports.
