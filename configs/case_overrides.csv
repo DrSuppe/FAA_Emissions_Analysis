@@ -3,6 +3,5 @@ case,field,value,source
 297,has_ftir,true,user ruling 2026-12-11 (T63): GS190 2022-08-16 Test003 is an emissions case
 449,has_ftir,true,user ruling 2026-12-11 (T63): Jet A 2025-10-22 Test003; PRN name 20241022 is a typo
 615,has_ftir,true,user ruling 2026-12-11 (T63): HEFA 2026-10-19 Test027 pilot-only
-615,user_flag,"added by user ruling 2026-12-11, verify",user ruling 2026-12-11 (T63)
 623,has_ftir,true,user ruling 2026-12-11 (T63): Jet A 2026-10-22 Test003
 623,user_flag,"added by user ruling 2026-12-11, verify",user ruling 2026-12-11 (T63)

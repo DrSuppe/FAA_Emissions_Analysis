@@ -305,3 +305,6 @@ apparent dilution.
 
 ## T94 (user) FTIR questions
 - 2026-12-13 status `waiting: user` -> `done`; answers in the last column; (c) spawns T101.
+
+## T100 (CEO) Inverted windows 449/615/623
+- 2026-12-13 `open` -> `done`. Agent check: windows come from cases.csv emissions_k1/k2 (sheet EmissionsIntervals); src/.../reduction/pipeline.py reduce_case swaps k1 > k2 and sets window_inverted (ruling 12.2, docs/specs/reduction.md 211), so U3 0f94eda already holds the flipped result. 449 (5600-5950, 351 spectra): NOx/CO/UHC between neighbours 448/450 along t_fuel; 615 (14540-14590, 51 spectra, starts where 614 ends): continues the pilot-only ramp, n_valid 49; 623 (5130-6100, 971 spectra, 31x the day median): spans 621 and 622, t_fuel and phi identical to 622 -> typo suspected, true window probably 6100-6130 (T104, user). user_flag on 615 cleared in configs/case_overrides.csv (cases.csv rebuild deferred until no fit runs).
