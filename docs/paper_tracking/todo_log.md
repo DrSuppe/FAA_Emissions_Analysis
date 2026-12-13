@@ -314,3 +314,6 @@ apparent dilution.
 
 ## T103 (CEO) Fuel purchase records
 - 2026-12-13 `open` -> `done`: docs/data/fuel_purchases.md; F24 (fuel lot excluded).
+
+## T93 (CEO) Uncertainty
+- 2026-12-13 `doing` -> `doing: verifier`: profile band, day-clustered covariance, bootstrap CIs, r_m attribution and config header done (F25); code merged before verification (band rule, day_cluster_covariance.py, slope_bootstrap.py): verifier runs on the merged code, revert if it fails.

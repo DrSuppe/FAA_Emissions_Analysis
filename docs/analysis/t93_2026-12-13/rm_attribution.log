@@ -1,0 +1,9 @@
+38 pilot-only cases x 6 variants = 228 runs on 8 workers
+                n  failed  median_nox  gm_nox  median_co   wall_s  share_of_rise
+variant                                                                         
+E1             38       0       2.746   2.746      5.743  402.959          0.000
+r_m->StageB    38       0       2.053   2.053      7.144  427.169          0.995
+S_366->StageB  38       0       2.739   2.739      5.757  405.973          0.010
+L_e->StageB    38       0       2.746   2.746      5.784  394.452          0.001
+S_589->StageB  38       0       2.749   2.749      5.754  401.016         -0.004
+all->StageB    38       0       2.049   2.049      7.218  408.644          1.000

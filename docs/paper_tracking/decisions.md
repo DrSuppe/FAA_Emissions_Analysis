@@ -327,4 +327,6 @@ owner: user
 
 **Options.** (A) Quote Stage B as the paper's model; present E1 as the mechanism result with the day-level caveat stated plainly and the per-era slopes. Repercussion: defensible, keeps the mechanism, two parameter tables. (B) Quote E1 as the model. Repercussion: stronger story, but the significance caveat sits under the headline. (C) Stage B only, E1 to the journal version. Repercussion: safest, weakest paper.
 
-**Recommendation.** (A), to be confirmed after T93's bootstrap CIs and day-clustered band are in (they decide whether B becomes defensible). Decision requested after T93 reports.
+**Evidence added 2026-12-13 (F25, verifier pending).** Day-bootstrap over 12 Jet A test days: E1 reproduces 64 % (95 % CI 50-89) of the fuel-temperature NOx slope, Stage B 31 % (23-46); the intervals do not overlap. kappa_d band (5.7 +/- 1.8)e-4 per K, kappa_d = 0 costs delta chi2 7.6. The J-gain t-test by day (F23b) stays at 1.5-1.75 because it measures total misfit, dominated by one day, not the slope. The pilot-only over-prediction is r_m, not E1. Costs of E1 that remain: pilot-only NOx 2.4x (r_m), GS190 CO. This makes (B) defensible for the slope statement; (A) remains the safer framing because Stage B carries the levels and CO.
+
+**Recommendation.** (A), with the slope result and its day-level CI stated as E1's; confirm or switch to (B) once the verifier passes F25. Decision requested: A (recommended) or B.
