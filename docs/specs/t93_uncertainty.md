@@ -23,13 +23,20 @@ free parameter of both runs, and confidence intervals on the model/measured NOx 
   Why: the iid formula counts every case as independent evidence; the sandwich lets residuals within a day share a
   common error (instrument state, phi convention, fuel lot) and so counts days, not cases. With G = 11 the estimate is
   itself noisy (state that: cluster-robust SEs with G < 20-30 are downward biased).
-- Profile band of kappa_d: from `profiles_full/kappa_d_*.json` with `merge_profiles.py` under the D35 rule; then the
+- Profile band of kappa_d: from `profiles_full/kappa_d_*.json` with `merge_profiles.py` under the D35 rule. The grid
+  spacing (5e-4 per K) is ~3x the band half-width, and a chord over a convex curve crosses the threshold too early, so
+  the chi2 band is read from a parabola fitted to the points within 5 sigma of the minimum plus the anchor (theta*,
+  J_min); the chord band and the quadratic misfit (rms residual / width) are reported next to it (added 2026-12-13); then the
   day-clustered band = band half-widths times the inflation factor of kappa_d. Quote both.
-- Slope ratio (per fuel, per era, linear EI and ln EI): least-squares slope of EI_NOx against the main-fuel temperature
-  over the cases of that fuel (and era), model over measured, same cases for both; reuse the existing computation
-  that produced the F23b numbers (find it: grep slope in scripts/, src/, docs/analysis/). Bootstrap: resample test days
-  with replacement (B = 2000, seed 0), recompute the ratio, report the 16/84 and 2.5/97.5 percentiles and the number of
-  days per group; groups with < 3 days are reported as "not estimable".
+- Slope ratio (per fuel, per era, linear EI and ln EI), definition from F13: ordinary least-squares slope of EI_NOx
+  against `t_fuel_avg_k` (cases.csv) over the pilot_and_main cases of that fuel at matched phi (phi_metered 0.47-0.51
+  for Jet A and HEFA, 0.51-0.56 for GS190), CAL and hold-out cases alike; measured EI from the U3 run's
+  `emissions_cases.csv`, model EI from `model_final.csv`; ratio = model slope / measured slope; era = year of test_date.
+  (Corrected 2026-12-13: the first draft said t_fuel_main_k and all cases; that gives 20 %, not the F23b 64 %.)
+  Bootstrap: resample test days with replacement (B = 2000, seed 0), recompute the ratio, report the 16/84 and 2.5/97.5
+  percentiles and the number of days per group; groups with < 3 days are "not estimable". Groups whose measured slope
+  has a day-spread that includes zero give ratio draws of order +/-10 (division by a near-zero slope): their CI ends are
+  not quotable; only groups with G >= ~10 days (Jet A, all eras) carry a usable interval.
 - r_m attribution (item 4): evaluate, on the pilot-only cases, the E1 theta* with r_m (then S_366, then L_e) replaced
   one at a time by the Stage B value; no refit. Done by the architect after the profile (one evaluation each).
 
