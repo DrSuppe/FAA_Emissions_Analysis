@@ -1,10 +1,8 @@
 # E1 refit with S_589 free below the old 0.02 floor (D34 = A, 2026-12-13): network crn_stage_b_lowfloor.yaml (softplus eps 0.002), S_589 low 0.002;
 # starts: the two best end points of run 2026-12-11_stageb_e1 plus two Latin-hypercube points.
-# Stage B phase 3 (E1) calibration = calibration_stageb.yaml plus kappa_d free (spec crn_stage_b.md 3: kappa_d in [0, 3e-3] per K;
-# 4 starts = two D21 starts (kappa_d 0 and 1.5e-3) plus two LHS points, spec 4). f(589 K) = kappa_d * 223 K > 0.6 falsifies E1 (spec 2.3).
-# Stage B phase 2 calibration (spec docs/specs/crn_stage_b.md 3-5; D31 = C, D32): S at the two fuel-temperature levels, L_e, r_m free;
-# q fixed; Huber loss; trust-region least squares with 4 starts; 20 bar cases held out (H-P20). E1 (kappa_d) is NOT in this config:
-# it needs the stoich_main network keys, which are not implemented, so no placeholder is carried.
+# Stage B phase 3 (E1) calibration (spec docs/specs/crn_stage_b.md 3-5; D31 = C, D32): free = S_366, S_589, L_e, r_m and kappa_d
+# (kappa_d in [0, 3e-3] per K, identified: F23b); q fixed; Huber loss; trust-region least squares (scipy least_squares) with 4 starts;
+# 20 bar cases held out (H-P20). f(589 K) = kappa_d * 223 K > 0.6 falsifies E1 (spec 2.3). Profile band: delta chi2 = 1 (D35).
 # Measured EI, cases and hold-out definitions as calibration_u9.yaml. Paths relative to the repo root.
 u3_run: data/processed/emissions/2026-12-08_0f94eda   # measured EI on the carbon-balance basis (calibration.md 2); never the sheet EI
 cases: data/processed/cases.csv
@@ -60,4 +58,4 @@ identifiability:
     - {name: flame_zone_fraction_of_window, kind: override, low: 0.2, high: 0.8, value: 0.4}
 
 fit: {xatol: 1.0e-3, fatol: 1.0e-3, maxfev: 300, simplex_step: 0.1, restart_step: 0.05, restart_maxfev: 80, window: 20}   # Nelder-Mead keys, read by the shared readme / nelder_mead stages only
-profiles: {points: 7, band: 1.0, maxfev_full: 100}   # spec 4: 7 points per parameter, re-optimised, band J <= J_min + 1
+profiles: {points: 7, band: chi2, band_delta_chi2: 1.0, maxfev_full: 100}   # spec 4: 7 points per parameter, re-optimised; band delta chi2 = 1, i.e. J <= J_min + 1/(2 N_cal) (D35)
