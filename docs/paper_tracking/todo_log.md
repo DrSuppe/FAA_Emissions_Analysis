@@ -317,4 +317,4 @@ apparent dilution.
 
 ## T93 (CEO) Uncertainty
 - 2026-12-13 `doing` -> `doing: verifier`: profile band, day-clustered covariance, bootstrap CIs, r_m attribution and config header done (F25); code merged before verification (band rule, day_cluster_covariance.py, slope_bootstrap.py): verifier runs on the merged code, revert if it fails.
-- 2026-12-13 `doing: verifier` -> `done`: verifier PASS WITH FINDINGS (docs/analysis/t93_2026-12-13/verifier_report.md); corrections applied: paired day-bootstrap difference replaces the CI-overlap reading, psi' Hessian weights in the sandwich (L_e sigma_cl +27 %), r_m attribution on the H-PO set with U3 EI and a kappa_d = 0 variant. F25 quotable. Codex (out-of-family) review failed on network, retry running.
+- 2026-12-13 `doing: verifier` -> `done`: verifier PASS WITH FINDINGS (docs/analysis/t93_2026-12-13/verifier_report.md); corrections applied: paired day-bootstrap difference replaces the CI-overlap reading, psi' Hessian weights in the sandwich (L_e sigma_cl +27 %), r_m attribution on the H-PO set with U3 EI and a kappa_d = 0 variant. F25 quotable. Codex (out-of-family) review failed on network twice; T106.
