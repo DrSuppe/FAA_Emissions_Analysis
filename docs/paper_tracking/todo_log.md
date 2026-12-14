@@ -324,3 +324,6 @@ apparent dilution.
 
 ## T107/T108 (CEO) drift plot and film bias
 - 2026-12-14 `doing` -> `done` (branch agent-t107-2026-12-14 merged): see F26. The user's hole-clogging hypothesis gets the CO2 sign right but the O2 sign wrong; the equal-and-opposite CO2/O2 shift is the signature of a +4.6 % error in the metered fuel/air ratio since 2025-09-30. T51 last column updated; user checks in T113.
+
+## T110 (CEO) FTIR folder and recipes
+- 2026-12-14 `doing` -> `done` (agent-t110-2026-12-14 merged, docs/data/ftir_equipment_and_recipes.md). Also: the MKS R4 recipe notes say the CO2 (20) component is spanned with a 14-20 % cylinder; the PRN's single "CO2% 191C" column (T101) is the quantity to test with the 2 % bottle (T98). FID CSV names are empty for 2026-10-22 in the sheet: if final data is missing, it is the FID, not the PRN.
