@@ -321,3 +321,6 @@ apparent dilution.
 
 ## 2026-12-14 user answers (chat)
 - D36 decided (A). T97: coriolis 0-20 output with 250 ohm -> 0-5 V, range 0-600 pph always; user doubts meter/air drift and FTIR drift (LNG campaign on the same FTIR showed none), suspects probe-hole erosion changing the film/main bias; asks for a drift plot (T107) and whether the film is mixed at the probe (T108). T98: 2021 2 % CO2 bottle. T99: pictures taken, inner holes clogged. T104: 623 = 6100-6130 (T109). T105: FTIR folder on block, recipe in PRN file names, user reprocessing the last day; 2026-10-22 completeness to check (T110).
+
+## T107/T108 (CEO) drift plot and film bias
+- 2026-12-14 `doing` -> `done` (branch agent-t107-2026-12-14 merged): see F26. The user's hole-clogging hypothesis gets the CO2 sign right but the O2 sign wrong; the equal-and-opposite CO2/O2 shift is the signature of a +4.6 % error in the metered fuel/air ratio since 2025-09-30. T51 last column updated; user checks in T113.
