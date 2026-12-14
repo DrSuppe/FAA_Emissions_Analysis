@@ -332,7 +332,7 @@ owner: user
 **Recommendation.** (A), with the slope result and its day-level CI stated as E1's; confirm or switch to (B) once the verifier passes F25. Decision requested: A (recommended) or B.
 
 ## D37 Next overnight compute: E1 refit with r_m fixed at the Stage B value
-status: proposed 2026-12-14; starts automatically after the S_589 profile (about 7 h) unless the user objects here
+status: proposed 2026-12-14; queued behind the S_589 profile (scripts/queue_after_profile.sh armed 18:50, config configs/calibration_stageb_e1_rmfix.yaml, out 2026-12-14_stageb_e1_rmfix); to stop it before it fires: `! pkill -f queue_after_profile.sh`
 owner: user
 
 **Situation.** F25 (4) shows that E1's only real cost, the 2.4x pilot-only NOx over-prediction, is the shared parameter r_m, which E1's fit moved from 0.082 to 0.095 to buy the fuel-temperature slope; kappa_d itself plays no part in pilot-only. The user wants the machine computing whenever it can.
