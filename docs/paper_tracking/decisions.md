@@ -318,7 +318,7 @@ owner: user
 **Recommendation.** (A). Adopted by the user 2026-12-13 ("a statistically meaningful band is valuable").
 
 ## D36 Which model the GT2027 draft quotes
-status: open: decide after T93 (profile band, day-clustered covariance, bootstrap-by-day slope CIs); needed by 2026-12-18 (D32)
+status: decided 2026-12-14: **(A)** Stage B is the paper's quoted model (levels, CO, lean branch); E1 is presented as the mechanism result with its day-level paired CI (F25) and its cost (r_m, pilot-only 2.4x) stated plainly.
 owner: user
 
 **Situation.** Stage B (2026-12-11_stageb) is the verified baseline: levels and CO reproduced in every regime incl. the lean branch (F18, F18b), but only 31 % of the Jet A fuel-temperature NOx slope. E1 (2026-12-13_stageb_e1_lowS, F23/F23b) is converged, kappa_d is identified ((5.7 +/- 1.7)e-4 per K), and it reproduces the fuel-temperature NOx slope out of sample (Jet A 64 %, HEFA 109 %, GS190 115 %, linear EI), but its gain over Stage B is not significant when grouped by test day (t 1.5 to 1.75, one day gives 56 % of the gain) and the slope agreement is era-dependent.
@@ -330,3 +330,15 @@ owner: user
 **Evidence added 2026-12-13 (F25, verified).** Paired day bootstrap on the 89 common Jet A cases: E1 reproduces 34.7 points more of the fuel-temperature NOx slope than Stage B (95 % CI 26-48, no draw at or below zero; within-day 59 vs 27 %), with the limits that the models are held fixed, 52 cases are in-sample and 60 of 89 cases sit on two 2026 days. kappa_d = (5.7 +/- 1.8)e-4 per K, kappa_d = 0 costs delta chi2 7.6. The J-gain t-test by day (F23b) stays at 1.5-1.75 because it measures total misfit, dominated by one day, not the slope. The pilot-only over-prediction (2.4x) is r_m, not E1, and it is E1's real cost together with GS190 CO. So: on the headline slope E1's gain is robust to day sampling; on total misfit it is not; on levels and CO Stage B is the better model.
 
 **Recommendation.** (A), with the slope result and its day-level CI stated as E1's; confirm or switch to (B) once the verifier passes F25. Decision requested: A (recommended) or B.
+
+## D37 Next overnight compute: E1 refit with r_m fixed at the Stage B value
+status: proposed 2026-12-14; starts automatically after the S_589 profile (about 7 h) unless the user objects here
+owner: user
+
+**Situation.** F25 (4) shows that E1's only real cost, the 2.4x pilot-only NOx over-prediction, is the shared parameter r_m, which E1's fit moved from 0.082 to 0.095 to buy the fuel-temperature slope; kappa_d itself plays no part in pilot-only. The user wants the machine computing whenever it can.
+
+**Complication.** Whether E1's slope gain survives without that r_m shift is unknown: if a refit with r_m held at 0.082 keeps most of the 35-point gain, E1 has no pilot-only cost and D36 could be revisited for the final paper; if the gain collapses, the slope and the pilot-only level are in genuine tension and the paper must say so.
+
+**Options.** (A) Refit E1 with r_m fixed at 0.082 (S_366, S_589, L_e, kappa_d free, 4 starts warm from theta*, ~5 h). Repercussion: a clean attribution test; one overnight. (B) Add the 16 H-PO cases to CAL and refit all five parameters. Repercussion: pilot-only enters the calibration, so it stops being a hold-out test; the levels compete with the slope inside the fit. (C) No further E1 compute before the draft. Repercussion: cheapest; the tension stays undiagnosed.
+
+**Recommendation.** (A), queued behind the S_589 profile; (B) for the journal version if (A) collapses the gain.

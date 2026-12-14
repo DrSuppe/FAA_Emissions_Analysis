@@ -318,3 +318,6 @@ apparent dilution.
 ## T93 (CEO) Uncertainty
 - 2026-12-13 `doing` -> `doing: verifier`: profile band, day-clustered covariance, bootstrap CIs, r_m attribution and config header done (F25); code merged before verification (band rule, day_cluster_covariance.py, slope_bootstrap.py): verifier runs on the merged code, revert if it fails.
 - 2026-12-13 `doing: verifier` -> `done`: verifier PASS WITH FINDINGS (docs/analysis/t93_2026-12-13/verifier_report.md); corrections applied: paired day-bootstrap difference replaces the CI-overlap reading, psi' Hessian weights in the sandwich (L_e sigma_cl +27 %), r_m attribution on the H-PO set with U3 EI and a kappa_d = 0 variant. F25 quotable. Codex (out-of-family) review failed on network twice; T106.
+
+## 2026-12-14 user answers (chat)
+- D36 decided (A). T97: coriolis 0-20 output with 250 ohm -> 0-5 V, range 0-600 pph always; user doubts meter/air drift and FTIR drift (LNG campaign on the same FTIR showed none), suspects probe-hole erosion changing the film/main bias; asks for a drift plot (T107) and whether the film is mixed at the probe (T108). T98: 2021 2 % CO2 bottle. T99: pictures taken, inner holes clogged. T104: 623 = 6100-6130 (T109). T105: FTIR folder on block, recipe in PRN file names, user reprocessing the last day; 2026-10-22 completeness to check (T110).
