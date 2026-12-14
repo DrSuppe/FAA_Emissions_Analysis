@@ -70,7 +70,7 @@ LII_FAMILY = {"LII": "is_lii_day", "PIV": "is_piv_day", "PLIF": "is_plif_day", "
 TDMS_META_COLS = ("tdms_window", "tdms_status")
 FUEL_OVERRIDE = ROOT / "configs" / "fuel_days_override.csv"   # user-assigned fuel per day (T28); tests may point it elsewhere
 CASE_OVERRIDES = ROOT / "configs" / "case_overrides.csv"      # user rulings per case (T63, T73): case, field, value, source
-OVERRIDE_FIELDS = {"has_ftir": bool, "user_flag": str}        # fields an override may set; anything else is refused
+OVERRIDE_FIELDS = {"has_ftir": bool, "user_flag": str, "emissions_k1": int, "emissions_k2": int}        # fields an override may set; anything else is refused
 
 
 def slug(header: str) -> str:
@@ -148,7 +148,7 @@ def read_overrides(path: Path | None) -> pd.DataFrame:
 
 def apply_overrides(df: pd.DataFrame, ov: pd.DataFrame) -> pd.DataFrame:
     """Set df[field] for the listed cases (in file order). Adds user_flag ('' default). Unknown case -> ValueError.
-    Booleans accept true/false (any case), 1/0, yes/no."""
+    Booleans accept true/false (any case), 1/0, yes/no; emissions_k1/k2 take integers (PRN spectrum numbers)."""
     df = df.copy()
     if "user_flag" not in df:
         df["user_flag"] = ""
@@ -161,6 +161,12 @@ def apply_overrides(df: pd.DataFrame, ov: pd.DataFrame) -> pd.DataFrame:
             if v not in ("true", "false", "1", "0", "yes", "no"):
                 raise ValueError(f"override case {r.case} {r.field}: value {r.value!r} is not a boolean")
             df.loc[hit, r.field] = v in ("true", "1", "yes")
+        elif OVERRIDE_FIELDS[r.field] is int:
+            try:
+                iv = int(str(r.value).strip())
+            except ValueError:
+                raise ValueError(f"override case {r.case} {r.field}: value {r.value!r} is not an integer") from None
+            df.loc[hit, r.field] = float(iv)   # column is float (NaN where the sheet has no window)
         else:
             df.loc[hit, r.field] = str(r.value)
     return df

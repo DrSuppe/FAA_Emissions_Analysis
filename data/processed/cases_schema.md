@@ -196,7 +196,7 @@ Source sheet: `/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/
 
 - rows: 657; with FTIR (`has_ftir`): 261 on 21 days; test days: 39
 - Results rows with blank `Case #` dropped: 103; sentinel cells (< -1e6) set to NaN: 26
-- case overrides applied from configs/case_overrides.csv: 7 rows (295 has_ftir=true; 297 has_ftir=true; 449 has_ftir=true; 615 has_ftir=true; 615 user_flag=added by user ruling 2026-12-11, verify; 623 has_ftir=true; 623 user_flag=added by user ruling 2026-12-11, verify)
+- case overrides applied from configs/case_overrides.csv: 8 rows (295 has_ftir=true; 297 has_ftir=true; 449 has_ftir=true; 615 has_ftir=true; 623 has_ftir=true; 623 user_flag=added by user ruling 2026-12-11, verify; 623 emissions_k1=6100; 623 emissions_k2=6130)
 - fuel temperature source (FTIR cases): measured 257, main_line 4
 - UNMAPPED fuel days (16): 2021-06-08, 2021-06-15, 2021-07-30, 2021-08-05, 2021-08-26, 2021-09-13, 2022-01-14, 2022-01-19, 2022-02-11, 2022-03-15, 2022-04-25, 2022-08-29, 2024-03-29, 2024-04-04, 2024-04-15, 2025-09-18
 
@@ -253,7 +253,7 @@ File-name pitfalls hit:
 - Crop intervals with t1 < t0: 0 (treated as invalid -> whole file in the TDMS pass)
 - FTIR cases with empty CropIntervals: 167 of 261
 
-TDMS pass: not run in this build; the sample-line columns (p_venturi_up_pa ... tdms_status) were carried over by case id from the previous cases.csv (sheet inputs and LF files unchanged; the --tdms run stalled on I/O). Re-run with `--tdms` to regenerate.
+TDMS pass: not run (sample-line columns are NaN). Run with `--tdms`.
 
 ## Assumptions
 
