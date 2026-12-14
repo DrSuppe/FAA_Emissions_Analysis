@@ -21,3 +21,19 @@ one-off events, which the jump shape favours over wear. H2O cannot discriminate 
 Checks that discriminate, cheapest first: (1) air venturi constants and transducer calibration 2022 vs 2025, and the DAQ scale (not range) of the fuel
 channels; (2) fuel-meter zero in the pre-test idle TDMS readings per era (T111); (3) span gas through the line (T98): the CO2 reading tests the FTIR
 span, the bottle's certified O2 tests the O2 sensor; (4) a sample-line leak check (pressure decay) for the air-leak share.
+
+## Update 2026-12-14 (after docs/data/o2_sensor.md): what if the O2 channel is not trusted
+The O2 column is a separate add-on sensor cell (Electrovac SO-XX-250 per the lab's EmissionReport.pdf; 0.1-25 % range, 1 % of range
+accuracy = +/-0.25 % absolute), not an FTIR measurement. MKS wrote on 2023-07-26 that the sensor option was discontinued for poor reliability
+and the unit's sensor is "likely non-functional"; no calibration of it is on record. The 2022 -> 2025 shift is +0.39 % absolute, 1.6x the stated
+accuracy, and the channel already read 3-6 % above the complete-combustion prediction in 2020-22 (drift_timeseries.png panel c). So the O2
+signature above is only as good as that sensor. Without O2:
+- The carbon-balance emission indices are untouched (O2 enters no EI).
+- "Film is nitrogen" rests on the facility (the purge gas is metered N2), "film reaches the probe" on the CO2 ratio alone (1.000 vs 0.68 if
+  it did not), and "fully mixed vs. an unmixed plane whose average the probe samples" cannot be separated by any major (see the paper sentence).
+- The cause of the 2025 step is open again between: metered fuel/air ratio +4.6 % (one-off scale change), N2 film bias at the probe
+  (hole deposits, the user's hypothesis), an air in-leak, and the FTIR CO2 span. Fuel lot (F24) and recipe (T110) stay excluded; the jump
+  shape favours a one-off event over progressive clogging [Medium].
+- The decisive check is now the span bottle with certified O2 (T98): if the sensor reads the bottle's O2 within ~1 % at 191 C, the O2
+  signature stands and metering is the cause; if it is off by ~5 %, the film-bias and leak hypotheses return, and the venturi/DAQ checks
+  (T113) and the leak check decide.
