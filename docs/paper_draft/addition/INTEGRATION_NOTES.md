@@ -32,3 +32,4 @@
 - 2026-12-15, after T122 (appendix cuts) lands: replace every "at most about 0.10" / "<= 0.10" for S_589 by "at most 0.043 at one sigma, with
   the lower side at the box limit" (F32); add one sentence in the mechanism paragraph on the r_m-held refit once its final stage and the
   verifier are in (F32 provisional: kappa_d 4.9e-4 with r_m at 0.082, S_589 interior 0.036-0.040).
+- Citations (T130, docs/literature/citations_2026-12-15.md): the Zeldovich "(citation to be inserted)" becomes \cite{zeldovich1946acta, lavoie1970cst, baulch2005jpcrd} with the activation temperature 38,400 K (Baulch 2005); add doi 10.2514/6.1971-123 to fletcherModelNitricOxide1971; copy the two new entries from docs/literature/reviewer_citations_2026-12-14.bib into docs/paper_ideal/references.bib.

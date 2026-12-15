@@ -1,0 +1,23 @@
+# Citations for T130, read 2026-12-15
+
+Tags: [Verified] = seen in a fetched source today; [unverified] = recall or not seen.
+
+## 1. Thermal NO (Zeldovich) rate
+
+- Zeldovich, Ya. B. (1946), "The Oxidation of Nitrogen in Combustion and Explosions", Acta Physicochimica URSS 21, 577-628. Title, volume, pages [unverified] (recall). No DOI for the original. Crossref lists the English reprint in Selected Works of Y. B. Zeldovich, Vol. I (Princeton UP, 1992), chapter 25, DOI 10.1515/9781400862979.364; chapter 26 has a near-identical title (possibly the later monograph), so check the book before citing the DOI [unverified]. bib key `zeldovich1946acta`.
+- Rate source: Baulch et al. (2005), J. Phys. Chem. Ref. Data 34(3), 757-1397, DOI 10.1063/1.1748524 [Verified: Crossref; PDF at https://srd.nist.gov/jpcrdreprint/1.1748524.pdf, text extracted]. Data sheet for O + N2 -> NO + N recommends
+  k = 3.0e-10 exp(-38400/T) cm3 molecule-1 s-1, 1700-4000 K, uncertainty +-0.15 in log10 k [Verified]. Activation temperature **38,400 K** (E/R).
+  The sheet's compilation: Monat/Hanson/Kruger 1979 38,370 K; Thielen/Roth 1984 38,300 K; Hanson and Salimian 1984 3.0e-10 exp(-38370/T), 2000-4000 K; CEC 1994 3e-10 exp(-38300/T) [Verified]. So "about 38,000 K" is fair; quote 38,400 K with Baulch. Hanson and Salimian itself was not opened (only via this table); I did not verify its book DOI, so I did not add a bib entry for it.
+- Lavoie, Heywood, Keck (1970), Combust. Sci. Technol. 1(4), 313-326, "Experimental and Theoretical Study of Nitric Oxide Formation in Internal Combustion Engines", DOI 10.1080/00102206908952211 [Verified: Crossref]. Already in the bib as `lavoie1970cst`; no new entry. (Issue date Feb 1970.)
+
+## 2. Fletcher and Heywood 1971
+
+- Exists, DOI 10.2514/6.1971-123 [Verified: Crossref; 9th Aerospace Sciences Meeting, 25 Jan 1971; Crossref title is "A model for nitric oxide emission from aircraft gas turbine engines", singular "emission"]. Already in docs/paper_ideal/references.bib as `fletcherModelNitricOxide1971` without a DOI: add `doi = {10.2514/6.1971-123}`.
+- NO2 formation in sampling probes: I found no Fletcher/Heywood reference on this. Not found in the searches run (one web search, one Crossref query); that is absence of evidence, not proof. Existing bib entries sae_arp1256 and sae_air4068 (probe factors) cover the sampling side.
+
+## 3. GT2027 page limit
+
+- Not found in the current kit. Pages read 2026-12-15: Turbo Expo 2027 Publication Schedule (https://dmd.secure-platform.com/a/page/Publication_Schedule: abstract 15 Oct 2026, full-length paper 21 Dec 2026, final 22 Mar 2027, conference 20-25 Jun 2027, Calgary), author resources index, Paper Quality Standards (https://aces.secure-platform.com/a/page/Help/author_resources/paper_quality), the GT2027 information-and-templates page, and the ASME author guidelines landing page. None states a number. The Paper Quality page only says "Keep the paper within the applicable ASME page limit and submission requirements" [Verified]. The fetch tool returns summaries, so a number may sit in a linked PDF/section I did not reach.
+- A search snippet said "12 printed pages", unattributed to a page I could open [unverified]. ASME journal charge: excess beyond 12 journal pages at $200 per page (asme.org Publication Charges) is a journal rule, not a Turbo Expo conference rule [unverified for conference].
+- asmeconf template (papers/2027_TurboExpo_Kayser_Emissions/asmeconf.cls, v1.43, 2025/04/21, "requirements as represented on ASME's conference web pages in 2025"): grep finds no page-limit setting or text. It only formats.
+- Action: read the "Full-Length Paper Preparation" section in the GT2027 author portal in a browser, or ask the track organizer, before Dec 21.
