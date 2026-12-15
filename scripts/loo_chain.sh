@@ -5,6 +5,7 @@
 # a one-start fit cannot satisfy starts_agree, so the chain stops after the fit and this script runs `final` and `readme` itself when that start finished and has no cliff flag.
 set -u
 cd "$(dirname "$0")/.." || exit 1
+[[ -x .venv/bin/python ]] || { echo "run from the main checkout (no .venv/bin/python here)"; exit 1; }
 TAG=${1:?tag}; MAXH=${2:-4}
 ROOT=data/processed/calibration/loo_$TAG; mkdir -p "$ROOT"; ALL="$ROOT/chain_all.log"
 PY=.venv/bin/python
@@ -17,8 +18,8 @@ for CFG in configs/loo/${TAG}_*.yaml; do
   if [[ -f $OUT/fit.json && ! -f $OUT/holdout.csv ]]; then
     if $PY -c "import json,sys; f=json.load(open('$OUT/fit.json')); e=f['ends'][0]; sys.exit(0 if e.get('finished') and e.get('converged_xtol_sigma') and not (f.get('cliff') or {}).get('cliff_bounded') else 1)"; then
       echo "$(date) $DAY: single start converged; running final + readme" | tee -a "$ALL"
-      OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 $PY scripts/run_calibration.py --config "$CFG" --out "$OUT" --stage final >> "$OUT/stage_final.out" 2>&1
-      OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 $PY scripts/run_calibration.py --config "$CFG" --out "$OUT" --stage readme >> "$OUT/stage_readme.out" 2>&1 || true
+      caffeinate -i env OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 $PY scripts/run_calibration.py --config "$CFG" --out "$OUT" --stage final >> "$OUT/stage_final.out" 2>&1
+      caffeinate -i env OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 $PY scripts/run_calibration.py --config "$CFG" --out "$OUT" --stage readme >> "$OUT/stage_readme.out" 2>&1 || true
     else
       echo "$(date) $DAY: fit not converged (xtol/cliff); no final. Read $OUT/fit.json" | tee -a "$ALL"
     fi

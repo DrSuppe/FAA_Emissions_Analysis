@@ -84,6 +84,32 @@ def test_levels_modes_and_sets():
         assert not set(f.train) & set(f.test)
 
 
+def test_cal_exclude_days_makes_h_day_and_never_leaks_via_extra_sets():
+    cases, u3 = toy_cases()
+    cases.loc[cases.case == 3, "test_date"] = "2026-10-16"  # CAL = {1, 2} on day A, {3} on day B; pilot-only case 5 is on day A
+    t = build_targets(cases, u3, CFG)
+    base = make_sets(t, CFG)
+    s = make_sets(t, {**CFG, "cal_exclude_days": ["2026-10-16"]})
+    assert list(s["H-DAY"]) == [3] and list(s["CAL"]) == [1, 2]
+    assert sorted(np.concatenate([s["CAL"], s["H-DAY"]])) == sorted(base["CAL"])  # H-DAY holds exactly that day's CAL cases
+    assert all(np.array_equal(s[k], base[k]) for k in ("H-T", "H-HEFA", "H-GS190", "H-PO"))  # other sets untouched
+    assert_disjoint({k: v for k, v in s.items() if k != "H-ERA"})
+    # edge case (T142): with cal_extra_sets=[H-PO], the excluded day's pilot-only case must not enter CAL
+    x = make_sets(t, {**CFG, "cal_exclude_days": ["2026-10-15"], "cal_extra_sets": ["H-PO"]})
+    assert 5 not in x["CAL"] and sorted(x["H-DAY"]) == [1, 2] and list(x["CAL"]) == [3]
+    y = make_sets(t, {**CFG, "cal_exclude_days": ["2026-10-16"], "cal_extra_sets": ["H-PO"]})
+    assert sorted(y["CAL"]) == [1, 2, 5] and list(y["H-DAY"]) == [3]  # a different day: H-PO still joins CAL
+    assert_disjoint({k: v for k, v in y.items() if k != "H-ERA"})
+
+
+def test_holdout_table_n_co_counts_cases_whose_co_counts():
+    from faa_emissions_analysis.calibration.report import holdout_table
+    res = pd.DataFrame({"case": [1, 2, 3], "config": 8.0, "EI_NOx_model": 1.0, "ei_nox_meas": 1.0, "EI_CO_model": 1.0, "ei_co_meas": 1.0,
+                        "r_nox_raw": 0.0, "r_co_raw": 0.0, "clipped_nox": False, "clipped_co": False, "use_co": [True, False, True]})
+    h = holdout_table(res, {"CAL": np.array([1, 2, 3]), "H-X": np.array([1])}, {"nox": 0.1, "co": 0.1}).set_index("set")
+    assert h.loc["CAL"].iloc[0].n_co == 2 and h.loc["CAL"].iloc[0].n == 3 and h.loc["H-X"].iloc[0].n_co == 1
+
+
 def test_phi_floor_moves_lean_cases_to_h_lean():
     cases, u3 = toy_cases()
     u3.loc[u3.case == 1, "phi_metered"] = 0.40   # lean CAL case
@@ -313,7 +339,7 @@ def test_merge_profiles(tmp_path):
 
     d = tmp_path / "profiles_full"
     d.mkdir()
-    (tmp_path / "fit.json").write_text(json.dumps({"theta": {"S0": 0.2, "S1": 0.0, "q": 1.5, "L_e": 0.35}, "J": 1.0}))
+    (tmp_path / "fit.json").write_text(json.dumps({"theta": {"S0": 0.2, "S1": 0.0, "q": 1.5, "L_e": 0.35}, "J": 1.0, "n_cal": 20, "n_resid": 40}))
     for k, v in enumerate(np.linspace(0, 3, 7)):
         (d / f"q_{k}.json").write_text(json.dumps({"param": "q", "point": k, "value": float(v), "J": 1.0 + (v - 1.5) ** 2, "theta": [0.2, 0.0, float(v), 0.35]}))
     r = subprocess.run([sys.executable, str(REPO / "scripts" / "merge_profiles.py"), "--out", str(tmp_path)], capture_output=True, text=True)
@@ -609,7 +635,7 @@ def test_merge_profiles_handles_u9_names(tmp_path):
     names = ["S0", "L_e", "r_m", "flame_zone_fraction_of_window"]
     d = tmp_path / "profiles_full"
     d.mkdir()
-    (tmp_path / "fit.json").write_text(json.dumps({"theta": dict(zip(names, [0.4, 0.5, 0.15, 0.5])), "J": 1.0}))
+    (tmp_path / "fit.json").write_text(json.dumps({"theta": dict(zip(names, [0.4, 0.5, 0.15, 0.5])), "J": 1.0, "n_cal": 20, "n_resid": 40}))
     for k, v in enumerate(np.linspace(0, 0.3, 7)):
         (d / f"r_m_{k}.json").write_text(json.dumps({"param": "r_m", "point": k, "value": float(v), "J": 1.0 + ((v - 0.15) / 0.1) ** 2, "theta": [0.4, 0.5, float(v), 0.5]}))
     r = subprocess.run([sys.executable, str(REPO / "scripts" / "merge_profiles.py"), "--out", str(tmp_path), "--config", str(REPO / "configs" / "calibration_u9.yaml")], capture_output=True, text=True)
