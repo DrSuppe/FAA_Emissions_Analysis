@@ -49,7 +49,8 @@ extra = ["docs/paper_sections/paper_review_*.md"]
 
 [paper_diff]
 ideal_dir = "docs/paper_ideal"
-assemble_cmd = "python3 scripts/assemble_paper.py"
+# assemble_cmd disabled 2026-12-15: main.tex is now edited directly (reviewer-response proposal); the sections/*.tex are stale
+# assemble_cmd = "python3 scripts/assemble_paper.py"
 fetch_min_interval_s = 60
 figures_dir = "docs/figures/paper"
 draft_dirs = ["docs/paper_draft/addition", "docs/paper_draft/figures"]

@@ -10,6 +10,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# 2026-12-15: docs/paper_ideal/main.tex is edited directly since the reviewer response; the sections/*.tex are stale. While the
+# lock file ASSEMBLE_DISABLED exists next to main.tex, this script must not overwrite it (it did so three times via the dashboard).
+if (ROOT / "docs/paper_ideal/ASSEMBLE_DISABLED").exists():
+    print("assemble_paper: disabled by docs/paper_ideal/ASSEMBLE_DISABLED; main.tex left untouched")
+    sys.exit(0)
 IDEAL = ROOT / "docs" / "paper_ideal"
 
 

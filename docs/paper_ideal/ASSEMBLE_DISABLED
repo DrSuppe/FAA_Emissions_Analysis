@@ -1,0 +1,1 @@
+Lock: scripts/assemble_paper.py must not overwrite main.tex while this file exists (2026-12-15). Remove only after the sections/*.tex are re-derived from main.tex.
