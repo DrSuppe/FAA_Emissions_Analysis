@@ -17,3 +17,9 @@
   "Q4 paper sentences" in the model results (after the hold-out skill statement) and add the stacked-bar figure zone_no_budget.png as a
   figure (copy to docs/paper_ideal/Figures/); the phi-slope paragraph (model knee too sharp at the pilot's stoichiometric crossing; missing
   hot-fuel NOx where the pilot is lean) goes into the equivalence-ratio-sweep results subsection. Numbers: F28.
+- model_section.md (WP1): 24 blocks anchored to the current main.tex (re-check anchors after any further edit). Rulings: (1) Philo 2023
+  flame-position wording: keep "inward toward the inner recirculation zone" only, no upstream/downstream claim, until the paper is checked
+  (docs/literature/comrad_library.md says downstream and inward); (2) items marked TO ADD / TO CHECK stay as plain-words placeholders
+  "(to be inserted)" in the text, listed at the end of the integration report; (3) S_589 stays "not identified, at most about 0.10" (the
+  running profile will refine it); (4) the abstract block 24 is superseded by abstract.md, but carry its model sentence's numbers into the
+  abstract if they disagree.
