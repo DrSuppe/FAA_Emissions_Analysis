@@ -1,0 +1,2 @@
+param,theta_star,J_min,band_lower,band_upper,at_lower_limit,at_upper_limit,reading,method,rule,width,chord_lower,chord_upper,quad_x0,quad_n_points,quad_misfit,band_method,quad_a
+kappa_d,0.0004898324947271028,1.067020051725146,0.0002518994734332747,0.0005927396484376732,False,False,0.0002519 to 0.0005927,linear-grid,chi2,0.009615384615384616,0.00040767575621327606,0.0005439002376049407,0.00042231956093547395,4,0.015334241608840275,quadratic,331074.01283251704

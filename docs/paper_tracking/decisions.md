@@ -332,7 +332,7 @@ owner: user
 **Recommendation.** (A), with the slope result and its day-level CI stated as E1's; confirm or switch to (B) once the verifier passes F25. Decision requested: A (recommended) or B.
 
 ## D37 Next overnight compute: E1 refit with r_m fixed at the Stage B value
-status: decided 2026-12-15 (user): **(A) verified PASS WITH FINDINGS** (F39: kappa_d (4.9 +/- 1.9)e-4, f(589 K) 0.11, pilot-only 1.54x = baseline, Jet A slope 57 % vs 31 %, paired +27 points; becomes the primary two-mode result once the running kappa_d profile confirms the vertex, T141) **and (B) queued** right after (H-PO cases added to the calibration set, all five parameters free; config by the model-variants coder, T127)
+status: decided 2026-12-15 (user): **(A) verified PASS WITH FINDINGS** (F39: kappa_d (4.9 +/- 1.9)e-4, f(589 K) 0.11, pilot-only 1.54x = baseline, Jet A slope 57 % vs 31 %, paired +27 points; profile vertex confirmed (F40): the r_m-held fit IS the primary two-mode result from 2026-12-15 on; T141 applies it to the text) **and (B) queued** right after (H-PO cases added to the calibration set, all five parameters free; config by the model-variants coder, T127)
 owner: user
 
 **Situation.** F25 (4) shows that E1's only real cost, the 2.4x pilot-only NOx over-prediction, is the shared parameter r_m, which E1's fit moved from 0.082 to 0.095 to buy the fuel-temperature slope; kappa_d itself plays no part in pilot-only. The user wants the machine computing whenever it can.
