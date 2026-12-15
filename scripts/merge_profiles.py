@@ -36,7 +36,7 @@ def main() -> None:
     rows = [json.loads(p.read_text()) for p in sorted((out / "profiles_full").glob("*.json"))]
     df = pd.DataFrame([{k: v for k, v in r.items() if k != "theta"} | dict(zip((f"theta_{n}" for n in names), r["theta"])) for r in rows])
     df.to_csv(out / "profiles_full.csv", index=False)
-    rule, width = band_width(cfg["profiles"], fit["n_cal"])
+    rule, width = band_width(cfg["profiles"], fit["n_cal"], fit.get("n_resid"))
     bands = profile_bands(df, [fit["theta"][n] for n in names], names, fit["J"], box, width, rule)
     present = list(bands.param)
     bands.to_csv(out / "profiles_full_bands.csv", index=False)

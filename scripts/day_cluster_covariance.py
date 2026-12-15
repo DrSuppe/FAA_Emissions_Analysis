@@ -50,6 +50,17 @@ def sandwich(J: np.ndarray, r: np.ndarray, date: np.ndarray, delta: float, box, 
     return lsq_fit.sigma_theta(V_iid, box), lsq_fit.sigma_theta(V_cl, box), G
 
 
+def row_labels(targets: pd.DataFrame, order) -> tuple[np.ndarray, np.ndarray]:
+    """(case, species) per row of lsq_fit.residual_vector: NOx then CO per case, the CO row only when the case's use_co is not False (D37 B)."""
+    use = targets.set_index(targets.case.astype(float))["use_co"] if "use_co" in targets else None
+    case, species = [], []
+    for c in order:
+        case.append(c), species.append("NOx")
+        if use is None or bool(use.loc[c]):
+            case.append(c), species.append("CO")
+    return np.array(case, float), np.array(species)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", required=True)
@@ -75,9 +86,10 @@ def main() -> None:
         ps = ParamSet.from_config(cfg)
         names, box = ps.names, Box(ps.low, ps.high)
         jdf = pd.read_csv(out / "jacobian.csv")
-        if "r" not in jdf:  # same row order as the residual table: NOx then CO per case; matched on case and species
+        if "r" not in jdf:  # same row order as the residual table: NOx then CO per case (CO only where use_co); matched on case and species
             res = pd.read_csv(run / "residuals_cal_fit.csv")
-            long = pd.concat([res[["case"]].assign(species="NOx", r=res["r_nox"]), res[["case"]].assign(species="CO", r=res["r_co"])])
+            co = res[res["use_co"].astype(bool)] if "use_co" in res else res  # D37 (B): excluded CO terms are not Jacobian rows
+            long = pd.concat([res[["case"]].assign(species="NOx", r=res["r_nox"]), co[["case"]].assign(species="CO", r=co["r_co"])])
             jdf = jdf.merge(long, on=["case", "species"], how="left", validate="one_to_one")
             assert jdf["r"].notna().all(), "residuals_cal_fit.csv does not cover every Jacobian row"
         delta, h = float(cfg["loss"]["delta"]), float(cfg["optimizer"].get("diff_step", 1e-2))
@@ -111,8 +123,7 @@ def main() -> None:
             r = ev.r(x)
         finally:
             runner.close()
-        case = np.repeat(np.array(order, float), 2)
-        species = np.tile(np.array(["NOx", "CO"]), len(order))
+        case, species = row_labels(ctx.targets, order)  # the same use_co mask as lsq_fit.residual_vector
         assert len(case) == len(r) == J.shape[0], (len(case), len(r), J.shape)
         cdf = ctx.cases.copy()
         cdf["case"] = cdf["case"].astype(float)

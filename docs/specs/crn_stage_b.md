@@ -193,6 +193,19 @@ also consistent with the inward and upstream movement of the reaction zones towa
 - **Literature [Low: recalled; verify from the PDF before citing]:** Rizk & Mongia 1993 (doi:10.1115/1.2906750)
   carry an evaporation time in their NOx correlation, i.e. faster evaporation leads to more NOx.
 
+### 2.5 Saturating share (D39)
+Config `defaults.e1_shape: linear | saturating` (default `linear`, the 2.4 form, unchanged). For `saturating` the share of the main fuel in bin D is
+f(T_fuel) = f_max (1 - exp(-sp(T_fuel - 366 K) / tau_d)), with sp(x) = eps ln(1 + exp(x/eps)), eps = 5 K (the same softplus at the threshold as 2.4),
+so f is 0 below 366 K, rises with initial slope f_max/tau_d and plateaus at f_max. Free parameters (kind `free`): `f_max` (0 to 0.6) and `tau_d` (20 to 600 K);
+kappa_d is used by the linear form only, f_max and tau_d by the saturating form only. Cap f <= 1 and the 2.3 report keys (`e1_f_589K`, `e1_falsified`) follow the active shape.
+Implementation: `stoich_fraction` in `model/network.py`. Motivation: the measured knee near 450 K (F29); the 478 K level tests the linear shape against saturation (2.4).
+
+### 2.6 Separate pilot unmixedness (D39)
+Config `defaults.pilot_unmixedness: shared | separate` (default `shared`: one S law for all sections, as before). For `separate`, S of `pilot_primary` and
+`pilot_secondary` is the constant free parameter `S_pilot` (0.02 to 0.6, `FreeParameters.S_pilot`, no T_fuel dependence, used raw, i.e. without the softplus floor, which is negligible above 0.02),
+while the main section keeps S = softplus_floor(S0 + S1 (T_fuel - t_ref)) with S0 = S_366, S1 from S_589. Purpose: test the reviewer's point that part of the modelled NOx
+rise rides on the shared law narrowing the pilot distribution as T_fuel rises. Implementation: `solve_mass_flows` in `model/network.py`, after the S law.
+
 ## 3. Parameterisation and identifiability
 - **Free set (5):**
   - S_366 and S_589, both in [0.02, 0.6]. S is fitted at the two fuel-temperature levels directly; the mapping

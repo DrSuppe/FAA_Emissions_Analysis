@@ -143,6 +143,23 @@ def era_pairs(t: pd.DataFrame, m: Mapping) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["case_2026", "case_2025"])
 
 
+def extra_set_cases(t: pd.DataFrame, cfg: Mapping) -> dict[str, np.ndarray]:
+    """D37 (B): the sets named in `cal_extra_sets` (only H-PO), as case ids, for scoring them as their own set although they are in CAL."""
+    return {n: t[(t.fuel == "Jet A") & (t["mode"] == "pilot_only")].case.to_numpy() for n in (cfg.get("cal_extra_sets") or [])}
+
+
+def co_excluded_cases(t: pd.DataFrame, cfg: Mapping) -> np.ndarray:
+    """D37 (B): cases added to CAL via `cal_extra_sets` whose species list in `cal_extra_sets_species` lacks 'co' (e.g. {"H-PO": ["nox"]}:
+    pilot-only CO is a structural over-prediction, crn 13.4, so only its NOx residual enters the objective). Default: none."""
+    out = []
+    for name, species in (cfg.get("cal_extra_sets_species") or {}).items():
+        if name not in (cfg.get("cal_extra_sets") or []):
+            raise ValueError(f"cal_extra_sets_species names {name!r}, which is not in cal_extra_sets")
+        if "co" not in [str(x).lower() for x in species]:
+            out.append(t[(t.fuel == "Jet A") & (t["mode"] == "pilot_only")].case.to_numpy())  # H-PO is the only supported extra set
+    return np.concatenate(out) if out else np.array([])
+
+
 def lean_mask(t: pd.DataFrame, cal_phi_min: float | None) -> pd.Series:
     """Lean cases (spec 3b): pilot_and_main with phi_metered strictly below cal_phi_min; all False when no floor is set."""
     if cal_phi_min is None:
@@ -170,6 +187,15 @@ def make_sets(t: pd.DataFrame, cfg: Mapping) -> dict[str, np.ndarray]:
         hp = np.isin(t.case.to_numpy(), s["CAL"]) & (t.p4_pa.to_numpy() > P20_MIN_PA)
         s["H-P20"] = t[hp].case.to_numpy()
         s["CAL"] = np.setdiff1d(s["CAL"], s["H-P20"])
+    if cfg.get("cal_exclude_days"):  # T125 / D39 item 4 (leave-one-day-out): CAL cases on these test_date days leave CAL and form H-DAY, scored in the final stage
+        days = {str(d)[:10] for d in cfg["cal_exclude_days"]}
+        hd = np.isin(t.case.to_numpy(), s["CAL"]) & t.test_date.astype(str).str[:10].isin(days).to_numpy()
+        s["H-DAY"] = t[hd].case.to_numpy()
+        s["CAL"] = np.setdiff1d(s["CAL"], s["H-DAY"])
+    for extra in (cfg.get("cal_extra_sets") or []):  # D37 (B): named hold-out sets moved into CAL (e.g. ["H-PO"]); absent = unchanged
+        if extra not in ("H-PO",):
+            raise ValueError(f"cal_extra_sets: only 'H-PO' is supported, got {extra!r}")
+        s["CAL"] = np.concatenate([s["CAL"], s.pop(extra)])
     ep = era_pairs(t, cfg["era_match"])
     s["H-ERA"] = np.unique(np.concatenate([ep.case_2026.to_numpy(), ep.case_2025.to_numpy()])) if len(ep) else np.array([])
     assert_disjoint({k: v for k, v in s.items() if k != "H-ERA"})

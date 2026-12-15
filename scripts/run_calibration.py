@@ -34,6 +34,7 @@ from faa_emissions_analysis.calibration.fit import at_limits, nelder_mead, resta
 from faa_emissions_analysis.calibration.objective import Objective, j_value, loss_kind, n_clipped, residual_table  # noqa: E402
 from faa_emissions_analysis.calibration import lsq_fit  # noqa: E402
 from faa_emissions_analysis.calibration.profiles import band_width, conditional_profile, profile_bands  # noqa: E402
+from faa_emissions_analysis.calibration.objective import n_resid  # noqa: E402
 from faa_emissions_analysis.calibration.report import final_figure, holdout_table  # noqa: E402
 
 
@@ -100,7 +101,7 @@ def stage_identify(ctx: Context, runner, a) -> None:
     t0 = time.perf_counter()
     out = lsq_fit.identify(f, lsq_fit.Box(ps.low, ps.high), names, th0, delta, float((ctx.cfg.get("optimizer") or {}).get("diff_step", 1e-2)),
                            float(ic.get("cond_max", 100.0)), float(ic.get("collinearity_max", 15.0)), len(ctx.names), ctx.out / "identify.log")
-    out.update(wall_time_s=time.perf_counter() - t0, n_cal=len(ctx.sets["CAL"]), **ctx.params.record(), config_sha256=ctx.hashes["calibration_yaml_sha256"])
+    out.update(wall_time_s=time.perf_counter() - t0, n_cal=len(ctx.sets["CAL"]), n_resid=n_resid(ctx.targets, ctx.sets["CAL"]), **ctx.params.record(), config_sha256=ctx.hashes["calibration_yaml_sha256"])
     (ctx.out / "identify.json").write_text(json.dumps(out, indent=2, default=float))
     print(f"identify: cond {out['condition_number']:.3g} (max {out['cond_max']:g}), collinearity {out['collinearity_index_max']:.3g} (max {out['collinearity_max']:g}); "
           f"weakest direction {out['weakest_singular_vector']}", flush=True)
@@ -128,7 +129,7 @@ def stage_fit_lsq(ctx: Context, runner, a) -> None:
     res = obj.residuals(th)
     hist = r.pop("history")
     fit = {
-        **r, "optimizer": "least_squares", "J_recomputed": j_value(res), "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0,
+        **r, "optimizer": "least_squares", "J_recomputed": j_value(res), "clipped_residuals": n_clipped(res), "n_cal": len(cal), "n_resid": n_resid(ctx.targets, cal), "wall_time_s": time.perf_counter() - t0,
         "cells": cfg["cells"]["fit"], "solver": runner.tolerance, "message": r["reading"], "j_change_last_window": float("nan"), "simplex_converged": False,
         "restart": {"multistart_agree": r["starts_agree"]}, "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit,
         "loss": loss_record(ctx), "cal_phi_min": cfg.get("cal_phi_min"), "holdout_pressure": bool(cfg.get("holdout_pressure")), "optimizer_config": oc,
@@ -157,7 +158,7 @@ def stage_fit(ctx: Context, runner, a) -> None:
         res = obj.residuals(th)
         fit = {
             "theta": dict(zip(ctx.names, map(float, th))), "J": r["J"], "J_recomputed": j_value(res), "n_eval": r["n_eval"],
-            "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"], "solver": runner.tolerance,
+            "clipped_residuals": n_clipped(res), "n_cal": len(cal), "n_resid": n_resid(ctx.targets, cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"], "solver": runner.tolerance,
             "converged": r["converged"], "simplex_converged": r["simplex_converged"], "j_change_last_window": r["j_change_last_window"],
             "message": r["message"], "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx), "cal_phi_min": ctx.cfg.get("cal_phi_min"),
             "restart": restart, **ctx.params.record(), "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
@@ -206,7 +207,7 @@ def stage_recover(ctx: Context, runner, a) -> None:
     res = obj.residuals(th)
     fit = {
         "theta": dict(zip(ctx.names, map(float, th))), "J": float(js[best]), "J_recomputed": j_value(res), "n_eval": len(hist),
-        "clipped_residuals": n_clipped(res), "n_cal": len(cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"], "solver": runner.tolerance,
+        "clipped_residuals": n_clipped(res), "n_cal": len(cal), "n_resid": n_resid(ctx.targets, cal), "wall_time_s": time.perf_counter() - t0, "cells": cfg["cells"]["fit"], "solver": runner.tolerance,
         "converged": False, "simplex_converged": False, "j_change_last_window": d_last,
         "message": f"reconstructed from fit.log (best of {len(hist)} evaluations) after the fit process was interrupted; not converged",
         "at_limit": at_limits(th, ctx.box, ctx.names), "sigma_ln": ctx.sigma, "sigma_model": ctx.sigma_model, "sigma_fit": ctx.sigma_fit, "loss": loss_record(ctx), "cal_phi_min": ctx.cfg.get("cal_phi_min"), "restart": None, **ctx.params.record(), "drops": ctx.drops, **ctx.hashes, "cal_case_ids": [float(c) for c in cal],
@@ -244,7 +245,7 @@ def stage_profiles(ctx: Context, runner, a) -> None:
 
 def write_bands(ctx: Context, prof: pd.DataFrame, th, fit: dict, dt: float = 0.0) -> None:
     j_min = min(fit["J"], float(prof.J.min()))
-    rule, width = band_width(ctx.cfg["profiles"], fit.get("n_cal", len(ctx.sets["CAL"])))
+    rule, width = band_width(ctx.cfg["profiles"], fit.get("n_cal", len(ctx.sets["CAL"])), fit.get("n_resid"))
     bands = profile_bands(prof, th, ctx.names, fit["J"], ctx.box, width, rule)
     bands["J_profile_min"] = float(prof.J.min())
     bands.to_csv(ctx.out / "profiles_conditional_bands.csv", index=False)
@@ -268,7 +269,7 @@ def plot_profiles(prof: pd.DataFrame, bands: pd.DataFrame, ctx: Context, path: P
     for ax, n in zip(axes, ctx.names):
         p = prof[prof.param == n]
         ax.plot(p.value, p.J, "o-")
-        ax.axhline(j_min + band_width(ctx.cfg["profiles"], len(ctx.sets["CAL"]))[1], c="k", ls="--", lw=0.8)
+        ax.axhline(j_min + width, c="k", ls="--", lw=0.8)
         ax.axvline(float(bands[bands.param == n].theta_star.iloc[0]), c="tab:red", lw=0.8)
         ax.set(xlabel=n, title=bands[bands.param == n].reading.iloc[0])
     axes[0].set_ylabel("J (others at theta*)")
@@ -287,11 +288,12 @@ def stage_final(ctx: Context, runner, a) -> None:
     wall = time.perf_counter() - t0
     model.to_csv(ctx.out / "model_final.csv", index=False)
     res = residual_table(model, ctx.targets, ctx.sigma_fit, ctx.cfg["clip"], ctx.cfg.get("loss"))
-    res["set"] = res.case.map(lambda c: ";".join(n for n, v in ctx.sets.items() if c in set(v)))
+    all_sets = {**ctx.sets, **ctx.extra_sets}  # D37 (B): H-PO is also scored as its own set (CO excluded from the loss), listed after CAL
+    res["set"] = res.case.map(lambda c: ";".join(n for n, v in all_sets.items() if c in set(v)))
     res.to_csv(ctx.out / "residuals_final.csv", index=False)
-    ho = holdout_table(res, ctx.sets, ctx.sigma, sigma_fit=ctx.sigma_fit)
+    ho = holdout_table(res, all_sets, ctx.sigma, sigma_fit=ctx.sigma_fit, extra=tuple(ctx.extra_sets))
     ho.to_csv(ctx.out / "holdout.csv", index=False)
-    final_figure(res, ctx.sets, ctx.out / "model_vs_measured_calibrated.png", ctx.sigma)
+    final_figure(res, all_sets, ctx.out / "model_vs_measured_calibrated.png", ctx.sigma)
     cal = res[res.case.isin(ctx.sets["CAL"])]
     (ctx.out / "final_run.json").write_text(json.dumps({
         "cells": cells, "solver": runner.tolerance, **ctx.params.record(), "n_cases": len(ids), "wall_s": wall, "theta": dict(zip(ctx.names, th)),
@@ -372,7 +374,7 @@ def stage_readme(ctx: Context, a) -> None:
     if ho is not None:
         L += [f"## Hold-out (final run, {fin['cells'] if fin else '?'} cells, no refit)", "", md_table(ho[ho.config == "all"].round(3)), "",
               "Fraction inside the band is the share of cases with |ln(model/measured)| <= 2 sigma_ln. H-ERA is an era check on matched Jet A pairs and overlaps CAL by construction. "
-              "H-PO CO is a bound only (crn 13.4). H-LEAN (when a floor is set) is a prediction and a model limit. Per-config rows are in `holdout.csv`. "
+              "H-PO CO is a bound only (crn 13.4)." + (" With cal_extra_sets (D37 B) the H-PO cases are in CAL for NOx only; their CO is scored in the H-PO row (excluded from the loss) and the CAL row's CO metrics cover only the cases whose CO counts. " if ctx.extra_sets else " ") + "H-LEAN (when a floor is set) is a prediction and a model limit. Per-config rows are in `holdout.csv`. "
               "`rms_r` in holdout.csv is computed on the raw residual, " + (
                   f"while J uses the Huber loss (quadratic for |r| <= {lr['delta']}, linear beyond; failed cases r = {lr['r_fail']}); `n_clipped` counts residuals beyond delta."
                   if lr["kind"] == "huber" else f"while J uses residuals clipped at |r| <= {lr['clip']:g}."), ""]

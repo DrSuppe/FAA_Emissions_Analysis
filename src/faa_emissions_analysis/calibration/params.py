@@ -20,7 +20,7 @@ from faa_emissions_analysis.model.network_types import FreeParameters
 from .overrides import OVERRIDE_KEYS
 
 FREE_FIELDS = tuple(f.name for f in dataclasses.fields(FreeParameters))  # S0, S1, q, L_e, kappa_d
-OPTIONAL_FIELDS = {"kappa_d": 0.0}  # E1 (spec crn_stage_b.md 2.4): may be absent from free and fixed, then held at its default (E1 off)
+OPTIONAL_FIELDS = {"kappa_d": 0.0, "f_max": 0.0, "tau_d": 100.0, "S_pilot": None}  # f_max, tau_d, S_pilot: D39 (spec 2.5, 2.6)  # E1 (spec crn_stage_b.md 2.4): may be absent from free and fixed, then held at its default (E1 off)
 REQUIRED_FIELDS = tuple(f for f in FREE_FIELDS if f not in OPTIONAL_FIELDS)  # S0, S1, q, L_e: the legacy four
 S_LEVEL_LOW_K, S_LEVEL_HIGH_K = 366.0, 589.0  # the two CAL fuel-temperature levels; S_366 = S at the network's t_ref_k
 S_LEVEL_NAMES = ("S_366", "S_589")
@@ -39,6 +39,18 @@ def s0_s1_to_s_levels(s0: float, s1: float) -> tuple[float, float]:
 def one_fixed_level(free_levels: set, fixed: Mapping, name: str) -> bool:
     """True when `name` is the s_level held in `fixed` while the other level is the one free s_level (D33 = A)."""
     return name in S_LEVEL_NAMES and name not in free_levels and len(free_levels) == 1 and name in fixed
+
+
+def check_switches(free_names: Sequence[str], defaults) -> None:
+    """D39 guard: a free parameter whose network switch is off would be unidentified (zero Jacobian column); raise at config time.
+    f_max/tau_d need e1_shape saturating, kappa_d needs linear, S_pilot needs pilot_unmixedness separate."""
+    free = set(free_names)
+    if defaults.e1_shape != "saturating" and free & {"f_max", "tau_d"}:
+        raise ValueError(f"free {sorted(free & {'f_max', 'tau_d'})} need network e1_shape: saturating (got {defaults.e1_shape!r})")
+    if defaults.e1_shape == "saturating" and "kappa_d" in free:
+        raise ValueError("free kappa_d is unused under e1_shape: saturating; free f_max and tau_d instead")
+    if defaults.pilot_unmixedness != "separate" and "S_pilot" in free:
+        raise ValueError(f"free S_pilot needs network pilot_unmixedness: separate (got {defaults.pilot_unmixedness!r})")
 
 
 @dataclass(frozen=True)

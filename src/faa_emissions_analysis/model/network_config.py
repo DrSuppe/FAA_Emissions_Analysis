@@ -63,6 +63,12 @@ def _parse_s_floor(f: Mapping[str, Any] | None) -> dict[str, Any]:
     return out
 
 
+def _choice(v: Any, key: str, allowed: tuple[str, ...]) -> str:
+    if str(v) not in allowed:
+        raise ValueError(f"{key}: one of {allowed}, got {v!r}")
+    return str(v)
+
+
 def _parse_stoich_main(m: Mapping[str, Any] | None) -> dict[str, Any]:
     """defaults.stoich_main (spec crn_stage_b.md 5); absent = E1 off."""
     raw = {**STOICH_MAIN_DEFAULT, **(m or {})}
@@ -116,6 +122,8 @@ def parse_network_config(payload: Mapping[str, Any]) -> CombustorNetworkConfig:
         quadrature=_parse_quadrature(d.get("quadrature")),
         s_floor=_parse_s_floor(d.get("s_floor")),
         stoich_main=_parse_stoich_main(d.get("stoich_main")),
+        e1_shape=_choice(d.get("e1_shape", "linear"), "e1_shape", ("linear", "saturating")),
+        pilot_unmixedness=_choice(d.get("pilot_unmixedness", "shared"), "pilot_unmixedness", ("shared", "separate")),
     )
     sections = tuple(
         SectionConfig(
@@ -159,6 +167,10 @@ def config_to_dict(cfg: CombustorNetworkConfig) -> dict[str, Any]:
         stage_b["s_floor"] = dict(d_.s_floor)
     if dict(d_.stoich_main) != STOICH_MAIN_DEFAULT:
         stage_b["stoich_main"] = dict(d_.stoich_main)
+    if d_.e1_shape != "linear":
+        stage_b["e1_shape"] = d_.e1_shape
+    if d_.pilot_unmixedness != "shared":
+        stage_b["pilot_unmixedness"] = d_.pilot_unmixedness
     return {
         **solver,
         "mechanism": cfg.mechanism,

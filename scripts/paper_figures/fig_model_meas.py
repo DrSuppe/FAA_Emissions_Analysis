@@ -41,7 +41,7 @@ def memberships(s) -> set:
 
 
 def plot_label(s) -> str:
-    m = sorted(x for x in memberships(s) if x != "H-ERA")
+    m = sorted((x for x in memberships(s) if x != "H-ERA"), key=lambda x: (x == "CAL", x))  # D37 (B): a case in CAL and H-PO is drawn as H-PO
     return m[0] if m else ("H-ERA" if "H-ERA" in memberships(s) else "other")
 
 
@@ -50,7 +50,10 @@ def numbers_table(res: pd.DataFrame, sigma: dict) -> pd.DataFrame:
     for key, (meas, mod, _) in OBS.items():
         ln = np.log(res[mod] / res[meas])
         for name in SETS + ["H-ERA"]:
-            g = ln[res["set"].map(lambda s: name in memberships(s))].dropna()
+            sel = res["set"].map(lambda s: name in memberships(s))
+            if key == "co" and name == "CAL" and "use_co" in res:  # D37 (B): CAL CO metrics only over cases whose CO counts in the loss
+                sel &= res["use_co"].astype(bool)
+            g = ln[sel].dropna()
             rows.append({"set": name, "observable": key, "n": len(g), "median_ratio": float(np.exp(g.median())),
                          "frac_inside_2sigma": float((g.abs() <= 2 * sigma[key]).mean()),
                          "frac_inside_factor2": float((g.abs() <= np.log(2)).mean()), "sigma_ln": sigma[key]})
