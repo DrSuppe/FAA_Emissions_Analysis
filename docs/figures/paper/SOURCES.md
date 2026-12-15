@@ -9,7 +9,7 @@ Script hash = short hash of the last commit touching the script at generation ti
 | fig:ei_tfuel | docs/paper_ideal/Figures/ei_tfuel.pdf | scripts/paper_figures/fig_ei_tfuel.py | data/processed/emissions/2026-12-08_0f94eda/emissions_cases.csv (run 2026-12-08_0f94eda); data/processed/cases.csv (t_fuel_avg_k) | 2026-12-08 | 0ec265e |
 | fig:ei_phi | docs/paper_ideal/Figures/ei_phi.pdf | scripts/paper_figures/fig_ei_phi.py | data/processed/emissions/2026-12-08_0f94eda/emissions_cases.csv (run 2026-12-08_0f94eda); data/processed/cases.csv (t_fuel_avg_k) | 2026-12-08 | ef6527f |
 | fig:crn | docs/paper_ideal/Figures/crn.pdf | scripts/paper_figures/fig_crn.py | docs/specs/crn_stage_a.md (sections 12-14), configs/crn_stage_a.yaml (no data) | 2026-12-08 | 02d2213 |
-| fig:model_meas | docs/paper_ideal/Figures/model_meas.pdf | scripts/paper_figures/fig_model_meas.py | data/processed/calibration/<run>/residuals_final.csv, fit.json (run 2026-12-08_c1fc4e6, first fit, unconverged) | 2026-12-08 | uncommitted |
+| fig:model_meas | docs/paper_ideal/Figures/model_meas.pdf | scripts/paper_figures/fig_model_meas.py | data/processed/calibration/<run>/residuals_final.csv, fit.json (run 2026-12-11_stageb (regenerated 2026-12-15; sets CAL 52, H-T 19, H-HEFA 38, H-GS190 19, H-PO 16, H-LEAN 43, H-P20 5)) | 2026-12-08 | uncommitted |
 | fig:closure | docs/paper_ideal/Figures/closure.pdf | scripts/paper_figures/fig_closure.py | data/processed/emissions/2026-12-08_0f94eda/emissions_cases.csv (run 2026-12-08_0f94eda); data/processed/cases.csv (t_fuel_avg_k) | 2026-12-08 | 02d2213 |
 
 Selections not fixed by the spec (coder choices, reported to the architect):

@@ -23,11 +23,11 @@ import pandas as pd  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
 NAME = "model_meas"
-CAL_RUN = "2026-12-08_c1fc4e6"
-SETS = ["CAL", "H-T", "H-HEFA", "H-GS190", "H-PO"]
+CAL_RUN = "2026-12-11_stageb"
+SETS = ["CAL", "H-T", "H-HEFA", "H-GS190", "H-PO", "H-LEAN", "H-P20"]  # H-LEAN (phi < 0.42) and H-P20 are shown as their own sets
 # Okabe-Ito (colour-blind safe); distinct from the fuel colours because here colour means set, not fuel.
-SET_COLOURS = {"CAL": "#0072B2", "H-T": "#56B4E9", "H-HEFA": "#009E73", "H-GS190": "#D55E00", "H-PO": "#CC79A7", "other": "0.6"}
-SET_MARKERS = {"CAL": "o", "H-T": "s", "H-HEFA": "D", "H-GS190": "^", "H-PO": "v", "other": "o"}
+SET_COLOURS = {"CAL": "#0072B2", "H-T": "#56B4E9", "H-HEFA": "#009E73", "H-GS190": "#D55E00", "H-PO": "#CC79A7", "H-LEAN": "#E69F00", "H-P20": "#000000", "H-ERA": "#999933", "other": "0.6"}
+SET_MARKERS = {"CAL": "o", "H-T": "s", "H-HEFA": "D", "H-GS190": "^", "H-PO": "v", "H-LEAN": "X", "H-P20": "P", "H-ERA": "o", "other": "o"}
 OBS = {"nox": ("ei_nox_meas", "EI_NOx_model", r"EI$_{\mathrm{NOx}}$"), "co": ("ei_co_meas", "EI_CO_model", r"EI$_{\mathrm{CO}}$")}
 
 
@@ -41,7 +41,7 @@ def memberships(s) -> set:
 
 def plot_label(s) -> str:
     m = sorted(x for x in memberships(s) if x != "H-ERA")
-    return m[0] if m else "other"
+    return m[0] if m else ("H-ERA" if "H-ERA" in memberships(s) else "other")
 
 
 def numbers_table(res: pd.DataFrame, sigma: dict) -> pd.DataFrame:
@@ -75,7 +75,7 @@ def main(argv=None) -> int:
         v = res[[meas, mod]]
         lo, hi = v.min().min() * 0.7, v.max().max() * 1.4
         xs = np.array([lo, hi])
-        for lab in ["other"] + SETS:  # grey underneath
+        for lab in ["other", "H-ERA"] + SETS:  # grey underneath
             g = res[res.lab == lab]
             if len(g):
                 ax.scatter(g[meas], g[mod], s=9, marker=SET_MARKERS[lab], color=SET_COLOURS[lab], alpha=0.8, lw=0,
@@ -89,8 +89,9 @@ def main(argv=None) -> int:
                xlabel=f"measured {name} (g/kg)", ylabel=f"model {name} (g/kg)")
         ax.set_aspect("equal", adjustable="box")
     n = res.lab.value_counts()
-    h = [Line2D([], [], marker=SET_MARKERS[k], ls="none", ms=4, color=SET_COLOURS[k], label=f"{k} (n={int(n.get(k, 0))})")
-         for k in SETS + ["other"]]
+    pretty = {"other": "off-level, in no set", "H-ERA": "H-ERA only"}
+    h = [Line2D([], [], marker=SET_MARKERS[k], ls="none", ms=4, color=SET_COLOURS[k], label=f"{pretty.get(k, k)} (n={int(n.get(k, 0))})")
+         for k in SETS + ["H-ERA", "other"]]
     h += [Line2D([], [], color="k", lw=0.8, label="1:1"), Line2D([], [], color="k", ls=":", lw=0.8, label="factor 2"),
           Line2D([], [], color="k", ls="--", lw=0.7, label=r"$\pm2\sigma_{\ln}$")]
     axes[1].legend(handles=h, loc="upper left", fontsize=6.5, handlelength=1.6, labelspacing=0.25, borderaxespad=0.2)
