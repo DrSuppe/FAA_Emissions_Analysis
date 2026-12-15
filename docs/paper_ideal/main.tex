@@ -236,7 +236,7 @@ Sulfur & $<$0.0017 mass\% & 0.00112 mass\% & $<$0.5 mg/kg \\
 \end{table}
 % src: docs/paper_draft/addition/fuel_table.md section 5 (sources per cell in sections 2 and 3 of that file)
 
-An 81~kW electric heat exchanger rated to 700~K heats the fuel, and the pilot and main circuits have separate heaters~\cite{murdockFuelTemperatureSoot2026}. In these tests the circuits were heated together, except in one GS190 series with only the main circuit heated~\cite{ascent67presentation2023}. Before each test, the fuel tanks are sparged with nitrogen, and the ullage is maintained under nitrogen to limit dissolved oxygen. The residence time between the heater and the injector is kept short to prevent thermal decomposition~\cite{widegrenThermalDecompositionKinetics2008}. In this data set, the main-heater exit reached 689~K, and $T_{fuel}$ ranged from 291 to 596~K.
+An 81~kW electric heat exchanger rated to 700~K heats the fuel, and the pilot and main circuits have separate heaters~\cite{murdockFuelTemperatureSoot2026}. In these tests the circuits were heated together, except in one GS190 series with only the main circuit heated~\cite{ascent67presentation2023} (Sec.~\ref{sec:results_model}). Before each test, the fuel tanks are sparged with nitrogen, and the ullage is maintained under nitrogen to limit dissolved oxygen. The residence time between the heater and the injector is kept short to prevent thermal decomposition~\cite{widegrenThermalDecompositionKinetics2008}. In this data set, the main-heater exit reached 689~K, and $T_{fuel}$ ranged from 291 to 596~K.
 
 \subsection{Diagnostics}
 
@@ -728,7 +728,6 @@ come from where and how the fuel burns.
 
 We therefore test the programme's hypothesis~\cite{ascent67annual2022} in the network: heating the fuel makes a growing share of the main fuel
 burn near stoichiometric.
-% T145: the main-only GS190 series (cases 284-288, phi 0.52) as a test of the two-mode network goes here (numbers to follow)
 Below a mean equivalence ratio of about 0.7, more fuel-air non-uniformity raises NO\textsubscript{x} in lean flames~\cite{lyons1982aiaaj,fric1993jpp}, which is the sense of this hypothesis.
 In diesel engines, the NO\textsubscript{x} rise with biodiesel has been studied through its effect on in-cylinder mixing~\cite{mueller2009sae} and flame lift-off~\cite{siebers2001sae}.
 We cite these two only as an analogy, not as proof.
@@ -758,6 +757,17 @@ measured rise from 366 to 589~K is reached by 478~K, against 50~\% for a linear 
 is the signature of the knee, and a saturating share is the natural refinement, not tested here.
 \end{itemize}
 The hypothesis has limits, and the element has a cost (Table~\ref{tab:limits}). A fit with $r_m$ also free reached 64~\% of the Jet~A slope but moved $r_m$ from 0.082 to 0.095 and raised the pilot-only NO\textsubscript{x}, where the bin plays no part, from 1.5 to 2.4 times the measurement, which is why $r_m$ is held. With $r_m$ held, pilot-only NO\textsubscript{x} stays at the baseline 1.54 times the measurement (56~\% within a factor of two). Because the pilot-only set informed the choice to hold $r_m$, this is the absence of a cost, not a hold-out success. The lean-branch median rises from 0.60 to 0.69 (86~\% within a factor of two), but CO gets worse on the lean and GS190 sets.
+
+Because the main and pilot circuits have separate fuel heaters, the database contains one direct test of which circuit carries the effect, and the network lets us ask whether it reproduces that test. On one GS190 test day the main-circuit fuel was heated in steps from 366 to 603~K at $\phi$ = 0.52, while the pilot fuel stayed between 310 and 345~K. The measured NO\textsubscript{x} rose by 5.5~g/kg over the series. The first step also came with a 15~K rise in inlet air temperature, so we judge the series from 427~K upward (cases 285 to 288), where the inlet temperature and the pilot fuel temperatures were constant. There the measured rise is 2.41~g/kg, a slope of $0.0136 \pm 0.0008$~g\,kg$^{-1}$\,K$^{-1}$. That equals the slope of 0.0139 measured at the same condition with all circuits heated, so heating the main circuit alone accounts for the full response in this range. This rests on four points from a single day. We then ran both networks, frozen at their calibrations and with a separate fuel temperature for each circuit, on these cases. None of them was in either calibration. The baseline network predicts a rise of 0.20~g/kg, 7~\% of the measured, because in it fuel temperature changes only the mixedness of the main bank. The two-mode network predicts 1.71~g/kg, 71~\% of the measured (Fig.~\ref{fig:main_only}). Over the full 366 to 603~K range the measured, baseline and two-mode rises are 5.50, 1.47 and 3.49~g/kg. Both networks sit 3 to 4~g/kg below the measured level on GS190, which they run on the Jet~A mechanism. On the test days where the pilot fuel was only partly decoupled from the main, the two circuit temperatures are too collinear to separate the effects, and the split between them depends on the functional form.
+% src: docs/analysis/reviewer_2026-12-15/t145_circuit_decoupled.md bottom line 1-3, section 1 and 3 (cases 285-288: +2.41 measured, +0.20 baseline = 7 %, +1.71 two-mode = 71 %; full 366-603 K: +5.50 / +1.47 / +3.49; slope 0.0136 +/- 0.0008 vs 0.0139 both heated; n = 4, one day; per-day collinearity r 0.91-0.999)
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{Figures/t145_gs190_main_only.png}
+\caption{Measured NO\textsubscript{x} emission index against main-circuit fuel temperature for the GS190 series with only the main circuit heated ($\phi$ = 0.52, pilot fuel at 310 to 345~K), together with the baseline and two-mode networks frozen at their calibrations. The first point coincides with a 15~K rise in inlet air temperature. Both networks run GS190 with the Jet~A mechanism.}
+\label{fig:main_only}
+\end{figure}
+% src: docs/analysis/reviewer_2026-12-15/t145_gs190_main_only.png, copied to Figures/
 % src: free-fit sentence: findings F25 / t93 README sec. 3-4 (64 %, r_m 0.0947, H-PO 2.38); r_m held: findings F39, data/processed/calibration/2026-12-14_stageb_e1_rmfix/holdout.csv (H-PO NOx 1.539 / x2 0.5625; H-LEAN NOx 0.690 / x2 0.864; baseline 0.600 / 0.721 from 2026-12-11_stageb/holdout.csv)
 
 At $\phi$ = 0.35--0.40 the measured Jet~A NO\textsubscript{x} rises by 7.9~g/kg from the 366~K to the 589~K level (8.2 to 16.1~g/kg), while the baseline network predicts a rise of only 0.2~g/kg and the two-mode network 1.8~g/kg. The element thus moves the lean branch in the right direction but recovers less than a quarter of the measured rise, and it leaves the hot lean cases at about half the measured value (model to measured 0.45 for the baseline, 0.55 for the two-mode network). At $\phi$ = 0.47--0.51 the same element does its work: the modelled rise grows from 2.3 to 5.0~g/kg against 6.6 measured, and the hot ratio from 0.83 to 0.96. The two-mode element is a fix on the stoichiometric side and does not remove the lean-end deficit, so the lean branch stays under-predicted at high fuel temperature by about a factor of two. The hot and cold lean groups (8 and 5 cases) come from different days and sit at different $\phi$ within the band, so the lean rise carries offsets of unknown size.
@@ -801,7 +811,7 @@ Alternative & What would show it & Status \\
 A spray or atomisation property whose temperature dependence saturates, such as viscosity, surface tension or droplet heat-up & It would give the bend without any flashing; fuel PLIF at 366 and 589~K would show the local fuel distribution & Open; flashing is excluded in Sec.~\ref{sec:results_pm} \\
 The flame anchoring changes: the main-flame reaction zone moves inward toward the inner recirculation zone while the recirculation zone keeps its size~\cite{philoEffectFuelTemperature2023} & It changes how main gas meets hot pilot products without changing the recirculation the network uses & Open \\
 The combustion dynamics change: fuel heating is known to suppress a self-excited instability on this injector~\cite{hodgeFuelTemperatureEffects2025} & High-rate pressure records for these cases, which show the 825~Hz instability that Hodge et al.\ report at low fuel temperature & Open: the stand pressure channels are logged at 100~Hz. The smooth NO\textsubscript{x} trend over 304 to 549~K excludes only an abrupt switch-off; a progressive suppression with fuel temperature would itself give a saturating rise \\
-Part of the effect belongs to the pilot & Heating only the main or only the pilot circuit at fixed $\phi$ & Partly addressed: one GS190 series with only the main circuit heated attributes most of the rise to the main flame~\cite{ascent67presentation2023}. Otherwise the circuits were heated together, and $T_\mathrm{fuel}$ is a flow-weighted mean \\
+Part of the effect belongs to the pilot & Heating only the main or only the pilot circuit at fixed $\phi$ & Partly addressed (GS190 main-only series): the series, with only the main circuit heated, attributes most of the rise to the main flame~\cite{ascent67presentation2023}. Otherwise the circuits were heated together, and $T_\mathrm{fuel}$ is a flow-weighted mean \\
 \hline
 \end{tabular}
 \end{table}
@@ -852,7 +862,7 @@ This is a weaker test than it looks, because the network gives nearly the same s
 paraffinic slopes rest on three test days each. Even in the network the rise is not all main-side: of the modelled
 +4.8~g/kg, +2.6~g/kg comes through the pilot and +2.0~g/kg through the near-stoichiometric bin. This is
 consistent with the hypothesis that fuel heating makes part of the main fuel burn near stoichiometric,
-plausibly through a change of the spray. The share carries more than half of the measured slope, but the mechanism is not demonstrated. A spray property whose
+plausibly through a change of the spray. The share carries more than half of the measured slope, but the mechanism is not demonstrated. On the one main-circuit-only series in the database, the two-mode network reproduces about seven tenths of the measured rise and the baseline network almost none, which is the most direct test of the mechanism that the data allow. A spray property whose
 temperature dependence saturates, a change of flame anchoring, a change of combustion dynamics and a pilot share of
 the effect remain open.
 % src: findings F18 (31 %); alternatives as Block 16 (free-fit values f 0.13 / 64 % superseded, see next line)
