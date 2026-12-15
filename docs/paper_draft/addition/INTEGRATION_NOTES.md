@@ -29,3 +29,6 @@
   sensible-heat sentences from t115_superheat.md go into the mechanism discussion (the k1 citation stays as "(citation to be inserted)"
   until verified). Note for the model text: the two-mode share f is linear in fuel temperature in the fitted model while the measured
   response saturates; say that a saturating f is the natural refinement, not tested here.
+- 2026-12-15, after T122 (appendix cuts) lands: replace every "at most about 0.10" / "<= 0.10" for S_589 by "at most 0.043 at one sigma, with
+  the lower side at the box limit" (F32); add one sentence in the mechanism paragraph on the r_m-held refit once its final stage and the
+  verifier are in (F32 provisional: kappa_d 4.9e-4 with r_m at 0.082, S_589 interior 0.036-0.040).
