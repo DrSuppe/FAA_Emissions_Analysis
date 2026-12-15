@@ -7,3 +7,9 @@
   H-PO 16, H-LEAN 43, H-P20 5 (docs/figures/paper/model_meas_counts.md). Replace the old 68-100 % CO and 38 % pilot-only NOx statements.
 - The figure docs/paper_ideal/Figures/model_meas.pdf is the rebuilt Stage B one; its sets must match the text.
 - Keep the "% src:" comment lines from the addition files under each inserted block.
+- Literature (WP6, docs/literature/reviewer_citations_2026-12-14.md and .bib): in the Introduction replace "poorly documented" by the narrower
+  statement ("to our knowledge, measured gaseous emissions of paraffinic fuels as a function of fuel temperature at engine pressure have not
+  been reported") and cite the engine/rig data that exist (Bulzan 2010 AAFEX, Lobo 2012, Corporan 2011, Undavalli 2022, Griebel 2024) plus
+  Lu 2020 (CFD, fuel temperature 350 -> 550 K: NO +48 %, CO -5 %). In the mechanism discussion cite Lyons 1982 and Fric 1993 (unmixedness
+  raises NOx below phi 0.7) and, as an analogy only, Mueller/Boehman/Martin 2009 and Siebers/Higgins 2001. Copy the needed .bib entries into
+  docs/paper_ideal/references_overleaf.bib (new keys only; existing keys as listed in the .md).
