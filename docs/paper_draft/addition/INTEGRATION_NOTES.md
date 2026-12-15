@@ -42,3 +42,6 @@
 - Wall area (F34): wherever the text says q = 2 corresponds to about 200 W/m2K, change to: the configured wall areas are 2.54 times smaller than
   the geometric ones (a unit slip found after calibration), so the calibrated q = 2 corresponds to about 79 W/m2K on the real area; only the
   product q x A enters, no result changes; the correction is applied with the heat-loss refinement.
+- Next editor pass (after the T127 merge is not needed for this): add the T139 robustness table (t139_slope_robustness.md) to the results
+  or Appendix A with the 5-line reading, and replace the lean-end sentence by the T140 paragraph (two-mode recovers a quarter of the
+  lean-end rise, hot lean ratio 0.45 -> 0.50; at phi 0.49 the hot ratio goes 0.83 -> 0.96). Numbers: F38.
