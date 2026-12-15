@@ -332,7 +332,7 @@ owner: user
 **Recommendation.** (A), with the slope result and its day-level CI stated as E1's; confirm or switch to (B) once the verifier passes F25. Decision requested: A (recommended) or B.
 
 ## D37 Next overnight compute: E1 refit with r_m fixed at the Stage B value
-status: proposed 2026-12-14; queued behind the S_589 profile (scripts/queue_after_profile.sh armed 18:50, config configs/calibration_stageb_e1_rmfix.yaml, out 2026-12-14_stageb_e1_rmfix); to stop it before it fires: `! pkill -f queue_after_profile.sh`
+status: decided 2026-12-15 (user): **(A) ran** (2026-12-14_stageb_e1_rmfix, fit 05:17-09:43: warm starts agree at J 1.0670, kappa_d 4.9e-4 per K, S_589 0.036-0.040 interior, L_e 0.696; the two cold starts ended at bounds with J 3.1 / 2.1, so the chain stopped; final stage run by hand, verifier next) **and (B) queued** right after (H-PO cases added to the calibration set, all five parameters free; config by the model-variants coder, T127)
 owner: user
 
 **Situation.** F25 (4) shows that E1's only real cost, the 2.4x pilot-only NOx over-prediction, is the shared parameter r_m, which E1's fit moved from 0.082 to 0.095 to buy the fuel-temperature slope; kappa_d itself plays no part in pilot-only. The user wants the machine computing whenever it can.
@@ -342,3 +342,19 @@ owner: user
 **Options.** (A) Refit E1 with r_m fixed at 0.082 (S_366, S_589, L_e, kappa_d free, 4 starts warm from theta*, ~5 h). Repercussion: a clean attribution test; one overnight. (B) Add the 16 H-PO cases to CAL and refit all five parameters. Repercussion: pilot-only enters the calibration, so it stops being a hold-out test; the levels compete with the slope inside the fit. (C) No further E1 compute before the draft. Repercussion: cheapest; the tension stays undiagnosed.
 
 **Recommendation.** (A), queued behind the S_589 profile; (B) for the journal version if (A) collapses the gain.
+
+## D38 Heat loss through the windows and walls in the network
+status: proposed 2026-12-15 (user request); scoping now (T128), implementation after the GT2027 draft unless the scoping shows a one-day change
+owner: user
+
+**Situation.** The network carries wall heat loss as one global multiplier q on an estimated heat-transfer rate, fixed at 2.0 (spec calibration.md 4b), with assumed wall temperatures; the window section (0-106 mm) and the water-cooled walls lose heat differently, and the user judges this important for NOx (thermal NO is exponential in the flame-zone temperature; the per-zone budget F28 shows 85 % of NOx forms in the pilot zone next to the windows).
+
+**Complication.** A per-segment loss needs wall and window temperatures or heat fluxes (the water-cooling data exist in cases.csv: inlet and exit water temperatures per circuit, which give the total heat removed), a radiation term through quartz, and a re-calibration (q interacts with S and r_m); the draft is due 12-21.
+
+**Options.** (A) Scoping now, implementation in the next batch: a specialist reads the network's heat-loss treatment, estimates the window radiation and wall convection per segment from the geometry and the water-circuit enthalpy rise, and states the expected effect on flame-zone temperature and NOx; the implementation is a config-driven per-segment loss with q per segment, re-fitted. (B) Implement now before the draft. Repercussion: a model change plus a refit (5 h) plus verification inside six days, competing with the reviewer response. (C) Not for this paper.
+
+**Recommendation.** (A); the scoping decides whether (B) is a one-day change.
+
+## D39 Next compute batch toward the journal version (decided by default under the user's 2026-12-15 instruction to compute without waiting)
+status: decided 2026-12-15: queue, in order, after the D37 final stage: (1) D37 (B); (2) the two-mode network with a saturating share f(T) = f_max (1 - exp(-(T - 366 K)/tau)) (one extra parameter tau; motivated by the measured knee near 450 K, F29); (3) the two-mode network with the pilot unmixedness decoupled from the main (S_pilot free; the reviewer's point that half of the modelled rise rides on the shared law narrowing the pilot); (4) leave-one-day-out validation of the baseline and the two-mode network (11 refits each, one warm start, reduced cost); each run is read only after the restart check and the verifier.
+owner: user

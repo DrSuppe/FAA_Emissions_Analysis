@@ -7,3 +7,4 @@ case,field,value,source
 623,user_flag,"added by user ruling 2026-12-11, verify",user ruling 2026-12-11 (T63)
 623,emissions_k1,6100,"user ruling 2026-12-14 (T104): sheet window 6100/5130 is a typo, true window 6100-6130"
 623,emissions_k2,6130,"user ruling 2026-12-14 (T104): sheet window 6100/5130 is a typo, true window 6100-6130"
+641,has_ftir,true,"user ruling 2026-12-15 (T114): flag was dropped by mistake or to skip processing; PRN holds valid data in [8840, 8870], use it (supersedes the 2026-12-11 exclusion)"
