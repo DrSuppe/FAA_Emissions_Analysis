@@ -98,6 +98,9 @@ class NetworkDefaults:
     stoich_main: Mapping[str, object] = field(
         default_factory=lambda: {"enabled": False, "phi_d": 1.0, "t_ref_k": 366.0, "eps_k": 5.0}
     )
+    # D39 (spec crn_stage_b.md 2.5, 2.6): e1_shape linear | saturating share f(T); pilot_unmixedness shared | separate (S_pilot)
+    e1_shape: str = "linear"
+    pilot_unmixedness: str = "shared"
 
 
 @dataclass(frozen=True)
@@ -108,6 +111,9 @@ class FreeParameters:
     S1: float = 0.0
     q: float = 1.0
     L_e: float | None = None  # None = config defaults.l_e_m (two-stream film model)
+    f_max: float = 0.0  # D39 (spec 2.5): saturating share f = f_max (1 - exp(-(T - T_ref)/tau_d)); used only when e1_shape = saturating
+    tau_d: float = 100.0  # D39: saturation scale [K]
+    S_pilot: float | None = None  # D39 (spec 2.6): constant S of the pilot sections when pilot_unmixedness = separate
     kappa_d: float = 0.0  # E1 (spec crn_stage_b.md 2.4): f = kappa_d softplus_eps(T_fuel_main - T_ref) [1/K]; 0 = no stoichiometric bin D
 
 

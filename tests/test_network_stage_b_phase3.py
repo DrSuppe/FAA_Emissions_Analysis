@@ -141,3 +141,42 @@ def test_run_case_kappa_zero_identity_and_conservation_with_kappa(cfg):
     assert c["e1_f_main"] > 0.4 and c["e1_f_589K"] == pytest.approx(2.0e-3 * 223.0, rel=1e-6) and c["e1_falsified"] == 0.0
     assert c["n_burning_started_extinguished"] == 0.0
     assert r.ei["EI_NOx"] > r0.ei["EI_NOx"]  # spec 2.3: E1 raises NOx
+
+
+# ---- D39 / D37 (B) switches (T127): off by default, regression and shape checks --------------------------------------
+def test_d39_saturating_share_and_defaults():
+    sat = lambda t, fm=0.13, tau=120.0: N.stoich_fraction(0.0, t, SM, "saturating", fm, tau)
+    sp = lambda x: 5.0 * math.log1p(math.exp(x / 5.0))
+    assert sat(589.0) == pytest.approx(0.13 * -math.expm1(-sp(223.0) / 120.0), rel=1e-12)
+    assert sat(300.0) < 1e-6 and sat(366.0) == pytest.approx(0.13 * -math.expm1(-5.0 * math.log(2.0) / 120.0))
+    assert sat(2000.0) == pytest.approx(0.13, rel=1e-4)  # plateau f_max
+    assert N.stoich_fraction(2.0e-3, 589.0, SM) == pytest.approx(2.0e-3 * 223.0, rel=1e-9)  # default shape = linear, unchanged
+    assert N.stoich_fraction(2.0e-3, 589.0, SM, "saturating", 0.0, 120.0) == 0.0  # kappa_d is not used by the saturating form
+
+
+def test_d39_config_keys_default_and_round_trip(cfg):
+    assert cfg.defaults.e1_shape == "linear" and cfg.defaults.pilot_unmixedness == "shared"
+    assert "e1_shape" not in config_to_dict(cfg)["defaults"] and "pilot_unmixedness" not in config_to_dict(cfg)["defaults"]
+    for name, key, val in (("crn_stage_b_lowfloor_sat.yaml", "e1_shape", "saturating"), ("crn_stage_b_lowfloor_spilot.yaml", "pilot_unmixedness", "separate")):
+        c = load_network_config(REPO / "configs" / name)
+        assert getattr(c.defaults, key) == val and parse_network_config(config_to_dict(c)).defaults == c.defaults
+    ps = ParamSet.from_config({"free": [{"name": "f_max", "low": 0.0, "high": 0.6}, {"name": "tau_d", "low": 20.0, "high": 600.0},
+                                        {"name": "S_pilot", "low": 0.02, "high": 0.6}, {"name": "S0", "low": 0.0, "high": 1.0},
+                                        {"name": "S1", "low": -0.01, "high": 0.0}, {"name": "L_e", "low": 0.1, "high": 2.0}], "fixed": {"q": 2.0}})
+    free, _ = ps.split([0.13, 120.0, 0.1, 0.4, -0.0017, 0.5])
+    assert FreeParameters(**free).S_pilot == 0.1 and FreeParameters(**free).f_max == 0.13
+
+
+@needs_cases
+def test_d39_regression_two_cases_two_mode_e1_unchanged_with_switches_off():
+    """Same theta, E1 two-mode config: explicit 'linear'/'shared' defaults give residuals identical to the pre-T127 path; new params inert."""
+    base = apply_overrides(load_network_config(REPO / "configs" / "crn_stage_b_lowfloor.yaml"), {"r_m": 0.095}, 10)
+    cdf = pd.read_csv(CASES)
+    for case in (62.0, 63.0):
+        ci = _inputs(base, case) if not cdf[cdf.case.astype(float) == case].empty else None
+        if ci is None:
+            continue
+        a = N.run_case(ci, base, FreeParameters(**P, kappa_d=5.7e-4))
+        b = N.run_case(ci, base, FreeParameters(**P, kappa_d=5.7e-4, f_max=0.3, tau_d=50.0, S_pilot=0.5))  # inert while switches are off
+        assert a.closure["e1_f_589K"] == pytest.approx(5.7e-4 * 223.0, rel=1e-9)
+        assert a.ei == b.ei and a.ei["EI_NOx"] > 0.0

@@ -5,6 +5,13 @@ quadrature in equivalence ratio; a shared recirculation PSR R; a PFR chain (casc
 entrainment; heat loss through Cantera Walls. All mass-flow-controller settings are solved in closed form
 (`solve_mass_flows`) before the network is built, so every reactor has in = out and the cyclic network is
 integrated straight to steady state with `ReactorNet.advance_to_steady_state` (no outer iteration).
+
+D39 switches (spec docs/specs/crn_stage_b.md 2.5, 2.6), both off by default (config defaults.e1_shape, defaults.pilot_unmixedness):
+  e1_shape linear (default): f = kappa_d softplus_eps(T_fuel_main - 366 K)   [stoich_fraction]
+  e1_shape saturating:       f = f_max (1 - exp(-softplus_eps(T_fuel_main - 366 K)/tau_d)), eps = 5 K as for the linear form
+                             (f <= 1 cap in both; kappa_d unused here, f_max and tau_d unused in the linear form)
+  pilot_unmixedness separate:  S of pilot_primary and pilot_secondary = FreeParameters.S_pilot (constant in T_fuel); main keeps
+                        S = softplus_floor(S0 + S1 (T_fuel - t_ref)).
 """
 
 from __future__ import annotations
@@ -149,18 +156,26 @@ def bank_bins_split(phi_mean: float, s: float, n_burning: int, fuel: float, air:
 E1_FALSIFY_T_K, E1_FALSIFY_F = 589.0, 0.6  # spec 2.3: f(589 K) > 0.6 makes E1 physically implausible (fallback E2); reported, never clipped
 
 
-def stoich_fraction(kappa_d: float, t_fuel_main: float, sm: Mapping[str, Any]) -> float:
+def stoich_fraction(kappa_d: float, t_fuel_main: float, sm: Mapping[str, Any], shape: str = "linear",
+                    f_max: float = 0.0, tau_d: float = 100.0) -> float:
     """E1 fraction f = kappa_d softplus_eps(T_fuel_main - T_ref) of the main fuel burnt in the stoichiometric bin D
     (spec crn_stage_b.md 2.4; eps = sm['eps_k'] = 5 K, T_ref = 366 K). 0 when E1 is off or kappa_d = 0.
     Physical cap f <= 1 only; the spec's falsification test f(589 K) > 0.6 is `e1_falsified`, not a clip."""
-    if not sm["enabled"] or kappa_d <= 0.0:
+    if not sm["enabled"]:
         return 0.0
-    return min(1.0, float(kappa_d) * effective_s(t_fuel_main - float(sm["t_ref_k"]), {"kind": "softplus", "eps": sm["eps_k"]}))
+    sp = effective_s(t_fuel_main - float(sm["t_ref_k"]), {"kind": "softplus", "eps": sm["eps_k"]})  # softplus_eps(T - T_ref) [K]
+    if shape == "saturating":  # D39, spec 2.5: f = f_max (1 - exp(-softplus_eps(T - T_ref)/tau_d)); same smoothing at the threshold
+        if f_max <= 0.0:
+            return 0.0
+        return min(1.0, float(f_max) * -math.expm1(-sp / float(tau_d)))
+    if kappa_d <= 0.0:
+        return 0.0
+    return min(1.0, float(kappa_d) * sp)
 
 
-def e1_falsified(kappa_d: float, sm: Mapping[str, Any]) -> bool:
+def e1_falsified(kappa_d: float, sm: Mapping[str, Any], shape: str = "linear", f_max: float = 0.0, tau_d: float = 100.0) -> bool:
     """Spec 2.3 falsifier: f(589 K) > 0.6 (E1 implausible; the E2 fallback takes over)."""
-    return stoich_fraction(kappa_d, E1_FALSIFY_T_K, sm) > E1_FALSIFY_F
+    return stoich_fraction(kappa_d, E1_FALSIFY_T_K, sm, shape, f_max, tau_d) > E1_FALSIFY_F
 
 
 _EXT_CACHE: dict[tuple, float] = {}
@@ -363,10 +378,14 @@ def solve_mass_flows(
             s_val = max(params.S0 + params.S1 * (t_fuel[sc.name] - d.t_ref_k), 0.0)  # Stage A, bit-identical
         else:
             s_val = effective_s(params.S0 + params.S1 * (t_fuel[sc.name] - d.t_ref_k), d.s_floor)
+        if d.pilot_unmixedness == "separate" and sc.name != "main":  # D39, spec 2.6: constant S_pilot on the pilot sections
+            if params.S_pilot is None:
+                raise ValueError("pilot_unmixedness: separate needs FreeParameters.S_pilot")
+            s_val = float(params.S_pilot)
         ext_info: dict[str, float] = {}
         f_d, bin_d = 0.0, None
         if sc.name == "main" and fuel[sc.name] > 0.0:  # E1 (spec 2.4): bin D carries f of the main fuel at phi_d
-            f_d = stoich_fraction(params.kappa_d, t_fuel[sc.name], d.stoich_main)
+            f_d = stoich_fraction(params.kappa_d, t_fuel[sc.name], d.stoich_main, d.e1_shape, params.f_max, params.tau_d)
         if f_d > 0.0:
             fuel_d = f_d * fuel[sc.name]
             air_d = fuel_d / (float(d.stoich_main["phi_d"]) * inputs.far_stoich)
@@ -1117,10 +1136,10 @@ def run_case(
         closure["passes_used"] = float(n_passes)
         closure["recovered_from_pass"] = float(recovered_from)
         closure["phi_ext_main"] = float(phi_ext_hist[0])
-    if cfg.defaults.stoich_main["enabled"] and params.kappa_d > 0.0:  # E1 report (spec 2.3/2.4); keys absent when E1 is off
+    if cfg.defaults.stoich_main["enabled"] and (params.f_max > 0.0 if cfg.defaults.e1_shape == "saturating" else params.kappa_d > 0.0):  # E1 report (spec 2.3/2.4); keys absent when E1 is off
         closure["e1_f_main"] = float(flows["sections"].get("main", {}).get("f_stoich", 0.0))
-        closure["e1_f_589K"] = stoich_fraction(params.kappa_d, E1_FALSIFY_T_K, cfg.defaults.stoich_main)
-        closure["e1_falsified"] = float(e1_falsified(params.kappa_d, cfg.defaults.stoich_main))
+        closure["e1_f_589K"] = stoich_fraction(params.kappa_d, E1_FALSIFY_T_K, cfg.defaults.stoich_main, cfg.defaults.e1_shape, params.f_max, params.tau_d)
+        closure["e1_falsified"] = float(e1_falsified(params.kappa_d, cfg.defaults.stoich_main, cfg.defaults.e1_shape, params.f_max, params.tau_d))
     if staged and cfg.defaults.film_model == "two_stream":
         closure["enthalpy_rel"] = ch["enthalpy_rel"]  # meaningful with q = 0 (walls remove heat otherwise)
     ei = emission_indices(sp.X, gas, cfg.fuel_species)

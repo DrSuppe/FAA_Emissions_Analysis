@@ -170,6 +170,10 @@ def make_sets(t: pd.DataFrame, cfg: Mapping) -> dict[str, np.ndarray]:
         hp = np.isin(t.case.to_numpy(), s["CAL"]) & (t.p4_pa.to_numpy() > P20_MIN_PA)
         s["H-P20"] = t[hp].case.to_numpy()
         s["CAL"] = np.setdiff1d(s["CAL"], s["H-P20"])
+    for extra in (cfg.get("cal_extra_sets") or []):  # D37 (B): named hold-out sets moved into CAL (e.g. ["H-PO"]); absent = unchanged
+        if extra not in ("H-PO",):
+            raise ValueError(f"cal_extra_sets: only 'H-PO' is supported, got {extra!r}")
+        s["CAL"] = np.concatenate([s["CAL"], s.pop(extra)])
     ep = era_pairs(t, cfg["era_match"])
     s["H-ERA"] = np.unique(np.concatenate([ep.case_2026.to_numpy(), ep.case_2025.to_numpy()])) if len(ep) else np.array([])
     assert_disjoint({k: v for k, v in s.items() if k != "H-ERA"})
