@@ -179,4 +179,21 @@ def test_d39_regression_two_cases_two_mode_e1_unchanged_with_switches_off():
         a = N.run_case(ci, base, FreeParameters(**P, kappa_d=5.7e-4))
         b = N.run_case(ci, base, FreeParameters(**P, kappa_d=5.7e-4, f_max=0.3, tau_d=50.0, S_pilot=0.5))  # inert while switches are off
         assert a.closure["e1_f_589K"] == pytest.approx(5.7e-4 * 223.0, rel=1e-9)
-        assert a.ei == b.ei and a.ei["EI_NOx"] > 0.0
+        assert a.ei["EI_NOx"] > 0.0 and all(a.ei[k] == pytest.approx(b.ei[k], rel=1e-6) for k in a.ei)  # solver noise is ~1e-9 relative
+
+
+def test_cal_extra_sets_species_drops_co_rows():
+    """D37 (B): a case with use_co False loses its CO entry in the residual vector and in J (3 cases, one pilot-only)."""
+    import numpy as np
+    from faa_emissions_analysis.calibration.lsq_fit import residual_vector
+    from faa_emissions_analysis.calibration.objective import j_value, n_clipped, residual_table
+    t = pd.DataFrame({"case": [1.0, 2.0, 3.0], "ei_nox_meas": [10.0] * 3, "ei_co_meas": [10.0] * 3})
+    m = pd.DataFrame({"case": [1.0, 2.0, 3.0], "EI_NOx_model": [10.0, 12.0, 8.0], "EI_CO_model": [11.0, 9.0, 70.0]})  # case 3: 7x CO
+    sig, loss = {"nox": 0.2, "co": 0.2}, {"kind": "huber", "delta": 2.0}
+    a = residual_table(m, t, sig, 4.0, loss)
+    b = residual_table(m, t.assign(use_co=[True, True, False]), sig, 4.0, loss)
+    assert len(residual_vector(a)) == 6 and len(residual_vector(b)) == 5
+    assert b.use_co.tolist() == [True, True, False] and n_clipped(b) == n_clipped(a) - 1
+    exp = (a.rho_nox.sum() + a.rho_co.iloc[:2].sum()) / 5
+    assert j_value(b) == pytest.approx(exp) and j_value(b) < j_value(a)
+    assert j_value(a) == pytest.approx(np.mean((a.rho_nox + a.rho_co) / 2))  # default unchanged

@@ -64,17 +64,22 @@ def residual_table(model: pd.DataFrame, targets: pd.DataFrame, sigma: Mapping[st
             out[f"rho_{key}"] = out[f"r_{key}"] ** 2
             out[f"clipped_{key}"] = (np.abs(raw) > clip) | bad
         out[f"failed_{key}"] = bad
+    # D37 (B): targets may carry use_co (False = the CO residual of that case does not enter J, the clip count or the residual vector)
+    out["use_co"] = t["use_co"].to_numpy(bool) if "use_co" in t else np.ones(len(t), dtype=bool)
     return out
 
 
 def j_value(res: pd.DataFrame) -> float:
     if "rho_nox" in res:
+        if "use_co" in res and not res.use_co.all():  # J = mean of the residual terms that enter; equals the mean of (rho_nox + rho_co)/2 when all do
+            return float((res.rho_nox.sum() + res.rho_co[res.use_co].sum()) / (len(res) + int(res.use_co.sum())))
         return float(np.mean((res.rho_nox + res.rho_co) / 2.0))
     return float(np.mean((res.r_nox**2 + res.r_co**2) / 2.0))
 
 
 def n_clipped(res: pd.DataFrame) -> int:
-    return int(res.clipped_nox.sum() + res.clipped_co.sum())
+    use = res.use_co if "use_co" in res else True
+    return int(res.clipped_nox.sum() + (res.clipped_co & use).sum())
 
 
 class Objective:

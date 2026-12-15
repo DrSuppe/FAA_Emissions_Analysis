@@ -202,7 +202,7 @@ Implementation: `stoich_fraction` in `model/network.py`. Motivation: the measure
 
 ### 2.6 Separate pilot unmixedness (D39)
 Config `defaults.pilot_unmixedness: shared | separate` (default `shared`: one S law for all sections, as before). For `separate`, S of `pilot_primary` and
-`pilot_secondary` is the constant free parameter `S_pilot` (0.02 to 0.6, `FreeParameters.S_pilot`, no T_fuel dependence, used as given without the softplus floor),
+`pilot_secondary` is the constant free parameter `S_pilot` (0.02 to 0.6, `FreeParameters.S_pilot`, no T_fuel dependence, used raw, i.e. without the softplus floor, which is negligible above 0.02),
 while the main section keeps S = softplus_floor(S0 + S1 (T_fuel - t_ref)) with S0 = S_366, S1 from S_589. Purpose: test the reviewer's point that part of the modelled NOx
 rise rides on the shared law narrowing the pilot distribution as T_fuel rises. Implementation: `solve_mass_flows` in `model/network.py`, after the S law.
 

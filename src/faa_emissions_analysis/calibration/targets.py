@@ -143,6 +143,18 @@ def era_pairs(t: pd.DataFrame, m: Mapping) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["case_2026", "case_2025"])
 
 
+def co_excluded_cases(t: pd.DataFrame, cfg: Mapping) -> np.ndarray:
+    """D37 (B): cases added to CAL via `cal_extra_sets` whose species list in `cal_extra_sets_species` lacks 'co' (e.g. {"H-PO": ["nox"]}:
+    pilot-only CO is a structural over-prediction, crn 13.4, so only its NOx residual enters the objective). Default: none."""
+    out = []
+    for name, species in (cfg.get("cal_extra_sets_species") or {}).items():
+        if name not in (cfg.get("cal_extra_sets") or []):
+            raise ValueError(f"cal_extra_sets_species names {name!r}, which is not in cal_extra_sets")
+        if "co" not in [str(x).lower() for x in species]:
+            out.append(t[(t.fuel == "Jet A") & (t["mode"] == "pilot_only")].case.to_numpy())  # H-PO is the only supported extra set
+    return np.concatenate(out) if out else np.array([])
+
+
 def lean_mask(t: pd.DataFrame, cal_phi_min: float | None) -> pd.Series:
     """Lean cases (spec 3b): pilot_and_main with phi_metered strictly below cal_phi_min; all False when no floor is set."""
     if cal_phi_min is None:

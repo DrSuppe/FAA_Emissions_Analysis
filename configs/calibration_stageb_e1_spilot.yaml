@@ -1,5 +1,6 @@
 # D39 (3) (2026-12-15, T127): E1 (linear share) with the pilot unmixedness decoupled from the main: the pilot sections use a constant S_pilot (0.02 to 0.6),
 # the main keeps the S_366/S_589 law; free = S_366, S_589, L_e, r_m, kappa_d, S_pilot. Other settings as calibration_stageb_e1_lowS.yaml.
+# [Guess] the f_max, tau_d, S_pilot start values are guesses (f_max/tau_d from the measured knee, F29); the other theta values are warm.
 # Starts: E1 lowS theta* and D37 (A) theta with S_pilot at the S_366 value [Guess], plus two LHS points.
 # E1 refit with S_589 free below the old 0.02 floor (D34 = A, 2026-12-13): network crn_stage_b_lowfloor.yaml (softplus eps 0.002), S_589 low 0.002;
 # starts: the two best end points of run 2026-12-11_stageb_e1 plus two Latin-hypercube points.

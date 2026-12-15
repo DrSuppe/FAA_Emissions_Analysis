@@ -34,7 +34,10 @@ ResidFn = Callable[[np.ndarray], np.ndarray]  # theta (physical) -> residual vec
 
 def residual_vector(res) -> np.ndarray:
     """(r_nox, r_co) interleaved per target row of a residual table (Huber raw residuals, failed = r_fail)."""
-    return np.column_stack([res.r_nox.to_numpy(float), res.r_co.to_numpy(float)]).ravel()
+    r = np.column_stack([res.r_nox.to_numpy(float), res.r_co.to_numpy(float)])
+    if "use_co" in res:  # D37 (B): drop the CO entry of cases whose CO is excluded (cal_extra_sets_species)
+        return r.ravel()[np.column_stack([np.ones(len(res), bool), res.use_co.to_numpy(bool)]).ravel()]
+    return r.ravel()
 
 
 def j_of(r: np.ndarray, delta: float) -> float:

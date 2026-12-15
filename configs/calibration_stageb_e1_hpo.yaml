@@ -20,6 +20,7 @@ sigma_floor: {nox: 0.05, co: 0.10}
 sigma_model: {nox: 0.2, co: 0.2}                 # calibration.md 2b
 loss: {kind: huber, delta: 2.0, r_fail: 4.0}      # calibration.md 2c; the least-squares fit uses loss='huber', f_scale = delta (spec 4)
 cal_phi_min: 0.42                                  # lean cases leave CAL (calibration.md 3b)
+cal_extra_sets_species: {"H-PO": ["nox"]}          # pilot-only CO (6.7x structural over-prediction, crn 13.4) does not enter the loss; NOx only
 cal_extra_sets: ["H-PO"]                          # D37 (B): the Jet A pilot-only cases join CAL and leave the hold-outs
 holdout_pressure: true                             # D32 F2: Jet A cases with P4 > 15 bar leave CAL and form H-P20 (the pressure exponent is a prediction)
 clip: 4.0                                          # unused by the Huber loss; kept for the shared readers

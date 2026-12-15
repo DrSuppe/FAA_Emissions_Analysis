@@ -13,7 +13,7 @@ import pandas as pd
 
 from .fit import Box
 from .params import ParamSet
-from .targets import REPO, load_cal_config, load_targets, make_sets, sigma_fit, sigma_ln, sigma_model_of
+from .targets import REPO, co_excluded_cases, load_cal_config, load_targets, make_sets, sigma_fit, sigma_ln, sigma_model_of
 
 
 def git_head() -> str:
@@ -48,6 +48,9 @@ class Context:
 def make_context(config_path: str | None = None, out: str | None = None) -> Context:
     cfg = load_cal_config(config_path)
     t, u3 = load_targets(cfg)
+    ex = co_excluded_cases(t, cfg)
+    if len(ex):
+        t = t.assign(use_co=~t.case.isin(ex))  # kept as a column so every Objective built from ctx.targets honours it
     params = ParamSet.from_config(cfg)  # validates free / fixed (spec 4b)
     names = params.names
     box = Box(params.low, params.high)
