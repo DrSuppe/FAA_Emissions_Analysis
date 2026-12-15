@@ -13,3 +13,7 @@
   Lu 2020 (CFD, fuel temperature 350 -> 550 K: NO +48 %, CO -5 %). In the mechanism discussion cite Lyons 1982 and Fric 1993 (unmixedness
   raises NOx below phi 0.7) and, as an analogy only, Mueller/Boehman/Martin 2009 and Siebers/Higgins 2001. Copy the needed .bib entries into
   docs/paper_ideal/references_overleaf.bib (new keys only; existing keys as listed in the .md).
+- Per-zone budget (WP7): the paper's "forthcoming per-zone NO budget" is now docs/analysis/reviewer_2026-12-15/zone_no_budget.md; use its
+  "Q4 paper sentences" in the model results (after the hold-out skill statement) and add the stacked-bar figure zone_no_budget.png as a
+  figure (copy to docs/paper_ideal/Figures/); the phi-slope paragraph (model knee too sharp at the pilot's stoichiometric crossing; missing
+  hot-fuel NOx where the pilot is lean) goes into the equivalence-ratio-sweep results subsection. Numbers: F28.
