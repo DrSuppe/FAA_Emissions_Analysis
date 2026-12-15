@@ -30,7 +30,7 @@ for _,r in s.iterrows():
         o[ch+'_std_psi']=gain*res.std(ddof=1)
         o[ch+'_dstd_psi']=gain*np.diff(v).std(ddof=1)/np.sqrt(2)   # high-frequency (white-like) part
         fr,P=signal.welch(res*gain,fs=100,nperseg=min(512,len(res)))
-        b=(fr>=10)&(fr<=50); o[ch+'_rms10_50_psi']=np.sqrt(np.trapz(P[b],fr[b]))
+        b=(fr>=10)&(fr<=50); o[ch+'_rms10_50_psi']=np.sqrt(np.trapezoid(P[b],fr[b]))
         if ch=='pt-ta-002': o['f_peak_Hz']=fr[(fr>=5)][np.argmax(P[fr>=5])]; o['n_s']=len(v)/100.
     rows.append(o); print(int(r.case),flush=True)
 q=pd.DataFrame(rows).merge(s[['case','test_date','t_fuel_avg_k','phi_metered','ei_nox_g_kg','ei_nox_g_kg_metered','drift_flag']],on='case')

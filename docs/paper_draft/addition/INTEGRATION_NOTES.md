@@ -23,3 +23,9 @@
   "(to be inserted)" in the text, listed at the end of the integration report; (3) S_589 stays "not identified, at most about 0.10" (the
   running profile will refine it); (4) the abstract block 24 is superseded by abstract.md, but carry its model sentence's numbers into the
   abstract if they disagree.
+- Knee (WP3, F29): in the Results the fuel-temperature statement becomes "the rise slows above about 450 K" with the two slopes and the day
+  bootstrap of the break; one sentence that the fuel is 100-190 K below its saturation range at chamber pressure, so flash boiling does
+  not explain the bend; the circuit-inseparability sentence from reduction_section.md block (e) stands (F29 confirms it); the three
+  sensible-heat sentences from t115_superheat.md go into the mechanism discussion (the k1 citation stays as "(citation to be inserted)"
+  until verified). Note for the model text: the two-mode share f is linear in fuel temperature in the fitted model while the measured
+  response saturates; say that a saturating f is the natural refinement, not tested here.

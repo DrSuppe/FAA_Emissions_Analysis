@@ -44,6 +44,7 @@ def load() -> pd.DataFrame:
 
 # ---------------------------------------------------------------- least squares helpers
 def day_dummies(days: np.ndarray) -> np.ndarray:
+    days = np.asarray(days, dtype=object)
     u = np.unique(days)
     return (days[:, None] == u[None, :]).astype(float)
 
@@ -280,7 +281,8 @@ def sensible_heat():
         n_unit = f / m_unit  # kmol units per kg air
         n_air = 1 / mw_air
         X = {"C": n_unit, "H": hc * n_unit, **{k: v * n_air for k, v in air.items()}}
-        gas.TPX = 1500.0, p4, X
+        gas.TPX = 2000.0, p4, X
+        gas.equilibrate("TP")  # start from an equilibrium mixture: same elements, sane enthalpy
         gas.HP = h, p4
         gas.equilibrate("HP")
         T = gas.T
