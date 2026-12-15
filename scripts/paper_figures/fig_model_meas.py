@@ -20,7 +20,8 @@ import _style as S  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.lines import Line2D
+from matplotlib.ticker import FixedLocator, FormatStrFormatter, NullFormatter  # noqa: E402
 
 NAME = "model_meas"
 CAL_RUN = "2026-12-11_stageb"
@@ -88,8 +89,16 @@ def main(argv=None) -> int:
         ax.set(xscale="log", yscale="log", xlim=(lo, hi), ylim=(lo, hi),
                xlabel=f"measured {name} (g/kg)", ylabel=f"model {name} (g/kg)")
         ax.set_aspect("equal", adjustable="box")
+        # plain tick labels, no minor labels: the default log minor labels overlapped (e.g. 3x10^1 / 4x10^1)
+        ticks = [t for t in (1, 2, 5, 10, 20, 50, 100, 200) if lo <= t <= hi]
+        for axis in (ax.xaxis, ax.yaxis):
+            axis.set_major_locator(FixedLocator(ticks))
+            axis.set_major_formatter(FormatStrFormatter("%g"))
+            axis.set_minor_formatter(NullFormatter())
     n = res.lab.value_counts()
-    pretty = {"other": "off-level, in no set", "H-ERA": "H-ERA only"}
+    pretty = {"other": "off-level, in no set", "H-ERA": "era check only", "CAL": "calibration", "H-T": "Jet A 478 K",
+              "H-HEFA": "HEFA-SPK", "H-GS190": "GS190", "H-PO": "pilot-only", "H-LEAN": r"lean, $\phi<0.42$",
+              "H-P20": "2 MPa"}  # paper names of the sets (Table holdout), no internal set IDs on the figure
     h = [Line2D([], [], marker=SET_MARKERS[k], ls="none", ms=4, color=SET_COLOURS[k], label=f"{pretty.get(k, k)} (n={int(n.get(k, 0))})")
          for k in SETS + ["H-ERA", "other"]]
     h += [Line2D([], [], color="k", lw=0.8, label="1:1"), Line2D([], [], color="k", ls=":", lw=0.8, label="factor 2"),
