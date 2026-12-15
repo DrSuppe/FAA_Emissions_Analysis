@@ -196,27 +196,9 @@ The injector is a piloted, partially premixed, liquid-fueled swirl injector. Ins
 
 Two operating modes were used. In pilot-and-main operation, the median inlet pressure was 1.02~MPa (range 0.94 to 2.08~MPa, with 16 cases near 2~MPa). The inlet temperature was 758~K (713 to 786~K), the air flow was 0.59~kg/s (1.2~kg/s at 2~MPa), and the pilot supplied 30.0~\% of the fuel (28.8 to 31.5~\%) . In pilot-only operation, the main circuit was off. The inlet pressure was 0.54~MPa (0.50 to 0.60~MPa), the inlet temperature was 648~K (600 to 732~K), and the air flow was 0.41~kg/s.
 
-A nitrogen film purge protects the liner walls. This purge is injected parallel to the bulk flow through two sets of slots. Film set~1 is located at the injector plane, and film set~2 is located downstream of the contraction (Table~\ref{tab:geometry}). Each set is metered separately. Combined, the two sets add a nitrogen mass flow equal to 0.47 times the air flow (0.45 to 0.50). Set~1 carries 0.69 of this nitrogen flow, while its share of the slot area is 0.58. The median film manifold temperatures were 570~K and 544~K. The film introduces nitrogen only and no oxygen or carbon. Section~\ref{sec:reduction} shows that the sample carbon is consistent with a fully mixed film at the sampling plane.
+A nitrogen film purge protects the liner walls. This purge is injected parallel to the bulk flow through two sets of slots. Film set~1 is located at the injector plane, and film set~2 is located downstream of the contraction (caption of Fig.~\ref{fig:crn}). Each set is metered separately. Combined, the two sets add a nitrogen mass flow equal to 0.47 times the air flow (0.45 to 0.50). Set~1 carries 0.69 of this nitrogen flow, while its share of the slot area is 0.58. The median film manifold temperatures were 570~K and 544~K. The film introduces nitrogen only and no oxygen or carbon. Section~\ref{sec:reduction} shows that the sample carbon is consistent with a fully mixed film at the sampling plane.
 
-Table~\ref{tab:geometry} lists the chamber geometry from the injector face to the sampling plane. These values are nominal and will be checked against the drawings.
-
-\begin{table}[t]
-\caption{Nominal chamber geometry from the injector face to the sampling plane.}
-\label{tab:geometry}
-\centering
-\begin{tabular}{lcc}
-\hline
-Station & $x$ [mm] & Cross-section [mm] \\
-\hline
-Injector face, film set 1 & 0 & 141.5 $\times$ 99.3 \\
-End of window section & 106 & 141.5 $\times$ 99.3 \\
-End of vertical contraction & 181 & 99.3 $\times$ 74.4 \\
-Film set 2 & 219 & 99.3 $\times$ 74.4 \\
-Sampling plane (probe) & 506 & 99.3 $\times$ 74.4 \\
-\hline
-\end{tabular}
-\\[2pt] {\footnotesize Film slots are 2.54~mm high on all four walls at each set.}
-\end{table}
+The caption of Fig.~\ref{fig:crn} lists the chamber geometry from the injector face to the sampling plane. These values are nominal and will be checked against the drawings.
 
 \subsection{Fuels and Fuel Heating}
 
@@ -415,7 +397,7 @@ The choice $\phi = 1$ for the bin is an assumption.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{Figures/crn.pdf}
-\caption{Reactor network for the COMRAD combustor and its sampling plane.}
+\caption{Reactor network for the COMRAD combustor and its sampling plane. Nominal stations from the injector face, as $x$ and cross-section: injector face and film set 1, 0~mm, 141.5 $\times$ 99.3~mm; end of window section, 106~mm, 141.5 $\times$ 99.3~mm; end of vertical contraction, 181~mm, 99.3 $\times$ 74.4~mm; film set 2, 219~mm, 99.3 $\times$ 74.4~mm; sampling plane (probe), 506~mm, 99.3 $\times$ 74.4~mm. Film slots are 2.54~mm high on all four walls at each set.}
 \label{fig:crn}
 \end{figure*}
 
@@ -444,7 +426,8 @@ $\kappa_d$ (0--$3\times10^{-3}$~K$^{-1}$). No parameter is set per case.
 Heat loss is a wall on every reactor with a heat-transfer coefficient $q\,h_\mathrm{ref}$, $h_\mathrm{ref} = 100$~W\,m$^{-2}$\,K$^{-1}$, toward the wall temperature of its segment. The wall temperatures are assumed (window 700--1100~K, metal 450--800~K). The multiplier is fixed at $q = 2$, not
 fitted: it moves the sample temperature strongly but the emission indices hardly at all, so the data cannot identify
 it. The value follows from a pipe-flow estimate of the window duct ($h \approx 166$~W\,m$^{-2}$\,K$^{-1}$, i.e.
-$q \approx 1.7$) plus a smaller radiative share. The coolant heat fraction shows no trend with fuel temperature within
+$q \approx 1.7$) plus a smaller radiative share. The configured wall areas are 2.54 times smaller than the geometric ones (a unit slip found after calibration), so the calibrated $q = 2$ corresponds to about 79~W\,m$^{-2}$\,K$^{-1}$ on the real area; only the product of $q$ and area enters the model, so no result changes.
+% src: docs/analysis/reviewer_2026-12-15/wall_area_check.md (area factor 2.54; 200/2.54 = 78.7) The coolant heat fraction shows no trend with fuel temperature within
 a day, so a fixed $q$ does not hide a fuel-temperature effect.
 % src: docs/specs/crn_stage_b.md sec. 3 "Fixed: q = 2.0" (Dittus-Boelter h ~166 W/m2K, q ~1.7 [Medium: recalled properties]; radiation ~85 W/m2K [Low]; coolant heat fraction dq/d100 K +0.0006, +0.0014, -0.0019 on three Jet A days, median 0.089); findings F12 (q mu* 10.1 on T_sample vs 0.07 on NOx), F14 (q not bounded by coolant load)
 
@@ -610,16 +593,7 @@ the exponent; it lowers it slightly.
 % src: findings F18 (Stage B 0.29 Jet A, 0.28 GS190), F18b (3) (0.300 on the measured sigma_n weighting, plain mean 0.29), F21 (E1 0.272, 0.219; F23 run not re-reported, the lowS run left the exponent as F21 [TO CHECK: confirm from 2026-12-13_stageb_e1_lowS if the integrator needs the lowS value])
 
 
-The measured values lie inside the range of a multipoint lean-direct-injection flame tube, 0.46--0.60~\cite{heNOxEmissionsPerformance2015}. They also lie inside the 0.4--0.8 reported earlier for GS190 on this rig~\cite{mcdonaldEffectFuelTemperature2021}. The matched pairs narrow that range and state its confounds. Correa's review places practical combustors near $P^{1/2}$ and shows the exponent falling toward zero in lean premixed gas and rising toward near-stoichiometric gas, where the pressure-sensitive NO forms~\cite{correaReviewNOxFormation1993}. If the rise of $n$ with $\phi$ in the pooled fit is confirmed, it is consistent with that picture. The low model exponent has a clear cause. In the network, NO forms in well-stirred reactors near stoichiometric,
-in the pilot banks, the recirculation zone and, in the two-mode network, the near-stoichiometric main bin. An isolated
-stoichiometric reactor at these conditions has an exponent of only 0.14--0.17, and one at $\phi = 0.9$ of 0.26--0.30.
-An exponent near 0.5--0.6 needs thermal NO formed after the flame, in hot, moderately lean gas that stays hot for a
-finite time before it is diluted, which is Correa's argument~\cite{correaReviewNOxFormation1993}. The network has no
-such residence time: its mixer brings pilot and main products together instantly and without volume. The same
-element is the reason the network over-predicts pilot-only CO (Sec.~\ref{sec:results_model}), so both errors point
-to one missing piece, a mixing zone of finite length. This also qualifies the fuel-temperature mechanism. If the
-extra NO of heated fuel formed in near-stoichiometric pockets alone, the exponent would fall with fuel heating; if it
-forms as post-flame NO behind those pockets, it would rise. Measuring $n$ at 366~K separates the two.
+The measured values lie inside the range of a multipoint lean-direct-injection flame tube, 0.46--0.60~\cite{heNOxEmissionsPerformance2015}. They also lie inside the 0.4--0.8 reported earlier for GS190 on this rig~\cite{mcdonaldEffectFuelTemperature2021}. The matched pairs narrow that range and state its confounds. Correa's review places practical combustors near $P^{1/2}$ and shows the exponent falling toward zero in lean premixed gas and rising toward near-stoichiometric gas, where the pressure-sensitive NO forms~\cite{correaReviewNOxFormation1993}. If the rise of $n$ with $\phi$ in the pooled fit is confirmed, it is consistent with that picture. The network gives 0.29 against the measured 0.57 because NO forms in short-residence flame pockets and the network has no long hot post-flame zone (Appendix~\ref{app:pressure}).
 % src: isolated PSR exponents: docs/specs/crn_stage_b.md sec. 2.3 table (skeletal mechanism, T3 757 K, n_NO 10 -> 20 bar: phi 1.0 0.14-0.17, phi 0.9 0.26-0.30; undiluted post-flame phi 0.9 0.41 at 1 ms) [Medium: one design check, scratch scripts]; "So n belongs to element E5, a finite-rate quench mixer" (same section); Correa 1993 Fig. 18 and conclusions 4-5 [Verified] via positioning_sources.md section A
 % src: pilot-only CO and the volumeless mixer: crn_stage_a.md ruling 13.4; [Medium] the falsification test (n at 366 K) is r2 review sec. 5 and an inference, not a result
 
@@ -748,21 +722,26 @@ bias of $-0.15$ to $-0.08$ in $\ln$ NO\textsubscript{x}, and the share inside th
 measured rise from 366 to 589~K is reached by 478~K, against 50~\% for a linear share, so the remaining bias at 478~K
 is the signature of the knee, and a saturating share is the natural refinement, not tested here.
 \end{itemize}
-The hypothesis also has limits that the reader should weigh. Of the 89 Jet~A cases used in the paired comparison, 60
-come from two 2026 test days. The Jet~A share depends on the
-campaign era (57, 90, 64 and 165~\% for 2026, 2025, 2022 and 2021, each on two or three days). On the total misfit,
-rather than on the slope, the gain over the baseline is not significant when cases are grouped by test day, and one
-day carries more than half of it. Finally, the gain needs freedom in the unmixedness at 589~K: with $S_{589}$ held at
-the baseline value, the fit chooses $f(589~\mathrm{K})$ of only 0.03 and recovers 35~\% of the slope. The data thus
-favour a hot main fuel that is both partly near stoichiometric and otherwise well mixed, but they cannot fix how well
-mixed.
+The hypothesis has limits, and the element has a cost (Table~\ref{tab:limits}). The data thus favour a hot main fuel that is both partly near stoichiometric and otherwise well mixed, but they cannot fix how well mixed. For these reasons the levels and CO are reported from the baseline network, and the two-mode network is used only for the fuel-temperature mechanism.
 
-The element has a cost. To carry the slope the fit raises the main recirculation fraction from 0.082 to 0.095, and
-pilot-only NO\textsubscript{x}, which is very sensitive to it, rises from 1.5 to 2.4 times the measurement. The
-near-stoichiometric bin itself plays no part there, since no main fuel flows in pilot-only operation. GS190 CO within
-a factor of two falls from 84 to 71~\% of the cases, and the lean-branch CO median from 1.03 to 1.19 times the
-measurement. For these reasons the levels and CO are reported from the baseline network, and the two-mode network
-is used only for the fuel-temperature mechanism.
+\begin{table}[t]
+\caption{Limits of the hypothesis and cost of the near-stoichiometric element. Type: parametric, structural, or data coverage.}
+\label{tab:limits}
+\centering\small
+\begin{tabular}{p{0.27\linewidth}p{0.45\linewidth}p{0.15\linewidth}}
+\hline
+Limit or cost & Value & Type \\
+\hline
+Test days behind the Jet~A comparison & 60 of the 89 Jet~A cases come from two 2026 test days & data \\
+Jet~A share by campaign era & 57, 90, 64 and 165~\% for 2026, 2025, 2022 and 2021, each on two or three days & data \\
+Total misfit against the baseline & Not significant when cases are grouped by test day; one day carries more than half of it & data \\
+Freedom in the unmixedness at 589~K & With $S_{589}$ held at the baseline value, $f(589~\mathrm{K})$ is only 0.03 and 35~\% of the slope is recovered & parametric \\
+Main recirculation fraction & Raised from 0.082 to 0.095 to carry the slope; pilot-only NO\textsubscript{x}, which is very sensitive to it, rises from 1.5 to 2.4 times the measurement (the bin plays no part there, since no main fuel flows) & parametric \\
+GS190 CO within a factor of two & Falls from 84 to 71~\% of the cases & structural \\
+Lean-branch CO median & From 1.03 to 1.19 times the measurement & structural \\
+\hline
+\end{tabular}
+\end{table}
 
 The network shows that a near-stoichiometric share of the main fuel is sufficient to carry the fuel-temperature rise
 across three fuels. It does not show that this is what happens in the flame. Even in the network the rise is not all
@@ -1049,5 +1028,17 @@ Each 2~MPa case is paired with every 1~MPa case of the same fuel within $|\Delta
 These uncertainties are formal. The pairs share partners and days and are not independent. Four of the nine Jet~A pairs lie at $\phi < 0.42$, outside the calibration regime of the network. One pair (cases 256 and 471) crosses injector configurations 4 and 7 and the years 2022 and 2025, with $n = 0.84$. 
 
 The $T_3$ rise is not removed from the pair estimate. The $T_3$ coefficient of the regression is $0.35 \pm 0.29$ per 100~K and is not distinguishable from zero. Applying it to a rise of 10--20~K over $\ln(P_4)$ steps of about 0.7 would account for 0.05--0.10 of the pair exponent. This is the size of the gap to the regression value. 
+
+
+The low model exponent has a clear cause. In the network, NO forms in well-stirred reactors near stoichiometric,
+in the pilot banks, the recirculation zone and, in the two-mode network, the near-stoichiometric main bin. An isolated
+stoichiometric reactor at these conditions has an exponent of only 0.14--0.17, and one at $\phi = 0.9$ of 0.26--0.30.
+An exponent near 0.5--0.6 needs thermal NO formed after the flame, in hot, moderately lean gas that stays hot for a
+finite time before it is diluted, which is Correa's argument~\cite{correaReviewNOxFormation1993}. The network has no
+such residence time: its mixer brings pilot and main products together instantly and without volume. The same
+element is the reason the network over-predicts pilot-only CO (Sec.~\ref{sec:results_model}), so both errors point
+to one missing piece, a mixing zone of finite length. This also qualifies the fuel-temperature mechanism. If the
+extra NO of heated fuel formed in near-stoichiometric pockets alone, the exponent would fall with fuel heating; if it
+forms as post-flame NO behind those pockets, it would rise. Measuring $n$ at 366~K separates the two.
 
 \end{document}
