@@ -284,3 +284,7 @@ the fit and the conditional profiles on the laptop (the fit may run overnight; t
 verifier (Opus) checks sections 2-3 and 10 by measurement, re-derives J on two cases by hand, and reads the
 Morris ranking against the scan results of `crn_stage_a.md` sections 11-12; no merge without the pass. The
 cluster jobs are the user's to launch (D5).
+
+## Leave-one-day-out (T125, D39 item 4)
+
+Config key `cal_exclude_days: [YYYY-MM-DD, ...]` (default absent): CAL cases on those test days move to hold-out set H-DAY (targets.make_sets). The final stage scores every target case, so H-DAY appears in holdout.csv and model_final.csv. Configs: `scripts/make_loo_configs.py`; run: `scripts/loo_chain.sh <tag>`; table: `scripts/loo_summary.py --tag <tag>` -> docs/analysis/loo_<tag>.md.

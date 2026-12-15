@@ -84,3 +84,15 @@ True sentence: for HEFA-SPK and GS190 the model takes the metered fuel mass flow
 For HEFA-SPK and GS190 the model uses the metered fuel mass flow of each case and the stoichiometry of the Jet A surrogate to obtain the equivalence ratio, so the two fuels differ from Jet A in the model only through their metered flow, and the equivalence ratio is not matched to the value reported for the fuel.
 
 % src: src/faa_emissions_analysis/model/case_inputs.py:66,74-81,86-87
+
+## Correction 2026-12-15 (T136): regression-baseline numbers above are superseded
+
+The regression section of this file was produced with a Jet A fuel-dummy column that is identically 1 on the all-Jet-A
+calibration set and therefore collinear with the intercept. `lstsq` split the intercept in half, so every non-Jet-A
+prediction was off by exp(-intercept/2): the "CO two to three hundred times too low on HEFA-SPK and GS190" (median ratio
+0.003-0.005), the H-LEAN CO RMS 3.35 and the "full" variant's HEFA/GS190 numbers are artefacts. `placeholders.py` now has
+no fuel dummies (none is identifiable on this calibration set); `placeholders.py reduced` reproduces the corrected table in
+`t136_checks.md` section 1 (NOx RMS reg/net: CAL 0.09/0.13, H-T 0.10/0.16, HEFA 0.15/0.16, GS190 0.18/0.32, PO 0.35/0.59,
+LEAN 0.18/0.65, P20 0.42/0.44; CO: CAL 0.26/0.34, H-T 0.18/0.16, HEFA 0.32/0.21, GS190 0.47/0.56, PO 2.07/1.96,
+LEAN 0.33/0.47, P20 0.97/0.54). Use t136_checks.md and findings F36 for any paper number; the NO2/NOx and metering sections
+above are unaffected.

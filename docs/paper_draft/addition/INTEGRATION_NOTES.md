@@ -29,3 +29,19 @@
   sensible-heat sentences from t115_superheat.md go into the mechanism discussion (the k1 citation stays as "(citation to be inserted)"
   until verified). Note for the model text: the two-mode share f is linear in fuel temperature in the fitted model while the measured
   response saturates; say that a saturating f is the natural refinement, not tested here.
+- 2026-12-15, after T122 (appendix cuts) lands: replace every "at most about 0.10" / "<= 0.10" for S_589 by "at most 0.043 at one sigma, with
+  the lower side at the box limit" (F32); add one sentence in the mechanism paragraph on the r_m-held refit once its final stage and the
+  verifier are in (F32 provisional: kappa_d 4.9e-4 with r_m at 0.082, S_589 interior 0.036-0.040).
+- Citations (T130, docs/literature/citations_2026-12-15.md): the Zeldovich "(citation to be inserted)" becomes \cite{zeldovich1946acta, lavoie1970cst, baulch2005jpcrd} with the activation temperature 38,400 K (Baulch 2005); add doi 10.2514/6.1971-123 to fletcherModelNitricOxide1971; copy the two new entries from docs/literature/reviewer_citations_2026-12-14.bib into docs/paper_ideal/references.bib.
+- Fuel table (T129, docs/data/fuel_folder_inventory.md): HEFA viscosity at -20 C 3.801 mm2/s (Dixie COA, labels mis-printed; note it), HEFA flash point 55 C
+  is calculated (ASTM D7215 from the D86 points), not measured: mark it; Jet A H/C 1.90 and M 158.6 are the NJFCP A2 reference-fuel values
+  (Xu et al. 2015, cite) stated as the assumption with the phi sensitivity (< 1 % for +/-0.09); 2026 COA values only where [Medium] or better.
+- Heat loss (D38 scoping, docs/specs/heat_loss_proposal.md): one sentence in the model inputs: flame-zone radiation through the windows is lumped
+  into the calibrated wall coefficient q (q = 2 means a lumped 200 W/m2K), and the q = 1 and q = 4 sensitivity runs bracket it; an explicit
+  window radiation term is left for the journal version.
+- Wall area (F34): wherever the text says q = 2 corresponds to about 200 W/m2K, change to: the configured wall areas are 2.54 times smaller than
+  the geometric ones (a unit slip found after calibration), so the calibrated q = 2 corresponds to about 79 W/m2K on the real area; only the
+  product q x A enters, no result changes; the correction is applied with the heat-loss refinement.
+- Next editor pass (after the T127 merge is not needed for this): add the T139 robustness table (t139_slope_robustness.md) to the results
+  or Appendix A with the 5-line reading, and replace the lean-end sentence by the T140 paragraph (two-mode recovers a quarter of the
+  lean-end rise, hot lean ratio 0.45 -> 0.50; at phi 0.49 the hot ratio goes 0.83 -> 0.96). Numbers: F38.
