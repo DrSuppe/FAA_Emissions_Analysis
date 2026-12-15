@@ -195,7 +195,10 @@ def make_sets(t: pd.DataFrame, cfg: Mapping) -> dict[str, np.ndarray]:
     for extra in (cfg.get("cal_extra_sets") or []):  # D37 (B): named hold-out sets moved into CAL (e.g. ["H-PO"]); absent = unchanged
         if extra not in ("H-PO",):
             raise ValueError(f"cal_extra_sets: only 'H-PO' is supported, got {extra!r}")
-        s["CAL"] = np.concatenate([s["CAL"], s.pop(extra)])
+        ids = s.pop(extra)
+        if cfg.get("cal_exclude_days"):  # T142: an excluded day must not re-enter CAL through an extra set (its cases then belong to no set)
+            ids = ids[~t.set_index("case").loc[ids, "test_date"].astype(str).str[:10].isin(days).to_numpy()]
+        s["CAL"] = np.concatenate([s["CAL"], ids])
     ep = era_pairs(t, cfg["era_match"])
     s["H-ERA"] = np.unique(np.concatenate([ep.case_2026.to_numpy(), ep.case_2025.to_numpy()])) if len(ep) else np.array([])
     assert_disjoint({k: v for k, v in s.items() if k != "H-ERA"})

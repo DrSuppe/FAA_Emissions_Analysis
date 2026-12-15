@@ -21,7 +21,8 @@ def holdout_table(res: pd.DataFrame, sets: Mapping[str, np.ndarray], sigma: Mapp
         for cfgname, g in groups:
             if len(g) == 0:
                 continue
-            row = {"set": name, "config": cfgname, "n": len(g)}
+            n_co = int(g.use_co.astype(bool).sum()) if "use_co" in g else len(g)  # T142: cases whose CO counts (every set, also those scored on all cases)
+            row = {"set": name, "config": cfgname, "n": len(g), "n_co": n_co}
             for key, mod, meas in (("nox", "EI_NOx_model", "ei_nox_meas"), ("co", "EI_CO_model", "ei_co_meas")):
                 if key == "co" and name not in extra and "use_co" in g:  # D37 (B): CO metrics only over cases whose CO counts in the loss
                     gg = g[g.use_co.astype(bool)]

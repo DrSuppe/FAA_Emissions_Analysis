@@ -288,3 +288,5 @@ cluster jobs are the user's to launch (D5).
 ## Leave-one-day-out (T125, D39 item 4)
 
 Config key `cal_exclude_days: [YYYY-MM-DD, ...]` (default absent): CAL cases on those test days move to hold-out set H-DAY (targets.make_sets). The final stage scores every target case, so H-DAY appears in holdout.csv and model_final.csv. Configs: `scripts/make_loo_configs.py`; run: `scripts/loo_chain.sh <tag>`; table: `scripts/loo_summary.py --tag <tag>` -> docs/analysis/loo_<tag>.md.
+
+With `cal_extra_sets` also set (e.g. `[H-PO]`), the excluded days' cases are dropped from the extra set before it joins CAL, so an excluded day never leaks into CAL; those cases belong to no set (H-DAY holds only the day's former CAL cases). `holdout.csv` carries `n_co`, the number of cases whose CO counts (equals `n` unless `cal_extra_sets_species` excludes CO).
