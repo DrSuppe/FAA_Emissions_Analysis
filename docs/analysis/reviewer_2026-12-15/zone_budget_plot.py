@@ -47,22 +47,22 @@ for i, (c, t) in enumerate(order):
     x.append(pos)
     r = cs[(cs.case == c) & (cs.tag == t)].iloc[0]
     lab = "pilot only" if c == 478.0 else f"{r.t_fuel_main:.0f} K"
-    labels.append(f"{'Stage B' if t == 'StageB' else 'E1'}\n{lab}\ncase {int(c)}")
+    labels.append(f"{'baseline' if t == 'StageB' else 'two-mode'}\n{lab}")
     pos += 1.0 if t == "StageB" else 1.6
 x = np.array(x)
 posb, negb = np.zeros(len(order)), np.zeros(len(order))
 for z in ZONES:
     v = np.array([zt[(zt.case == c) & (zt.tag == t) & (zt.zone == z)].share_NOx.sum() for c, t in order])
     bot = np.where(v >= 0, posb, negb)
-    ax.bar(x, v, bottom=bot, color=COL[z], width=0.8, label={"main_D": "main near-stoich bin (E1)", "main_unburnt": "main extinguished/air-only"}.get(z, z.replace("_", " ")), edgecolor="white", lw=0.4)
+    ax.bar(x, v, bottom=bot, color=COL[z], width=0.8, label={"main_D": "main near-stoichiometric bin (two-mode)", "main_unburnt": "main extinguished/air-only"}.get(z, z.replace("_", " ")), edgecolor="white", lw=0.4)
     posb += np.clip(v, 0, None)
     negb += np.clip(v, None, 0)
 ax.axhline(0, color="k", lw=0.6)
 ax.axhline(1, color="0.5", lw=0.6, ls=":")
 ax.set_xticks(x)
 ax.set_xticklabels(labels, fontsize=8)
-ax.set_ylabel("share of NOx (NO + NO2) at the sampling plane\nformed in zone (molar)")
-ax.set_title("Per-zone NOx budget, Jet A ~9.5 bar, phi ~0.47 (pilot-only: ~5 bar) (Stage B vs E1 at their fitted parameters)", fontsize=10)
+ax.set_ylabel("share of NO$_x$ at the sampling plane\nformed in the zone")
+ax.set_title("NO$_x$ formed per zone, Jet A at 0.95 MPa and equivalence ratio 0.47 (pilot-only case at 0.5 MPa), baseline network and two-mode network", fontsize=9)
 ax.legend(ncol=4, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2))
 fig.tight_layout()
 fig.savefig(OUT / "zone_no_budget.png", dpi=150)

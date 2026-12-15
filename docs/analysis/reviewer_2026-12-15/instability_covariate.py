@@ -1,6 +1,6 @@
 """WP4: 100 Hz pressure-fluctuation proxy per case vs fuel temperature and EI_NOx (read-only on crank).
 Jet A, pilot_and_main, phi_metered 0.47-0.51, days 2026-10-15, 2026-10-22, 2025-10-29 (LF files only; HF files carry no pressure)."""
-import numpy as np, pandas as pd, os, sys
+import numpy as np, pandas as pd, os, sys, shutil
 from nptdms import TdmsFile
 from scipy import signal
 R='/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/FAA_Emissions_Analysis/'
@@ -17,9 +17,10 @@ for _,r in s.iterrows():
     p=f'/Volumes/crank/data/FAA-HFC/{day}/LF/{r.lf_file}'
     p=p if p.endswith('.tdms') else p+'.tdms'
     if not os.path.exists(p): print('missing',p); continue
-    with TdmsFile.open(p) as f:
-        g=next(g for g in f.groups() if g.name.startswith('Data'))
-        x={ch:g[ch][:].astype(float) for ch in CH}
+    shutil.copyfile(p,'/tmp/wp4_lf.tdms')   # sequential copy is ~10x faster than TdmsFile.open on the network volume
+    f=TdmsFile.read('/tmp/wp4_lf.tdms')
+    g=next(g for g in f.groups() if g.name.startswith('Data'))
+    x={ch:g[ch][:].astype(float) for ch in CH}
     o={'case':r.case}
     for ch,v in x.items():
         n=len(v); t=np.arange(n)/100.

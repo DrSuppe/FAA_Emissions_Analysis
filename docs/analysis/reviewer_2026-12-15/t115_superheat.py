@@ -360,8 +360,8 @@ def main():
     # ------------------------------------------------ figures
     # Fig 1: Jet A knee (NOx, CO), day-demeaned to remove day offsets
     fig, axs = plt.subplots(1, 3, figsize=(13, 4.0))
-    for ax, ycol, lab in ((axs[0], "ei_nox_g_kg", "EI NOx, day-demeaned + grand mean [g/kg]"),
-                          (axs[1], "ei_co_g_kg", "EI CO, day-demeaned + grand mean [g/kg]")):
+    for ax, ycol, lab in ((axs[0], "ei_nox_g_kg", "EI NO$_x$, day-adjusted [g/kg]"),
+                          (axs[1], "ei_co_g_kg", "EI CO, day-adjusted [g/kg]")):
         k = knee[f"Jet A|{ycol}|dayFE"]
         yv = s[ycol].to_numpy(float)
         Dd = day_dummies(days)
@@ -373,24 +373,22 @@ def main():
             m = days == dday
             ax.plot(T[m], ydm[m], "o", ms=4, alpha=0.75, label=dday)
         tt = np.linspace(T.min(), T.max(), 200)
-        ax.plot(tt, off.mean() + bh_[-2] * np.minimum(tt - k["tb"], 0) + bh_[-1] * np.maximum(tt - k["tb"], 0),
-                "k-", lw=1.8, label=f"two-segment, break {k['tb']:.0f} K")
+        if ycol == "ei_nox_g_kg":  # paper figure: CO shows no interior bend, so no two-segment line there
+            ax.plot(tt, off.mean() + bh_[-2] * np.minimum(tt - k["tb"], 0) + bh_[-1] * np.maximum(tt - k["tb"], 0),
+                    "k-", lw=1.8, label=f"two-segment, break {k['tb']:.0f} K")
         bl, _ = ols(np.column_stack([Dd, T]), yv)
         offl = Dd @ bl[:-1]
         ax.plot(tt, offl.mean() + bl[-1] * tt, "k--", lw=1.2, label="linear")
-        ax.set_xlabel("mass-weighted fuel temperature t_fuel_avg [K]")
+        ax.set_xlabel("mass-weighted fuel temperature [K]")
         ax.set_ylabel(lab)
-        ax.set_title(f"Jet A, phi 0.47-0.51, day FE (n={k['n']}, {k['n_days']} days)\n"
-                     f"AICc lin {k['aic_lin']:.1f} / 2-seg {k['aic_hinge']:.1f} / sat {k['aic_sat']:.1f}", fontsize=9)
+        ax.set_title(f"Jet A, equivalence ratio 0.47-0.51 ({k['n']} cases, {k['n_days']} test days)", fontsize=9)
     axs[0].legend(fontsize=6, ncol=2, loc="upper left")
     tbs = np.array(knee["Jet A|ei_nox_g_kg|dayFE"]["_tbs"])
     tbc = np.array(knee["Jet A|ei_co_g_kg|dayFE"]["_tbs"])
-    axs[2].hist(tbs, bins=np.arange(330, 572, 8), alpha=0.6, label="NOx", color="#1f5fa8")
-    axs[2].hist(tbc, bins=np.arange(330, 572, 8), alpha=0.5, label="CO", color="#c4561d")
-    axs[2].set_xlabel("breakpoint [K]")
-    axs[2].set_ylabel("day-bootstrap draws (B=2000)")
-    axs[2].set_title("Jet A breakpoint, day bootstrap (day FE)", fontsize=9)
-    axs[2].legend(fontsize=8)
+    axs[2].hist(tbs, bins=np.arange(330, 572, 8), alpha=0.6, label="NO$_x$", color="#1f5fa8")
+    axs[2].set_xlabel("break in fuel temperature [K]")
+    axs[2].set_ylabel("bootstrap draws over test days")
+    axs[2].set_title("NO$_x$ break, bootstrap over test days", fontsize=9)
     fig.tight_layout()
     fig.savefig(OUT / "t115_knee_jetA.png", dpi=150)
     plt.close(fig)
