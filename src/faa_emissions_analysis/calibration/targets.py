@@ -170,6 +170,11 @@ def make_sets(t: pd.DataFrame, cfg: Mapping) -> dict[str, np.ndarray]:
         hp = np.isin(t.case.to_numpy(), s["CAL"]) & (t.p4_pa.to_numpy() > P20_MIN_PA)
         s["H-P20"] = t[hp].case.to_numpy()
         s["CAL"] = np.setdiff1d(s["CAL"], s["H-P20"])
+    if cfg.get("cal_exclude_days"):  # T125 / D39 item 4 (leave-one-day-out): CAL cases on these test_date days leave CAL and form H-DAY, scored in the final stage
+        days = {str(d)[:10] for d in cfg["cal_exclude_days"]}
+        hd = np.isin(t.case.to_numpy(), s["CAL"]) & t.test_date.astype(str).str[:10].isin(days).to_numpy()
+        s["H-DAY"] = t[hd].case.to_numpy()
+        s["CAL"] = np.setdiff1d(s["CAL"], s["H-DAY"])
     ep = era_pairs(t, cfg["era_match"])
     s["H-ERA"] = np.unique(np.concatenate([ep.case_2026.to_numpy(), ep.case_2025.to_numpy()])) if len(ep) else np.array([])
     assert_disjoint({k: v for k, v in s.items() if k != "H-ERA"})
