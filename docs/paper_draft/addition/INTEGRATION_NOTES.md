@@ -39,3 +39,6 @@
 - Heat loss (D38 scoping, docs/specs/heat_loss_proposal.md): one sentence in the model inputs: flame-zone radiation through the windows is lumped
   into the calibrated wall coefficient q (q = 2 means a lumped 200 W/m2K), and the q = 1 and q = 4 sensitivity runs bracket it; an explicit
   window radiation term is left for the journal version.
+- Wall area (F34): wherever the text says q = 2 corresponds to about 200 W/m2K, change to: the configured wall areas are 2.54 times smaller than
+  the geometric ones (a unit slip found after calibration), so the calibrated q = 2 corresponds to about 79 W/m2K on the real area; only the
+  product q x A enters, no result changes; the correction is applied with the heat-loss refinement.
