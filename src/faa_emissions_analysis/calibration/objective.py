@@ -77,6 +77,12 @@ def j_value(res: pd.DataFrame) -> float:
     return float(np.mean((res.r_nox**2 + res.r_co**2) / 2.0))
 
 
+def n_resid(targets: pd.DataFrame, case_ids: Sequence[float]) -> int:
+    """Number of residual terms that enter J for `case_ids`: one NOx per case plus one CO per case whose use_co is not False (D37 B)."""
+    t = targets[targets.case.isin(case_ids)]
+    return int(len(t) + (int(t["use_co"].sum()) if "use_co" in t else len(t)))
+
+
 def n_clipped(res: pd.DataFrame) -> int:
     use = res.use_co if "use_co" in res else True
     return int(res.clipped_nox.sum() + (res.clipped_co & use).sum())

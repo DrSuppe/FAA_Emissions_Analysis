@@ -81,13 +81,14 @@ def band_quadratic(values: Sequence[float], J: Sequence[float], x_star: float, j
     return {"lower": x0 - half, "upper": x0 + half, "x0": x0, "a": a, "c": c, "n_points": int(len(x)), "misfit": misfit}
 
 
-def band_width(profiles_cfg: dict, n_cal: int) -> tuple[str, float]:
-    """(rule, delta J) from the config `profiles` block (D35): a number = delta J itself, "chi2" = band_delta_chi2 / (2 n_cal)."""
+def band_width(profiles_cfg: dict, n_cal: int, n_resid: int | None = None) -> tuple[str, float]:
+    """(rule, delta J) from the config `profiles` block (D35): a number = delta J itself, "chi2" = band_delta_chi2 / n_resid, with n_resid the
+    number of residual terms in J (D37 B: fit.json `n_resid`); absent = 2 n_cal (two residuals per case, every run before D37 B)."""
     b = profiles_cfg["band"]
     if isinstance(b, str):
         if b.lower() != "chi2":
             raise ValueError(f"profiles.band must be a number or 'chi2', got {b!r}")
-        return "chi2", float(profiles_cfg.get("band_delta_chi2", 1.0)) / (2.0 * n_cal)
+        return "chi2", float(profiles_cfg.get("band_delta_chi2", 1.0)) / (float(n_resid) if n_resid else 2.0 * n_cal)
     return "deltaJ", float(b)
 
 

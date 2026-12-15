@@ -41,6 +41,18 @@ def one_fixed_level(free_levels: set, fixed: Mapping, name: str) -> bool:
     return name in S_LEVEL_NAMES and name not in free_levels and len(free_levels) == 1 and name in fixed
 
 
+def check_switches(free_names: Sequence[str], defaults) -> None:
+    """D39 guard: a free parameter whose network switch is off would be unidentified (zero Jacobian column); raise at config time.
+    f_max/tau_d need e1_shape saturating, kappa_d needs linear, S_pilot needs pilot_unmixedness separate."""
+    free = set(free_names)
+    if defaults.e1_shape != "saturating" and free & {"f_max", "tau_d"}:
+        raise ValueError(f"free {sorted(free & {'f_max', 'tau_d'})} need network e1_shape: saturating (got {defaults.e1_shape!r})")
+    if defaults.e1_shape == "saturating" and "kappa_d" in free:
+        raise ValueError("free kappa_d is unused under e1_shape: saturating; free f_max and tau_d instead")
+    if defaults.pilot_unmixedness != "separate" and "S_pilot" in free:
+        raise ValueError(f"free S_pilot needs network pilot_unmixedness: separate (got {defaults.pilot_unmixedness!r})")
+
+
 @dataclass(frozen=True)
 class ParamSet:
     free: tuple  # of {name, kind, low, high}, in theta order

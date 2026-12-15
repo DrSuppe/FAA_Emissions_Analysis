@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Mapping
+from typing import Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -10,7 +10,7 @@ import pandas as pd
 from .objective import residual_table
 
 
-def holdout_table(res: pd.DataFrame, sets: Mapping[str, np.ndarray], sigma: Mapping[str, float], band_sigmas: float = 2.0, sigma_fit: Mapping[str, float] | None = None) -> pd.DataFrame:
+def holdout_table(res: pd.DataFrame, sets: Mapping[str, np.ndarray], sigma: Mapping[str, float], band_sigmas: float = 2.0, sigma_fit: Mapping[str, float] | None = None, extra: Sequence[str] = ()) -> pd.DataFrame:
     """Per set and per rig config ('all' first): n, RMS r, median model/measured ratio, fraction inside the band
     |ln ratio| <= band_sigmas * sigma_ln (`sigma` is sigma_ln of the measurement, unchanged by sigma_model), and the fraction
     inside a factor 2 (frac_inside_factor2_*); sigma_fit_nox / sigma_fit_co record the fit weights (spec 2b; = sigma_ln if not given). RMS r uses the raw residual; `n_clipped_*` counts residuals beyond the clip (clip loss) or beyond delta (Huber loss, spec 2c)."""
@@ -23,14 +23,18 @@ def holdout_table(res: pd.DataFrame, sets: Mapping[str, np.ndarray], sigma: Mapp
                 continue
             row = {"set": name, "config": cfgname, "n": len(g)}
             for key, mod, meas in (("nox", "EI_NOx_model", "ei_nox_meas"), ("co", "EI_CO_model", "ei_co_meas")):
-                lnr = np.log(g[mod] / g[meas])
-                row[f"rms_r_{key}"] = float(np.sqrt(np.mean(g[f"r_{key}_raw"] ** 2)))
+                if key == "co" and name not in extra and "use_co" in g:  # D37 (B): CO metrics only over cases whose CO counts in the loss
+                    gg = g[g.use_co.astype(bool)]
+                else:
+                    gg = g
+                lnr = np.log(gg[mod] / gg[meas])
+                row[f"rms_r_{key}"] = float(np.sqrt(np.mean(gg[f"r_{key}_raw"] ** 2)))
                 row[f"median_ratio_{key}"] = float(np.exp(np.median(lnr)))
                 row[f"frac_inside_{key}"] = float(np.mean(np.abs(lnr) <= band_sigmas * sigma[key]))
                 row[f"frac_inside_factor2_{key}"] = float(np.mean(np.abs(lnr) <= np.log(2.0)))
                 row[f"sigma_fit_{key}"] = float((sigma_fit or sigma)[key])
-                row[f"n_clipped_{key}"] = int(g[f"clipped_{key}"].sum())
-            row["note"] = {"H-PO": "CO reported as a bound only (crn 13.4)", "H-LEAN": "prediction outside the calibration range; model limit (crn 16)"}.get(name, "")
+                row[f"n_clipped_{key}"] = int(gg[f"clipped_{key}"].sum())
+            row["note"] = {"H-PO": ("CO excluded from the loss (D37 B); in CAL for NOx" if name in extra else "CO reported as a bound only (crn 13.4)"), "H-LEAN": "prediction outside the calibration range; model limit (crn 16)"}.get(name, "")
             rows.append(row)
     return pd.DataFrame(rows)
 

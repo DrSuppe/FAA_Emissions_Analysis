@@ -143,6 +143,11 @@ def era_pairs(t: pd.DataFrame, m: Mapping) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["case_2026", "case_2025"])
 
 
+def extra_set_cases(t: pd.DataFrame, cfg: Mapping) -> dict[str, np.ndarray]:
+    """D37 (B): the sets named in `cal_extra_sets` (only H-PO), as case ids, for scoring them as their own set although they are in CAL."""
+    return {n: t[(t.fuel == "Jet A") & (t["mode"] == "pilot_only")].case.to_numpy() for n in (cfg.get("cal_extra_sets") or [])}
+
+
 def co_excluded_cases(t: pd.DataFrame, cfg: Mapping) -> np.ndarray:
     """D37 (B): cases added to CAL via `cal_extra_sets` whose species list in `cal_extra_sets_species` lacks 'co' (e.g. {"H-PO": ["nox"]}:
     pilot-only CO is a structural over-prediction, crn 13.4, so only its NOx residual enters the objective). Default: none."""

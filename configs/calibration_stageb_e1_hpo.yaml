@@ -2,8 +2,6 @@
 # no longer a hold-out, so pilot-only levels compete with the fuel-temperature slope inside the fit; all five parameters free.
 # Network and every other setting as calibration_stageb_e1_lowS.yaml. Starts: the E1 lowS theta* (2026-12-13_stageb_e1_lowS), the D37 (A) theta
 # (2026-12-14_stageb_e1_rmfix, r_m 0.08186 fixed there, here free) plus two Latin-hypercube points.
-# E1 refit with S_589 free below the old 0.02 floor (D34 = A, 2026-12-13): network crn_stage_b_lowfloor.yaml (softplus eps 0.002), S_589 low 0.002;
-# starts: the two best end points of run 2026-12-11_stageb_e1 plus two Latin-hypercube points.
 # Stage B phase 3 (E1) calibration (spec docs/specs/crn_stage_b.md 3-5; D31 = C, D32): free = S_366, S_589, L_e, r_m and kappa_d
 # (kappa_d in [0, 3e-3] per K, identified: F23b); q fixed; Huber loss; trust-region least squares (scipy least_squares) with 4 starts;
 # 20 bar cases held out (H-P20). f(589 K) = kappa_d * 223 K > 0.6 falsifies E1 (spec 2.3). Profile band: delta chi2 = 1 (D35).
