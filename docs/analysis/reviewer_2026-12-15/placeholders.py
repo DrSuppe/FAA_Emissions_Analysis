@@ -10,19 +10,17 @@ df = res.merge(cs, on="case", how="left")
 assert df.p4_pa.notna().all() and df.t3_k.notna().all()
 fuels = sorted(df.fuel.unique())
 def X(d):
-    cols = [np.ones(len(d)), d.phi_metered, d.t_fuel_k, np.log(d.p4_pa), d.t3_k]
-    cols += [(d.fuel == f).astype(float) for f in fuels[1:]]
-    return np.column_stack(cols)
+    return np.column_stack([np.ones(len(d)), d.phi_metered, d.t_fuel_k, np.log(d.p4_pa), d.t3_k])
 cal = df[df.case.isin(cal_ids)]
 print("n cal", len(cal), "fuels in cal", cal.fuel.value_counts().to_dict(), "all fuels", fuels)
-# fuel dummies only for fuels present in the calibration set (others get zero offset)
-present = [f for f in fuels[1:] if (cal.fuel == f).any()]
+# No fuel dummies (corrected 2026-12-15, T136): the calibration set is all Jet A, so any fuel dummy is either
+# collinear with the intercept (Jet A) or unidentified (other fuels). The earlier version kept a Jet A dummy and
+# lstsq split the intercept in half, which made every non-Jet-A prediction wrong by exp(-intercept/2).
 VARIANT = "full"
 def X(d):
     cols = [np.ones(len(d)), d.phi_metered, d.t_fuel_k]
     if VARIANT == "full":
         cols += [np.log(d.p4_pa), d.t3_k]
-    cols += [(d.fuel == f).astype(float) for f in present]
     return np.column_stack(cols)
 import sys
 VARIANT = sys.argv[1] if len(sys.argv) > 1 else "full"
