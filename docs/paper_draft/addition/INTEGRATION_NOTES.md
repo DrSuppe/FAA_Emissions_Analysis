@@ -36,3 +36,6 @@
 - Fuel table (T129, docs/data/fuel_folder_inventory.md): HEFA viscosity at -20 C 3.801 mm2/s (Dixie COA, labels mis-printed; note it), HEFA flash point 55 C
   is calculated (ASTM D7215 from the D86 points), not measured: mark it; Jet A H/C 1.90 and M 158.6 are the NJFCP A2 reference-fuel values
   (Xu et al. 2015, cite) stated as the assumption with the phi sensitivity (< 1 % for +/-0.09); 2026 COA values only where [Medium] or better.
+- Heat loss (D38 scoping, docs/specs/heat_loss_proposal.md): one sentence in the model inputs: flame-zone radiation through the windows is lumped
+  into the calibrated wall coefficient q (q = 2 means a lumped 200 W/m2K), and the q = 1 and q = 4 sensitivity runs bracket it; an explicit
+  window radiation term is left for the journal version.

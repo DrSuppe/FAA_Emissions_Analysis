@@ -344,7 +344,7 @@ owner: user
 **Recommendation.** (A), queued behind the S_589 profile; (B) for the journal version if (A) collapses the gain.
 
 ## D38 Heat loss through the windows and walls in the network
-status: proposed 2026-12-15 (user request); scoping now (T128), implementation after the GT2027 draft unless the scoping shows a one-day change
+status: scoped 2026-12-15 (docs/specs/heat_loss_proposal.md): **(A) next batch.** Today one convective wall with q = 2 (8.2 kW, ~1 % of the 814 kW input; pilot 0.73 kW); window radiation would add 1.5-3 kW from the pilot zone (gas emissivity 0.1-0.2 [Medium]), lowering it 2.5-7 K and exit NOx 2-9 % before a refit absorbs most of it; not a fuel-temperature effect (< 0.5 K across the range). Code is half a day (Cantera Wall has an emissivity attribute); the refit, restart check, verifier and the drawing check of the window area and wall temperatures are what exceed the draft budget. Draft gets one sentence (q lumps flame-zone radiation; q = 1 and 4 bracket it). Flag to check now: the model's flame-zone wall area 0.0201 m2 vs the geometric ~0.065 m2 (T133). Decision requested: confirm (A) or ask for (B) before the draft
 owner: user
 
 **Situation.** The network carries wall heat loss as one global multiplier q on an estimated heat-transfer rate, fixed at 2.0 (spec calibration.md 4b), with assumed wall temperatures; the window section (0-106 mm) and the water-cooled walls lose heat differently, and the user judges this important for NOx (thermal NO is exponential in the flame-zone temperature; the per-zone budget F28 shows 85 % of NOx forms in the pilot zone next to the windows).
