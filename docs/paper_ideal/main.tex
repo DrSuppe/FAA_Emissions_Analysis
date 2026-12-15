@@ -175,7 +175,7 @@ Extractive sampling raises a further question. The gas is quenched in a probe an
 The data set addresses three gaps that, to the authors' knowledge, remain open. First, no independent study has reported NO\textsubscript{x} and CO for liquid Jet~A heated to 400--600~K at 0.5--2~MPa in a staged swirl injector. The precedents are a 1974 annular combustor, in which the NO\textsubscript{x} emission index increased by about 6~\% per 100~K of fuel heating~\cite{marchionnaEffectIncreasedFuel1974}, a modified industrial combustor operated on heated Jet~A~\cite{wiestExperimentalStudyGas2014}, and earlier work on this rig~\cite{mcdonaldEffectFuelTemperature2021}. The only heated-fuel study of lean staged injector emissions we found besides these is a CFD calculation, in which raising the fuel temperature from 350 to 550~K raises the outlet NO by 48~\% and lowers CO by 5~\%~\cite{lu2020gt}.
 % src: docs/literature/reviewer_citations_2026-12-14.md section 2 and 3 row 2 (Lu 2020, CFD only) Second, the closest comparison of SAF against Jet~A at pressure, conducted in an optically accessible rich-quench-lean rig, ends at 1~MPa with the fuel at ambient temperature. That study finds only moderate differences in NO\textsubscript{x} and CO between the fuels~\cite{griebelEvaluationCurrentFuture2025}. We have not found such a comparison above 1~MPa or with the fuel temperature varied. Third, measured NO\textsubscript{x} pressure exponents for lean staged liquid injectors come from a multipoint lean-direct-injection flame tube, with values of 0.46--0.60~\cite{heNOxEmissionsPerformance2015}. The review by Correa places practical combustors near $P^{1/2}$, with the exponent decreasing toward zero in lean premixed gas and increasing toward near-stoichiometric gas~\cite{correaReviewNOxFormation1993}. On this rig, the earlier estimate spans 0.4--0.8~\cite{mcdonaldEffectFuelTemperature2021}. We found no measured exponent for a pilot-and-main staged liquid injector with the reference velocity held constant.
 
-This paper measures and models gaseous emissions from the same piloted, partially premixed injector using three fuels and two operating modes. It makes four contributions. First, it provides a test matrix for Jet~A, HEFA-SPK and GS190 over fuel temperatures from ambient to about 590~K, equivalence ratios from 0.26 to 0.61, and pilot-and-main and pilot-only operation, reduced on the carbon-balance basis, which is invariant to dilution. Second, it applies a reduction that includes the nitrogen film purge in every balance and reports each emission index on both the carbon-balance and the metered basis. Their ratio directly checks how well the probe represents the combustor exit. Third, it develops a reactor network with four global parameters, calibrated on Jet~A and tested without refitting on held-out fuel temperatures, fuels and operating mode, and compared with the measurement at the sampling plane, with the limits of that comparison stated. Fourth, it uses the network to test a mechanism for the fuel-temperature effect. Letting a fuel-temperature-dependent share of the main fuel burn near stoichiometric raises the modelled Jet~A slope from 31 to 64~\% of the measured, a sufficient but not demonstrated mechanism.
+This paper measures and models gaseous emissions from the same piloted, partially premixed injector using three fuels and two operating modes. It makes four contributions. First, it provides a test matrix for Jet~A, HEFA-SPK and GS190 over fuel temperatures from ambient to about 590~K, equivalence ratios from 0.26 to 0.61, and pilot-and-main and pilot-only operation, reduced on the carbon-balance basis, which is insensitive to dilution (0.4~\% at the film flow of this rig). Second, it applies a reduction that includes the nitrogen film purge in every balance and reports each emission index on both the carbon-balance and the metered basis. Their ratio directly checks how well the probe represents the combustor exit. Third, it develops a reactor network with four global parameters, calibrated on Jet~A and tested without refitting on held-out fuel temperatures, fuels and operating mode, and compared with the measurement at the sampling plane, with the limits of that comparison stated. Fourth, it uses the network to test a mechanism for the fuel-temperature effect. Letting a fuel-temperature-dependent share of the main fuel burn near stoichiometric raises the modelled Jet~A slope from 31 to 64~\% of the measured, a sufficient but not demonstrated mechanism.
 
 The combustor, fuels, sampling train and test matrix are described first. The data reduction follows. The reactor network is then introduced. The results compare measurement and model across fuels, fuel temperatures and modes.
 
@@ -205,7 +205,7 @@ The caption of Fig.~\ref{fig:crn} lists the chamber geometry from the injector f
 Three fuels were tested. These were petroleum Jet~A, HEFA-SPK, and Shell GTL GS190, which is a gas-to-liquid paraffinic solvent. Table~\ref{tab:fuels} gives the fuel properties. The reduction uses only $H/C$ and the stoichiometric fuel-air ratio that follows from it. The Jet~A values of $H/C$ and molar mass are the facility's legacy values, which no certificate supports, and so is the GS190 heating value. The hydrogen-to-carbon ratio $H/C$ is 14~\% higher for the two paraffinic fuels than for Jet~A.
 
 \begin{table}[t]
-\caption{Fuel properties. Jet~A values are from the 2025 certificate of analysis of the terminal tank that supplied the laboratory (the 2023 and 2024 certificates differ by about 4~kg/m$^3$ in density, 0.2~\% in net heat of combustion and 6~\textdegree{}C in $T_{50}$). HEFA-SPK values are from the Dixie Services certificate (hydrogen, net heat of combustion, sulfur, viscosity), the Southwest Research Institute distillation report, and the supplier-fuel table of Ref.~\cite{murdockFuelTemperatureSoot2026} (density, flash point). GS190 values are the manufacturer's typical-property datasheet, and its hydrogen content is the manufacturer's figure. $H/C$ for the two paraffinic fuels is computed from the hydrogen mass fraction. Jet~A has no certified hydrogen content, so its $H/C$ and molar mass remain the facility's legacy values (n.r.\ = not on record).}
+\caption{Fuel properties. Jet~A values are from the 2025 certificate of analysis of the terminal tank that supplied the laboratory (the 2023 and 2024 certificates differ by about 4~kg/m$^3$ in density, 0.2~\% in net heat of combustion and 6~\textdegree{}C in $T_{50}$). HEFA-SPK values are from the Dixie Services certificate (hydrogen, net heat of combustion, sulfur, viscosity), the Southwest Research Institute distillation report, and the supplier-fuel table of Ref.~\cite{murdockFuelTemperatureSoot2026} (density, flash point). GS190 values are the manufacturer's typical-property datasheet, and its hydrogen content is the manufacturer's figure. $H/C$ for the two paraffinic fuels is computed from the hydrogen mass fraction. The labels on the HEFA-SPK certificate are mis-printed, and the viscosity at $-20$~\textdegree{}C is read from its values. Jet~A has no certified hydrogen content, so its $H/C$ of 1.90 and molar mass of 158.6~g/mol are the reference-fuel values of the National Jet Fuel Combustion Program (Xu et al. 2015, NJFCP report), taken as an assumption. Varying $H/C$ by $\pm 0.09$ changes the equivalence ratio by less than 1~\% (n.r.\ = not on record).}
 \label{tab:fuels}
 \centering
 \begin{tabular}{lccc}
@@ -219,16 +219,16 @@ Molar mass $M$ [g/mol] & 158.6\textsuperscript{a} & 161.3 & 164 \\
 Aromatics & 16.7 vol\% & 0.1\textsuperscript{b} & $<$100 mg/kg \\
 $T_{10}$ / $T_{50}$ / $T_{90}$ [\textdegree{}C] & 179.6 / 220.3 / 264.5 & 158.9 / 194.4 / 250.6 & n.r. \\
 Initial / final boiling point [\textdegree{}C] & n.r. / 288.6 & 143.5 / 268.3 & 187 / 205 \\
-Viscosity at $-20$~\textdegree{}C [mm$^2$/s] & 5.870 & n.r. & n.r. \\
+Viscosity at $-20$~\textdegree{}C [mm$^2$/s] & 5.870 & 3.801 & n.r. \\
 Viscosity at 40~\textdegree{}C [mm$^2$/s] & n.r. & 1.195 & 1.3 \\
 Surface tension [mN/m] & n.r. & n.r. & 26\textsuperscript{c} \\
-Flash point [\textdegree{}C] & 43.0 & 55 & 63 \\
+Flash point [\textdegree{}C] & 43.0 & 55\textsuperscript{d} & 63 \\
 Net heat of combustion [MJ/kg] & 43.243 & 44.108 & 44.00\textsuperscript{a} \\
 Sulfur & $<$0.0017 mass\% & 0.00112 mass\% & $<$0.5 mg/kg \\
 \hline
 \end{tabular}
 \\[2pt]
-{\footnotesize \textsuperscript{a}Facility legacy value, no certificate. \textsuperscript{b}Weight percent from Ref.~\cite{murdockFuelTemperatureSoot2026}; the Jet~A entry is volume percent. \textsuperscript{c}At 20~\textdegree{}C.}
+{\footnotesize \textsuperscript{a}Facility legacy value, no certificate. \textsuperscript{b}Weight percent from Ref.~\cite{murdockFuelTemperatureSoot2026}; the Jet~A entry is volume percent. \textsuperscript{c}At 20~\textdegree{}C. \textsuperscript{d}Calculated from the distillation points (ASTM D7215), not measured.}
 \end{table}
 % src: docs/paper_draft/addition/fuel_table.md section 5 (sources per cell in sections 2 and 3 of that file)
 
@@ -296,7 +296,7 @@ The film purge adds nitrogen equal to 0.47 times the air mass to the exhaust. Wh
 
 This conclusion rests on four assumptions, which we state because the film is a third of the exhaust mass and enters parallel to the bulk flow, where mixing is slower than for a jet in cross-flow. First, the metered fuel, air and film flows are right. Second, combustion is complete apart from the measured CO and unburned hydrocarbons. Third, the probe draws an average over its five holes, so the test cannot tell a fully mixed plane from an unmixed one whose average the probe happens to sample. Fourth, the oxygen channel reads true, which is doubtful (see below), so the CO\textsubscript{2} ratio of 1.000, which does not depend on the oxygen sensor, carries the argument on its own. Geometry makes mixing plausible but does not prove it: the second film slots sit 287~mm upstream of the probe, about 3.4 hydraulic diameters of the 99 by 74~mm channel, and the first set has the full 506~mm. The ratio also moved with the test campaign, to 0.973 from October 2025 on, which is discussed with the probe representativeness below.
 
-The carbon-balance emission index is unaffected by the film. Every balance that uses the metered flows or the O\textsubscript{2} channel must include it. An O\textsubscript{2}-based equivalence ratio that treats the exhaust as air-diluted only overstates $\phi$ by 27~\% (median). With the film included, the O\textsubscript{2}-based $\phi$ lies 9~\% below the metered value (median), because the measured O\textsubscript{2} exceeds the prediction, by about 4~\% before 2025 and 9~\% from October 2025 on. The O\textsubscript{2} channel does not come from the FTIR but from a separate sensor cell in the analyzer (Electrovac SO series, range 0.1 to 25~\%, stated accuracy 1~\% of range). The analyzer manufacturer later discontinued this sensor option for poor reliability, and no calibration of it is on record for this unit. The O\textsubscript{2} channel is therefore not used as a constraint in this paper.
+The carbon-balance emission index is insensitive to the film to within 0.4~\%. Eq.~\eqref{eq:EIf} assigns ambient CO\textsubscript{2} to the film nitrogen as if it were air, which raises the index by 0.26 to 0.38~\% over the tested $\phi$ range. Every balance that uses the metered flows or the O\textsubscript{2} channel must include it. An O\textsubscript{2}-based equivalence ratio that treats the exhaust as air-diluted only overstates $\phi$ by 27~\% (median). With the film included, the O\textsubscript{2}-based $\phi$ lies 9~\% below the metered value (median), because the measured O\textsubscript{2} exceeds the prediction, by about 4~\% before 2025 and 9~\% from October 2025 on. The O\textsubscript{2} channel does not come from the FTIR but from a separate sensor cell in the analyzer (Electrovac SO series, range 0.1 to 25~\%, stated accuracy 1~\% of range). The analyzer manufacturer later discontinued this sensor option for poor reliability, and no calibration of it is on record for this unit. The O\textsubscript{2} channel is therefore not used as a constraint in this paper.
 
 The emission index can also be formed from the metered flows, $EI_{i,met} = x_i M_i \dot{N}_{exh} / \dot{m}_{fuel}$, with the exhaust molar flow $\dot{N}_{exh}$ from dry air, the three fuel streams, both film streams as nitrogen, complete combustion and the measured CO and UHC. Both bases are linear in $x_i$, so the ratio $EI_{i,met}/EI_{i}$ is the same for every species. It equals one when the probe samples the fully mixed stream and the metering is right. Its median is 0.973 for Jet~A (0.876 to 1.071), 0.954 for HEFA-SPK (0.942 to 1.001) and 1.006 for GS190 (0.987 to 1.038).
 
@@ -426,13 +426,13 @@ $\kappa_d$ (0--$3\times10^{-3}$~K$^{-1}$). No parameter is set per case.
 Heat loss is a wall on every reactor with a heat-transfer coefficient $q\,h_\mathrm{ref}$, $h_\mathrm{ref} = 100$~W\,m$^{-2}$\,K$^{-1}$, toward the wall temperature of its segment. The wall temperatures are assumed (window 700--1100~K, metal 450--800~K). The multiplier is fixed at $q = 2$, not
 fitted: it moves the sample temperature strongly but the emission indices hardly at all, so the data cannot identify
 it. The value follows from a pipe-flow estimate of the window duct ($h \approx 166$~W\,m$^{-2}$\,K$^{-1}$, i.e.
-$q \approx 1.7$) plus a smaller radiative share. The configured wall areas are 2.54 times smaller than the geometric ones (a unit slip found after calibration), so the calibrated $q = 2$ corresponds to about 79~W\,m$^{-2}$\,K$^{-1}$ on the real area; only the product of $q$ and area enters the model, so no result changes.
+$q \approx 1.7$) plus a smaller radiative share. The multiplier lumps the flame-zone radiation through the windows, and runs at $q = 1$ and 4 bracket it. Explicit window radiation is left for the journal version. The configured wall areas are 2.54 times smaller than the geometric ones (a unit slip found after calibration), so the calibrated $q = 2$ corresponds to about 79~W\,m$^{-2}$\,K$^{-1}$ on the real area; only the product of $q$ and area enters the model, so no result changes.
 % src: docs/analysis/reviewer_2026-12-15/wall_area_check.md (area factor 2.54; 200/2.54 = 78.7) The coolant heat fraction shows no trend with fuel temperature within
 a day, so a fixed $q$ does not hide a fuel-temperature effect.
 % src: docs/specs/crn_stage_b.md sec. 3 "Fixed: q = 2.0" (Dittus-Boelter h ~166 W/m2K, q ~1.7 [Medium: recalled properties]; radiation ~85 W/m2K [Low]; coolant heat fraction dq/d100 K +0.0006, +0.0014, -0.0019 on three Jet A days, median 0.089); findings F12 (q mu* 10.1 on T_sample vs 0.07 on NOx), F14 (q not bounded by coolant load)
 
 
-Model emission indices are formed from the merged sampling-plane composition with the same carbon-balance expression that is applied to the measured mole fractions (Sec.~\ref{sec:reduction}). Measured and modelled EI therefore share one basis, and the film dilution cancels from both.
+Model emission indices are formed from the merged sampling-plane composition on the carbon-balance basis (Sec.~\ref{sec:reduction}). The model air carries no CO\textsubscript{2}, so the ambient term is omitted, and the film dilution cancels. The two bases differ by about 0.3~\%.
 
 \subsection{Calibration and Hold-Out Design}
 
@@ -483,7 +483,7 @@ larger of the independent-case and the test-day-clustered value; for $\kappa_d$ 
 Parameter & Baseline & Two-mode \\
 \hline
 $S_{366}$ & 0.155 $\pm$ 0.007 & 0.160 $\pm$ 0.012 \\
-$S_{589}$ & 0.092 $\pm$ 0.012 & $\le$ 0.10, not identified \\
+$S_{589}$ & 0.092 $\pm$ 0.012 & $\le$ 0.043 at one $\sigma$, lower side at the box limit \\
 $L_e$ [m] & 0.714 $\pm$ 0.037 & 0.72 $\pm$ 0.06 \\
 $r_m$ & 0.082 $\pm$ 0.009 & 0.095 $\pm$ 0.010 \\
 $\kappa_d$ [$10^{-4}$~K$^{-1}$] & 0 (not in model) & 5.7 $\pm$ 1.8 \\
@@ -578,7 +578,7 @@ CO falls steeply with $\phi$ and orders the fuels. At matched level and $\phi$ (
 \label{fig:ei_phi}
 \end{figure*}
 
-The response to equivalence ratio also tests the model. Within a test day, the slope of $\ln$~EI\textsubscript{NOx} with $\phi$ is steep while the metered pilot equivalence ratio is below one and flat once it is above one, in the measurement and in the network. The network's change at that crossing is too sharp. On the lean side its slope is 1.5 times (366~K) to 2.5 times (589~K) the measured one, and at 366~K it is too flat on the rich side. At 589~K the network is also a factor of two low at the lean end ($\phi$ = 0.37, about 5 against 12~g/kg) and right at $\phi \ge 0.47$. The NO\textsubscript{x} that heated fuel adds and the network misses therefore sits where the pilot is lean, which points to a source that does not need a near-stoichiometric pilot.
+The response to equivalence ratio also tests the model. Within a test day, the slope of $\ln$~EI\textsubscript{NOx} with $\phi$ is steep while the metered pilot equivalence ratio is below one and flat once it is above one (global $\phi \approx 0.45$ at the nominal pilot fuel share of 0.30 and air share of 0.136), in the measurement and in the network. The network's change at that crossing is too sharp. On the lean side its slope is 1.5 times (366~K) to 2.5 times (589~K) the measured one, and at 366~K it is too flat on the rich side. At 589~K the network is also a factor of two low at the lean end ($\phi$ = 0.37, about 5 against 12~g/kg) and right at $\phi \ge 0.47$. The NO\textsubscript{x} that heated fuel adds and the network misses therefore sits where the pilot is lean, which points to a source that does not need a near-stoichiometric pilot.
 % src: docs/analysis/reviewer_2026-12-15/zone_no_budget.md section 3 and phi_slope.png (within-day slopes, Jet A, about 9.5 bar, 20-bar days excluded; NOx meas / Stage B pilot lean 6.3 / 9.5 at 366 K and 5.7 / 14.0 at 589 K, pilot rich 2.8 / 1.4 at 366 K; 589 K figures rest on 2-3 days) [High direction, Medium magnitude at 589 K]
 
 
@@ -685,8 +685,8 @@ drift: the model-to-measured NO\textsubscript{x} ratio is 1.05 at 366~K and 0.82
 limit of Sec.~\ref{sec:model_twomode}: the network has no hot main gas for heating to act on.
 
 Heating the fuel from 366 to 589~K raises the adiabatic flame temperature of a stoichiometric mixture at 1~MPa and
-758~K by only 12 to 16~K, because dissociation takes up part of the added heat. With the Zeldovich rate and equilibrium
-oxygen atoms (citation to be inserted), that is 15 to 19~\% more thermal NO, while the measured Jet~A NO\textsubscript{x}
+758~K by only 12 to 16~K, because dissociation takes up part of the added heat. With the Zeldovich rate~\cite{zeldovich1946acta, lavoie1970cst, baulch2005jpcrd} (activation temperature 38,400~K) and equilibrium
+oxygen atoms, that is 15 to 19~\% more thermal NO, while the measured Jet~A NO\textsubscript{x}
 rises by 48 to 69~\% over the same range (two-segment and linear fit). From 300 to 480~K the pair is 12 to 16~\%
 against 65 to 87~\%, about a quarter or less. So over 366 to 589~K the fuel's sensible heat accounts for a fifth to two fifths of the effect, and the rest has to
 come from where and how the fuel burns.
@@ -896,7 +896,7 @@ and $EI_i = \mathrm{ppm}_i\, M_i\, EI_f$. Here $y = 4$ is the hydrogen-to-carbon
 
 \subsection{Case Flags}
 
-Of the 262 cases, 4 show condensed water and are re-wetted with the facility correction, 24 drift, 14 have a low signal-to-noise ratio, 87 have fewer than 30 valid spectra, 15 have a carbon closure outside 0.85 to 1.15, and 3 had an inverted window that was reduced after swapping its bounds. 
+Of the 262 cases, 4 show condensed water and are re-wetted with the facility correction, 24 drift, 14 have a low signal-to-noise ratio, 87 have fewer than 30 valid spectra, 15 have a film-nitrogen share $\beta$ outside 0.85 to 1.15 (the facility carbon balance lies within 89 to 109~\% for all 256 cases that carry it), and 3 had an inverted window that was reduced after swapping its bounds. 
 
 \section{Closure History}
 \label{app:closure}
@@ -947,7 +947,7 @@ isolated reactor with the bank's residence time and recycle still burns. Above t
 probability space sit on the burning branch; below it, one point at the conditional mean of the lean tail sits on the
 extinguished branch and stands for the extinguished pockets~\cite{swithenbankCombustionDesignFundamentals1973}. The
 weights are Gaussian probabilities and go on the air mass, so the section air is conserved exactly and the fuel is
-rescaled to the section total.
+rescaled to the section total. Nodes with $\phi$ below 0.05 are clipped and the section fuel is rescaled, so an unmixedness above $1/\sqrt{3}$ acts as a narrower distribution. The fitted values stay below 0.22.
 
 \subsection{Network Elements}
 
@@ -1023,7 +1023,7 @@ pockets, and the interaction of the main flame with the pilot products. The lean
 \section{Pressure-Exponent Derivation}
 \label{app:pressure}
 
-Each 2~MPa case is paired with every 1~MPa case of the same fuel within $|\Delta\phi| \le 0.015$, $|\Delta T_\mathrm{fuel}| \le 20$~K and $|\Delta T_3| \le 40$~K. The exponent $n$ of EI\textsubscript{NOx}~$\propto P_4^{\,n}$ follows from the ratio of the logarithms. 
+Each 2~MPa case is paired with every 1~MPa case of the same fuel within $|\Delta\phi| \le 0.015$, $|\Delta T_\mathrm{fuel}| \le 20$~K and $|\Delta T_3| \le 40$~K. The exponent $n$ of EI\textsubscript{NOx}~$\propto P_4^{\,n}$ follows from the ratio of the logarithms. In practice the pairs match to $|\Delta\phi| \le 0.011$ (median 0.003). The 2~MPa case is the leaner one in 12 of 14 pairs, and correcting each pair with the measured within-day slope ($\mathrm{d}\ln\mathrm{EI}/\mathrm{d}\phi = 3.8$) raises $n$ by about 0.02 for both fuels, which works against the $T_3$ term below. The quoted 0.57 and 0.43 are not corrected. 
 
 These uncertainties are formal. The pairs share partners and days and are not independent. Four of the nine Jet~A pairs lie at $\phi < 0.42$, outside the calibration regime of the network. One pair (cases 256 and 471) crosses injector configurations 4 and 7 and the years 2022 and 2025, with $n = 0.84$. 
 
