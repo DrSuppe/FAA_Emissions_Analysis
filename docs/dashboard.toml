@@ -37,6 +37,13 @@ results_roots = ["data/processed"]
 climb_roots = ["docs/results"]   # FAA old gallery climbed only docs/results: data/processed paths contribute only the PNGs they name
 topic_names = { figures = "Data", test_article = "Test article", presentation = "Presentation" }
 
+[reviews]
+dir = "docs/paper_sections"
+glob = "paper_review_*.md"   # Reviews tab: newest verdict in full, earlier collapsed (scaffold 6290c9b)
+
+[future_testing]
+path = "docs/paper_tracking/future_testing.md"   # Future testing tab (scaffold 6290c9b)
+
 [paper]
 extra = ["docs/paper_sections/paper_review_*.md"]
 
