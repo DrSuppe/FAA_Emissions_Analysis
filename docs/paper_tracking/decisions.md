@@ -344,7 +344,7 @@ owner: user
 **Recommendation.** (A), queued behind the S_589 profile; (B) for the journal version if (A) collapses the gain.
 
 ## D38 Heat loss through the windows and walls in the network
-status: scoped 2026-12-15 (docs/specs/heat_loss_proposal.md): **(A) next batch.** Today one convective wall with q = 2 (8.2 kW, ~1 % of the 814 kW input; pilot 0.73 kW); window radiation would add 1.5-3 kW from the pilot zone (gas emissivity 0.1-0.2 [Medium]), lowering it 2.5-7 K and exit NOx 2-9 % before a refit absorbs most of it; not a fuel-temperature effect (< 0.5 K across the range). Code is half a day (Cantera Wall has an emissivity attribute); the refit, restart check, verifier and the drawing check of the window area and wall temperatures are what exceed the draft budget. Draft gets one sentence (q lumps flame-zone radiation; q = 1 and 4 bracket it). Flag to check now: the model's flame-zone wall area 0.0201 m2 vs the geometric ~0.065 m2 (T133). Decision requested: confirm (A) or ask for (B) before the draft
+status: scoped 2026-12-15 (docs/specs/heat_loss_proposal.md): **(A) next batch.** Today one convective wall with q = 2 (8.2 kW, ~1 % of the 814 kW input; pilot 0.73 kW); window radiation would add 1.5-3 kW from the pilot zone (gas emissivity 0.1-0.2 [Medium]), lowering it 2.5-7 K and exit NOx 2-9 % before a refit absorbs most of it; not a fuel-temperature effect (< 0.5 K across the range). Code is half a day (Cantera Wall has an emissivity attribute); the refit, restart check, verifier and the drawing check of the window area and wall temperatures are what exceed the draft budget. Draft gets one sentence (q lumps flame-zone radiation; q = 1 and 4 bracket it). Flag to check now: the model's flame-zone wall area 0.0201 m2 vs the geometric ~0.065 m2 (T133). Decided 2026-12-16 (user): (A), next batch, with the F34 area correction
 owner: user
 
 **Situation.** The network carries wall heat loss as one global multiplier q on an estimated heat-transfer rate, fixed at 2.0 (spec calibration.md 4b), with assumed wall temperatures; the window section (0-106 mm) and the water-cooled walls lose heat differently, and the user judges this important for NOx (thermal NO is exponential in the flame-zone temperature; the per-zone budget F28 shows 85 % of NOx forms in the pilot zone next to the windows).
@@ -358,3 +358,21 @@ owner: user
 ## D39 Next compute batch toward the journal version (decided by default under the user's 2026-12-15 instruction to compute without waiting)
 status: decided 2026-12-15: queue, in order, after the D37 final stage: (1) D37 (B); (2) the two-mode network with a saturating share f(T) = f_max (1 - exp(-(T - 366 K)/tau)) (one extra parameter tau; motivated by the measured knee near 450 K, F29); (3) the two-mode network with the pilot unmixedness decoupled from the main (S_pilot free; the reviewer's point that half of the modelled rise rides on the shared law narrowing the pilot); (4) leave-one-day-out validation of the baseline and the two-mode network (11 refits each, one warm start, reduced cost); each run is read only after the restart check and the verifier.
 owner: user
+
+## D40 Cause of the 2025 closure step: structured debate (user request 2026-12-16)
+status: open; two advocate agents and a judge argue metering vs analyzer/sampling on the closure-over-time plots (T153, T154); the user adds the 2026-12-15 FTIR calibration (T155) and will look for the pressure-transducer calibration records (PT change suspected)
+owner: user
+
+**Situation.** The carbon-closure step at 2025-09-30 (F19) is a jump between campaigns (F26). Fuel lot (F24) and FTIR recipe (F33) are excluded; the O2 sensor is unreliable (F27); the user excludes a sample-line leak (the line is above ambient, a leak removes mass, not composition) and notes the air venturi runs with Cd 0.9999, no correction for venturi heating (1-2 % of mass flow, but not a two-day jump), and suspects a pressure-transducer change between campaigns.
+
+**Options.** (A) metered air flow: a transducer or scaling change at the 2025 start; (B) metered fuel: coriolis zero/scale; (C) FTIR CO2 span; (D) probe sampling bias. The 2026-12-15 calibration-gas run (2 % CO2, 22.1 % O2) tests (C) and the O2 sensor directly.
+
+**Recommendation.** Let the debate run on the per-species closure-over-time plots and the calibration-gas result, then decide which record to pull.
+
+## D41 Follow-up journal paper: emissions plus optical diagnostics
+status: proposed 2026-12-16 (user question)
+owner: user
+
+**Situation.** The chemiluminescence, PIV and PLIF data of the same campaigns sit compressed in a remote repository and cannot be retrieved and processed before the 2026-12-21 draft. Every reviewer round names the same gap for the journal: the mechanism (where and how the main flame changes with fuel temperature) is not demonstrated.
+
+**Recommendation.** Yes: the journal paper should be the mechanism paper, combining this emissions analysis (the knee, the circuit-isolation series, the two-mode network with separate pilot unmixedness) with the optical data (main-flame position and anchoring vs fuel temperature from OH*/OH-PLIF, recirculation from PIV, fuel-PLIF for the near-stoichiometric pockets). It answers the flame-anchoring and spray alternatives without a new rig day, and the GT2027 paper becomes the data-and-model paper it already is. Plan it after the draft (T88 optical map, the retrieval, the processing budget).
