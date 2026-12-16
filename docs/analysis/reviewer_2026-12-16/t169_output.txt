@@ -1,0 +1,81 @@
+                                           set   n    form  k_total    rms   aicc     a       s      s1      s2  tb     b   tau  asym tau_at_bound      b1         b2  dAICc_vs_best
+0                                  10-15 alone  27  linear        3 0.3986 -42.62  10.6 0.05354     NaN     NaN NaN   NaN   NaN   NaN          NaN     NaN        NaN          46.17
+1                                  10-15 alone  27   hinge        5 0.1608 -85.82 16.57     NaN 0.06294 0.04006 400   NaN   NaN   NaN          NaN     NaN        NaN          2.974
+2                                  10-15 alone  27     exp        4 0.1626 -88.28 10.22     NaN     NaN     NaN NaN 18.56 248.8 28.78        False     NaN        NaN         0.5176
+3                                  10-15 alone  27    quad        4  0.161  -88.8 10.23     NaN     NaN     NaN NaN   NaN   NaN   NaN          NaN 0.07191 -0.0001054              0
+4                                  10-22 alone  34  linear        3 0.5706 -31.36  11.6  0.0421     NaN     NaN NaN   NaN   NaN   NaN          NaN     NaN        NaN          115.6
+5                                  10-22 alone  34   hinge        5 0.1105 -137.7 18.72     NaN 0.05496 0.02284 443   NaN   NaN   NaN          NaN     NaN        NaN          9.262
+6                                  10-22 alone  34     exp        4 0.1385   -125  10.5     NaN     NaN     NaN NaN 15.24 204.2 25.74        False     NaN        NaN           21.9
+7                                  10-22 alone  34    quad        4 0.1004 -146.9 10.58     NaN     NaN     NaN NaN   NaN   NaN   NaN          NaN 0.06902 -0.0001072              0
+8   both sweep days (common shape, day offset)  61  linear        4 0.6362 -46.45  11.2 0.04615     NaN     NaN NaN   NaN   NaN   NaN          NaN     NaN        NaN          164.3
+9   both sweep days (common shape, day offset)  61   hinge        6 0.1921 -187.7    19     NaN 0.05755 0.01982 446   NaN   NaN   NaN          NaN     NaN        NaN          23.08
+10  both sweep days (common shape, day offset)  61     exp        5 0.1894 -191.9 10.31     NaN     NaN     NaN NaN 15.34 196.2 25.64        False     NaN        NaN          18.86
+11  both sweep days (common shape, day offset)  61    quad        5 0.1623 -210.8 10.36     NaN     NaN     NaN NaN   NaN   NaN   NaN          NaN 0.07242 -0.0001173              0
+12        full set (common shape, day offsets)  89  linear       11 0.9194  10.47 11.06 0.04404     NaN     NaN NaN   NaN   NaN   NaN          NaN     NaN        NaN          89.15
+13        full set (common shape, day offsets)  89   hinge       13 0.5553 -73.87 18.98     NaN 0.05824 0.01457 449   NaN   NaN   NaN          NaN     NaN        NaN          4.811
+14        full set (common shape, day offsets)  89     exp       12 0.5732 -70.97 9.902     NaN     NaN     NaN NaN  14.1 168.5    24        False     NaN        NaN          7.711
+15        full set (common shape, day offsets)  89    quad       12 0.5489 -78.68 9.995     NaN     NaN     NaN NaN   NaN   NaN   NaN          NaN 0.07548 -0.0001321              0
+10-15 alone AICc(exp)-AICc(hinge) = -2.46
+10-22 alone AICc(exp)-AICc(hinge) = 12.64
+both sweep days (common shape, day offset) AICc(exp)-AICc(hinge) = -4.22
+full set (common shape, day offsets) AICc(exp)-AICc(hinge) = 2.9
+                                boot   metric    p2_5     p16     p50     p84   p97_5  frac_tau_at_bound     B
+0                full: day bootstrap      tau   96.36   136.6   172.8   208.5   247.8              0.001  2000
+1                full: day bootstrap     asym   20.26   22.45   24.17   25.93   27.85              0.001  2000
+2                full: day bootstrap       s0 0.07215 0.07637 0.08282 0.09293    0.12              0.001  2000
+3                full: day bootstrap     s350 0.06493   0.068 0.07196  0.0778 0.09231              0.001  2000
+4                full: day bootstrap     half   366.8   394.7   419.8   444.5   471.7              0.001  2000
+5                full: day bootstrap  frac450  0.4845  0.5048  0.5311  0.5709  0.6456              0.001  2000
+6   sweep days joint: case bootstrap      tau   181.7   188.4     197   206.5     220                  0  2000
+7   sweep days joint: case bootstrap     asym   25.04    25.3   25.67   26.11   26.83                  0  2000
+8   sweep days joint: case bootstrap       s0 0.07405 0.07606 0.07797    0.08 0.08215                  0  2000
+9   sweep days joint: case bootstrap     s350 0.06623 0.06754 0.06886 0.07031 0.07187                  0  2000
+10  sweep days joint: case bootstrap     half   425.9   430.6   436.6   443.1   452.5                  0  2000
+11  sweep days joint: case bootstrap  frac450  0.4981  0.5061  0.5123  0.5184  0.5237                  0  2000
+12  2026-10-15 alone: case bootstrap      tau   216.6   231.2   249.7   269.1   292.9                  0  2000
+13  2026-10-15 alone: case bootstrap     asym   27.23   27.92   28.82   29.76   30.95                  0  2000
+14  2026-10-15 alone: case bootstrap       s0 0.07006 0.07217 0.07448 0.07703 0.07969                  0  2000
+15  2026-10-15 alone: case bootstrap     s350 0.06433 0.06585  0.0675 0.06931 0.07115                  0  2000
+16  2026-10-15 alone: case bootstrap     half   450.1   460.2   473.1   486.6     503                  0  2000
+17  2026-10-15 alone: case bootstrap  frac450  0.4678  0.4759  0.4837  0.4923  0.5001                  0  2000
+18  2026-10-22 alone: case bootstrap      tau   183.9   195.6     204   213.3     226                  0  2000
+19  2026-10-22 alone: case bootstrap     asym      25   25.42   25.74   26.12   26.75                  0  2000
+20  2026-10-22 alone: case bootstrap       s0  0.0714 0.07287 0.07458 0.07668 0.08022                  0  2000
+21  2026-10-22 alone: case bootstrap     s350 0.06397 0.06496 0.06615 0.06766 0.07032                  0  2000
+22  2026-10-22 alone: case bootstrap     half   427.5   435.6   441.4   447.9   456.7                  0  2000
+23  2026-10-22 alone: case bootstrap  frac450  0.4949   0.502  0.5076  0.5133  0.5219                  0  2000
+log(tau15/tau22) 95%: [0.02198299 0.20094751 0.38857699] P(tau15>tau22) 0.9835
+T_half diff 15-22 pct 2.5/50/97.5 [ 3.50015495 31.51122697 64.24872371]
+          day   trunc   n  hinge_break  exp_tau  exp_Thalf  exp_asym  exp_b_over_tau  exp_tau_at_bound  tau_p16  tau_p84  asym_p16  asym_p84  aicc_exp  aicc_hinge  aicc_lin  aicc_quad
+0  2026-10-22    none  34          443    204.2      441.5     25.74         0.07465             False    194.8    212.6     25.39     26.11      -125      -137.7    -31.36     -146.9
+1  2026-10-22  <= 478  25          413    304.4        511     31.16         0.06744             False      271    474.5     29.34     40.56    -99.57        -109    -66.65     -103.1
+2  2026-10-22  <= 450  24          384      466        623      40.2         0.06332             False    395.3    597.1     36.28     47.56      -105      -110.3       -91     -105.6
+3  2026-10-22  <= 420  20          391    991.7      987.4     70.43          0.0602              True    545.4     1000     45.23     71.19    -84.54      -86.63    -86.15     -84.59
+4  2026-10-15    none  27          400    248.8      472.4     28.78          0.0746             False    233.6    268.3     28.04     29.76    -88.28      -85.82    -42.62      -88.8
+5  2026-10-15  <= 478  26          400    247.7      471.7     28.72         0.07466             False    230.6      271     27.88     29.86    -83.61       -81.1     -40.9     -84.13
+6  2026-10-15  <= 450  21          330      303      510.1     32.04         0.07196             False    254.6    374.7     29.26     36.13    -61.31       -58.1    -55.02     -61.29
+7  2026-10-15  <= 420  17          330    292.3      502.6     31.37         0.07231             False    204.9    366.2     26.41     35.35    -43.33      -39.43    -41.71     -43.31
+{
+ "both sweep days (common shape, day offset)": {
+  "tau": 196.1893520612144,
+  "Thalf": 435.98809623711327,
+  "s350": 0.06900314504224184,
+  "s0": 0.07816915634149522,
+  "asym": 25.641982186573884,
+  "frac450": 0.5128645008919075,
+  "f366": 14.687042682050453,
+  "f589": 22.126652016422867,
+  "f450": 18.502554210154138
+ },
+ "full set (common shape, day offsets)": {
+  "tau": 168.54267547852143,
+  "Thalf": 416.8248803119669,
+  "s350": 0.07237611034518153,
+  "s0": 0.08364171378831237,
+  "asym": 23.998704181143978,
+  "frac450": 0.534953826765332,
+  "f366": 14.469284205788682,
+  "f589": 21.460956835958925,
+  "f450": 18.209506234788687
+ }
+}
