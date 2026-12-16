@@ -207,10 +207,10 @@ The caption of Fig.~\ref{fig:crn} lists the chamber geometry from the injector f
 
 \subsection{Fuels and Fuel Heating}
 
-Three fuels were tested. These were petroleum Jet~A, HEFA-SPK, and Shell GTL GS190, which is a gas-to-liquid paraffinic solvent. Table~\ref{tab:fuels} gives the fuel properties. The reduction uses only $H/C$ and the stoichiometric fuel-air ratio that follows from it. The Jet~A values of $H/C$ and molar mass are the facility's legacy values, which no certificate supports, and so is the GS190 heating value. The hydrogen-to-carbon ratio $H/C$ is 14~\% higher for the two paraffinic fuels than for Jet~A.
+Three fuels were tested. These were petroleum Jet~A, HEFA-SPK, and Shell GTL GS190, which is a gas-to-liquid paraffinic solvent. Table~\ref{tab:fuels} gives the fuel properties. The reduction uses only $H/C$ and the stoichiometric fuel-air ratio that follows from it. The Jet~A $H/C$ is estimated from the certificate (ASTM D3343, 1.89 $\pm$ 0.03). The Jet~A molar mass is the facility's legacy value, which no certificate supports, and so is the GS190 heating value. The hydrogen-to-carbon ratio $H/C$ is 14~\% higher for the two paraffinic fuels than for Jet~A.
 
 \begin{table}[t]
-\caption{Fuel properties. Jet~A values are from the 2025 certificate of analysis of the terminal tank that supplied the laboratory (the 2023 and 2024 certificates differ by about 4~kg/m$^3$ in density, 0.2~\% in net heat of combustion and 6~\textdegree{}C in $T_{50}$). HEFA-SPK values are from the Dixie Services certificate (hydrogen, net heat of combustion, sulfur, viscosity), the Southwest Research Institute distillation report, and the supplier-fuel table of Ref.~\cite{murdockFuelTemperatureSoot2026} (density, flash point). GS190 values are the manufacturer's typical-property datasheet, and its hydrogen content is the manufacturer's figure. $H/C$ for the two paraffinic fuels is computed from the hydrogen mass fraction. The labels on the HEFA-SPK certificate are mis-printed, and the viscosity at $-20$~\textdegree{}C is read from its values. Jet~A has no certified hydrogen content, so its $H/C$ of 1.90 and molar mass of 158.6~g/mol are the reference-fuel values of the National Jet Fuel Combustion Program (Xu et al. 2015, NJFCP report), taken as an assumption. Varying $H/C$ by $\pm 0.09$ changes the equivalence ratio by less than 1~\% (n.r.\ = not on record).}
+\caption{Fuel properties. Jet~A values are from the 2025 certificate of analysis of the terminal tank that supplied the laboratory (the 2023 and 2024 certificates differ by about 4~kg/m$^3$ in density, 0.2~\% in net heat of combustion and 6~\textdegree{}C in $T_{50}$). HEFA-SPK values are from the Dixie Services certificate (hydrogen, net heat of combustion, sulfur, viscosity), the Southwest Research Institute distillation report, and the supplier-fuel table of Ref.~\cite{murdockFuelTemperatureSoot2026} (density, flash point). GS190 values are the manufacturer's typical-property datasheet, and its hydrogen content is the manufacturer's figure. $H/C$ for the two paraffinic fuels is computed from the hydrogen mass fraction. The labels on the HEFA-SPK certificate are mis-printed, and the viscosity at $-20$~\textdegree{}C is read from its values. Jet~A has no certified hydrogen content, so its $H/C$ is estimated (footnote~e), and its molar mass of 158.6~g/mol is the reference-fuel value of the National Jet Fuel Combustion Program (Xu et al. 2015, NJFCP report), taken as an assumption. Varying $H/C$ by $\pm 0.03$ changes the equivalence ratio by about 0.3~\% (n.r.\ = not on record).}
 \label{tab:fuels}
 \centering
 \begin{tabular}{lccc}
@@ -218,7 +218,7 @@ Three fuels were tested. These were petroleum Jet~A, HEFA-SPK, and Shell GTL GS1
 Property & Jet A & HEFA-SPK & GS190 \\
 \hline
 Density at 15~\textdegree{}C [kg/m$^3$] & 813.6 & 753.1 & 754 \\
-$H/C$ [--] & 1.900\textsuperscript{a} & 2.162 & 2.153 \\
+$H/C$ [--] & 1.89 $\pm$ 0.03\textsuperscript{e} & 2.162 & 2.153 \\
 Hydrogen [mass \%] & n.r. & 15.36 & 15.3 \\
 Molar mass $M$ [g/mol] & 158.6\textsuperscript{a} & 161.3 & 164 \\
 Aromatics & 16.7 vol\% & 0.1\textsuperscript{b} & $<$100 mg/kg \\
@@ -233,15 +233,18 @@ Sulfur & $<$0.0017 mass\% & 0.00112 mass\% & $<$0.5 mg/kg \\
 \hline
 \end{tabular}
 \\[2pt]
-{\footnotesize \textsuperscript{a}Facility legacy value, no certificate. \textsuperscript{b}Weight percent from Ref.~\cite{murdockFuelTemperatureSoot2026}; the Jet~A entry is volume percent. \textsuperscript{c}At 20~\textdegree{}C. \textsuperscript{d}Calculated from the distillation points (ASTM D7215), not measured.}
+{\footnotesize \textsuperscript{a}Facility legacy value, no certificate. \textsuperscript{b}Weight percent from Ref.~\cite{murdockFuelTemperatureSoot2026}; the Jet~A entry is volume percent. \textsuperscript{c}At 20~\textdegree{}C. \textsuperscript{d}Calculated from the distillation points (ASTM D7215), not measured. \textsuperscript{e}Estimated by ASTM D3343 from the certificate's API gravity, aromatics and D86 temperatures ($T_{10}$, $T_{50}$, $T_{90}$), with an uncertainty of $\pm 0.03$. No certified hydrogen content exists for Jet~A. HEFA-SPK and GS190 are from the measured hydrogen content, and the D3343 estimate for these two agrees within 0.04. Days without a certificate use the nearest certificate in time.}
 \end{table}
+% src: docs/data/fuel_hydrogen_d3343.md sec. 5 item 4 and sec. 3 (Jet A 1.887-1.898 over four certificates, mean 1.89); the D3343 correlation constant is under confirmation (T159); the earlier legacy 1.900 (NJFCP A2) is replaced. M stays at 158.6 because it is the NJFCP reference value and the table does not derive it from H/C.
 % src: docs/paper_draft/addition/fuel_table.md section 5 (sources per cell in sections 2 and 3 of that file)
 
 An 81~kW electric heat exchanger rated to 700~K heats the fuel, and the pilot and main circuits have separate heaters~\cite{murdockFuelTemperatureSoot2026}. In these tests the circuits were heated together, except in one GS190 series with only the main circuit heated~\cite{ascent67presentation2023} (Sec.~\ref{sec:results_model}). Before each test, the fuel tanks are sparged with nitrogen, and the ullage is maintained under nitrogen to limit dissolved oxygen. The residence time between the heater and the injector is kept short to prevent thermal decomposition~\cite{widegrenThermalDecompositionKinetics2008}. In this data set, the main-heater exit reached 689~K, and $T_{fuel}$ ranged from 291 to 596~K.
 
 \subsection{Diagnostics}
 
-Gas was sampled per SAE ARP1256 with a water-cooled blunt-body probe at the sampling plane, 506~mm from the injector face and 287~mm downstream of film set~2 (nominal). The probe has five sampling holes, and the hole diameter will be added from the drawings. Ambient-temperature water metered through a cavitating venturi cools the probe.
+Gas was sampled per SAE ARP1256 with a water-cooled blunt-body probe at the sampling plane, 506~mm from the injector face and 287~mm downstream of film set~2 (nominal). The probe has five sampling holes, and the nominal hole diameter is 0.015~in (0.38~mm).
+% src: user, 2026-12-16 (hole diameter)
+ Ambient-temperature water metered through a cavitating venturi cools the probe.
 
 Each hole feeds a 1/8~in tube. The five tubes run about 1.2~m through a heated vessel (setpoint to be added) and join into one 1/4~in tube, which heat tape holds at 191~$^\circ$C over about 1.2~m. A pressure transducer and a thermocouple sit at its end. A metering venturi sets the sample flow. A needle valve vents part of the gas upstream of the venturi and thereby sets the venturi upstream pressure. From the venturi, about 7.6~m of PTFE line at 191~$^\circ$C carries the sample to the analyzer. All lengths are nominal.
 
@@ -307,7 +310,7 @@ The emission index can also be formed from the metered flows, $EI_{i,met} = x_i 
 
 The consequence for the results is limited. The emission indices are formed on the carbon-balance basis, which uses
 the measured CO\textsubscript{2}, CO and UHC and not the metered flows, so they do not depend on the metered fuel-to-air ratio.
-Only a CO\textsubscript{2} span error in the analyzer would change them, and none is on record. The metered-basis ratio
+Only a CO\textsubscript{2} span error in the analyzer would change them, and the one span check available (2026-12-15, one point) shows none. The metered-basis ratio
 is therefore reported per campaign (1.018 for 2022, 0.973 for 2025--2026 in the dry carbon form above) as the statement
 of probe representativeness, and the metered equivalence ratio carries a systematic uncertainty of about 3~\%
 (one standard deviation) within each campaign, with a possible offset of 4.6~\% between the 2022 and the
@@ -328,11 +331,11 @@ with three test days or fewer. Third, the equivalence ratio, which comes from me
 uncertainty of about 3~\% (one standard deviation) within each campaign and a possible 4.6~\% offset between 2022 and
 2025--2026, so it should be read as a label of the operating point, not a measurement known to better than that. The
 emission indices do not carry this term because they are formed on the carbon balance. Fourth, the analyzer. The
-FTIR span for CO\textsubscript{2} is not on record for any campaign, so a span error cannot be excluded, and it
-would scale every emission index in a campaign by the same factor. Separately, the O\textsubscript{2} channel is not used,
+FTIR span for CO\textsubscript{2} has one check on record, from 2026-12-15 against a 2.00~\% bottle with 2~\% uncertainty, and it reads 0.997 for the recipe used in the reduction. The O\textsubscript{2} cell reads 22.4~\% on a 22.1~\% bottle (+1.2~\%) with a zero offset of 0.005~\%, so neither channel shows an error near the 4.6~\% that would be needed to explain the 2025 shift. This leaves the metered fuel-to-air ratio as the leading explanation, with two caveats. The bottle checks one point per gas, so the exhaust CO\textsubscript{2} of 3 to 5~\% and O\textsubscript{2} of 8 to 15~\% are not bracketed, and it cannot speak for the instrument state in 2022 or 2025. A span error at the exhaust level would still scale every emission index in a campaign by the same factor. Separately, the O\textsubscript{2} channel is not used,
 because its calibration is undocumented and the sensor is of doubtful condition.
 
 % src: replicate sd 0.017 / 0.059 (existing text, fit.json sigma_ln nox_pooled 0.01723, co_pooled 0.05927); day-level slope sd 0.0052 (slope_bootstrap.md, e1 Jet A all); phi systematic 3 % per era and 4.6 % offset (F19, F26); FTIR span: "no recipe or calibration files on crank" (F24) and no span record found (F19 ranked "FTIR CO2 span" among survivors); O2 sensor (F27, docs/data/o2_sensor.md)
+% src: docs/analysis/t51_drift_2026-12-11/ftir_calibration_2026-12-15.md (section "Reading for the drift question", two sentences for the reduction section); replaces "not on record"
 % note: "span for CO2, NO and CO" is the architect's to confirm: the files cited speak about the CO2 span only. Safe version: "The FTIR span is not on record for any campaign". Use the safe version if unconfirmed [Medium].
 % note: the last sentence (facility flow meter uncertainty not propagated) is a candid limitation, remove if the user prefers; it is not backed by a file and states what was not done.
 
@@ -979,7 +982,7 @@ explanations. It is a separate sensor cell with a stated accuracy of $\pm$0.25~\
 exists, and the manufacturer has noted that the sensor type was discontinued for poor reliability and that this unit
 may not work. The remaining candidates are an error in the metered fuel-to-air ratio, for instance the fuel flow
 meter scale or the air venturi constants, and a sampling or leak effect in the line. Both are consistent with the
-carbon data and cannot be separated without a certified span gas through the line or the meter records. This is
+carbon data and cannot be separated without span gases at the exhaust levels through the line or the meter records. This is
 unresolved.
 % src: docs/findings.md F19 (Cd 1.018 2022 / 0.972 2025-26, day sd 0.004 / 0.008, step 4.6 %; fuel properties and condensation excluded; phi_metered systematic about 3 % 1 sigma per era, named 4.6 % offset), F26 (jump not drift; CO2 1.018 -> 0.973, O2 1.044 -> 1.094; flat within campaign, IQR ~0.01; step between 2022-09 and 2025-09-30), F24 (COA density 813.0 vs 813.6 kg/m3 = +0.07 %, net heat 43.227 vs 43.243 MJ/kg = +0.04 %; "~60x larger composition change"; FTIR PRN columns identical 154, single CO2 column, cell T/P unchanged), F27 (Electrovac SO-XX-250, accuracy 1 % of range = +/-0.25 % abs, no calibration record, MKS 2023-07-26 email), docs/data/o2_sensor.md; docs/analysis/t51_drift_2026-12-11/{drift_timeseries.md, o2_signature.md, film_bias_era.md}
 % src: candidates: F19 ranked list (fuel coriolis gain or DAQ scaling; probe sampling) narrowed by F26 to "metered fuel/air ratio or a sampling/leak effect", downgraded by F27 because the O2 evidence is unverified: stated here as "remaining candidates, unresolved" [Medium]
