@@ -360,7 +360,7 @@ status: decided 2026-12-15: queue, in order, after the D37 final stage: (1) D37 
 owner: user
 
 ## D40 Cause of the 2025 closure step: structured debate (user request 2026-12-16)
-status: open; two advocate agents and a judge argue metering vs analyzer/sampling on the closure-over-time plots (T153, T154); the user adds the 2026-12-15 FTIR calibration (T155) and will look for the pressure-transducer calibration records (PT change suspected)
+status: ruled 2026-12-16 (F46): metering error most likely (~55 %, Medium; air side or a DAQ-wide constant slightly ahead of the fuel coriolis), probe-body in-leak second (~20 %), film bias / fuel lot / recipe / condensation excluded; not yet confirmed by any instrument record. Deciding test: a span bottle near exhaust composition through probe mount + line + analyzer and a pressure-decay test of the probe body (T162); cheapest: PT/DAQ constants 2022 vs 2025 (T113). Paper carries the two-sentence wording of the ruling with a +/-5 % cross-campaign systematic
 owner: user
 
 **Situation.** The carbon-closure step at 2025-09-30 (F19) is a jump between campaigns (F26). Fuel lot (F24) and FTIR recipe (F33) are excluded; the O2 sensor is unreliable (F27); the user excludes a sample-line leak (the line is above ambient, a leak removes mass, not composition) and notes the air venturi runs with Cd 0.9999, no correction for venturi heating (1-2 % of mass flow, but not a two-day jump), and suspects a pressure-transducer change between campaigns.
