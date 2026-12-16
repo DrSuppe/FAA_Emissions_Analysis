@@ -376,3 +376,17 @@ owner: user
 **Situation.** The chemiluminescence, PIV and PLIF data of the same campaigns sit compressed in a remote repository and cannot be retrieved and processed before the 2026-12-21 draft. Every reviewer round names the same gap for the journal: the mechanism (where and how the main flame changes with fuel temperature) is not demonstrated.
 
 **Recommendation.** Yes: the journal paper should be the mechanism paper, combining this emissions analysis (the knee, the circuit-isolation series, the two-mode network with separate pilot unmixedness) with the optical data (main-flame position and anchoring vs fuel temperature from OH*/OH-PLIF, recirculation from PIV, fuel-PLIF for the near-stoichiometric pockets). It answers the flame-anchoring and spray alternatives without a new rig day, and the GT2027 paper becomes the data-and-model paper it already is. Plan it after the draft (T88 optical map, the retrieval, the processing budget).
+
+## D42 (2026-12-16, proposed, owner user): length pass to about 20 pages
+Situation: the proposal is 25 pages (24 of body and appendices plus the spill of one table). Every reviewer in rounds 7-9 names length as an
+issue; Codex calls the manuscript diffuse; Reviewer 4 gives a concrete cut list (paper_review_2026-12-16_round9_r4_insight.md).
+Complication: moving text to an appendix does not reduce the page count, so the list is real cuts: split Sec. 5.5 and keep the pilot
+arithmetic once; lean-end and lean-CO paragraphs to the appendix; drop the model-vs-measurement figure that duplicates the hold-out table;
+contribution 4 to three sentences, the pressure-gap paragraph to two; halve the Conclusion; Sec. 3.1 duplicate O2 sentences out, the
+cross-era ratio arithmetic to Appendix B; Sec. 4.4-4.5 set bookkeeping, wall-area slip and fit-grid numbers to Appendix C; one row of the
+knee figure; compress App. C.3, App. E and the fuel-table caption. Estimated 4.5-5 pages.
+Options: (A) apply the whole list (about 20 pages; the paper reads as one argument; some reviewer-driven detail leaves the main text).
+(B) apply only the duplicate removals and the Sec. 5.5 split (about 22-23 pages; least risk of losing a point a reviewer asked for).
+(C) leave the length until the page limit is known (T119) and cut once.
+Recommendation: (B) now, since it removes only repetition; (A) once the page limit is known. Needs the user's sign-off before any cut
+that removes a paragraph (the user owns the text).
