@@ -46,7 +46,7 @@ ambient, venturi diameters) and `Results` (rig conditions and the already-reduce
 10. Case overrides (user rulings, T63/T73): `configs/case_overrides.csv` with columns `case, field, value, source`,
     read by `build_cases.py` (`read_overrides`, `apply_overrides`) right after `has_ftir` is derived, so `basis` and
     the fuel-temperature rule see the result. Allowed fields: `has_ftir` (bool), `user_flag` (free text; column
-    exists on every row, '' = none), and `emissions_k1` / `emissions_k2` (integer PRN spectrum numbers; replace the
+    exists on every row, '' = none), `fuel` (string, normalised by `norm_fuel`; applied AFTER the sheet/day fuel mapping and `fuel_days_override.csv`, so it wins; T160: 78 cases of 2024-03-29/04-04/04-15 = Jet A, user ruling 2026-12-16 (T158)), and `emissions_k1` / `emissions_k2` (integer PRN spectrum numbers; replace the
     sheet window, e.g. case 623: sheet 6100/5130 is a typo, user ruling 2026-12-14 (T104) sets 6100-6130). An unknown field, an unknown case, a non-boolean, or a row without `source`
     stops the build. Generated tables are never hand-edited; a new ruling is a new row. Rows 2026-12-11: cases
     295, 297 (GS190 2022-08-16), 449 (Jet A 2025-10-22, PRN name says 20241022 = typo; the U3 reduction matches by

@@ -70,7 +70,7 @@ LII_FAMILY = {"LII": "is_lii_day", "PIV": "is_piv_day", "PLIF": "is_plif_day", "
 TDMS_META_COLS = ("tdms_window", "tdms_status")
 FUEL_OVERRIDE = ROOT / "configs" / "fuel_days_override.csv"   # user-assigned fuel per day (T28); tests may point it elsewhere
 CASE_OVERRIDES = ROOT / "configs" / "case_overrides.csv"      # user rulings per case (T63, T73): case, field, value, source
-OVERRIDE_FIELDS = {"has_ftir": bool, "user_flag": str, "emissions_k1": int, "emissions_k2": int}        # fields an override may set; anything else is refused
+OVERRIDE_FIELDS = {"has_ftir": bool, "user_flag": str, "emissions_k1": int, "emissions_k2": int, "fuel": str}        # fields an override may set; anything else is refused
 
 
 def slug(header: str) -> str:
@@ -156,6 +156,8 @@ def apply_overrides(df: pd.DataFrame, ov: pd.DataFrame) -> pd.DataFrame:
         hit = df["case"] == r.case
         if not hit.any():
             raise ValueError(f"override for case {r.case}: no such case in the table")
+        if r.field == "fuel":
+            continue   # applied in main() after the sheet mapping builds the fuel column (apply_fuel_overrides)
         if OVERRIDE_FIELDS[r.field] is bool:
             v = str(r.value).strip().lower()
             if v not in ("true", "false", "1", "0", "yes", "no"):
@@ -169,6 +171,14 @@ def apply_overrides(df: pd.DataFrame, ov: pd.DataFrame) -> pd.DataFrame:
             df.loc[hit, r.field] = float(iv)   # column is float (NaN where the sheet has no window)
         else:
             df.loc[hit, r.field] = str(r.value)
+    return df
+
+
+def apply_fuel_overrides(df: pd.DataFrame, ov: pd.DataFrame) -> pd.DataFrame:
+    """Set df['fuel'] (normalised spelling) for cases with a `fuel` override row; call after the sheet/day mapping."""
+    df = df.copy()
+    for r in ov[ov["field"] == "fuel"].itertuples():
+        df.loc[df["case"] == r.case, "fuel"] = norm_fuel(r.value)
     return df
 
 
@@ -304,7 +314,8 @@ def build(sheet: Path, metadata: Path | None) -> tuple[pd.DataFrame, dict, dict]
         ov = pd.read_csv(override, dtype=str)
         fmap.update({str(r.test_date): norm_fuel(r.fuel) for r in ov.itertuples()})
     df["fuel"] = df["test_date"].map(lambda d: fmap.get(d, "UNMAPPED"))
-    doc["fuel"] = ("", "kaysert FAA_TestMetadata.xlsx, sheet TestDays, by date; configs/fuel_days_override.csv wins (user-assigned days, with source)", "normalised spelling; day missing or blank in the sheet -> 'UNMAPPED' (no LHV guessing)")
+    df = apply_fuel_overrides(df, read_overrides(CASE_OVERRIDES))   # per-case `fuel` rulings win over the day mapping
+    doc["fuel"] = ("", "kaysert FAA_TestMetadata.xlsx, sheet TestDays, by date; configs/fuel_days_override.csv wins (user-assigned days, with source); configs/case_overrides.csv `fuel` rows win over both", "normalised spelling; day missing or blank in the sheet -> 'UNMAPPED' (no LHV guessing)")
     log["fuel_warning"] = warn
 
     df = fuel_temperature_rule(df)
