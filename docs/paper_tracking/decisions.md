@@ -419,3 +419,13 @@ Decision: run quorums of researcher and reviewer agents (T189); the output is a 
 ranked work items, each with its expected insight, cost and decisiveness; compute items enter the queue by return for the paper (T182 rule).
 
 ## T182 rule (user, 2026-12-17): compute is prioritised by return for the paper; lower-return runs may continue on the back burner with fewer cores.
+Board ruling (2026-12-17, r1/r2/r4 votes in docs/paper_sections/paper_review_2026-12-17_d43_board_r{1,2,4}.md): items scoring >= 2 with at
+least two members come back AS SENTENCES, no tables or figures: (1) the sensible-heat basis (cp 2.0-2.6 kJ/kg/K, flame-temperature rise 12-16 K
+against 16-26 K without dissociation); (2) slope robustness (without the two 2026 days 0.036 +/- 0.008; 60 of 89 cases from those days);
+(3) the lean-end measured and predicted levels at 1 MPa (12.6 measured, 5.9 baseline, 7.4 two-mode at 589 K; the 16.1 figure included a 2 MPa
+case, F52) ; (4) pressure pairing tolerances and the T3 sensitivity (0.05-0.10 in n); (5) the film-geometry clause (3.4 hydraulic diameters);
+(6) the fitted parameters as one sentence with 1-sigma values and the objectives (J 1.121 vs 1.053, delta chi2 7.1), explicitly NOT as a table
+(r4: provisional values before the wall-area recalibration). Out: the sweep-day panels, the sensible-heat equation, the window summary and
+the cross-era ratios (already in). Paid by duplicates: limits-table rows that repeat Sec. 4.3/5.6 text, the duplicated wall-area clause,
+the O2 vendor history (to the supplement), the pressure literature bracket compressed, the pilot-only paragraph folded into Sec. 5.3, the
+"combustion dynamics could not be tested" sentence (already a table row). Page count stays 12.
