@@ -1,0 +1,15 @@
+network,definition,n,days,ratio
+two-mode,"A as-run, 89 cases (t181 def)",89,9.0,-1.8434172430039888
+two-mode,"B as-run, 18 t184 cases (11 cold+7 hot)",16,8.0,-2.2256313545702344
+two-mode,"C as-run, 11 cold cases only (within-day)",10,4.0,-1.878132550078293
+two-mode,"D paired 11, mean of per-case ratios (t184)",11,,-0.806627381609169
+two-mode,"E paired 11, ratio of mean ln changes",11,,-0.8180986090059744
+two-mode,"E2 paired 11, ratio of sum (dlnCO,dlnNOx) LS slope thru origin",11,,-0.8300983917589634
+two-mode,"F as-run 89, bin-mean endpoint ratio of ln changes",20,,-1.3805133896929473
+baseline,"A as-run, 89 cases (t181 def)",87,9.0,-2.9966201174450378
+baseline,"B as-run, 18 t184 cases (11 cold+7 hot)",16,8.0,-3.4811447377081537
+baseline,"C as-run, 11 cold cases only (within-day)",10,4.0,-1.9733354265272343
+baseline,"D paired 11, mean of per-case ratios (t184)",11,,-2.1760856806023856
+baseline,"E paired 11, ratio of mean ln changes",11,,-2.1905571581881937
+baseline,"E2 paired 11, ratio of sum (dlnCO,dlnNOx) LS slope thru origin",11,,-2.206196585119483
+baseline,"F as-run 89, bin-mean endpoint ratio of ln changes",18,,-2.6733737306514995
