@@ -41,14 +41,23 @@ def draw(ax) -> None:
     # PSR banks: three Gauss-Hermite bins each; air and fuel weights set by S0 (and S1 through the fuel-temperature law)
     banks = [("PP", "pilot primary", 29), ("PS", "pilot secondary", 20), ("M", "main", 11)]
     for sym, nm, y in banks:
-        box(ax, 9, y, 17, 6.5, f"{sym}: {nm}\n3 bins", FILL["bank"])
+        box(ax, 9, y, 17 if sym != "M" else 11, 6.5, f"{sym}: {nm}\n3 bins", FILL["bank"])
         arrow(ax, (1, y + 4.8), (9, y + 4.8))
+    # two-mode network only: near-stoichiometric main-fuel bin D (phi = 1, share f of the main fuel), drawn dashed
+    ax.add_patch(FancyBboxPatch((21, 11.2), 5, 3.6, boxstyle="round,pad=0,rounding_size=0.6", fc="white", ec=INK, lw=0.7, ls="--", zorder=2))
+    label(ax, 23.5, 13.0, r"D: $\phi$=1", fs=5.5)
+    line(ax, [(20, 13.0), (21, 13.0)], ls="--")
+    line(ax, [(26, 13.0), (29, 13.0)], ls="--")
+    label(ax, 48, 4.5, r"dashed: bin D, share $f$ of the main fuel at $\phi = 1$ (two-mode network only)", fs=6, ha="left")
     label(ax, 0.5, 40.2, "fresh fuel + air", ha="left", fs=6)
     label(ax, 20, 37.6, r"$S_0,\ S_1$: bin spread", col=PARAM, fs=6.5)
     # bank outflow bus to the mixer and to R
     for sym, nm, y in banks:
-        line(ax, [(26, y + 3.2), (29, y + 3.2)])
-    line(ax, [(29, 14.2), (29, 32.2)])
+        if sym == "M":
+            line(ax, [(20, y + 5.0), (29, y + 5.0)])
+        else:
+            line(ax, [(26, y + 3.2), (29, y + 3.2)])
+    line(ax, [(29, 13.0), (29, 32.2)])
     arrow(ax, (29, 23.2), (36, 23.2))
     # recirculation PSR R (below the mixer), fed by the pilot and main bank outflows
     box(ax, 31, 1.5, 11, 6, "R", FILL["R"], fs=7)
