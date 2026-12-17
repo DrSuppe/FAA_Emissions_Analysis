@@ -26,3 +26,11 @@ Tags: [Verified] = seen in a fetched source today; [unverified] = recall or not 
 
 - ASTM D 3343-95 (Reapproved 2000), "Standard Test Method for Estimation of Hydrogen Content of Aviation Fuels", ASTM International; local copy references/D3343.PDF [Verified: read in full 2026-12-16]. Underlying correlation: Bert and Painter, Chevron Research Co., 12 Jan 1973 (footnote 5 of the standard) [not read]. DOI not known.
 - Taken: Eq. 1 (section 3.1, p. 1) with constant 10.56 and the G V term; Eq. 2 SI form (p. 2); worked examples 6.1/6.2 (13.93/13.94); Table 1 training means (section 4.1, p. 2); repeatability 0.03, reproducibility 0.10 (7.1), standard error 0.20 / 0.16 aviation (7.2, p. 3). Applied in scripts/fuel_hydrogen_d3343.py and docs/data/fuel_hydrogen_d3343.md (Jet A, HEFA, GS190 H/C). Edition is 1995(2000), not D3343-22.
+
+## 5. Verification notes moved out of the bib (WP27, 2026-12-16)
+
+The `note` fields below printed in the paper's reference list, so they were removed from docs/paper_ideal/references.bib and are kept here. They are open verification items, not resolved.
+
+- `lu2020gt`: Author initials not read; confirm.
+- `zeldovich1946acta`: Volume/pages from recall, not seen in a primary listing. English reprint: Selected Works of Y. B. Zeldovich, Vol. I, Princeton Univ. Press, 1992, DOI 10.1515/9781400862979.364 (Crossref title match, chapter 25; unverified that this is the same text).
+- `baulch2005jpcrd`: O + N2 -> NO + N: k = 3.0e-10 exp(-38400/T) cm3 molecule-1 s-1, 1700--4000 K, uncertainty +-0.15 in log10 k. Author list beyond Cox from recall; check.
