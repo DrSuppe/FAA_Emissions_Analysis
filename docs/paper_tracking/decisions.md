@@ -398,3 +398,4 @@ is saved as docs/paper_ideal/main_long_2026-12-16.tex (tag paper-long-25pp-2026-
 uneven probe sampling; the probe does not leak (tested). Round-2 debate (T175); the FTIR-through-probe test in January, review cycle.
 ## D41 update (2026-12-16): agreed, deferred after the Turbo Expo paper (large data retrieval). Instead a plenum of specialists describes how the
 mechanism can be determined with the data in hand (T176).
+## D40 update (2026-12-16, round 2 ruled): the step is a common ~3.3 % plus ~1.6 % at 1 MPa only; no single gain error fits; the pilot-only argument of round 1 is withdrawn (collinear with pressure); posterior air chain 25 / fuel metering 20 / sampling 15 / analyzer 8 / venturi 2 / in-leak 3 / unknown 27 (F58). Paper: observed, cause not established, one-sided up to 5 % stands. January tests: span through the probe at both CO2 levels; 1 MPa pilot-only and 0.5 MPa main+pilot points; PT dead-weight; hole-by-hole sampling.
