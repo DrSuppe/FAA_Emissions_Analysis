@@ -1,0 +1,20 @@
+modes in sat CAL: {'pilot_and_main': 52} n 52 rmfix n 52
+pilot_and_main 0.47-0.51 n cold/hot 21 4
+  NOx cold meas/two/sat 14.43 15.10 14.71 hot 18.81 19.80 19.79
+  NOx rise meas/two/sat 4.38 4.69 5.08  recovery two 1.07 sat 1.16
+  CO cold meas/two/sat 3.34 3.11 3.08 hot 2.39 2.45 2.47
+pilot_and_main 0.42-0.47 n cold/hot 6 4
+  NOx cold meas/two/sat 12.46 13.48 12.75 hot 18.50 16.54 15.71
+  NOx rise meas/two/sat 6.04 3.06 2.97  recovery two 0.51 sat 0.49
+  CO cold meas/two/sat 7.44 9.86 9.54 hot 4.37 4.36 4.39
+main_only 0.47-0.51 n cold/hot 0 0
+  NOx cold meas/two/sat nan nan nan hot nan nan nan
+  NOx rise meas/two/sat nan nan nan  recovery two nan sat nan
+  CO cold meas/two/sat nan nan nan hot nan nan nan
+main_only 0.42-0.47 n cold/hot 0 0
+  NOx cold meas/two/sat nan nan nan hot nan nan nan
+  NOx rise meas/two/sat nan nan nan  recovery two nan sat nan
+  CO cold meas/two/sat nan nan nan hot nan nan nan
+366 44 mean model/meas NOx two 1.037 sat 1.008 ; CO two 1.089 sat 1.074
+589 8 mean model/meas NOx two 0.974 sat 0.951 ; CO two 1.007 sat 1.015
+phi range CAL 0.43143188771417285 0.5650648867191415
