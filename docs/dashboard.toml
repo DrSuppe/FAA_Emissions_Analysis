@@ -142,3 +142,17 @@ interval_s = 3600
 enabled = true
 runs_glob = "data/processed/calibration/*"
 log_format = "faa-fitlog"
+
+# Grouped navigation (scaffold 9f0bc13+, per-project). /questions joins the Work group once the todo-backed mode lands (T178).
+[[navigation.groups]]
+label = "Work"
+purpose = "What is open, who owes what, and what was decided"
+pages = ["/todo", "/decisions", "/findings"]
+[[navigation.groups]]
+label = "Paper"
+purpose = "Draft, reviews and planned measurements"
+pages = ["/paper", "/paper-diff", "/reviews", "/future-testing"]
+[[navigation.groups]]
+label = "Run"
+purpose = "Data, compute and results"
+pages = ["/data", "/compute", "/results"]
