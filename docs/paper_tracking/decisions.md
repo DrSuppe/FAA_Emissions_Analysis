@@ -399,3 +399,13 @@ uneven probe sampling; the probe does not leak (tested). Round-2 debate (T175); 
 ## D41 update (2026-12-16): agreed, deferred after the Turbo Expo paper (large data retrieval). Instead a plenum of specialists describes how the
 mechanism can be determined with the data in hand (T176).
 ## D40 update (2026-12-16, round 2 ruled): the step is a common ~3.3 % plus ~1.6 % at 1 MPa only; no single gain error fits; the pilot-only argument of round 1 is withdrawn (collinear with pressure); posterior air chain 25 / fuel metering 20 / sampling 15 / analyzer 8 / venturi 2 / in-leak 3 / unknown 27 (F58). Paper: observed, cause not established, one-sided up to 5 % stands. January tests: span through the probe at both CO2 levels; 1 MPa pilot-only and 0.5 MPa main+pilot points; PT dead-weight; hole-by-hole sampling.
+
+## D43 (2026-12-16, proposed, owner user): what comes back from the supplement into the 12-page paper
+Situation: the paper is at 12 pages with references and no slack. Three in-family reviewers say it stands alone with pointers. Codex wants
+six items back: a four-row slope-robustness table, two sweep-day panels (or their numbers), the sensible-heat equation and heat-capacity
+range, the fitted-parameter table (r2 wants the S pair too), a three-sentence window summary, the pressure pairing tolerances.
+Complication: every item back costs the same number of words elsewhere; the page limit is 12.
+Options: (A) pointers only, no restore (0 words; Codex stays at major on this point; in-family accept). (B) restore the parameter table
+(4 rows, ~60 words) and the S pair sentence, nothing else (the r2 ask; ~1/6 page, traded from the pressure subsection). (C) Codex's full list
+(~350 words, a third of a page: needs the pressure subsection cut to a paragraph and the pilot-only paragraph dropped).
+Recommendation: (B); the pressure result stays as one sentence with the figure.
