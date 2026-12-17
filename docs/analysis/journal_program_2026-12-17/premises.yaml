@@ -1,0 +1,26 @@
+# Premise table for scripts/mechanism_truth_table.py. Source: quorumA_logic.md Sec. 1 (P0-P14, A1-A5, AN).
+# value = does the proposition hold in the current reading of the data (thresholded: sign with day-bootstrap 95 % interval excluding 0, or as stated).
+# conf = confidence tag from quorumA_logic.md. Edit a value here to change the baseline; use --flip on the command line for one-off what-ifs.
+premises:
+  P0:  {value: true,  conf: Medium-High, text: "Rise is a fuel-temperature effect, not drift of T3, phi, P4 or closure step"}
+  P1:  {value: true,  conf: Verified,    text: "At fixed phi EI_NOx rises with T_fuel by 44-69 % over 366-589 K"}
+  P2:  {value: true,  conf: High,        text: "Response is concave (line rejected within sweep days)"}
+  P3:  {value: true,  conf: Medium,      text: "Linear in 1/T is the best one-parameter shape; density/momentum, SMD, p_v-linear fit worse"}
+  P4:  {value: true,  conf: High,        text: "Sensible heat through flame temperature gives at most +29 % thermal NO"}
+  P5:  {value: true,  conf: Medium,      text: "CO falls with T_fuel at phi 0.49 (verified) and at least as fast at the lean end (medium)"}
+  P6:  {value: true,  conf: Verified,    text: "Added NOx is almost all NO; NO2/NOx falls"}
+  P7:  {value: true,  conf: Low-Medium,  text: "FTIR N2O falls with T_fuel (indicative; half tied to CO)"}
+  P8:  {value: true,  conf: Verified,    text: "d ln CO / d ln NOx = -0.79 [-1.45, -0.61] at the matched band"}
+  P9:  {value: true,  conf: Medium,      text: "Main-only heating reproduces the both-heated slope above 427 K"}
+  P10: {value: true,  conf: Medium,      text: "Pilot-only flame responds at most about a quarter as strongly"}
+  P11: {value: false, conf: Undetermined, text: "phi x T: slope grows toward lean. T191: undetermined over 12 Jet A days (d +0.003 [-0.058, +0.072] per 0.1 phi per 100 K); no rule uses it"}
+  P12: {value: false, conf: Low,         text: "Fuel contrast is informative (HEFA/GS190 resolve a shift); currently silent"}
+  P13: {value: true,  conf: Medium,      text: "n = 0.5-0.6 at 589 K; n(366 K) absent"}
+  P14: {value: true,  conf: High,        text: "CO rises steeply as phi falls; efficiency < 99.8 % at every phi <= 0.41"}
+auxiliaries:
+  A1: {value: true,  conf: High,        text: "Equilibrium thermochemistry + Zeldovich (convex in flame T)"}
+  A2: {value: true,  conf: Medium,      text: "Global CO-phi relation holds locally for a lean main sub-stream"}
+  A3: {value: true,  conf: Medium,      text: "GS190 main-only result transfers to Jet A"}
+  A4: {value: true,  conf: Low-Medium,  text: "Isolated pilot flame represents the pilot zone"}
+  A5: {value: true,  conf: Medium,      text: "NO increment is thermal"}
+  AN: {value: false, conf: Low,         text: "Network N2O chemistry is trustworthy (skeletal, no NNH, no sampling line); default untrusted per Duhem-Quine"}
