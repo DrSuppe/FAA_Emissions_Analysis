@@ -400,7 +400,7 @@ uneven probe sampling; the probe does not leak (tested). Round-2 debate (T175); 
 mechanism can be determined with the data in hand (T176).
 ## D40 update (2026-12-16, round 2 ruled): the step is a common ~3.3 % plus ~1.6 % at 1 MPa only; no single gain error fits; the pilot-only argument of round 1 is withdrawn (collinear with pressure); posterior air chain 25 / fuel metering 20 / sampling 15 / analyzer 8 / venturi 2 / in-leak 3 / unknown 27 (F58). Paper: observed, cause not established, one-sided up to 5 % stands. January tests: span through the probe at both CO2 levels; 1 MPa pilot-only and 0.5 MPa main+pilot points; PT dead-weight; hole-by-hole sampling.
 
-## D43 (2026-12-16, proposed, owner user): what comes back from the supplement into the 12-page paper
+## D43 (2026-12-16, decided 2026-12-17 by delegation to a reviewer board): what comes back from the supplement into the 12-page paper
 Situation: the paper is at 12 pages with references and no slack. Three in-family reviewers say it stands alone with pointers. Codex wants
 six items back: a four-row slope-robustness table, two sweep-day panels (or their numbers), the sensible-heat equation and heat-capacity
 range, the fitted-parameter table (r2 wants the S pair too), a three-sentence window summary, the pressure pairing tolerances.
@@ -409,3 +409,13 @@ Options: (A) pointers only, no restore (0 words; Codex stays at major on this po
 (4 rows, ~60 words) and the S pair sentence, nothing else (the r2 ask; ~1/6 page, traded from the pressure subsection). (C) Codex's full list
 (~350 words, a third of a page: needs the pressure subsection cut to a paragraph and the pilot-only paragraph dropped).
 Recommendation: (B); the pressure result stays as one sentence with the figure.
+Decision (user, 2026-12-17): a board of reviewers decides which items come back, by impact on paper quality and coherence; applied within 12 pages.
+
+## D44 (2026-12-17, decided, owner user): journal mechanism programme
+Situation: the Turbo Expo paper is at 12 pages with the mechanism "consistent with, not demonstrated". The user wants the journal version to
+show mechanistic insight and scientific progress, using what exists now (data, networks, compute), with theorist agents allowed to think long
+and to attempt rigorous ("lean") proofs of what can be inferred.
+Decision: run quorums of researcher and reviewer agents (T189); the output is a programme spec docs/specs/journal_mechanism_program.md with
+ranked work items, each with its expected insight, cost and decisiveness; compute items enter the queue by return for the paper (T182 rule).
+
+## T182 rule (user, 2026-12-17): compute is prioritised by return for the paper; lower-return runs may continue on the back burner with fewer cores.
