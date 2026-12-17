@@ -15,3 +15,9 @@
 
 ## X11 (2026-12-16): separate viscosity from volatility
 The fuel-temperature NOx shape is linear in 1/T, which viscosity (Andrade) and vapour pressure (Clausius-Clapeyron) share, so the matched-band data cannot tell an atomisation effect from a volatility effect. Two discriminating points: (a) a fuel with a different viscosity at the same volatility (or the reverse) run at the same fuel temperatures, e.g. HEFA-SPK vs Jet A at 366 and 478 K on the same day with the span check; (b) the injector pressure drop varied at constant fuel temperature (atomisation changes, volatility does not), at phi 0.49, 1 MPa, 366 and 478 K.
+
+## Constraints from the test team (user, 2026-12-16)
+- Fuel cannot be changed within a test day.
+- Pure SAK and pure HEFA are on hand; the goal is SAK loadings between 5 and 20 %.
+- All T3 conditions used are in the test summary sheet.
+- The heaters heat and cool under control, but each temperature change costs test time, so the number of points per day is limited.

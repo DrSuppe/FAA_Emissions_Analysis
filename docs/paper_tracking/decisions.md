@@ -377,7 +377,7 @@ owner: user
 
 **Recommendation.** Yes: the journal paper should be the mechanism paper, combining this emissions analysis (the knee, the circuit-isolation series, the two-mode network with separate pilot unmixedness) with the optical data (main-flame position and anchoring vs fuel temperature from OH*/OH-PLIF, recirculation from PIV, fuel-PLIF for the near-stoichiometric pockets). It answers the flame-anchoring and spray alternatives without a new rig day, and the GT2027 paper becomes the data-and-model paper it already is. Plan it after the draft (T88 optical map, the retrieval, the processing budget).
 
-## D42 (2026-12-16, proposed, owner user): length pass to about 20 pages
+## D42 (2026-12-16, decided 2026-12-16: 12 pages, owner user): length pass
 Situation: the proposal is 25 pages (24 of body and appendices plus the spill of one table). Every reviewer in rounds 7-9 names length as an
 issue; Codex calls the manuscript diffuse; Reviewer 4 gives a concrete cut list (paper_review_2026-12-16_round9_r4_insight.md).
 Complication: moving text to an appendix does not reduce the page count, so the list is real cuts: split Sec. 5.5 and keep the pilot
@@ -390,3 +390,11 @@ Options: (A) apply the whole list (about 20 pages; the paper reads as one argume
 (C) leave the length until the page limit is known (T119) and cut once.
 Recommendation: (B) now, since it removes only repetition; (A) once the page limit is known. Needs the user's sign-off before any cut
 that removes a paragraph (the user owns the text).
+Decision (user, 2026-12-16): the page limit is 12; make the paper compact now, with reviewer input on what to compact; the 25-page version
+is saved as docs/paper_ideal/main_long_2026-12-16.tex (tag paper-long-25pp-2026-12-16). Title stays.
+
+## D38 update (2026-12-16): decided (A) -> implement in the next batch, confirmed by the user ("agreed with recommendation").
+## D40 update (2026-12-16): the user's reading: a combination of venturi heating (more air through than metered), PT calibration errors and
+uneven probe sampling; the probe does not leak (tested). Round-2 debate (T175); the FTIR-through-probe test in January, review cycle.
+## D41 update (2026-12-16): agreed, deferred after the Turbo Expo paper (large data retrieval). Instead a plenum of specialists describes how the
+mechanism can be determined with the data in hand (T176).
