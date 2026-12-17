@@ -147,7 +147,7 @@ log_format = "faa-fitlog"
 [[navigation.groups]]
 label = "Work"
 purpose = "What is open, who owes what, and what was decided"
-pages = ["/todo", "/decisions", "/findings"]
+pages = ["/todo", "/questions", "/decisions", "/findings"]
 [[navigation.groups]]
 label = "Paper"
 purpose = "Draft, reviews and planned measurements"
@@ -156,3 +156,14 @@ pages = ["/paper", "/paper-diff", "/reviews", "/future-testing"]
 label = "Run"
 purpose = "Data, compute and results"
 pages = ["/data", "/compute", "/results"]
+
+# Questions for the user (scaffold a363de4): a filtered view of the todo register (owner=user, status starting "waiting"); the
+# optional file-backed mode lets the user ask the agents (POST /questions/ask) via docs/paper_tracking/questions.md.
+[questions]
+path = "docs/paper_tracking/questions.md"
+
+[questions.from_todo]
+owner = "user"
+open_status_prefix = "waiting"
+answered_status = ["done", "deferred"]
+link_source_to_decisions = true
