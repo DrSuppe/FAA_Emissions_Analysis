@@ -417,6 +417,8 @@ show mechanistic insight and scientific progress, using what exists now (data, n
 and to attempt rigorous ("lean") proofs of what can be inferred.
 Decision: run quorums of researcher and reviewer agents (T189); the output is a programme spec docs/specs/journal_mechanism_program.md with
 ranked work items, each with its expected insight, cost and decisiveness; compute items enter the queue by return for the paper (T182 rule).
+Review outcome (2026-12-17, r2 modelling + r4 insight; T197): the "today" statement is rewritten in three labelled layers (entailed / kinetics / hypothesis), with four over-claims fixed and earlier vaporisation demoted to a hypothesis with pre-stated falsifiers.
+Programme revised: E6 and S_main(T) added, tests tagged accommodated/predicted, one primary decision rule DR (programme 4f), N2O dropped, T5 unavailable (F68), LODO for every data-only premise, E3 screen only, E4/E5/tier 2 deferred, R1 first rig ask; F1 base (c) vs (b) reopened for the user.
 
 ## T182 rule (user, 2026-12-17): compute is prioritised by return for the paper; lower-return runs may continue on the back burner with fewer cores.
 Board ruling (2026-12-17, r1/r2/r4 votes in docs/paper_sections/paper_review_2026-12-17_d43_board_r{1,2,4}.md): items scoring >= 2 with at

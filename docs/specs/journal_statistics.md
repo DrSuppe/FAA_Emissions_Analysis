@@ -1,5 +1,12 @@
 # Journal statistics: pre-registered protocol, model comparison, identifiability, day effect, power
 
+> **Revision 2026-12-17 (after review).** Source: `docs/paper_sections/program_review_2026-12-17_r2_modeling.md` (r2) and
+> `_r4_insight.md` (r4). Changes: (1) item 1.6 (pass rule) replaced by a pointer to the single primary decision rule DR in
+> `journal_mechanism_program.md` 4f, which merges it with the former pattern rule of `competing_elements.md` Sec. 4; 1.7 now
+> refers to DR item 4; (2) new protocol item 1.9: leave-one-day-out for every data-only premise (r4 rejection ground 2);
+> (3) 1.4: the phi x T interaction is no longer a secondary test (F68: undetermined); (4) 1.8: N2O is dropped from scoring
+> for every element.
+
 Status: spec 2026-12-17 (D44 quorum B, researcher 2, statistics). Read-only design; no fits run, no code written. Feeds
 docs/specs/competing_elements.md (parallel). Numbers tagged [computed] were recomputed today from stored outputs
 (fit.json, residuals_cal_fit.csv, residuals_final.csv of 2026-12-11_stageb = "B" and 2026-12-14_stageb_e1_rmfix = "E").
@@ -27,15 +34,23 @@ its hash is quoted in the paper. Any deviation becomes a row of the limits table
 3. Primary test (confirmatory, one per element vs baseline B): day-held-out predictive score on CAL days (sec. 2),
    observable = ln EI_NOx and ln EI_CO jointly, plus the within-day Jet A fuel-temperature slope of the held-out day.
 4. Secondary tests (no refit, scored once): H-T bias (478 K), H-HEFA and H-GS190 slope ratios, GS190 main-only slope
-   427-603 K, pilot-only flat-T3 slope ratio (HEFA 2025-11-12), phi x T interaction d (F59: -0.089 per 0.1 phi per 100 K).
+   427-603 K, pilot-only flat-T3 slope ratio (HEFA 2025-11-12). (The phi x T interaction d, formerly F59 -0.089 per 0.1 phi
+   per 100 K, is withdrawn: F68 undetermined, +0.003 [-0.058, +0.072]; not scored until D3.)
 5. Cost checks (an element fails if any is worse than B by more than its MDE in sec. 5): H-PO NOx median ratio, H-LEAN
    CO median ratio, GS190 CO within a factor 2.
-6. Pass ("supported over B"): ELPD difference > 0 with one-sided t(10) p < 0.05, Holm-corrected over the K elements,
-   AND slope-ratio 95 % CI (LOO predictions) includes 100 %, AND no cost check fails.
-7. "Element A distinguished from element B" only when the paired difference exceeds the MDE of sec. 5; otherwise the
-   paper says "not distinguishable with this data set" (not "A is better").
-8. Exploratory (not scored for pass): CO response, 2 MPa, N2O, NO2/NOx. E vs B is itself exploratory (designed after
+6. Pass: **see the single primary decision rule DR, `journal_mechanism_program.md` 4f** (gate; consistent; supported over B
+   = consistent AND ELPD difference > 0 with one-sided t(10) p < 0.05, Holm-corrected over the K elements, AND LOO
+   slope-ratio 95 % CI includes 100 %; discriminated; J guard). Not restated here, so the two specs cannot diverge.
+7. "Element A distinguished from element B": DR item 4 (paired difference beyond the MDE of sec. 5, or a robust fail of a
+   predicted test); otherwise the paper says "not distinguishable with this data set" (not "A is better").
+8. Exploratory (not scored for pass, for any element): CO response, 2 MPa, N2O, NO2/NOx. E vs B is itself exploratory (designed after
    seeing the slope); only the January tests are fully pre-registered data.
+9. **Leave-one-day-out for every data-only premise**, not only for the network (r4 rejection ground 2): main-only, pilot-only,
+   lean CO, lean UHC, CO/NOx coupling, Jet A slope, concavity, NO2 share. Each premise is recomputed with each day dropped
+   (day-bootstrap CI per drop); a premise whose conclusion (sign, or CI excluding 0) flips under any single drop is reported
+   as day-dependent and leaves layer 1 of the mechanism statement. Single-day premises (GS190 main-only, HEFA pilot-only)
+   cannot be dropped and are stated as single-day with their population. Output: one row per premise x dropped day in
+   `docs/analysis/journal_stats/premise_lodo.csv` (programme item D10).
 Mapping to the limits-table dependencies: r_m held -> declared in 1 (remains for E); multi-start -> rule 2; screening
 -> unchanged, disclosed; lean cut -> fixed in 1; fixed-network bootstrap -> replaced by LOO refits (sec. 2); slope
 cases in CAL -> every scored slope is from a refit without that day; profile band independence -> day jackknife (sec. 3).

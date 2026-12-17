@@ -1,5 +1,15 @@
 # Spec: competing network elements for the fuel-temperature response (D44, journal; quorum B researcher 1, 2026-12-17)
 
+> **Revision 2026-12-17 (after review).** Source: `docs/paper_sections/program_review_2026-12-17_r2_modeling.md` (r2) and
+> `_r4_insight.md` (r4); programme `journal_mechanism_program.md` 4e/4f. Changes: (1) new elements **E6** (main fuel reacting
+> at the pilot interface, the direct competitor of the film draw) and **S_main(T)** (main-bank unmixedness varying with fuel
+> temperature), each with equation, one parameter, config keys and runtime (2.6, 2.7); (2) **M3 = E1 + E2** (film-side draw:
+> E2's late film pool as donor, E1's phi-1 bin as sink) made explicit (2.0); **E2 kept as the burnout-only control** (it
+> alone cannot make the NO); (3) **N2O (T4c) dropped** from the tests for every element (indicative only, until R3); T4b
+> names the as-run two-mode definition (F65); **T5 unavailable** (F68: undetermined); mass-budget check **MB** added;
+> (4) every test tagged **accommodated / predicted** per element (3a); (5) Sec. 4 decision rule replaced by a pointer to the
+> single rule DR; (6) E3 a 1 h screen only; E4, E5 and tier 2 deferred; ranking and totals updated (5).
+
 Status: **design draft, nothing implemented, no runs.** Builds on `crn_stage_b.md` (E1 = 2.4, saturating 2.5, S_pilot 2.6),
 `../analysis/mechanism_plenum_2026-12-16.md` (open fork: pockets vs flame position / burnout), T184 (F60), F43, F47, F56, F59.
 Label note: E2-E5 here **replace** the labels of the `crn_stage_b.md` 2.2 table inside this spec; the finite-rate quench mixer
@@ -8,11 +18,17 @@ stays "quench mixer (T44)".
 ## 0. Goal and principle
 - The journal version must test the near-stoichiometric pocket element E1 against competitors with the **same parameter count**,
   calibrated identically and scored on tests **none of them was fitted to**. A mechanism claim is made only if the pass/fail
-  pattern separates the elements robustly across each element's profile band (section 4).
-- Two tiers of equal count. **Tier 1 (one element parameter):** E1-lin (kappa_d), E2 (g_366), E3 (lambda_b), E5 (A_v).
-  **Tier 2 (two):** E1-sat (f_max, tau_d), E2-free (g_366, tau_g), E4 (kappa_d, m). E4 nests E1-lin (m = 0).
-- Why these four: they span the plenum's two layers. E1/E4 = where (near-stoich pocket); E2 = where (cool late burnout);
-  E3 = where (flame position / exchange with pilot products); E5 = which property (volatility law, P2) on the E2 sink.
+  pattern separates the elements robustly across each element's profile band (DR, `journal_mechanism_program.md` 4f).
+- Two tiers of equal count. **Tier 1 (one element parameter), after review:** competitors E1-lin (kappa_d), M3 = E1 + E2
+  film draw (g_366), E6 (kappa_h), S_main(T) (lambda_s); control E2 (g_366, burnout-only); screen only E3 (lambda_b).
+  Deferred: E5 (A_v; weak tests, B unsourced). **Tier 2 (two), deferred:** E1-sat (f_max, tau_d), E2-free (g_366, tau_g),
+  E4 (kappa_d, m). E4 nests E1-lin (m = 0).
+- Why these: they span the plenum's two layers. E1/E4 = where (near-stoich pocket); E2 = where (cool late burnout); M3 = the
+  two joined (the convergent picture); E6 = the same hot NO source fed by another donor and air source (pilot interface);
+  S_main(T) = conventional unmixedness (the referee's first question); E3 = a weak form of flame position (exchange share b);
+  E5 = which property (volatility law, P2) on the E2 sink.
+- Structural choices are hidden parameters (r2): donor, sink, air source and held constants of every element are frozen in
+  the D6 commit, and the core/recirculation variants are reported as forward sensitivities.
 
 ## 1. Common base (identical for every element, incl. a re-run of E1)
 - Network `crn_stage_b_lowfloor_rmfix_areafix.yaml` (corrected wall areas; the paper says the final calibration is repeated with them).
@@ -26,10 +42,20 @@ stays "quench mixer (T44)".
 
 ## 2. The elements
 
-### E2 late burnout (spray reaches the film-cooled wall layer)
+### 2.0 M3 film-side draw = E1 + E2 (the convergent-picture element)
+- Donor: E2's late pool g(T) m_fm (`target: film`); sink: E1's phi-1 bin. Heating moves fuel from the late film-side pool
+  into near-stoichiometric burning, so NO rises through the sink and CO falls through the donor. One parameter g_366
+  (tau_g fixed 170 K as E2). Config: `late_fuel: {enabled: true, target: film, sink: stoich_bin}`. Code: E2's
+  `solve_mass_flows`/`march_two_stream` path plus routing the drawn share to bin D of `crn_stage_b.md` 2.4. Runtime: coder
+  0.75-1 d + verifier 0.5 d; screen 1 h; fit 12.5 h; score 1.5 h. Tags (3a): T3 and T4b accommodated (built because E1 failed
+  them). Falsifier: g_366 > 0.3 or at a bound; MB fail (the late pool must burn out nearly completely).
+
+### E2 late burnout (spray reaches the film-cooled wall layer) -- burnout-only control
+- Role after review (r2): retained fuel leans the whole main bank (phi ~0.40 -> 0.45); Zeldovich at phi 0.5 for 1 ms gives
+  ~0.03 g/kg, so E2 alone **cannot carry the NO**. It is kept as the "(d) alone" control; the NO-carrying form is M3 (2.0).
 - Physics [Medium]: cold fuel penetrates further (penetration falls as T_fuel nears boiling, Murdock GT2026 doi:10.1115/1.4072536)
   and part of it burns late and cool in the wall layer, making CO and N2O; heating shrinks that share, so CO and N2O fall and the
-  retained fuel burns in a richer, hotter main bank (NO up). Predicted signature: NOx up, CO down, N2O down, lean CO down.
+  retained fuel burns in a richer, hotter main bank (NO up). Predicted signature: NOx up, CO down, lean CO down (N2O down: exploratory only).
 - Equations: g(T) = min(g_max, g_366 exp(-(T_fm - 366 K)/tau_g)), g_max 0.5 (cap, reported if hit).
   Main bank fuel (1 - g) m_fm with **all** main air: phi_rest = (1 - g) m_fm / (air_main FAR_st). Late fuel g m_fm enters the target
   stream as vapour at T_fm (no latent heat, as elsewhere). g is smooth and nonzero below 366 K (steepest data region, F50).
@@ -63,7 +89,8 @@ stays "quench mixer (T44)".
   `FreeParameters.m_phi`. Code: `stoich_fraction(..., phi_main)` (5 lines, plenum run list item 5); pass phi_mean of the main section.
 - Identifiability risk: CAL phi_main spans only 0.355-0.464, so m will be weak from CAL alone [High]. Report the m profile; a band
   that covers both signs means E4 cannot be calibrated, and its tests are scored at both band ends.
-- Falsifier: as E1 (f(589 K) > 0.6), plus N2O: bin D is a net N2O source (F60), so E4 is predicted to fail T4c whatever m is [Medium].
+- Falsifier: as E1 (f(589 K) > 0.6). (Former N2O falsifier via T4c dropped with T4c; bin D remains a net N2O source, F60,
+  reported as exploratory only.) **Deferred** after review (with tier 2).
 
 ### E5 vaporisation-limited (volatility driver on the E2 sink)
 - Physics: the unvaporised fraction at the flame u = exp(-t_res/t_evap) with t_evap ~ P4/p_v(T) (d2-law with a Spalding number
@@ -79,6 +106,43 @@ stays "quench mixer (T44)".
   expected to be too sharp unless B is near 4500 K; the 478 K set and the knee decide it. It also predicts HEFA's knee ~25 K lower
   and a smaller response at 2 MPa (n lowered at hot fuel).
 - Falsifier: HEFA predicted slope > Jet A's (the measured order is the reverse, `crn_stage_b.md` 2.1); A_v at a bound.
+- **Deferred** after review (r2: weak tests, B unsourced).
+
+### 2.6 E6 main fuel reacting at the pilot interface (new, r2; the direct competitor of M3)
+- Physics [Low-Medium; logic M3, chemist (b)]: heated main fuel vaporises earlier and part of it burns at the shear layer
+  with hot pilot/IRZ products before it meets its own air. Same near-stoichiometric NO source as M3, different donor (the
+  lean premixed main, not the film pool) and air source (residual O2 of pilot/IRZ gas, not main air).
+- Equation: h(T) = min(h_max, kappa_h sp_5K(T_fm - 366 K)), h_max 0.5 (cap, reported if hit). Fuel h m_fm leaves the main
+  section and enters an interface PSR I together with pilot/IRZ products in the mass needed for phi_I = 1 on their residual O2
+  (capped by the available recirculated flow; the cap is reported). Main bank keeps all its air: phi_rest = (1 - h) m_fm /
+  (air_main FAR_st). Sensitivity variant `sink: pilot_bank` (fuel into the pilot bank instead of PSR I), forward only.
+- Parameter: kappa_h in [0, 3e-3] /K (same range as E1's kappa_d). Held (frozen in D6, disclosed as design choices, not
+  data): phi_I 1.0; PSR I volume a fixed share of the pilot flame-zone volume [value to be set in D6 before any screen].
+- Predictions (distinct from M3): the response fades where the pilot zone runs lean (pilot products cooler, less O2 at
+  phi_I 1); no burnout leg, so no lean UHC fall and lean CO not falling (predicted to fail T3 unless the pilot side
+  compensates) [Medium, r2]; NOx up through PSR I.
+- Config: `defaults.interface_fuel: {enabled: false, sink: interface_psr|pilot_bank, phi_i: 1.0, v_frac_pilot: ..., h_max:
+  0.5}`; `FreeParameters.kappa_h`.
+- Code: `solve_mass_flows` (main section fuel reduced by h m_fm; store `flows["interface_fuel"]`); `build_network` (PSR I fed
+  by fuel h m_fm and a split of R's outflow; its outlet joins the main stream before cell 0 of `march_two_stream`).
+  Tests: h = 0 bit-identical to the base; mass and `enthalpy_rel` balance; no cliff at +/- 2e-3 in kappa_h.
+- Runtime: coder 0.5 d; screen 1 h (~100 case-runs); fit 12.5 h; score 1.5 h.
+- Falsifier: kappa_h at a bound, h(589 K) > 0.4, or the recirculated-flow cap binding on CAL cases.
+
+### 2.7 S_main(T) main-bank unmixedness varying with fuel temperature (new, r2; referee control)
+- Physics [Medium, conventional]: heating changes atomisation and evaporation and so widens (or narrows) the main bank's
+  phi-PDF; the pilot S is held. A wider main PDF raises NOx (convex in the PDF width) and puts more fuel in the lean tail,
+  so lean CO is predicted to rise, i.e. fail T3 like E1 [Medium, r2: "probably fails lean CO"]. It must be shown anyway.
+- Equation: S_main(T) = S_main,366 exp(lambda_s (T_fm - 366 K)), applied to the main section's phi-PDF only; the pilot
+  section keeps the base S (S_366 under base (c), S_pilot under (b)). Under base (a) the free S_589 already lets S vary in T
+  for all sections, so S_main(T) is distinct from the base only under (b) or (c).
+- Parameter: lambda_s in [-5e-3, 5e-3] /K (S_main(589) / S_main(366) in 0.33-3.05 at the bounds). One parameter.
+- Config: `defaults.main_unmixedness: {enabled: false, t_ref_k: 366}`; `FreeParameters.lambda_s`.
+- Code: one helper `s_main_of(cfg, inputs, params)` used where the main section's phi-PDF width is set (the same place S is
+  interpolated in T today; the coder locates it in `solve_mass_flows` / `_section_phi_ext`). Tests: lambda_s = 0 bit-identical
+  to the base; no cliff at +/- 2e-3.
+- Runtime: coder 0.25 d (config flag + ~10 lines); screen 0.5-1 h; fit 12.5 h; score 1.5 h.
+- Falsifier: lambda_s at a bound.
 
 ## 3. Scoring protocol (all forward, none fitted; same scripts for every element)
 Each element is scored at its optimum **and at both ends of the J <= J_min + 1 profile band of its element parameter** (tier 2: the
@@ -91,58 +155,73 @@ otherwise "band-dependent". Measured targets use day offsets and the day bootstr
 | T2 | 478 K set H-T (19 cases) | fraction of rise by 478 K 0.66-0.79 (F52) | day-bootstrap 95 % CI of mean ln NOx residual contains 0 **and** model fraction at 478 K in [0.5, 0.95] | `reviewer_2026-12-16/t172_*` |
 | T3 | Lean-end CO, Jet A 1 MPa phi < 0.42 (22 cases) | d ln CO/dT -0.0026 +/- 0.0009 /K | model slope < 0 and inside the measured 95 % CI | `t164_co_lean_knee` (b) |
 | T4a | NO2/NOx sign, matched band | -0.012 /100 K [-0.017, -0.005] | sign negative | `t181` scoring |
-| T4b | CO-NO coupling, paired 11 cold cases at 589 K | d ln CO/d ln NOx -0.79 [-1.45, -0.61] | inside the CI | `t184_counterfactual_runs.py` |
-| T4c | N2O sign (same pairs) | -0.084 ppm/100 K [-0.124, -0.062] | sign negative (level not scored: model has no ambient N2O) | `t184_zone_budget_n2o.py` |
-| T5 | phi x T interaction, Jet A 1 MPa sweep days (77 cases) | d -0.089 per 0.1 phi per 100 K [-0.127, -0.033] | d < 0 and inside the day-bootstrap CI | `t183_discriminators.py` (2) on model EI |
+| T4b | CO-NO coupling, paired 11 cold cases at 589 K | d ln CO/d ln NOx -0.79 [-1.45, -0.61] | model quantity = the **as-run two-mode** definition (each cold case as run vs the same case at 589 K with all other inputs as run; E1 today -1.84, F65), not the paired fuel-temperature-only -0.81; inside the CI | `t184_counterfactual_runs.py` |
+| ~~T4c~~ | ~~N2O sign~~ **dropped for every element** (indicative only until R3; former falsifier of E4) | - | - | - |
+| T5 | phi x T interaction | **unavailable**: F68 undetermined (interaction +0.003 [-0.058, +0.072] per 0.1 phi per 100 K, 12 days); the former -0.089 target is withdrawn | not scored until D3 bounds the lean CO slopes | - |
+| MB | Mass budget of the late pool (new) | efficiency 99.92 %; UHC near a ~3 ppm floor; CO levels at the lean and matched bands | model CO and UHC levels at 366 and 589 K consistent with the measured floors (bounds frozen in D6); for M3/E2 the unburnt share of the late pool must not exceed the measured inefficiency | `t164_co_lean_knee` + U3 EI |
 | T6 | Pressure exponent, 589 K, 9 Jet A matched cases | n 0.57 +/- 0.03; baseline model 0.18-0.29 | **directional:** dn vs the re-run baseline >= +0.05 counts "toward", <= -0.05 "away" | `run_pressure_exponent.py` on model EI |
 | C | Calibration | J at the 20-cell final | element parameter identified (band excludes the null value), not at a bound, falsifier not triggered | fitter output |
 
-- T4c caveats carried into the paper: skeletal N2O chemistry without NNH, no sampling line, FTIR N2O limit (t181). If T181's
-  detection-limit check fails, T4c is dropped for all elements alike.
+- N2O (former T4c) is reported as exploratory only, with its caveats (skeletal N2O chemistry without NNH, no sampling line,
+  FTIR N2O limit, t181), for all elements alike.
 - T6 is directional because no element is expected to reach n 0.57; that needs the quench mixer (T44) [Medium, `crn_stage_b.md` 2.3].
 - HEFA/GS190 hold-out slopes are reported but not decisive (MDE ~50 % of the slope, 3 days; plenum complication 4), except as the
   E5 falsifier.
 
-## 4. Decision rule: "journal-worthy discrimination"
-1. Within a tier, element X is **supported** if it passes C and robustly passes T1-T5 (T4c only if kept), and T6 is not "away".
-2. **Discrimination** is claimed if X is supported and every other element of the same tier robustly fails at least one of T1-T5.
-   The paper then names the failing test per element (the pattern is the result, not J).
-3. J enters only as a guard: X must not be worse than the best competitor by Delta chi2 = N_CAL x Delta J > 3.84 (same convention
-   as F40); a better J alone never decides.
-4. **No element supported:** report the pass matrix as the result ("no single element of this kind reproduces the joint signature")
-   and name the tests every element fails. **Two or more supported:** "not separable with these data"; name the measurement that
-   would split them (X11, cold 2 MPa, PLIF).
-5. Tier 2 vs tier 1 (E4 vs E1-lin, E2-free vs E2): likelihood-ratio guard as in 3, and the extra parameter must change at least one
-   test outcome to be worth reporting.
+### 3a. Accommodated / predicted tags per element
+A = accommodated (structure, driver or a held constant chosen with that test's outcome in view), P = predicted. Only P counts
+as confirmation; tags frozen in D6, disputed tags default to A. The CAL slope is the fit target (A) for all.
+
+| Element | T1 | T2 | T3 | T4a | T4b | T6 | MB |
+|---|---|---|---|---|---|---|---|
+| E1-lin | A | P | P | P | P | P | P |
+| M3 (E1 + E2) | A | A | A | P | A | P | P |
+| E6 | A | P | P | P | P | P | P |
+| S_main(T) | A | P | P | P | P | P | P |
+| E2 (control) | A | A | A | P | A | P | P |
+| E3 (screen only) | A | P | P | P | P | P | P |
+
+T1 is A for all: the driver T_fm was chosen after the GS190 main-only series. T2 is A where tau_g 170 K was taken from the
+data saturation scale (F50). Out-of-data predicted tests (R1 step, R2 ordering, new days) carry the highest weight.
+
+## 4. Decision rule: replaced by the single primary rule DR
+After review the decision rule is stated once, as **DR in `journal_mechanism_program.md` 4f** (gate; consistent =
+robust pass of every scorable predicted test; supported = consistent AND the day-held-out ELPD rule; discriminated = every
+other tier-1 competitor robustly fails a predicted test or loses by more than the MDE; J as guard only; reporting of zero or
+two passes). The former items 1-5 of this section (pattern rule) and `journal_statistics.md` 1.6 (ELPD rule) are merged
+into it; neither is used on its own.
 
 ## 5. Order of work, runtime and ranking
 Runtime basis: calibration chain 12.5 h [Verified: queue.log, `_hpo`]; forward ~25 s per case-run on 2 workers (T184, 102 runs)
 [Verified]; 4-6 s per case-worker x1.5 on 8 workers [Medium]. Per element: **screen -> fit -> score**.
 - **Screen (no fit, ~0.5-1 h):** at the D21/rmfix theta, element parameter at 3 values to its bound, on the 11 paired cold cases
   (as run and at 589 K) + 4 GS190 main-only + 6 lean cases: ~ 3 x 32 = ~100 case-runs. **Reachability kill:** if no value gives the
-  measured NOx rise lower CI and the right N2O/lean-CO signs are not reachable either, the element is dropped without a fit.
+  measured NOx rise lower CI and the right lean-CO sign is not reachable either, the element is dropped without a fit (N2O
+  no longer used).
 - **Fit:** 12.5 h per tier-1 chain; ~15-17 h per tier-2 chain [Guess: one more profile and a 2-D band].
 - **Score:** ~160 case-runs x 3 band points = ~480 runs: ~1.5 h on 2 workers, ~15 min on 8.
 - Coder: E3 0.25 d; E4 0.25 d; E2 0.75-1 d (march injection, enthalpy bookkeeping, tests); E5 0.25 d on top of E2; scoring
   wrapper 0.5 d. Tests for the coder: element off = current outputs bit-identical; mass balance and `enthalpy_rel` as now;
   g = 0 / lambda_b = 0 / m = 0 recover the base; no cliff at +/- 2e-3 in the element parameter (section 4 of stage B).
 
-**Ranking by decisiveness per compute hour**
+**Ranking by decisiveness per compute hour (after review)**
 | Rank | Element | Why | Compute |
 |---|---|---|---|
-| 1 | E3 flame position | Screen runnable today with config copies only (plenum run list item 6, b in {0.5, 0.7, 0.9}); predicted to pass N2O and lean CO where E1 fails; one parameter, closed-form code | screen 1 h, fit 12.5 h, score 1.5 h |
-| 2 | E2 late burnout (film) | Only element built to flip the N2O sign and the lean-CO sign together, the two tests every current variant fails; costs more code | screen 1 h, fit 12.5 h, score 1.5 h |
-| 3 | E4 f(T, phi_main) | Cheapest code; decides whether the pocket family can meet F59 and lean CO with one m; but predicted to fail N2O regardless, so it mostly confirms E1's limits; screen at m = +/-1 may settle it without a fit | screen 0.5 h, fit ~16 h, score 1.5 h |
-| 4 | E5 volatility | Discriminates the property (P2) via knee position, fuels and pressure, but those tests are weak (fuel MDE ~50 %, pressure only hot) and B needs a source first; its sharp-knee prediction can be checked in the screen | screen 0.5 h, fit 12.5 h, score 1.5 h |
-| ref | E1-lin and E1-sat re-run on the common base | required for equal footing (areafix, fork F1) | 12.5 + ~16 h, score 3 h |
+| 1 | M3 film draw (E1 + E2) | The network form of the convergent picture; but its in-data predicted tests are only T4a, T6, MB | coder 0.75-1 d + verifier; screen 1 h, fit 12.5 h, score 1.5 h |
+| 1 | E6 interface | Direct competitor of M3; without it an M3 pass is not discrimination | coder 0.5 d; screen 1 h, fit 12.5 h, score 1.5 h |
+| 2 | S_main(T) | Referee's first question; cheap on base (c) | coder 0.25 d; screen 0.5-1 h, fit 12.5 h, score 1.5 h |
+| ref | E1-lin re-run on the common base | required for equal footing (areafix, fork F1) | 12.5 h, score 1.5 h |
+| control | E2 burnout-only | the "(d) alone" control; screen, fit only if it survives | screen 1 h |
+| screen | E3 | weak form of flame shift (changes b); 1 h screen, no fit | screen 1 h |
+| deferred | E4, E5, tier 2 (E1-sat, E2-free) | r2: weak tests, B unsourced; tier 2 only on a tie or no winner | - |
 
-**Total:** screens ~3 h; fits 4 x 12.5 h (E1-lin, E2, E3, E5) + 2 x ~16 h (E1-sat, E4) = ~82 h; scoring ~9 h on 2 workers.
-About **94 h of queue (~4 days serial; ~2 days with two chains in parallel if workers allow)**, plus ~2.5-3 coder days and one
-verifier day. Minimum decisive set: screens + E1-lin, E3, E2 fits + scoring = ~3 + 37.5 + 4.5 = **~45 h**.
-If the screens kill E4 and E5, the total drops to that minimum.
+**Total:** screens ~4.5 h (M3, E6, S_main, E2, E3); fits for screen survivors among E1-lin, M3, E6, S_main(T): at most
+4 x 12.5 = 50 h; scoring ~6 h on 2 workers. About **60 h of queue at most** [Medium; fewer if screens kill], plus ~2-2.5 coder
+days and one verifier day. LOO only for B, E and screen survivors.
 
 ## 6. Open decisions for the user
-- F1 pilot channel base (section 1): recommend S_pilot separate.
+- F1 pilot channel base (section 1): recommend S_pilot separate. After review r2 recommends (c) S frozen in T as the primary
+  base, (b) as sensitivity; open for the user.
 - F2 E2 target: film (recommended, "late and cool", ties to the paper's CO-survival argument) vs core vs recirculation.
 - F3 whether to fit tier 2 at all, or only if tier 1 ends with zero or two supported elements.
 - F4 B for E5: which source (CRC 635 vapour pressures vs distillation-derived); E5 waits on it.
