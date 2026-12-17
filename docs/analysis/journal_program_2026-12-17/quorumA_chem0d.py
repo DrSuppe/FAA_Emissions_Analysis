@@ -88,7 +88,7 @@ def stream(fuel_mass, air_mass, Tf):
     g = ct.Solution(MECH); g.TPX = T3, P, AIR; a = ct.Quantity(g, mass=air_mass)
     gf = ct.Solution(MECH); gf.TPX = Tf, P, f"{FUEL}:1"; q = a + ct.Quantity(gf, mass=fuel_mass)
     out = ct.Solution(MECH); out.TPY = q.T, P, q.Y; return out
-def toy(Tf=366.0, f=0.0, g_shift=0.0, tau_pf=3e-3, c=0.04, tau_m=1e-3, phi=0.49, a_p=0.136, phi_p=1.07,
+def toy(Tf=366.0, f=0.0, g_shift=0.0, h=0.0, tau_pf=3e-3, c=0.015, tau_m=1e-3, phi=0.49, a_p=0.136, phi_p=1.07,
         e_layer=0.5, m_film=0.8, tau_cold=0.15e-3, verbose=False):
     """Toy pilot+main network. f: main-fuel share burnt at phi 1 (pocket); g_shift: share of pilot products
     mixed into the main reactants (main flame moved into the pilot-heated region); tau_pf: post-flame core time;
@@ -96,15 +96,17 @@ def toy(Tf=366.0, f=0.0, g_shift=0.0, tau_pf=3e-3, c=0.04, tau_m=1e-3, phi=0.49,
     The cool layer = share e_layer of the core + cold parcel + N2 film (m_film per unit core mass in the layer, 450 K), 3 ms;
     it merges with the rest of the core at the probe (frozen)."""
     FS = far_st(); fp = a_p * FS * phi_p; fm = phi * FS - fp; am = 1 - a_p
-    pil = psr(stream(fp, a_p, Tf), 1e-3); m_p = a_p + fp
+    # h: share of the main stream (fuel + air) that reacts inside the pilot zone (main flame moved upstream into it)
+    fh, ah = h * fm, h * am
+    pil = psr(stream(fp + fh, a_p + ah, Tf), 1e-3); m_p = a_p + fp + fh + ah; fm, am = fm - fh, am - ah
     parts_core = []
     # pocket
     if f > 0:
         fd = f * fm; ad = fd / FS; pk = psr(stream(fd, ad, Tf), tau_m); parts_core.append((pk, fd + ad))
     else: fd = ad = 0.0
+    # cold fraction: share c of the whole main stream, fixed in absolute terms (independent of f)
+    fc, ac = c * fm, c * am
     fr, ar = fm - fd, am - ad
-    # cold fraction
-    fc, ac = c * fr, c * ar
     cold = psr(stream(fc, ac, Tf), tau_cold) if c > 0 else None
     fr, ar = fr - fc, ar - ac
     mainr = stream(fr, ar, Tf)
@@ -123,7 +125,7 @@ def toy(Tf=366.0, f=0.0, g_shift=0.0, tau_pf=3e-3, c=0.04, tau_m=1e-3, phi=0.49,
         for nm, s in [("pilot", pil), ("main", mn), ("core", core), ("layer0", lay0), ("layer", lay), ("probe", probe)]: print(nox_line(s, "    " + nm))
     # dry-air-normalised: report ppm at the probe and the N2-film-free 'per fuel' by ratio to CO2
     return probe
-if "D" in part:
+if "D0" in part:
     print("== D. Toy network (pilot phi 1.07, 13.6 % air; main phi 0.40; global 0.49): base and candidates")
     base = toy(verbose=True); print(nox_line(base, "  BASE 366 K"))
     def sig(tag, s):
@@ -158,3 +160,23 @@ if "E" in part:
         k = s.species_index(sp); rop = s.net_rates_of_progress * (s.product_stoich_coeffs[k, :] - s.reactant_stoich_coeffs[k, :])
         idx = np.argsort(-np.abs(rop))[:5]; tot = np.sum(np.abs(rop))
         print(f"  {sp} at T {s.T:.0f}: " + "; ".join(f"{s.reaction(i).equation} {rop[i]/tot:+.2f}" for i in idx))
+
+if "F" in part:
+    print("== F. Toy network, cold share c absolute (base 0.015), h = main stream reacting in the pilot zone")
+    for phi in [0.49, 0.40]:
+        base = toy(phi=phi, verbose=(phi == 0.49)); print(nox_line(base, f"  BASE phi {phi} 366 K"))
+        def sig(tag, s):
+            r = lambda sp: ppm(s, sp) / ppm(s, "CO2"); rb = lambda sp: ppm(base, sp) / ppm(base, "CO2")
+            nox, noxb = r("NO") + r("NO2"), rb("NO") + rb("NO2"); dno, dco = np.log(nox / noxb), np.log(r("CO") / rb("CO"))
+            rat = lambda g: ppm(g, "NO2") / (ppm(g, "NO") + ppm(g, "NO2"))
+            print(f"  {tag:30s} dlnNOx {dno:+.3f} dlnNO2 {np.log(r('NO2')/rb('NO2')):+.3f} d(NO2/NOx) {rat(s)-rat(base):+.4f} "
+                  f"dlnCO {dco:+.3f} dN2O {ppm(s,'N2O')-ppm(base,'N2O'):+.3f} ppm dlnCO/dlnNOx {dco/dno:+.2f}")
+        sig("sensible 366->589", toy(phi=phi, Tf=589.0))
+        sig("pockets f 0.11", toy(phi=phi, Tf=589.0, f=0.11))
+        sig("main-in-pilot-zone h 0.05", toy(phi=phi, Tf=589.0, h=0.05))
+        sig("main-in-pilot-zone h 0.10", toy(phi=phi, Tf=589.0, h=0.10))
+        sig("pilot products to main g 0.5", toy(phi=phi, Tf=589.0, g_shift=0.5))
+        sig("post-flame 3->10 ms", toy(phi=phi, Tf=589.0, tau_pf=10e-3))
+        sig("burnout c 0.015->0.0075", toy(phi=phi, Tf=589.0, c=0.0075))
+        sig("pockets + burnout", toy(phi=phi, Tf=589.0, f=0.11, c=0.0075))
+        sig("pilot-zone h0.10 + burnout", toy(phi=phi, Tf=589.0, h=0.10, c=0.0075))

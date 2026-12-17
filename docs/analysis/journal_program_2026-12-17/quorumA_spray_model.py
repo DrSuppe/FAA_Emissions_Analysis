@@ -91,6 +91,35 @@ for name, g in (("ln nu Andrade", np.log(nu_andrade(Tg))), ("ln nu Walther", np.
 res = pd.DataFrame(res); print(res.round(3).to_string(index=False)); out["levers"] = res
 # ---------------- pressure and air-velocity sensitivity of the lever (discriminators) ----------------
 def dln(fun, T1=366.0, T2=478.0): return (np.log(fun(T2)) - np.log(fun(T1))) / (T2 - T1)
+print(f"clock scaling: tau ~ SMD^2; if SMD(366) is 25 um [Guess, typical 1 MPa airblast] instead of "
+      f"{smd(366)*1e6:.1f} um, tau = {0.086*(25e-6/smd(366))**2:.2f} ms (x (25/SMD)^2)")
+# fit-based test: EI = day offset + b * Phi(c0 + c1 * g(T)) on the two sweep days, per lever g
+from scipy.optimize import least_squares
+from scipy.stats import norm
+dd = pd.read_csv(ROOT / "data/processed/cases.csv")
+mm = (dd.fuel == "Jet A") & dd.p4_pa.between(0.9e6, 1.05e6) & dd.phi_total.between(0.47, 0.51) & (dd.mdot_fuel_main_kg_s > 0) \
+    & dd.test_date.isin(["2026-10-15", "2026-10-22"]) & dd.ei_nox_g_kg.notna()
+S = dd[mm]; Tf = S.t_fuel_avg_k.values; y = S.ei_nox_g_kg.values; day = (S.test_date == "2026-10-22").values.astype(float)
+levers = {"1/T (Andrade mu, ln p_v)": lambda T: -1 / T * 1e3, "ln sigma": lambda T: -np.log(sigma(T)),
+          "ln SMD airblast": lambda T: -np.log([smd(t) for t in T]), "ln K_hot preheat": lambda T: np.log([Kevap(t, 1800.0)[0] for t in T]),
+          "ln 1/t_v both": lambda T: np.log([Kevap(t, 1800.0)[0] / smd(t)**2 for t in T]), "T linear": lambda T: T / 100}
+fits = []
+for name, g in levers.items():
+    G = g(Tf); Gs = (G - G.mean()) / G.std()
+    lin = np.linalg.lstsq(np.c_[np.ones_like(y), day, Gs], y, rcond=None); rl = y - np.c_[np.ones_like(y), day, Gs] @ lin[0]
+    best = None
+    for c0 in (-2, -1, 0, 1, 2):
+        for c1 in (0.3, 1, 3):
+            r = least_squares(lambda p: p[0] + p[1] * day + p[2] * norm.cdf(p[3] + p[4] * Gs) - y, [10, 0, 10, c0, c1])
+            if best is None or r.cost < best.cost: best = r
+    n = len(y); rss = 2 * best.cost; k = 6
+    aicc = n * np.log(rss / n) + 2 * k + 2 * k * (k + 1) / (n - k - 1)
+    aicl = n * np.log((rl**2).sum() / n) + 2 * 4 + 2 * 4 * 5 / (n - 5)
+    G2 = (g(np.array([366.0, 589.0])) - G.mean()) / G.std(); fr = norm.cdf(best.x[3] + best.x[4] * G2)
+    fits.append(dict(lever=name, rms_lin=np.sqrt((rl**2).mean()), aicc_lin=aicl, rms_cdf=np.sqrt(rss / n), aicc_cdf=aicc,
+                     f366=fr[0], f589=fr[1], b_gkg=best.x[2]))
+fits = pd.DataFrame(fits); print(fits.round(3).to_string(index=False)); out["fits"] = fits
+fits.to_csv(Path(__file__).with_name("quorumA_spray_fits.csv"), index=False)
 for p in (P, 2 * P):
     rA = p / (287 * T3)
     s_atom = 2 * dln(lambda T: smd(T, rhoA=rA)); s_evap = -dln(lambda T: Kevap(T, 1800.0, p)[0])
@@ -101,13 +130,13 @@ print(f"d ln SMD / d ln U_A at 366 K = {e:.2f}; equivalent fuel-temperature shif
       f"= {np.log(1.1)*e / dln(smd):.0f} K (atomisation lever)")
 # ---------------- (d) thermal consequence: Zeldovich initial rate, equilibrium O ----------------
 gas = ct.Solution(str(ROOT / "mechanisms/A2NOx_skeletal.yaml"))
-k1 = lambda T: 1.8e14 * np.exp(-38370 / T) * 1e-6   # N2+O->NO+N, m3/mol/s [unverified, Hanson & Salimian 1984 via Turns]
+k1 = lambda T: 1.8e14 * np.exp(-38370 / T) * 1e-3   # N2+O->NO+N, m3/kmol/s [unverified, Hanson & Salimian 1984 via Turns]
 def zone(phi, T0=T3, tau=2e-3):
     gas.set_equivalence_ratio(phi, "POSF10325", "O2:1, N2:3.76"); gas.TP = T0, P
     Y_f = gas["POSF10325"].Y[0]; gas.equilibrate("HP"); Tad = gas.T
     cO, cN2 = gas.concentrations[gas.species_index("O")], gas.concentrations[gas.species_index("N2")]
-    dNO = 2 * k1(Tad) * cO * cN2 * tau                    # mol/m3 formed in tau (initial-rate, no reverse)
-    EI = dNO * 0.046 / (gas.density * Y_f) * 1e3          # g NO2-equiv per kg fuel
+    dNO = 2 * k1(Tad) * cO * cN2 * tau                    # kmol/m3 formed in tau (initial-rate, no reverse)
+    EI = dNO * 46.0 / (gas.density * Y_f) * 1e3          # g NO2-equiv per kg fuel
     return Tad, EI, gas["CO"].X[0]
 for phi in (0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 1.00):
     Tad, EI1, xco = zone(phi, tau=1e-3); EI5 = zone(phi, tau=5e-3)[1]
@@ -137,3 +166,25 @@ print(f"sweep days n {len(s)}: within-day d ln(NO2/NOx)/d ln CO = {b:.2f} (r {rr
       f"d lnCO/d lnNOx = {bn:.2f}")
 out["levers"].to_csv(Path(__file__).with_name("quorumA_spray_levers.csv"), index=False)
 out["props"].to_csv(Path(__file__).with_name("quorumA_spray_props.csv"), index=False)
+# ---------------- joint NOx + CO fit with ONE burning fraction f(T) = Phi(c0 + c1 g(T)) ----------------
+# NOx = a_d + b f ;  ln CO = c_d + ln(1 - f + e0)  (e0 >= 0: CO not carried by the late fraction)
+S2 = S[S.ei_co_g_kg > 0]; Tf2 = S2.t_fuel_avg_k.values; y2 = S2.ei_nox_g_kg.values; lc = np.log(S2.ei_co_g_kg.values)
+dy2 = (S2.test_date == "2026-10-22").values.astype(float)
+sN, sC = 0.16, np.std(lc - np.polyval(np.polyfit(Tf2, lc, 2), Tf2))   # residual scales [computed]
+print(f"\njoint fit n {len(y2)}; sigma_NOx {sN} g/kg, sigma_lnCO {sC:.3f}")
+jr = []
+for name, g in levers.items():
+    G = g(Tf2); Gs = (G - G.mean()) / G.std(); best = None
+    def res_(p):
+        f = norm.cdf(p[5] + p[6] * Gs)
+        return np.r_[(p[0] + p[1] * dy2 + p[2] * f - y2) / sN, (p[3] + p[4] * dy2 + np.log(1 - f + np.exp(p[7])) - lc) / sC]
+    for c0 in (-1.5, -0.5, 0.5, 1.5):
+        for c1 in (0.3, 1.0, 3.0):
+            for le in (-4, -1, 1):
+                r = least_squares(res_, [10, 0, 15, 0, 0, c0, c1, le])
+                if best is None or r.cost < best.cost: best = r
+    G2 = (g(np.array([366.0, 478.0, 589.0])) - G.mean()) / G.std(); f3 = norm.cdf(best.x[5] + best.x[6] * G2)
+    rr = best.fun; nN = len(y2)
+    jr.append(dict(lever=name, chi2=2 * best.cost, rms_NOx=np.sqrt(np.mean((rr[:nN] * sN)**2)),
+                   rms_lnCO=np.sqrt(np.mean((rr[nN:] * sC)**2)), f366=f3[0], f478=f3[1], f589=f3[2], e0=np.exp(best.x[7])))
+jr = pd.DataFrame(jr); print(jr.round(3).to_string(index=False)); jr.to_csv(Path(__file__).with_name("quorumA_spray_jointfit.csv"), index=False)
