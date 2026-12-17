@@ -213,3 +213,25 @@ stored Stage B / E1 zone-budget runs (`docs/analysis/reviewer_2026-12-15/zone_bu
   - `docs/analysis/reviewer_2026-12-15/zone_no_budget.md` and `zone_budget_elements.csv`
   - `t115_superheat.md` section 4 (d ln NO / dT)
   - `docs/hardware/combustor_geometry.md` (film flows)
+
+## 6. Implementation (D38 option A, area fix only; 2026-12-16)
+
+Scope: only the wall areas are corrected (F34, `docs/analysis/reviewer_2026-12-15/wall_area_check.md`). No radiation term and no code change.
+q stays fixed at 2.0 (U = 200 W/m2K, Dittus-Boelter 166 W/m2K plus radiation), because the proposal fixes q in Stage B and gives no free-q bounds. On the real area this
+is a 2.54x larger loss than before, so every result shifts and the fits are repeated. The exact no-op alternative (q = 0.787 on the new areas) was not used.
+
+| key | before | after |
+|---|---|---|
+| `geometry.window_wall_area_m2` | 0.0201 | 0.0510 |
+| segment F1 `wall_area_m2` | 0.0122 | 0.0313 |
+| segment F2 `wall_area_m2` | 0.0052 | 0.0130 |
+| segment F3 `wall_area_m2` | 0.0397 | 0.0997 |
+
+Values from the check's "correct values" section (in2 x 0.0254^2); the window value is the side-wall area only (injector face not added).
+
+| network config | calibration config | run name |
+|---|---|---|
+| `configs/crn_stage_b_lowfloor_rmfix_areafix.yaml` (from `..._rmfix`) | `configs/calibration_stageb_e1_rmfix_areafix.yaml` (free S_366, S_589, L_e, kappa_d; r_m held) | `2026-12-16_stageb_e1_rmfix_areafix` |
+| `configs/crn_stage_b_lowfloor_areafix.yaml` (from `crn_stage_b_lowfloor.yaml`) | `configs/calibration_stageb_areafix.yaml` (from `calibration_stageb_e1_lowS.yaml`: free S_366, S_589, L_e, r_m, kappa_d) | `2026-12-16_stageb_areafix` |
+
+Queue: `scripts/queue_d38.sh` waits for the `queue_d39b: chain ended` log line, then runs both through `scripts/run_calibration_chain.sh` (skips a run whose `fit.json` exists; the chain's gate is the restart check).

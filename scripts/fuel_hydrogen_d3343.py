@@ -1,18 +1,18 @@
-"""ASTM D3343 hydrogen estimate (inch-pound form, Eq. 1) for the fuel table (T151).
-%H = 0.06317 G - 0.041089 A + 0.000072135 A V + 0.000056849 V - 0.0004960 G A + C0
+"""ASTM D3343-95 (Reapproved 2000) hydrogen estimate, inch-pound form, Eq. 1 (section 3.1, p. 1) for the fuel table (T151/T159).
+%H = 0.06317 G - 0.041089 A + 0.000072135 A V + 0.00005684 G V - 0.0004960 G A + 10.56
 G = API gravity, A = aromatics vol %, V = mean(T10,T50,T90) in deg F (D86).
-Coefficients: slope terms as returned by a web search of the ASTM D3343 text (standard not obtained in full).
-CONSTANT C0: the search returned 10.56, but that misses the certified H of HEFA (15.36) and GS190 (15.3) by
-1.2 wt % and gives implausible Jet A (12.7). C0 = 11.56 (the user's memory) reproduces both within 0.2.
-C0 = 11.56 is therefore used [Medium, empirical, NOT from the standard text]; run with C0=10.56 to see the other.
+Source: references/D3343.PDF read in full 2026-12-16 [Verified]. Worked example 6.1 (G=44, A=12, V=400 -> 13.93) is reproduced
+to 0.002 by this function; SI Eq. 2 example 6.2 (13.94) also reproduces.
+HISTORY: the first T151 version had C0 = 11.56 and a V-only term (0.000056849 V, missing the factor G). The two errors
+nearly cancel for typical fuels (G*0.0000568*V ~ +0.9..1.0 wt % vs the V-only ~0.02), so 11.56 was a fudge for the missing G.
 Run: .venv/bin/python scripts/fuel_hydrogen_d3343.py
 """
 MH, MC, MS = 1.008, 12.011, 32.06
-C0 = 11.56
+C0 = 10.56
 
 def d3343(G, A, Tc):
     V = sum(Tc)/3*9/5 + 32
-    return 0.06317*G - 0.041089*A + 0.000072135*A*V + 0.000056849*V - 0.0004960*G*A + C0, V
+    return 0.06317*G - 0.041089*A + 0.000072135*A*V + 0.00005684*G*V - 0.0004960*G*A + C0, V
 
 def api(rho15):  # kg/m3 at 15 C -> API (SG60/60 ~ rho15/999.016)
     sg = rho15/999.016
