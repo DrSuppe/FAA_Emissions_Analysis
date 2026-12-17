@@ -105,7 +105,8 @@ def worker(job):
 
     import dataclasses
 
-    tag, case, netcfg, th, phi_d, light = job
+    tag, case, netcfg, th, phi_d, light = job[:6]
+    t_over = job[6] if len(job) > 6 else None  # counterfactual fuel temperature [K] for all three circuits (A paired runs)
     ov = {"solver_rtol": 1e-7, "solver_atol": 1e-12}
     if "r_m" in th:
         ov["r_m"] = th["r_m"]
@@ -115,6 +116,9 @@ def worker(job):
             cfg.defaults, stoich_main={**dict(cfg.defaults.stoich_main), "phi_d": float(phi_d)}))
     df = pd.read_csv(REPO / "data/processed/cases.csv")
     row = df[df.case.astype(float) == case].iloc[0].to_dict()
+    if t_over is not None:
+        for c_ in ("t_fuel_main_k", "t_fuel_pilot_primary_k", "t_fuel_pilot_secondary_k"):
+            row[c_] = float(t_over)
     ci = build_case_inputs(row, cfg)
     params = FreeParameters(S0=th["S_366"], S1=(th["S_589"] - th["S_366"]) / 223.0, q=2.0, L_e=th["L_e"],
                             kappa_d=th.get("kappa_d", 0.0))
@@ -135,7 +139,7 @@ def worker(job):
     if light:
         res = nm.run_case(ci, cfg, params)
         X = res.sampling_plane.X
-        return None, dict(tag=tag, case=case, t_fuel_main=row["t_fuel_main_k"], EI_NOx=float(res.ei["EI_NOx"]),
+        return None, dict(tag=tag, case=case, t_fuel_main=row["t_fuel_main_k"], t_override=t_over, EI_NOx=float(res.ei["EI_NOx"]),
                           EI_CO=float(res.ei["EI_CO"]), X_NO=float(X.get("NO", np.nan)), X_NO2=float(X.get("NO2", np.nan)),
                           X_N2O=float(X.get("N2O", np.nan)), X_CO=float(X.get("CO", np.nan)), error=res.error,
                           T_plane=float(res.sampling_plane.T) if hasattr(res.sampling_plane, "T") else np.nan,

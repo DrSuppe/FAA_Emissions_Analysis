@@ -89,3 +89,33 @@ if (OUT / "t184_zone_elements.csv").exists():
     sp = pd.DataFrame(rows)
     sp.to_csv(OUT / "t184_pathway_split.csv", index=False)
     print("\nB increment split (fractions of the exit-NOx molar increment 244 -> 245)\n", sp.round(3).T.to_string())
+
+# ---- A, paired counterfactual: each cold case as run vs the same case with all fuel temperatures at 589 K
+if (OUT / "t184_counterfactual_runs.csv").exists():
+    a = pd.read_csv(OUT / "t184_sensible_runs.csv")
+    cf = pd.read_csv(OUT / "t184_counterfactual_runs.csv")
+    for df in (a, cf):
+        df["N2O_ppm"] = df.X_N2O * 1e6
+        df["no2_nox"] = df.X_NO2 / (df.X_NO + df.X_NO2)
+    j = cf.merge(a[a.level == "cold"], on=["tag", "case"], suffixes=("_589", "_366"))
+    rows = []
+    for tag, g in j.groupby("tag", sort=False):
+        r = dict(tag=tag, n=len(g), dT_mean=(589.0 - g.t_fuel_main_366).mean())
+        for q in ("EI_NOx", "EI_CO", "N2O_ppm", "no2_nox"):
+            r[f"d_{q}"] = (g[f"{q}_589"] - g[f"{q}_366"]).mean()
+        r["rel_NOx"] = (g.EI_NOx_589 / g.EI_NOx_366).mean() - 1
+        r["rel_CO"] = (g.EI_CO_589 / g.EI_CO_366).mean() - 1
+        r["rel_N2O"] = (g.N2O_ppm_589 / g.N2O_ppm_366).mean() - 1
+        r["dlnCO_dlnNOx"] = np.mean(np.log(g.EI_CO_589 / g.EI_CO_366) / np.log(g.EI_NOx_589 / g.EI_NOx_366))
+        r["f_D_589"] = g.f_D_589.mean()
+        rows.append(r)
+    # measured: t181 Jet A matched within-day slopes per 100 K scaled to the mean dT (linear extrapolation, see md)
+    dT = rows[0]["dT_mean"] / 100.0
+    rows.append(dict(tag="Measured (t181 slope x dT)", n=89, dT_mean=dT * 100, d_N2O_ppm=-0.084 * dT, d_no2_nox=-0.012 * dT,
+                     rel_NOx=np.exp(0.30 * dT) - 1, rel_CO=np.exp(-0.23 * dT) - 1, dlnCO_dlnNOx=-0.79))
+    pr = pd.DataFrame(rows)
+    m = pr.iloc[-1]
+    for q in ("d_N2O_ppm", "d_no2_nox", "rel_NOx", "rel_CO"):
+        pr[f"frac_meas_{q}"] = pr[q] / m[q]
+    pr.to_csv(OUT / "t184_paired_rise.csv", index=False)
+    print("\nA paired counterfactual (cold cases as run -> 589 K)\n", pr.round(4).T.to_string())
