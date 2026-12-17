@@ -303,3 +303,8 @@ Each: options, repercussion, recommendation.
   now; switch to Combustion and Flame only if one element is supported and discriminated out of sample and R1 or R2 is in.**
 - **LOO scope** (new). 11 chains per model at the current fold speed is days per element. **Recommend LOO only for B, E and
   the tier-1 screen survivors**, with I2 run first to skip pairs that cannot separate.
+
+## Addendum 2026-12-17 evening: screen results
+- E3 (flame position via the recirculation share) is killed: at best 27 % slope recovery (F72).
+- E2 (burnout-only control) behaves as expected: CO falls with heating, lean CO falls, no NO (F73).
+- M3 (fuel moved from the film-side pool into the near-stoichiometric bin) adds under 1 % NOx at the g_366 that keeps CO near the measured level: the film sink makes about 20x the measured CO per unit fuel, so the pool CO allows is 15x too small for the NO (F73). New fork K6: the late-burning sink is too cold in the network; a warmer sink (recirculation or dilution region, where real late fuel burns out to 99.92 % efficiency) is the next variant to screen before any M3 fit is read as a refutation. Until then the Layer-3 hypothesis stands as stated, and the network cannot test it in its current form.
