@@ -173,12 +173,18 @@ and $EI_i = \mathrm{ppm}_i\, M_i\, EI_f$. Here $y = 4$ is the hydrogen-to-carbon
 
 Of the 262 cases, 4 show condensed water and are re-wetted with the facility correction, 24 drift, 14 have a low signal-to-noise ratio, 87 have fewer than 30 valid spectra, 15 have a film-nitrogen share $\beta$ outside 0.85 to 1.15 (the facility carbon balance lies within 89 to 109~\% for all 256 cases that carry it), and 3 had an inverted window that was reduced after swapping its bounds. 
 
+\subsubsection{Agreement with the Facility Reduction}
+
+The reduction is a re-implementation of the facility's processing code, extended by the film-aware balances, and reproduces it to a relative difference of $2 \times 10^{-14}$ in every species, emission index, efficiency and intermediate quantity on the 166 cases both reduce, with no flag or window mismatches. Against the facility log sheet, species agree within 0.65~\% and emission indices within 1.84~\%, except one 2020 NO\textsubscript{x} case at 6.5~\% that the facility reduction shares and H\textsubscript{2}O on one condensed-water case at 11~\%.
+% note: moved from the paper (Sec. 3.1) in compaction stage 4
+
 \subsection{Closure History}
 \label{app:closure}
 
 The carbon closure of Sec.~3.1 of the paper, and with it the ratio of the metered-basis to the carbon-balance emission index, changes with the test campaign, not with the fuel. The dry
 carbon ratio, measured over predicted CO\textsubscript{2} for complete combustion of the metered fuel and air, is 1.018 on the 2022
-days (0.98 to 1.055 on the 2020--2021 days) and 0.973 on the 2025 and 2026 days, a drop of 4.6~\%. It is the same for Jet~A and HEFA-SPK once the fuel
+days (0.98 to 1.055 on the 2020--2021 days) and 0.973 on the 2025 and 2026 days, a drop of 4.6~\%. Split by pressure, the 2025--2026 value is 0.983 at the 0.5~MPa points, all pilot-only (a deficit of 3.4~\% against 2022), and 0.964 at the 1~MPa points, all pilot-and-main (5.3~\%). Pressure, air flow, equivalence ratio and pilot-only operation varied together in 2025--2026, so the data cannot separate an air-metering, fuel-metering or sampling cause, and the cause is not established.
+% src: findings F58; docs/analysis/closure_debate_2026-12-16_round2.md secs. 2.1, 3 and 5.1 It is the same for Jet~A and HEFA-SPK once the fuel
 hydrogen-to-carbon ratio is accounted for.
 Expressed as the share $\beta$ of the metered film nitrogen that the measured carbon implies, the daily medians are 0.84 to 1.05 in 2020--2021, 0.93 to 0.97 in 2022 (Jet~A and GS190), 0.98 to 1.14 in 2025 and 1.08 to 1.12 in 2026, for Jet~A and HEFA-SPK alike. The 2022 campaign is the most uniform; the 2020--2021 and 2025 campaigns vary from day to day by up to 0.2.
 The wet-CO\textsubscript{2} metrics date the step to 2025-10-29 only because condensation masks it on the first 2025 days, while the dry metrics step on 2025-09-30.
@@ -187,7 +193,8 @@ The O\textsubscript{2} ratio moves the other way, from 1.044 to 1.094. Two fuel 
 and October 2025, differ in density by 0.07~\% and in heating value by 0.04~\%, about sixty times too little to
 explain the change, so a change of fuel lot is excluded. The analyzer method is unchanged over the whole period (the same
 154 recorded columns, a single CO\textsubscript{2} column, identical cell temperature and pressure), so a change of
-recipe is excluded as well. The O\textsubscript{2} channel is a diagnostic only (Sec.~3.1 of the paper, which also states how the step enters the results).
+recipe is excluded as well. The O\textsubscript{2} channel is a diagnostic only (Sec.~3.1 of the paper, which also states how the step enters the results). The analyzer was checked once, on 2026-12-15: the FTIR reads 0.997 for CO\textsubscript{2} against a 2.00~\% bottle with 2~\% uncertainty, for the recipe used in the reduction, and the O\textsubscript{2} cell reads 22.375~\% on a 22.1~\% bottle (ratio 1.0125, about +1.3~\%) with a zero offset of 0.005~\%. The bottle checks one point per gas, so the exhaust CO\textsubscript{2} of 3 to 5~\% and O\textsubscript{2} of 8 to 15~\% are not bracketed, and it cannot speak for the instrument state in 2022 or 2025.
+% src: docs/analysis/t51_drift_2026-12-11/ftir_calibration_2026-12-15.md (moved from the paper, Sec. 3.1, compaction stage 4)
 % src: docs/analysis/closure_debate_2026-12-16.md, ruling "Paper wording in the meantime" (wording as given in the T163 brief); replaces the two remaining candidates and "unresolved"
 % src: docs/findings.md F19 (Cd 1.018 2022 / 0.972 2025-26, day sd 0.004 / 0.008, step 4.6 %; fuel properties and condensation excluded; phi_metered systematic about 3 % 1 sigma per era, named 4.6 % offset), F26 (jump not drift; CO2 1.018 -> 0.973, O2 1.044 -> 1.094; flat within campaign, IQR ~0.01; step between 2022-09 and 2025-09-30), F24 (COA density 813.0 vs 813.6 kg/m3 = +0.07 %, net heat 43.227 vs 43.243 MJ/kg = +0.04 %; "~60x larger composition change"; FTIR PRN columns identical 154, single CO2 column, cell T/P unchanged), F27 (Electrovac SO-XX-250, accuracy 1 % of range = +/-0.25 % abs, no calibration record, MKS 2023-07-26 email), docs/data/o2_sensor.md; docs/analysis/t51_drift_2026-12-11/{drift_timeseries.md, o2_signature.md, film_bias_era.md}
 % src: candidates: F19 ranked list (fuel coriolis gain or DAQ scaling; probe sampling) narrowed by F26 to "metered fuel/air ratio or a sampling/leak effect", downgraded by F27 because the O2 evidence is unverified: stated here as "remaining candidates, unresolved" [Medium]
@@ -210,8 +217,9 @@ Table~\ref{tab:unc_budget_full} gives the uncertainty budget for every compariso
 
 \begin{table*}[t]
 \centering
-\caption{Uncertainty budget per comparison, full table. Values in $\ln$ EI (0.01 = 1~\%) unless stated. Era: metering campaign, 2020--2022 or 2025--2026. Terms marked $^{*}$ (NO and CO gain 5~\%, NO\textsubscript{2} gain 10~\%, linearity 0.002~g/kg/K) are assumed bounds, not measured uncertainties, as are the sampling term of 2~\% and the within-campaign $\phi$ term of 3~\%. A span check at exhaust levels is planned.}
+\caption{Uncertainty budget per comparison, full table. Values in $\ln$ EI (0.01 = 1~\%) unless stated. Era: metering campaign, 2020--2022 or 2025--2026. Terms marked $^{*}$ are assumed bounds, not measured uncertainties: the NO and CO gain, bounded by 3~\% (manufacturer, 95~\% expanded uncertainty within the calibrated range) to 5~\% (the laboratory's own low-level check), the NO\textsubscript{2} gain of 3~\% (spectrometer, the larger 10~\% kept as a loss risk) and the linearity of 0.002~g/kg/K. So are the sampling term of 2~\% and the within-campaign $\phi$ term of 3~\%. A span at exhaust levels is planned.}
 \label{tab:unc_budget_full}
+% src: findings F54 (docs/data/mks_multigas_2030_specs.md: MKS 2016 Table 8, 95 % expanded, 3 % without span; lab EmissionReport Table 1.1 NO 8.8 % at 24.9 ppm, CO 5.3 % at 10.2 ppm; absolute EI_NOx RSS 4.7-6.2 %, keep 6 %)
 \footnotesize
 \begin{tabular}{p{3.3cm}p{4.6cm}p{2.4cm}l}
 \hline
@@ -224,14 +232,14 @@ Jet~A pressure exponent, 0.57 & pairs, configuration, linearity$^{*}$ 0.03 & 0.0
 HEFA-SPK and GS190 slopes & day 0.016 and 0.021 (three days each) & $\pm$0.02~g/kg/K & not resolved \\
 NO\textsubscript{x} between fuels, same era & day, $H/C$ 0.01 & $\pm$0.03 to 0.07 & no difference \\
 CO between fuels, same era & day, replicate 0.06 & $\pm$0.10 & not resolved \\
-Any level across eras & metering step, one-sided & NO\textsubscript{x} 0.12, CO 0.53 & dominates \\
+Any level across eras & closure step, one-sided & NO\textsubscript{x} 0.12, CO 0.53 & dominates \\
 Absolute EI\textsubscript{NOx} & gain$^{*}$ 0.05, CO\textsubscript{2} span 0.02, sampling 0.02, $H/C$ 0.003 & $\pm$0.06 & bound \\
 \hline
 \end{tabular}
 \end{table*}
 % src: docs/analysis/reviewer_2026-12-16/t166_uncertainty_budget.md (budget table); findings F48
 
-Matched against Jet~A of its own era, HEFA-SPK gives 0.98 times the Jet~A NO\textsubscript{x} and 1.16 times its CO, and GS190 gives 1.00 and 0.92. Matched against the other era, the same ratios become 0.91 and 1.64 for HEFA-SPK and 1.02 and 0.61 for GS190. For the HEFA-SPK NO\textsubscript{x}, the HEFA-SPK CO and the GS190 CO the difference corresponds to a $\phi$ offset of 3 to 3.6~\% in the direction of the metering step, but the GS190 NO\textsubscript{x} implies only about 0.8~\%. The emission data are thus partly consistent with the step, and configuration changes between the campaigns also enter this difference.
+Matched against Jet~A of its own era, HEFA-SPK gives 0.98 times the Jet~A NO\textsubscript{x} and 1.16 times its CO, and GS190 gives 1.00 and 0.92. Matched against the other era, the same ratios become 0.91 and 1.64 for HEFA-SPK and 1.02 and 0.61 for GS190. For the HEFA-SPK NO\textsubscript{x}, the HEFA-SPK CO and the GS190 CO the difference corresponds to a $\phi$ offset of 3 to 3.6~\% in the direction of the closure step, but the GS190 NO\textsubscript{x} implies only about 0.8~\%. The emission data are thus partly consistent with the step, and configuration changes between the campaigns also enter this difference.
 % src: docs/paper_draft/addition/uncertainty_budget.md; docs/analysis/reviewer_2026-12-16/t166_uncertainty_budget.md sections 1-5 and t166_uncertainty_budget.py; findings F48
 % note: analyzer gain bounds of 5 % (NO, CO) and 10 % (NO2) are [Low]: no span on record, MKS per-gas figure not in hand; replace with the manual value and the span check when available
 
@@ -327,7 +335,33 @@ a day, so a fixed $q$ does not hide a fuel-temperature effect.
 \subsection{Fit Grid and Objectives}
 \label{sec:fitgrid}
 
-the parameter table of the paper gives the fitted values. In the baseline network all four parameters are determined, with conditional (not day-clustered) uncertainties and
+\begin{table}[t]
+\caption{Fitted parameters. Baseline and two-mode: conditional 1$\sigma$ from the curvature of the fit. For $\kappa_d$ and $f$
+in parentheses the profile band ($\Delta\chi^2 = 1$, asymmetric), interim: three profile points plus the optimum, the far points pending. In the two-mode network $r_m$ is held at the baseline value. Objectives on the final grid of 20 reactors per duct segment.}
+\label{tab:params}
+\centering\small
+\begin{tabular}{lcc}
+\hline
+Parameter & Baseline & Two-mode \\
+\hline
+$S_{366}$ & 0.155 $\pm$ 0.007 & 0.157 $\pm$ 0.007 \\
+$S_{589}$ & 0.092 $\pm$ 0.012 & 0.036 $\pm$ 0.037, not identified \\
+$L_e$ [m] & 0.714 $\pm$ 0.037 & 0.70 $\pm$ 0.03 \\
+$r_m$ & 0.082 $\pm$ 0.009 & 0.082 (held) \\
+$\kappa_d$ [$10^{-4}$~K$^{-1}$] & 0 (not in model) & 4.9 (2.5--5.9) \\
+$f$(589~K) & -- & 0.11 (0.06--0.13) \\
+$q$ (fixed) & 2.0 & 2.0 \\
+Objective $J$ & 1.121 & 1.053 \\
+\hline
+\end{tabular}
+\end{table}
+% src: Morris: data/processed/calibration/2026-12-09_d21/morris.csv config all and README Morris table (co: L_e 4.254, r_p 0.6452; nox: r_m 1.008, a_pilot 0.7863, r_back_main 0.5113, r_p 0.4863, flame zone 0.4227, S0 0.2101, S1 0.0931, q 0.0729, L_e 0.025; T_sample: q 10.09); findings F12
+% src: baseline theta and conditional GN sigmas: findings F18b (S_366 0.155 +/- 0.007, S_589 0.092 +/- 0.012, L_e 0.714 +/- 0.037 m, r_m 0.082 +/- 0.009; correlations about +/-0.45); run 2026-12-11_stageb fit.json. Not day-clustered, no profiles (F18b (2), (5)).
+% src: two-mode: docs/analysis/t93_2026-12-13/README.md sec. 1 (kappa_d profile band 3.15-6.74e-4, quote (5.7 +/- 1.8)e-4, f = kappa_d x 223 K = 0.13 +/- 0.04, kappa_d = 0 costs delta chi2 7.6) and sec. 2 table (S_366 0.0122, L_e 0.0626, r_m 0.0099 iid, S_589 0.014 + 0.085 -> <= 0.10; cluster/iid ratio S_366 1.44, L_e 1.47); findings F23b (1) (S_589 not identified, case-49 slice 0.4 %), F25
+% src: two-mode column (r_m held, run 2026-12-14_stageb_e1_rmfix): findings F39 (S_366 0.157 +/- 0.007, S_589 0.036 +/- 0.037, L_e 0.70 +/- 0.03 m, Hessian iid; J 1.053 vs 1.121 at 20 cells), F40 (kappa_d (4.9 +/- 1.7)e-4, band 2.5-5.9e-4, f(589 K) 0.11 +/- 0.04); data/processed/calibration/2026-12-14_stageb_e1_rmfix/fit.json; no day-clustered covariance for this run
+% note: table moved from the paper in compaction stage 4
+
+Table~\ref{tab:params} gives the fitted values. In the baseline network all four parameters are determined, with conditional (not day-clustered) uncertainties and
 correlations of at most about 0.45. The two-mode network has the same number of free parameters, $\kappa_d$ taking the place of $r_m$ with $r_m$ held at a value fitted on the same data, and contains the baseline as the case $\kappa_d = 0$. The fit runs with 10 reactors per duct segment and the final network with 20, and the objectives differ by this grid only. On the fit grid the two-mode objective is 1.067 against 1.124 at $\kappa_d = 0$, so removing the element raises $\chi^2$ by 5.9 at $2N = 104$; on the final grid, used in the tables, it is 1.053 against 1.121 for the baseline ($\Delta\chi^2 = 7.1$). Both values are on the independent-case scale and would shrink if cases were grouped by test day. The more robust evidence for the element is the paired day bootstrap of the Jet~A slope (Sec.~5.5 of the paper), in which it gains 27 percentage points (20--40). In the two-mode network $S_{366}$, $L_e$ and $\kappa_d$ are identified, and for $\kappa_d$ the profile band is quoted. The unmixedness at 589~K is not identified there: the eight
 calibration cases at 589~K hardly respond to it once the near-stoichiometric bin is present, and its one-$\sigma$ interval reaches the lower limit of its range.
 % src: grids: data/processed/calibration/2026-12-14_stageb_e1_rmfix/README.md line 5 (10 cells fit, 20 cells final); d37a_verifier.md sec. 2 table (J 10 cells 1.1244 / 1.0670, 20 cells 1.1206 / 1.0534); 104 x (1.121 - 1.053) = 7.1; profile 1.1243 - 1.0670 = 0.057 x 104 = 5.9 (F40)
@@ -414,7 +448,8 @@ Figure~\ref{fig:ei_tfuel} shows the three emission indices against fuel temperat
 
 \subsection{Viscosity and Volatility Proxies}
 
-We also tested whether the flattening collapses onto a liquid-viscosity or drop-size proxy. We built a Jet~A viscosity curve through our certificate value at $-20$~\textdegree{}C and a typical value at 40~\textdegree{}C. Against viscosity, its logarithm or viscosity to the power 0.25 to 0.4, EI\textsubscript{NOx} stays strongly curved, and no such proxy fits better than fuel temperature itself. On the two sweep days pooled, the response is linear in $1/T_\mathrm{fuel}$. That is the form of both the logarithm of the viscosity (Andrade) and the logarithm of the vapour pressure, so the shape cannot tell an atomisation effect from a volatility effect. A response linear in the vapour pressure itself curves the other way and is rejected. Separating the two needs a change that moves viscosity and volatility independently.
+We also tested whether the flattening collapses onto a liquid-viscosity or drop-size proxy. We built a Jet~A viscosity curve through our certificate value at $-20$~\textdegree{}C and a typical value at 40~\textdegree{}C. Against viscosity, its logarithm or viscosity to the power 0.25 to 0.4, EI\textsubscript{NOx} stays strongly curved, and no such proxy fits better than fuel temperature itself. On the two sweep days pooled, linear in $1/T_\mathrm{fuel}$ is the best one-parameter shape, but a quadratic in $T_\mathrm{fuel}$ still fits better. Linear in $1/T_\mathrm{fuel}$ is the form of both the logarithm of the viscosity (Andrade) and the logarithm of the vapour pressure, so the shape cannot tell an atomisation effect from a volatility effect. A response linear in the vapour pressure itself curves the other way and is rejected. Separating the two needs a change that moves viscosity and volatility independently.
+% src: findings F59 side result (t183_discriminators.md: a quadratic in T beats linear 1/T by 26 AICc on the sweep days and 11 on the full set; linear in 1/T is the best one-parameter shape but not adequate alone)
 % src: docs/analysis/reviewer_2026-12-16/t170_viscosity_collapse.md (verdict, reading items 1-4 and closing "Paper text"); t170_transform_fits.csv (1/T quadratic term p 0.97 on both sweep days pooled, 0.50 on 2026-10-22, 0.005 on 2026-10-15 alone, 0.15 on the full set)
 % src: viscosity curve Walther/ASTM D341 through nu(-20 C) = 5.5 mm2/s (own certificates) and nu(40 C) = 1.3 mm2/s [unverified: recalled typical Jet A value, no citation claimed; CRC Report 635 or Edwards POSF 4658 data would verify it]; conclusions unchanged for nu(40 C) 1.1 and 1.5 (t170_viscosity_sensitivity.csv)
 
