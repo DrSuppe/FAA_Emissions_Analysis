@@ -1,0 +1,348 @@
+{
+ "ln CO ~ T + phi + day offsets": {
+  "T": {
+   "est": -0.003021217447572588,
+   "sd": 0.00365319700810431,
+   "lo": -0.004438601664987145,
+   "hi": -0.0024670408329867935
+  },
+  "phi": {
+   "est": -22.695594316481667,
+   "sd": 0.5667733732931819,
+   "lo": -23.477225475820322,
+   "hi": -21.073837679297085
+  }
+ },
+ "ln CO ~ T + phi, pooled (no day offsets)": {
+  "T": {
+   "est": -0.0028915547936927285,
+   "sd": 0.0005670032469700234,
+   "lo": -0.00409519709349004,
+   "hi": -0.0018773002605323458
+  },
+  "phi": {
+   "est": -23.204957722492072,
+   "sd": 0.8767981320230016,
+   "lo": -24.448621260793363,
+   "hi": -21.273481532141076
+  }
+ },
+ "ln CO ~ T + day offsets (no phi)": {
+  "T": {
+   "est": -0.002467635995304085,
+   "sd": 0.017336294482962363,
+   "lo": -0.004833206187109511,
+   "hi": 0.0014306863352841468
+  }
+ },
+ "levels": {
+  "cold_n": 8,
+  "hot_n": 6,
+  "cold_mean": 26.57449747969605,
+  "hot_mean": 15.408691198048416,
+  "raw_change": -0.4201699877929487,
+  "cold_phi": 0.3913771933488412,
+  "hot_phi": 0.38852962283308506,
+  "phi_adj_change": -0.44873846134069817,
+  "phi_adj_boot_nan_frac": 0.0715,
+  "phi_adj_ci": [
+   -0.5228356499990886,
+   -0.3490038366180225
+  ],
+  "phi_adj_sd": 0.05029787921936705
+ },
+ "pairs": [
+  {
+   "day": "2021-05-12",
+   "cold_case": 45,
+   "hot_case": 53,
+   "phi_cold": 0.372,
+   "phi_hot": 0.3849,
+   "T_cold": 378.8005,
+   "T_hot": 567.9902,
+   "co_cold": 33.5588,
+   "co_hot": 16.8406,
+   "co_ratio": 0.5018,
+   "uhc_cold": 0.3803,
+   "uhc_hot": 0.1303,
+   "nox_ratio": 1.5341,
+   "hot_flag": "ok"
+  },
+  {
+   "day": "2021-05-12",
+   "cold_case": 45,
+   "hot_case": 54,
+   "phi_cold": 0.372,
+   "phi_hot": 0.364,
+   "T_cold": 378.8005,
+   "T_hot": 565.4731,
+   "co_cold": 33.5588,
+   "co_hot": 22.3018,
+   "co_ratio": 0.6646,
+   "uhc_cold": 0.3803,
+   "uhc_hot": 0.1636,
+   "nox_ratio": 1.351,
+   "hot_flag": "ok"
+  },
+  {
+   "day": "2021-05-12",
+   "cold_case": 46,
+   "hot_case": 53,
+   "phi_cold": 0.3836,
+   "phi_hot": 0.3849,
+   "T_cold": 377.5958,
+   "T_hot": 567.9902,
+   "co_cold": 24.9017,
+   "co_hot": 16.8406,
+   "co_ratio": 0.6763,
+   "uhc_cold": 0.2659,
+   "uhc_hot": 0.1303,
+   "nox_ratio": 1.4302,
+   "hot_flag": "ok"
+  },
+  {
+   "day": "2021-05-12",
+   "cold_case": 46,
+   "hot_case": 54,
+   "phi_cold": 0.3836,
+   "phi_hot": 0.364,
+   "T_cold": 377.5958,
+   "T_hot": 565.4731,
+   "co_cold": 24.9017,
+   "co_hot": 22.3018,
+   "co_ratio": 0.8956,
+   "uhc_cold": 0.2659,
+   "uhc_hot": 0.1636,
+   "nox_ratio": 1.2595,
+   "hot_flag": "ok"
+  },
+  {
+   "day": "2021-05-12",
+   "cold_case": 47,
+   "hot_case": 52,
+   "phi_cold": 0.4111,
+   "phi_hot": 0.4087,
+   "T_cold": 375.4604,
+   "T_hot": 568.4623,
+   "co_cold": 13.2992,
+   "co_hot": 8.2473,
+   "co_ratio": 0.6201,
+   "uhc_cold": 0.0913,
+   "uhc_hot": 0.0843,
+   "nox_ratio": 1.3729,
+   "hot_flag": "drift"
+  }
+ ],
+ "pairs_matched": [
+  {
+   "day": "2021-05-12",
+   "cold_case": 47,
+   "hot_case": 52,
+   "phi_cold": 0.4111,
+   "phi_hot": 0.4087,
+   "T_cold": 375.4604,
+   "T_hot": 568.4623,
+   "co_cold": 13.2992,
+   "co_hot": 8.2473,
+   "co_ratio": 0.6201,
+   "uhc_cold": 0.0913,
+   "uhc_hot": 0.0843,
+   "nox_ratio": 1.3729,
+   "hot_flag": "drift"
+  },
+  {
+   "day": "2021-05-12",
+   "cold_case": 46,
+   "hot_case": 53,
+   "phi_cold": 0.3836,
+   "phi_hot": 0.3849,
+   "T_cold": 377.5958,
+   "T_hot": 567.9902,
+   "co_cold": 24.9017,
+   "co_hot": 16.8406,
+   "co_ratio": 0.6763,
+   "uhc_cold": 0.2659,
+   "uhc_hot": 0.1303,
+   "nox_ratio": 1.4302,
+   "hot_flag": "ok"
+  },
+  {
+   "day": "2021-05-12",
+   "cold_case": 45,
+   "hot_case": 54,
+   "phi_cold": 0.372,
+   "phi_hot": 0.364,
+   "T_cold": 378.8005,
+   "T_hot": 565.4731,
+   "co_cold": 33.5588,
+   "co_hot": 22.3018,
+   "co_ratio": 0.6646,
+   "uhc_cold": 0.3803,
+   "uhc_hot": 0.1636,
+   "nox_ratio": 1.351,
+   "hot_flag": "ok"
+  }
+ ],
+ "pairs_summary": {
+  "n": 3,
+  "geo_mean_ratio": 0.6532036742772556,
+  "min": 0.6201319664801948,
+  "max": 0.6762836728028688,
+  "sd_ln": 0.045837787491994283,
+  "mean_dphi": -0.003063484784391298,
+  "geo_mean_ratio_phi_adj": 0.6093308441599399
+ },
+ "day_sd_resid_lnco": 0.10759759731946239,
+ "resid_sd_lnco": 0.13635162396423275,
+ "UHC variant: CO": {
+  "T": {
+   "est": -0.003021217447572588,
+   "sd": 0.00365319700810431,
+   "lo": -0.004438601664987145,
+   "hi": -0.0024670408329867935
+  },
+  "phi": {
+   "est": -22.695594316481667,
+   "sd": 0.5667733732931819,
+   "lo": -23.477225475820322,
+   "hi": -21.073837679297085
+  }
+ },
+ "UHC variant: CO+UHC": {
+  "T": {
+   "est": -0.003037206832466275,
+   "sd": 0.0036316612416446813,
+   "lo": -0.004475564772710576,
+   "hi": -0.002478298733969794
+  },
+  "phi": {
+   "est": -22.77040400070909,
+   "sd": 0.5489029847877076,
+   "lo": -23.59767959837889,
+   "hi": -21.223225824131944
+  }
+ },
+ "UHC variant: CO+UHC (UHC<0.05 set to 0)": {
+  "T": {
+   "est": -0.0030367884451062447,
+   "sd": 0.0036310500230548894,
+   "lo": -0.004464256374454919,
+   "hi": -0.002504792189926408
+  },
+  "phi": {
+   "est": -22.787610442935915,
+   "sd": 0.5719295085204287,
+   "lo": -23.65298884593969,
+   "hi": -21.204985639771337
+  }
+ },
+ "n_uhc_below_0.05": 5,
+ "UHC variant: CO, UHC>=0.05 cases only": {
+  "T": {
+   "est": -0.002736173622906116,
+   "sd": 0.0035944392115864862,
+   "lo": -0.004024506498690755,
+   "hi": -0.002124328048271165
+  },
+  "phi": {
+   "est": -21.95640362259596,
+   "sd": 1.1801179593432027,
+   "lo": -23.01887095296077,
+   "hi": -18.551651472219152
+  }
+ },
+ "UHC variant: ln UHC, UHC>=0.05 only": {
+  "T": {
+   "est": -0.0040176567224225095,
+   "sd": 0.0022362156765059595,
+   "lo": -0.010325329693404663,
+   "hi": -0.0032137369004020997
+  },
+  "phi": {
+   "est": -26.55529871823837,
+   "sd": 6.099123914691245,
+   "lo": -47.213184622083325,
+   "hi": -21.86821178570611
+  }
+ },
+ "magnitude": {
+  "reg_fall_phi_T_dayFE": {
+   "fall": 0.49019729997406447,
+   "lo": 0.42313678660749043,
+   "hi": 0.6283520230643185
+  },
+  "reg_fall_boot_pct": [
+   0.42313678660749043,
+   0.6283520230643185
+  ],
+  "raw_fall_levels": 0.4201699877929487,
+  "phi_adj_fall": 0.44873846134069817,
+  "phi_adj_fall_ci": [
+   0.3490038366180225,
+   0.5228356499990886
+  ],
+  "baseline_model_hot_over_cold": 0.9900769554837086
+ },
+ "magnitude_table": [
+  {
+   "estimator": "regression (T,phi,day offsets)",
+   "sens": "no deduction",
+   "fall": 0.4902,
+   "fall_lo": 0.4231,
+   "fall_hi": 0.6284,
+   "fall_after_deduction": 0.4902,
+   "after_lo": 0.4231,
+   "after_hi": 0.6284
+  },
+  {
+   "estimator": "regression (T,phi,day offsets)",
+   "sens": "sensible heat 0.883",
+   "fall": 0.4902,
+   "fall_lo": 0.4231,
+   "fall_hi": 0.6284,
+   "fall_after_deduction": 0.4226,
+   "after_lo": 0.3467,
+   "after_hi": 0.5791
+  },
+  {
+   "estimator": "level means, phi-adjusted",
+   "sens": "no deduction",
+   "fall": 0.4487,
+   "fall_lo": 0.349,
+   "fall_hi": 0.5228,
+   "fall_after_deduction": 0.4487,
+   "after_lo": 0.349,
+   "after_hi": 0.5228
+  },
+  {
+   "estimator": "level means, phi-adjusted",
+   "sens": "sensible heat 0.883",
+   "fall": 0.4487,
+   "fall_lo": 0.349,
+   "fall_hi": 0.5228,
+   "fall_after_deduction": 0.3757,
+   "after_lo": 0.2627,
+   "after_hi": 0.4596
+  },
+  {
+   "estimator": "level means, raw",
+   "sens": "no deduction",
+   "fall": 0.4202,
+   "fall_lo": NaN,
+   "fall_hi": NaN,
+   "fall_after_deduction": 0.4202,
+   "after_lo": NaN,
+   "after_hi": NaN
+  },
+  {
+   "estimator": "level means, raw",
+   "sens": "sensible heat 0.883",
+   "fall": 0.4202,
+   "fall_lo": NaN,
+   "fall_hi": NaN,
+   "fall_after_deduction": 0.3433,
+   "after_lo": NaN,
+   "after_hi": NaN
+  }
+ ]
+}
