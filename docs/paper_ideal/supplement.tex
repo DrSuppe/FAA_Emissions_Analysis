@@ -178,14 +178,19 @@ Of the 262 cases, 4 show condensed water and are re-wetted with the facility cor
 The reduction is a re-implementation of the facility's processing code, extended by the film-aware balances, and reproduces it to a relative difference of $2 \times 10^{-14}$ in every species, emission index, efficiency and intermediate quantity on the 166 cases both reduce, with no flag or window mismatches. Against the facility log sheet, species agree within 0.65~\% and emission indices within 1.84~\%, except one 2020 NO\textsubscript{x} case at 6.5~\% that the facility reduction shares and H\textsubscript{2}O on one condensed-water case at 11~\%.
 % note: moved from the paper (Sec. 3.1) in compaction stage 4
 
+\subsubsection{Film-Mixing Assumptions}
+
+The film test of Sec.~3.1 of the paper rests on four assumptions, which we state because the film is a third of the exhaust mass and enters parallel to the bulk flow, where mixing is slower than for a jet in cross-flow. First, the metered fuel, air and film flows are right. Second, combustion is complete apart from the measured CO and unburned hydrocarbons. Third, the probe draws an average over its five holes, so the test cannot tell a fully mixed plane from an unmixed one whose average the probe happens to sample. Fourth, the oxygen channel reads true, which is doubtful (Sec.~\ref{app:closure}), so the CO\textsubscript{2} ratio of 1.000, which does not depend on the oxygen sensor, carries the argument on its own. Geometry makes mixing plausible but does not prove it: the second film slots sit 287~mm upstream of the probe, about 3.4 hydraulic diameters of the 99 by 74~mm channel, and the first set has the full 506~mm. The ratio also moved with the test campaign, to 0.973 from the first 2025 test day (2025-09-30) on (Sec.~\ref{app:closure}).
+% src: main_long_2026-12-16.tex film paragraph (restored in compaction stage 5 at the user's request)
+
 \subsection{Closure History}
 \label{app:closure}
 
 The carbon closure of Sec.~3.1 of the paper, and with it the ratio of the metered-basis to the carbon-balance emission index, changes with the test campaign, not with the fuel. The dry
 carbon ratio, measured over predicted CO\textsubscript{2} for complete combustion of the metered fuel and air, is 1.018 on the 2022
 days (0.98 to 1.055 on the 2020--2021 days) and 0.973 on the 2025 and 2026 days, a drop of 4.6~\%. Split by pressure, the 2025--2026 value is 0.983 at the 0.5~MPa points, all pilot-only (a deficit of 3.4~\% against 2022), and 0.964 at the 1~MPa points, all pilot-and-main (5.3~\%). Pressure, air flow, equivalence ratio and pilot-only operation varied together in 2025--2026, so the data cannot separate an air-metering, fuel-metering or sampling cause, and the cause is not established.
-% src: findings F58; docs/analysis/closure_debate_2026-12-16_round2.md secs. 2.1, 3 and 5.1 It is the same for Jet~A and HEFA-SPK once the fuel
-hydrogen-to-carbon ratio is accounted for.
+It is the same for Jet~A and HEFA-SPK once the fuel hydrogen-to-carbon ratio is accounted for.
+% src: findings F58; docs/analysis/closure_debate_2026-12-16_round2.md secs. 2.1, 3 and 5.1
 Expressed as the share $\beta$ of the metered film nitrogen that the measured carbon implies, the daily medians are 0.84 to 1.05 in 2020--2021, 0.93 to 0.97 in 2022 (Jet~A and GS190), 0.98 to 1.14 in 2025 and 1.08 to 1.12 in 2026, for Jet~A and HEFA-SPK alike. The 2022 campaign is the most uniform; the 2020--2021 and 2025 campaigns vary from day to day by up to 0.2.
 The wet-CO\textsubscript{2} metrics date the step to 2025-10-29 only because condensation masks it on the first 2025 days, while the dry metrics step on 2025-09-30.
 % src: T163 brief (editor instruction, from the closure debate ruling); replaces "first 2025 day sits between the eras, no clean single step"
@@ -362,7 +367,7 @@ Objective $J$ & 1.121 & 1.053 \\
 % note: table moved from the paper in compaction stage 4
 
 Table~\ref{tab:params} gives the fitted values. In the baseline network all four parameters are determined, with conditional (not day-clustered) uncertainties and
-correlations of at most about 0.45. The two-mode network has the same number of free parameters, $\kappa_d$ taking the place of $r_m$ with $r_m$ held at a value fitted on the same data, and contains the baseline as the case $\kappa_d = 0$. The fit runs with 10 reactors per duct segment and the final network with 20, and the objectives differ by this grid only. On the fit grid the two-mode objective is 1.067 against 1.124 at $\kappa_d = 0$, so removing the element raises $\chi^2$ by 5.9 at $2N = 104$; on the final grid, used in the tables, it is 1.053 against 1.121 for the baseline ($\Delta\chi^2 = 7.1$). Both values are on the independent-case scale and would shrink if cases were grouped by test day. The more robust evidence for the element is the paired day bootstrap of the Jet~A slope (Sec.~5.5 of the paper), in which it gains 27 percentage points (20--40). In the two-mode network $S_{366}$, $L_e$ and $\kappa_d$ are identified, and for $\kappa_d$ the profile band is quoted. The unmixedness at 589~K is not identified there: the eight
+correlations of at most about 0.45. The two-mode network has the same number of free parameters, $\kappa_d$ taking the place of $r_m$ with $r_m$ held at a value fitted on the same data, and contains the baseline as the case $\kappa_d = 0$. The fit runs with 10 reactors per duct segment and the final network with 20, and the objectives differ by this grid only. On the fit grid the two-mode objective is 1.067 against 1.124 at $\kappa_d = 0$, so removing the element raises $\chi^2$ by 5.9 at $2N = 104$; on the final grid, used in the tables, it is 1.053 against 1.121 for the baseline ($\Delta\chi^2 = 7.1$). Both values are on the independent-case scale and would shrink if cases were grouped by test day. The more robust evidence for the element is the paired day bootstrap of the Jet~A slope (Sec.~5.6 of the paper), in which it gains 27 percentage points (20--40). In the two-mode network $S_{366}$, $L_e$ and $\kappa_d$ are identified, and for $\kappa_d$ the profile band is quoted. The unmixedness at 589~K is not identified there: the eight
 calibration cases at 589~K hardly respond to it once the near-stoichiometric bin is present, and its one-$\sigma$ interval reaches the lower limit of its range.
 % src: grids: data/processed/calibration/2026-12-14_stageb_e1_rmfix/README.md line 5 (10 cells fit, 20 cells final); d37a_verifier.md sec. 2 table (J 10 cells 1.1244 / 1.0670, 20 cells 1.1206 / 1.0534); 104 x (1.121 - 1.053) = 7.1; profile 1.1243 - 1.0670 = 0.057 x 104 = 5.9 (F40)
 % src: J 1.053 vs 1.121 (20 cells) and same parameter count / nesting: docs/findings.md F39, d37a_verifier.md sec. 2; kappa_d = 0 costs delta chi2 5.9 and the profile band: findings F40, docs/analysis/reviewer_2026-12-15/rmfix_kappa_band_interim.csv; S_589 0.036 +/- 0.037 not identified: F39, d37a_verifier.md finding 3
@@ -475,7 +480,7 @@ The hypothesis has limits, and the element has a cost (the limits table of the p
 \hline
 Limit or cost & Value & Type \\
 \hline
-Test days behind the Jet~A comparison & 60 of the 89 Jet~A cases come from two 2026 test days & data \\
+Test days behind the Jet~A comparison & 60 of the 89 Jet~A cases in the network's case list come from two 2026 test days & data \\
 Jet~A share by campaign era & 49 and 81~\% for 2026 and 2025 (two and three days, point estimates); not determined for 2022 and 2021, whose measured slopes are too uncertain & data \\
 Total misfit against the baseline (fit with $r_m$ free) & Not significant when cases are grouped by test day; one day carries more than half of it & data \\
 Freedom in the unmixedness at 589~K (fit with $r_m$ free) & With $S_{589}$ held at the baseline value, $f(589~\mathrm{K})$ is only 0.03 and 35~\% of the slope is recovered & parametric \\
@@ -565,7 +570,7 @@ Pilot-only & mode extrapolation & 16 & +0.48 & 0.59 & 0\,\% & 56\,\% & +1.93 & 1
 \section{Sensible-Enthalpy Bound on the Fuel-Temperature NO\textsubscript{x} Response}
 \label{app:sensible}
 % src: docs/analysis/reviewer_2026-12-15/t165_sensible_heat.py, t165_results.json; all arithmetic [Verified: computed]
-This section derives the estimate quoted in Sec.~5.5 of the paper. Heating the liquid fuel from $T_{f,1}$ to $T_{f,2}$ adds $c_{p,l}(T_{f,2}-T_{f,1})$ per kg of fuel. Per kg of mixture at fuel-air ratio $FAR=\phi\,FAR_{st}$ ($FAR_{st}=0.0684$ for Jet~A) this is
+This section derives the estimate quoted in Sec.~5.2 of the paper. Heating the liquid fuel from $T_{f,1}$ to $T_{f,2}$ adds $c_{p,l}(T_{f,2}-T_{f,1})$ per kg of fuel. Per kg of mixture at fuel-air ratio $FAR=\phi\,FAR_{st}$ ($FAR_{st}=0.0684$ for Jet~A) this is
 \begin{equation}
 \Delta h_m = \frac{FAR\,c_{p,l}\,(T_{f,2}-T_{f,1})}{1+FAR}.
 \label{eq:dhmix}
@@ -635,7 +640,7 @@ Alternative & What would show it & Status \\
 A spray or atomisation property whose temperature dependence flattens, such as viscosity, surface tension or droplet heat-up & It would give the bend without any flashing; fuel PLIF at 366 and 589~K would show the local fuel distribution & Open; bulk flashing unlikely (fuel 100--190~K below its saturation range at chamber pressure, Sec.~5.1 of the paper) \\
 The flame anchoring changes: the main-flame reaction zone moves inward toward the inner recirculation zone while the recirculation zone keeps its size~\cite{philoEffectFuelTemperature2023} & It changes how main gas meets hot pilot products without changing the recirculation the network uses & Open \\
 The combustion dynamics change: fuel heating is known to suppress a self-excited instability on this injector~\cite{hodgeFuelTemperatureEffects2025} & High-rate pressure records for these cases, which show the 825~Hz instability that Hodge et al.\ report at low fuel temperature & Open: the stand pressure channels are logged at 100~Hz. The smooth NO\textsubscript{x} trend over 304 to 549~K excludes only an abrupt switch-off; a progressive suppression with fuel temperature would itself give a flattening rise \\
-Part of the effect belongs to the pilot & Heating only the main or only the pilot circuit at fixed $\phi$ & Partly addressed (GS190 main-only series): with only the main circuit heated, the series gives the full measured slope above 427~K (Sec.~5.5 of the paper) and most of the rise overall~\cite{ascent67presentation2023}. Otherwise the circuits were heated together, $T_\mathrm{fuel}$ is a flow-weighted mean, and the two circuit temperatures are too collinear to separate ($r \ge 0.91$ per day) \\
+Part of the effect belongs to the pilot & Heating only the main or only the pilot circuit at fixed $\phi$ & Partly addressed (GS190 main-only series): with only the main circuit heated, the series gives the full measured slope above 427~K (Sec.~5.6 of the paper) and most of the rise overall~\cite{ascent67presentation2023}. Otherwise the circuits were heated together, $T_\mathrm{fuel}$ is a flow-weighted mean, and the two circuit temperatures are too collinear to separate ($r \ge 0.91$ per day) \\
 \hline
 \end{tabular}
 \end{table}
