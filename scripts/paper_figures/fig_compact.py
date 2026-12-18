@@ -1,0 +1,221 @@
+"""T213: compact versions of paper figures 4-7 (same data, style from _style.py; no model runs).
+
+Usage: .venv/bin/python scripts/paper_figures/fig_compact.py [knee|eiphi|pexp|zone ...]   (default: all)
+Writes docs/paper_ideal/Figures/{t164c_knee,ei_phi,pressure_exponent,zone_mainonly}_compact.{pdf|png}.
+Inputs: knee   - recomputed from stored emissions/model CSVs by the unchanged code of
+                 docs/analysis/reviewer_2026-12-16/t164_co_lean_knee.py (seed 0, B=2000; bootstrap only, no reactor runs);
+        eiphi  - fig_ei_phi.py inputs; pexp - data/processed/analysis/2026-12-09_pexp/{pairs_nox,per_fuel}.csv;
+        zone   - docs/analysis/reviewer_2026-12-15/zone_budget_{elements,cases}.csv + d37a_zone rmfix CSVs, t145_* CSVs.
+"""
+from __future__ import annotations
+
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _style as S  # noqa: E402  (sets rcParams)
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+
+R = S.ROOT
+FIG = R / "docs/paper_ideal/Figures"
+DATA = S.find_data_root()
+W1, W2 = 3.25, 6.75
+
+
+def knee():
+    src = (R / "docs/analysis/reviewer_2026-12-16/t164_co_lean_knee.py").read_text()
+    head = src.split("# ---------------- (a)")[0]
+    tail = src.split("# ---------------- (c) knee on the two sweep days")[1].split("fig, ax = plt.subplots(1, 3")[0]
+    tmp = Path(tempfile.mkdtemp())
+    head = head.replace('R = Path("/Users/timkayser/Documents/ProgrammSupport/PyCharm/EMISSIONS/FAA/FAA_Emissions_Analysis")', f'R = Path("{DATA}")')
+    ns: dict = {}
+    exec(head, ns)
+    ns["OUT"] = tmp
+    exec(tail, ns)
+    sw, krow, kres, T = ns["sw"], ns["krow"], ns["kres"], ns["T"]
+    old = pd.read_csv(R / "docs/analysis/reviewer_2026-12-16/t164c_knee_sweepdays.csv")
+    assert np.allclose(old.tb.values, [r["tb"] for r in krow]), "knee recomputation differs from stored table"
+    days = ["2026-10-15", "2026-10-22"]
+    cols = {"2026-10-15": "tab:blue", "2026-10-22": "tab:orange", "pooled_dayFE": "tab:green"}
+    fig, (a, b) = plt.subplots(1, 2, figsize=(W1, 1.75), gridspec_kw={"width_ratios": [1.25, 1]})
+    for dd in days:
+        g = sw[sw.test_date == dd]
+        r = [q for q in krow if q["set"] == dd][0]
+        c = cols[dd]
+        a.plot(g[T], g.ei_nox_g_kg, "o", color=c, ms=2.2, mew=0, zorder=3)
+        xs = np.linspace(g[T].min(), g[T].max(), 200)
+        bl = np.linalg.lstsq(np.column_stack([np.ones(len(g)), g[T]]), g.ei_nox_g_kg, rcond=None)[0]
+        a.plot(xs, bl[0] + bl[1] * xs, "--", color=c, lw=0.6, alpha=0.8)
+        tb = r["tb"]
+        bh = np.linalg.lstsq(np.column_stack([np.ones(len(g)), np.minimum(g[T] - tb, 0), np.maximum(g[T] - tb, 0)]), g.ei_nox_g_kg, rcond=None)[0]
+        a.plot(xs, bh[0] + bh[1] * np.minimum(xs - tb, 0) + bh[2] * np.maximum(xs - tb, 0), "-", color=c, lw=1.0)
+        a.axvspan(r["tb_p16"], r["tb_p84"], color=c, alpha=0.2, lw=0)
+        a.text(0.97, 0.06 if dd == days[1] else 0.20, f"{dd[5:]}: break {tb:.0f} K", color=c, transform=a.transAxes, ha="right", fontsize=6.5)
+    a.set_xlabel("fuel temperature (K)")
+    a.set_ylabel(r"EI$_\mathrm{NOx}$ (g/kg)")
+    for nm, tbs in kres.items():
+        b.hist(tbs, bins=np.arange(330, 575, 8), histtype="step", density=True, color=cols[nm], lw=0.9)
+    b.set_xlim(370, 480)
+    b.set_xlabel("bootstrap break (K)")
+    b.set_ylabel("density")
+    b.legend(handles=[Line2D([], [], color=cols[k], lw=1, label=l) for k, l in
+                      (("2026-10-15", "10-15"), ("2026-10-22", "10-22"), ("pooled_dayFE", "pooled"))], loc="upper center", fontsize=6, ncol=3,
+             handlelength=1.0, columnspacing=0.6, handletextpad=0.3, borderaxespad=0.0)
+    b.set_ylim(0, 0.135)
+    fig.tight_layout(pad=0.3, w_pad=0.6)
+    fig.savefig(FIG / "t164c_knee_compact.pdf", bbox_inches="tight", pad_inches=0.02)
+    fig.savefig(FIG / "t164c_knee_compact.png", bbox_inches="tight", pad_inches=0.02, dpi=300)
+
+
+def eiphi():
+    import fig_ei_phi as F
+    d = S.load_measured(S.find_data_root() / "data/processed/emissions" / S.RUN)
+    d = d.dropna(subset=["t_fuel_avg_k", "phi_metered", "ei_nox_g_kg", "ei_co_g_kg"])
+    d = d[d.fuel.isin(S.FUELS) & (d["mode"] == "pilot_and_main") & d.level.isin(F.LEVELS)]
+    fits = {}
+    for lv in F.LEVELS:
+        for f in S.FUELS:
+            s = d[(d.level == lv) & (d.fuel == f)]
+            s = s[S.in_p4_band(s)]
+            if len(s) >= 4:
+                fits[(lv, f)] = S.ols(s.phi_metered, s.ei_nox_g_kg)
+    fig, axs = plt.subplots(2, 3, figsize=(W2, 2.1), sharex=True, sharey="row")
+    for j, lv in enumerate(F.LEVELS):
+        for i, (col, lab) in enumerate(F.PANELS):
+            ax = axs[i, j]
+            for f in S.FUELS:
+                s = d[(d.level == lv) & (d.fuel == f)]
+                inb = S.in_p4_band(s)
+                c = S.FUEL_COLOURS[f]
+                ax.scatter(s.phi_metered[inb], s[col][inb], s=5, color=c, alpha=0.85, linewidth=0, zorder=3)
+                ax.scatter(s.phi_metered[~inb], s[col][~inb], s=5, facecolor="none", edgecolor=c, alpha=0.85, linewidth=0.4, zorder=3)
+                if i == 0 and (lv, f) in fits:
+                    S.draw_fit(ax, fits[(lv, f)], c)
+            if i == 0:
+                ax.set_title(f"{lv} K", pad=2)
+                ax.text(0.98, 0.04, "slope, g/kg per 0.1 $\\phi$", transform=ax.transAxes, ha="right", va="bottom", fontsize=5.5,
+                        bbox=dict(fc="none", ec="none"))
+                for k, f in enumerate([f for f in S.FUELS if (lv, f) in fits][::-1]):
+                    ax.text(0.98, 0.04 + 0.12 * (k + 1) + 0.01, f"{S.FUEL_LABELS[f]} {0.1 * fits[(lv, f)]['slope']:.1f}", transform=ax.transAxes,
+                            ha="right", va="bottom", fontsize=5.5, color=S.FUEL_COLOURS[f])
+            if j == 0:
+                ax.set_ylabel(lab)
+    fig.supxlabel(r"equivalence ratio $\phi$ (-)", fontsize=8, y=0.0)
+    n = {f: int((d.fuel == f).sum()) for f in S.FUELS}
+    h = S.fuel_handles(S.FUELS, n) + [Line2D([], [], marker="o", ls="none", ms=4, mfc="none", mec="0.4", mew=0.6, label="p$_4$ outside 0.9-1.1 MPa")]
+    axs[1, 1].legend(handles=h, loc="upper right", fontsize=5.8, handletextpad=0.2, labelspacing=0.25, borderaxespad=0.1)
+    fig.tight_layout(pad=0.3, h_pad=0.3, w_pad=0.4)
+    fig.savefig(FIG / "ei_phi_compact.pdf", bbox_inches="tight", pad_inches=0.02)
+
+
+def pexp():
+    P = DATA / "data/processed/analysis/2026-12-09_pexp"
+    pn, pf = pd.read_csv(P / "pairs_nox.csv"), pd.read_csv(P / "per_fuel.csv")
+    pf = pf[pf.species == "NOx"]
+    mk = dict(zip(sorted(set(pn.config_hi)), "osD^vP*X"))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(W2, 1.9))
+    for _, r in pn.iterrows():
+        c = S.FUEL_COLOURS.get(r.fuel, "k")
+        a.plot(np.log([r.p_lo, r.p_hi]), np.log([r.ei_lo, r.ei_hi]), "-", color=c, lw=0.7, alpha=0.7)
+        a.plot(np.log(r.p_lo), np.log(r.ei_lo), mk[r.config_hi], color=c, ms=3.5, mfc="none", mew=0.7)
+        a.plot(np.log(r.p_hi), np.log(r.ei_hi), mk[r.config_hi], color=c, ms=3.5)
+    a.set_xlabel("ln (P4 / bar)")
+    a.set_ylabel(r"ln (EI$_\mathrm{NOx}$ / g kg$^{-1}$)")
+    for f, q in pn.groupby("fuel"):
+        c = S.FUEL_COLOURS.get(f, "k")
+        b.errorbar(q.phi, q.n, yerr=q.sigma_n, fmt="o", color=c, ms=3.5, capsize=1.5, elinewidth=0.8, capthick=0.8, label=f"{f} (N={len(q)})")
+        m = pf[pf.fuel == f].iloc[0]
+        b.axhline(m.n_wmean, color=c, lw=0.8, ls="--")
+        b.axhspan(m.n_wmean - m.quoted_unc, m.n_wmean + m.quoted_unc, color=c, alpha=0.12, lw=0)
+    b.set_xlabel(r"$\phi$ (pair mean)")
+    b.set_ylabel("n per pair")
+    h, l = b.get_legend_handles_labels()
+    o = np.argsort(l)[::-1]
+    b.legend([h[i] for i in o], [l[i] for i in o], loc="lower right", fontsize=6.5, handletextpad=0.3)
+    fig.tight_layout(pad=0.3, w_pad=0.8)
+    fig.savefig(FIG / "pressure_exponent_compact.pdf", bbox_inches="tight", pad_inches=0.02)
+
+
+def zone():
+    A = R / "docs/analysis/reviewer_2026-12-15"
+    Sd = Path("docs/analysis/reviewer_2026-12-15/d37a_zone")
+    el = pd.concat([pd.read_csv(A / "zone_budget_elements.csv").query("tag=='StageB'"), pd.read_csv(Sd / "elements_rmfix.csv")])
+    cs = pd.concat([pd.read_csv(A / "zone_budget_cases.csv").query("tag=='StageB'"), pd.read_csv(Sd / "cases_rmfix.csv")])
+    el = el.merge(cs[["tag", "case", "NO_exit", "NO2_exit"]], on=["tag", "case"])
+    el["share_NOx"] = (el.NO_formed + el.NO2_formed) / (el.NO_exit + el.NO2_exit)
+    zt = el.groupby(["tag", "case", "zone"]).agg(share_NOx=("share_NOx", "sum")).reset_index()
+    ZONES = ["pilot", "main_burning", "main_unburnt", "main_D", "recirculation", "post_flame_core", "film_stream"]
+    COL = {"pilot": "#0072B2", "main_burning": "#E69F00", "main_unburnt": "#F0E442", "main_D": "#D55E00", "recirculation": "#009E73",
+           "post_flame_core": "#999999", "film_stream": "#56B4E9"}
+    NAME = {"main_D": "main near-stoich. bin", "main_unburnt": "main extinguished"}
+    order = [(c, t) for c in (244.0, 237.0, 245.0) for t in ("StageB", "E1rmfix")] + [(478.0, "StageB")]
+    fig = plt.figure(figsize=(W2, 1.25))
+    gs = fig.add_gridspec(1, 3, width_ratios=[2.3, 1.0, 2.7], wspace=0.14)
+    a, lg, b = fig.add_subplot(gs[0]), fig.add_subplot(gs[1]), fig.add_subplot(gs[2])
+    x, labels, pos = [], [], 0.0
+    for c, t in order:
+        x.append(pos)
+        r = cs[(cs.case == c) & (cs.tag == t)].iloc[0]
+        lab = "pilot\nonly" if c == 478.0 else f"{r.t_fuel_main:.0f} K"
+        labels.append(f"{'base' if t == 'StageB' else '2-mode'}\n{lab}")
+        pos += 1.0 if t == "StageB" else 1.45
+    x = np.array(x)
+    posb, negb = np.zeros(len(order)), np.zeros(len(order))
+    for z in ZONES:
+        v = np.array([zt[(zt.case == c) & (zt.tag == t) & (zt.zone == z)].share_NOx.sum() for c, t in order])
+        a.bar(x, v, bottom=np.where(v >= 0, posb, negb), color=COL[z], width=0.8, edgecolor="white", lw=0.3)
+        lg.bar([0], [0], color=COL[z], label=NAME.get(z, z.replace("_", " ")))
+        posb += np.clip(v, 0, None)
+        negb += np.clip(v, None, 0)
+    a.axhline(0, color="k", lw=0.5)
+    a.axhline(1, color="0.5", lw=0.5, ls=":")
+    a.set_xticks(x)
+    a.set_xticklabels(labels, fontsize=5.5)
+    a.tick_params(axis="x", length=0, pad=1.5)
+    a.set_ylim(-0.7, 1.7)
+    a.grid(False)
+    a.set_ylabel("share of exit NO$_x$", fontsize=7)
+    a.text(0.0, 1.0, "(a)", transform=a.transAxes, fontsize=8, fontweight="bold", va="bottom", ha="left")
+    lg.axis("off")
+    lg.legend(loc="center left", fontsize=5.6, handlelength=0.9, handleheight=0.9, labelspacing=0.35, borderaxespad=0, handletextpad=0.4,
+              bbox_to_anchor=(0, 0.5))
+    g = pd.read_csv(A / "t145_gs190_series.csv")
+    runs = pd.read_csv(A / "t145_model_runs.csv").pivot(index="case", columns="model", values="EI_NOx")
+    tm = g[g.series.str.startswith("main")].set_index("case")
+    tm.index = tm.index.astype(int)
+    runs.index = runs.index.astype(int)
+    mo, bh = g[g.series.str.startswith("main")], g[g.series.str.startswith("both")]
+    s = runs.loc[sorted(tm.index, key=lambda c: tm.t_main_k[c])]
+    ts = tm.loc[s.index, "t_main_k"]
+    b.plot(bh.t_main_k, bh.ei_nox, "s--", color="0.55", mfc="white", ms=3, lw=0.8, mew=0.6)
+    b.errorbar(mo.t_main_k, mo.ei_nox, yerr=mo.ei_nox_std, fmt="o-", color="k", ms=3, lw=0.9, elinewidth=0.7)
+    b.plot(ts, s.baseline, "^-", color="#1f77b4", ms=3, lw=0.9)
+    b.plot(ts, s.two_mode, "v-", color="#d62728", ms=3, lw=0.9)
+    xe = 612
+    for txt, y, c in (("both circuits heated", bh.ei_nox.iloc[-1], "0.45"), ("main only", mo.ei_nox.iloc[-1] - 0.3, "k"),
+                      ("two-mode", s.two_mode.iloc[-1] + 0.2, "#d62728"), ("baseline", s.baseline.iloc[-1] - 0.3, "#1f77b4")):
+        if y < 21.5:
+            b.text(xe, y, txt, color=c, fontsize=6, va="center")
+        else:
+            b.text(372, 21.9, txt, color=c, fontsize=6, va="center")
+    b.set_xlim(355, 690)
+    b.set_xlabel("main-circuit fuel temperature (K)", fontsize=7)
+    b.set_ylabel(r"EI$_\mathrm{NOx}$ (g/kg)", fontsize=7)
+    b.text(0.0, 1.0, "(b)", transform=b.transAxes, fontsize=8, fontweight="bold", va="bottom", ha="left")
+    for ax_ in (a, b):
+        ax_.tick_params(axis="y", labelsize=6)
+    b.tick_params(axis="x", labelsize=6)
+    fig.subplots_adjust(left=0.065, right=0.995, top=0.93, bottom=0.25)
+    fig.savefig(FIG / "zone_mainonly_compact.pdf", pad_inches=0.02)
+    fig.savefig(FIG / "zone_mainonly_compact.png", dpi=300)
+
+
+if __name__ == "__main__":
+    which = sys.argv[1:] or ["knee", "eiphi", "pexp", "zone"]
+    for w in which:
+        {"knee": knee, "eiphi": eiphi, "pexp": pexp, "zone": zone}[w]()
+        print("done", w)
