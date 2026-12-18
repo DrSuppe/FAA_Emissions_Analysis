@@ -454,3 +454,8 @@ the common-footing table (T209); (8) the fitted-parameter table only if the wall
 the layer-3 hypothesis, spray numbers, M3 / K6, the truth table, N2O chemistry, any phi x T sign, the liner-dP proxy, unverified refit
 numbers. Editor order: 0, 6, 5, then 2, 3, 1, 4; consistency pass; the refit and the separate-pilot result in one later pass; abstract and
 conclusion last; then the quorum.
+
+## D46 (2026-12-18 09:45, decided, owner user): the GT2027 draft goes to 12 pages, not 15
+Situation: D45 set the target at about 15 pages; the 15-page version (tag paper-15pp-final-2026-12-18, 709 lines, 9280 words, 7 figures, 6 tables) exists. The Overleaf copy is just over 12 pages.
+Complication: about 20 % of the paper (about 1850 words or the equivalent in floats) has to go without losing the claims that carry the paper.
+Decision (user): target 12 pages including references. A quorum of four reviewers (experimental, modelling, statistics, structure) proposes ranked cut lists on the 15-page text; the architect synthesises one cut plan for the user to sign off; one editor applies it; one verifier checks page count and number consistency. Figures 4-7 (knee_days, ei_phi, pressure_exponent, zone_mainonly) get a compact layout from a separate agent (T213). Material cut from the paper moves to the supplement where it carries information.

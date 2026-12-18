@@ -331,3 +331,9 @@ apparent dilution.
 
 ## T182 (CEO) compute queue
 - 2026-12-18 01:03 kernel panic at 00:55 (WindowServer watchdog, machine overloaded) killed the areafix refit (25 evals, best J 1.083) and the paused LOO folds (6 of 8 rmfix folds have fit.json). Queue relaunched at nice 20 with the partial fit.log moved aside; the user chose refit first, e2-burnout merge later.
+
+## T212 (CEO) 12-page cut
+- 2026-12-18 09:45 opened under D46 (user: 12 pages, not 15). Quorum Q1-Q4 launched read-only on main.tex md5 b2caa75be3ee95a3f91a5884e27def71 (709 lines, 15 pages).
+
+## T213 (CEO) figures 4-7 compact
+- 2026-12-18 09:45 opened under D46. Agent writes Figures/*_compact files and a report; the editor swaps the includegraphics lines when the cut plan is applied.
