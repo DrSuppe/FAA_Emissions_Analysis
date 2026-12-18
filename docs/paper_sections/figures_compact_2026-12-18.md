@@ -27,3 +27,21 @@ Total: figure* height drops 1.64 + 1.47 + 0.95 = 4.06 in, plus Fig 4 moving from
 - Smallest text is 5.5 pt as drawn, about 6.1 pt on the page (Fig 5 slope numbers, Fig 7 labels). ASME has no hard minimum I could verify; the single-column and 8 pt target of the brief is met only by Fig 4 (6-8 pt drawn). [Low: not checked against ASME guidance.]
 - Fig 4 recomputation takes about 1.5 min of CPU (bootstrap only, stored inputs).
 - Confidence: heights [Verified by TeX \ht]; legibility judged from 200 dpi renders only [Medium].
+
+## Fig 6 right panel only (F4)
+
+- Mode: `.venv/bin/python scripts/paper_figures/fig_compact.py pexp_right` (same data, fonts, colours, markers as `pexp`; legend 7 pt).
+- Files: `docs/paper_ideal/Figures/pressure_exponent_right.pdf` and `.png` (300 dpi).
+- Drawn size: 3.25 x 2.2 in canvas, 3.23 x 2.16 in after tight bbox (PNG 969 x 649 px). Checked visually: nothing clipped.
+- Proposed LaTeX (replaces the figure* block at main.tex line ~454-459):
+
+```latex
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{Figures/pressure_exponent_right.pdf}
+\caption{Pressure exponent of NO\textsubscript{x} per matched 2~MPa case at $T_\mathrm{fuel}$ = 589~K, against the pair-mean $\phi$. Colour indicates fuel. The dashed line is the fuel mean, and the band is the formal uncertainty.}
+\label{fig:pressure_exponent}
+\end{figure}
+```
+
+Note: the text cites the figure for the matched cases (injector configuration, open markers); with the left panel gone, those details live only in the text.

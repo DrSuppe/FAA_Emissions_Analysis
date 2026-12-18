@@ -1,6 +1,6 @@
 """T213: compact versions of paper figures 4-7 (same data, style from _style.py; no model runs).
 
-Usage: .venv/bin/python scripts/paper_figures/fig_compact.py [knee|eiphi|pexp|zone ...]   (default: all)
+Usage: .venv/bin/python scripts/paper_figures/fig_compact.py [knee|eiphi|pexp|pexp_right|zone ...]   (default: all)
 Writes docs/paper_ideal/Figures/{t164c_knee,ei_phi,pressure_exponent,zone_mainonly}_compact.{pdf|png}.
 Inputs: knee   - recomputed from stored emissions/model CSVs by the unchanged code of
                  docs/analysis/reviewer_2026-12-16/t164_co_lean_knee.py (seed 0, B=2000; bootstrap only, no reactor runs);
@@ -140,6 +140,29 @@ def pexp():
     fig.savefig(FIG / "pressure_exponent_compact.pdf", bbox_inches="tight", pad_inches=0.02)
 
 
+def pexp_right():
+    """F4: right panel of pexp only, single column (3.25 x 2.2 in)."""
+    P = DATA / "data/processed/analysis/2026-12-09_pexp"
+    pn, pf = pd.read_csv(P / "pairs_nox.csv"), pd.read_csv(P / "per_fuel.csv")
+    pf = pf[pf.species == "NOx"]
+    fig, b = plt.subplots(figsize=(W1, 2.2))
+    for f, q in pn.groupby("fuel"):
+        c = S.FUEL_COLOURS.get(f, "k")
+        b.errorbar(q.phi, q.n, yerr=q.sigma_n, fmt="o", color=c, ms=3.5, capsize=1.5, elinewidth=0.8, capthick=0.8, label=f"{f} (N={len(q)})")
+        m = pf[pf.fuel == f].iloc[0]
+        b.axhline(m.n_wmean, color=c, lw=0.8, ls="--")
+        b.axhspan(m.n_wmean - m.quoted_unc, m.n_wmean + m.quoted_unc, color=c, alpha=0.12, lw=0)
+    b.set_xlabel(r"$\phi$ (pair mean)")
+    b.set_ylabel("n per pair")
+    h, l = b.get_legend_handles_labels()
+    o = np.argsort(l)[::-1]
+    b.legend([h[i] for i in o], [l[i] for i in o], loc="lower right", fontsize=7, handletextpad=0.3)
+    fig.tight_layout(pad=0.3)
+    fig.savefig(FIG / "pressure_exponent_right.pdf", bbox_inches="tight", pad_inches=0.02)
+    fig.savefig(FIG / "pressure_exponent_right.png", dpi=300, bbox_inches="tight", pad_inches=0.02)
+    print("size in", fig.get_size_inches())
+
+
 def zone():
     A = R / "docs/analysis/reviewer_2026-12-15"
     Sd = Path("docs/analysis/reviewer_2026-12-15/d37a_zone")
@@ -217,5 +240,5 @@ def zone():
 if __name__ == "__main__":
     which = sys.argv[1:] or ["knee", "eiphi", "pexp", "zone"]
     for w in which:
-        {"knee": knee, "eiphi": eiphi, "pexp": pexp, "zone": zone}[w]()
+        {"knee": knee, "eiphi": eiphi, "pexp": pexp, "pexp_right": pexp_right, "zone": zone}[w]()
         print("done", w)
