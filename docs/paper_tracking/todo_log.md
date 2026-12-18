@@ -355,3 +355,6 @@ apparent dilution.
 
 ## T215 (user) Fig 4 break label
 - 2026-12-18 15:00 opened from the verifier's low finding.
+
+## T214 (CEO) MATLAB plots
+- 2026-12-18 16:10 `doing` -> `done`: checker ran all nine scripts, fixed the zone bar labels, found the exporter's case-selection defect (fixed: mode from model_final.csv, 33 points, 444 K). Side effect: the supplement's matrix and closure figures were stale (2026-12-08, 257 cases vs 261 now) and were regenerated.
