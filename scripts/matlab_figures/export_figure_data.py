@@ -201,7 +201,7 @@ def fig_pexp():
 # ---------------------------------------------------------------- Fig 7: zone budget + GS190 main-only heating
 def fig_zone():
     A = ROOT / "docs/analysis/reviewer_2026-12-15"
-        SJ = OUT / "_src"  # copies of elements_rmfix.csv / cases_rmfix.csv from the 2026-12-15 session job folder (d37a_zone)
+    SJ = A / "d37a_zone"  # elements_rmfix.csv / cases_rmfix.csv, copied into the repo from the 2026-12-15 job folder
     el = pd.concat([pd.read_csv(A / "zone_budget_elements.csv").query("tag=='StageB'"), pd.read_csv(SJ / "elements_rmfix.csv")])
     cs = pd.concat([pd.read_csv(A / "zone_budget_cases.csv").query("tag=='StageB'"), pd.read_csv(SJ / "cases_rmfix.csv")])
     el = el.merge(cs[["tag", "case", "NO_exit", "NO2_exit"]], on=["tag", "case"])
