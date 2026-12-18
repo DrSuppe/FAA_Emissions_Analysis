@@ -385,11 +385,11 @@ calibration cases at 589~K hardly respond to it once the near-stoichiometric bin
 To test how much of the two-mode gain runs through the pilot, the two-mode network was refitted with its own, temperature-independent pilot unmixedness and $r_m$ free. Three of four starts agree within $1.2\times10^{-4}$ in $J$ and 0.11$\sigma$ in every parameter. The fourth ends in a separate, much worse basin, as in the two-mode fit. The fitted values are $S_{366} = 0.166 \pm 0.015$, pilot unmixedness $0.145 \pm 0.030$, $L_e = 0.713$~m, $r_m = 0.097$, $\kappa_d = (5.76 \pm 1.8)\times10^{-4}$~K$^{-1}$ ($f$(589~K) = 0.128) and $J = 1.088$ against 1.067 for the two-mode network on the fit grid. $S_{589}$ ends at its lower limit (0.0021) and is not identified. Its upper limit is not resolved: moving it to 0.008 changes $J$ by only $8\times10^{-4}$. Table~\ref{tab:spilot} compares the recoveries.
 % src: WP37 Editor B: moved from the main text Sec. 5.6 (separate-pilot paragraph)
 % src: findings F80; docs/analysis/reviewer_2026-12-17/t207_spilot_verifier.md (Parameters: S_pilot 0.145 +/- 0.030, S_589 0.0021 at its 0.002 bound, sigma 0.11, reported one-sided < 0.01; kappa_d 5.76e-4, f(589 K) 0.128 vs 0.109; J 10 cells 1.0881 vs 1.0670)
-The refit fits the Jet~A calibration set slightly worse although $r_m$ and the pilot unmixedness are free (objective 1.088 against 1.067 on the 10-cell fit grid, $\Delta\chi^2$ about 2.2, Supplement Sec.~S3.7).
-Its pilot-only NO\textsubscript{x} and lean CO were not evaluated.
+The refit fits the Jet~A calibration set slightly worse although $r_m$ and the pilot unmixedness are free (objective 1.088 against 1.067 on the 10-cell fit grid, $\Delta\chi^2$ about 2.2).
+The refit's pilot-only NO\textsubscript{x} and lean CO were not evaluated.
 % src: WP37 Editor B: moved from the main text Sec. 5.6 (two-mode zone paragraph; 'it' is the main-only recovery of 71 %)
 % src: 71 % kappa_d range: 0.71 x 2.5/4.9 = 0.36, 0.71 x 5.9/4.9 = 0.85, linear scaling of the bin's contribution [Medium]; element slope 1.71/176 = 0.0097 g/kg/K
-Over the profile band of $\kappa_d$ it would range from about 35 to 85~\%.
+Over the profile band of $\kappa_d$ the two-mode network's 71~\% main-only recovery would range from about 35 to 85~\%.
 
 \begin{table}[t]
 \caption{Recoveries with the shared and the separate pilot unmixedness. Slope ratio: model over measured slope of EI\textsubscript{NOx} against fuel temperature on the 34 Jet~A calibration slope cases (9 days, day bootstrap). Slope recovery: the same statistic on the 89 Jet~A cases common to the three networks (11 days); the 58~\% of the shared pilot is the two-mode recovery on these 89 cases, whereas the 57~\% of the main text is on the paper's own 92 cases. Paired: cold to 589~K on three cases with all circuits re-run hot. Main-only: GS190 series above 427~K. Zone shares: part of the modelled rise from 363 to 588~K on one same-day case pair, NO\textsubscript{x}-equivalent basis.}
@@ -432,7 +432,7 @@ The sets are defined on the case list of the calibration configuration. The era 
 % src: moved from the paper Sec. 5.1 (D46 A1); WP33: case map 92 / 91 / 89 / 90 (case 256 the 2 MPa case; F25 89-case set; 90-case CO count)
 The slope set holds 92 cases on 12 test days, 91 of them at 1~MPa (0.039 without the one 2~MPa case), 89 in the network's case list (slope within 0.001) and 90 with a CO value.
 % src: WP37 Editor B: moved from the paper Sec. 5 intro (D46 B9), follows 'The pilot-and-main comparisons use the 204 cases with P_4 = 0.91-1.03 MPa'; \ref{sec:results_pm} written as Sec. 5.1 (no cross-document refs)
-Of the other 20, 16 lie near 2~MPa (one of them in the slope set of Sec.~5.1), three just outside the band and one has no pressure record.
+Of the other 20 pilot-and-main cases, outside the 204 with $P_4$ = 0.91--1.03~MPa of the paper's comparisons, 16 lie near 2~MPa (one of them in the slope set of Sec.~5.1), three just outside the band and one has no pressure record.
 % src: docs/analysis/reviewer_2026-12-15/population_recount.md (case_manifest.csv); cal_phi_min applies to phi_metered (src/faa_emissions_analysis/calibration/targets.py lean_mask)
 
 \section{Extended Results}
