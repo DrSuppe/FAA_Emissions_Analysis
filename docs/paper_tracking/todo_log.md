@@ -343,3 +343,9 @@ apparent dilution.
 
 ## T212 (CEO) 12-page cut
 - 2026-12-18 12:00 quorum reports Q1-Q4 in; synthesis written; user decided F1 move slope table, F2 merge 5.2/5.3 keeping lean-CO, F4 Fig 6 right panel single column, F3 reserve pressure fig then matrix. Editor A launched.
+
+## T213 (CEO) figures 4-7 compact
+- 2026-12-18 14:10 `doing` -> `done`: four compact figures plus the single-column right panel of Fig 6 (user F4) are in main.tex (WP36); about 0.5 page saved.
+
+## T212 (CEO) 12-page cut
+- 2026-12-18 14:10 Editor A (floats, figure swaps, Sec. 3): 15 -> 13 pages; Editor B (B2, B9): 12 pages with slack. B1, B4-B8 and the reserve were not needed. Verifier launched.
