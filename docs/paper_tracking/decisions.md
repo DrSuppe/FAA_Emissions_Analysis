@@ -439,3 +439,18 @@ Decision (user): one final review round, the paper as good as it can be with wha
 Plan: (1) a three-reviewer board ranks what comes back from the supplement and what new results enter for 15 pages; (2) an editor restores
 by rank; (3) the separate-pilot fit is verified and, if it passes, adopted (the attribution sentence); the wall-area-corrected refits run first
 in the queue (only compute that can change a sentence by Sunday); (4) full quorum (r1, r2, r4, Codex); (5) fix pass; (6) handover.
+Board ruling (2026-12-17 23:50, votes r1/r2/r4 in paper_review_2026-12-17_d45_board_r{1,2,4}.md), target about 14 pages now, one page
+kept for the refit and the fix pass: (0) the sensible-heat statement corrected everywhere to a ratio of rises (a third to two fifths by the
+stoichiometric sensitivity, about a quarter from the frozen forward run; the lean sensitivity is not a bound); (1) a "what the data alone
+show" paragraph in the results (NO not NO2 rises along a concave curve; the main circuit is the lever on one day with four points; an
+isolated pilot responds at most a quarter as strongly; CO falls 0.8 % per 1 % NOx; lean CO falls 42 %, 45 % phi-adjusted, 35 % in same-day
+pairs on one day; a diverted share f can remove at most f of the CO, about 0.11, so pockets alone cannot give the lean fall: conditional on
+the network's f); (2) the slope-robustness table (five rows) with the day mixed model (0.038 +/- 0.008; day spread 44 % of the slope; the
+headline stays the pooled 0.041 with the spread shown); (3) the sweep-day figure restored; (4) the sensible-heat calculation restored (heat
+capacity range, flame-temperature rise, Zeldovich sensitivity in two sentences); (5) the CO/NOx coupling as run (-0.79 measured, -1.84
+two-mode, -3.0 baseline; never -0.81 alone); (6) the saturating share: tried, not identified (no fitted values); (7) the screened
+alternatives ONLY as limits-table rows marked "forward screen, not fitted" with the base named, plus one sentence in r2's wording, after
+the common-footing table (T209); (8) the fitted-parameter table only if the wall-area refit passes its restart check. Out even with space:
+the layer-3 hypothesis, spray numbers, M3 / K6, the truth table, N2O chemistry, any phi x T sign, the liner-dP proxy, unverified refit
+numbers. Editor order: 0, 6, 5, then 2, 3, 1, 4; consistency pass; the refit and the separate-pilot result in one later pass; abstract and
+conclusion last; then the quorum.
