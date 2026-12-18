@@ -8,9 +8,9 @@ cd "$(dirname "$0")/.." || exit 1
 caffeinate -i -w $$ &
 LOG=data/processed/calibration/queue.log
 echo "queue_priority_now: started $(date)" >> $LOG
-for pair in "2026-12-15_stageb_e1_rmfix_s589fix configs/calibration_stageb_e1_rmfix_s589fix.yaml" \
-            "2026-12-16_stageb_e1_rmfix_areafix configs/calibration_stageb_e1_rmfix_areafix.yaml" \
+for pair in "2026-12-16_stageb_e1_rmfix_areafix configs/calibration_stageb_e1_rmfix_areafix.yaml" \
             "2026-12-16_stageb_areafix configs/calibration_stageb_areafix.yaml" \
+            "2026-12-15_stageb_e1_rmfix_s589fix configs/calibration_stageb_e1_rmfix_s589fix.yaml" \
             "2026-12-15_stageb_e1_spilot configs/calibration_stageb_e1_spilot.yaml"; do
   set -- $(echo $pair)
   if [[ -f data/processed/calibration/$1/fit.json ]]; then echo "queue_priority_now: $1 has fit.json, skipped $(date)" >> $LOG; continue; fi

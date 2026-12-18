@@ -431,3 +431,11 @@ case, F52) ; (4) pressure pairing tolerances and the T3 sensitivity (0.05-0.10 i
 the cross-era ratios (already in). Paid by duplicates: limits-table rows that repeat Sec. 4.3/5.6 text, the duplicated wall-area clause,
 the O2 vendor history (to the supplement), the pressure literature bracket compressed, the pilot-only paragraph folded into Sec. 5.3, the
 "combustion dynamics could not be tested" sentence (already a table row). Page count stays 12.
+
+## D45 (2026-12-17 23:15, decided, owner user): final round at about 15 pages by Sunday morning
+Situation: the page limit is now about 15, not 12; the machine is offline over the weekend; Friday and Friday night are the working window.
+Decision (user): one final review round, the paper as good as it can be with what exists by Sunday morning (2026-12-20); keep a backup of the
+12-page version (docs/paper_ideal/main_12pp_2026-12-18.tex, tag paper-12pp-final-2026-12-18); then a handover for the next chat.
+Plan: (1) a three-reviewer board ranks what comes back from the supplement and what new results enter for 15 pages; (2) an editor restores
+by rank; (3) the separate-pilot fit is verified and, if it passes, adopted (the attribution sentence); the wall-area-corrected refits run first
+in the queue (only compute that can change a sentence by Sunday); (4) full quorum (r1, r2, r4, Codex); (5) fix pass; (6) handover.
