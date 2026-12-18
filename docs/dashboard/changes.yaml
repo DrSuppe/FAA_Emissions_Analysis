@@ -1,6 +1,19 @@
 # Curated "What changed" cards, one per merge or result; the architect appends a card on every merge.
 # Fields: date, time, title, summary, numbers [ "label: value" ], table {columns, rows}, links [{label, path}],
 # finding (F-id, optional), status (done | running | draft | waiting). Newest first on the page (date, then time).
+- date: 2026-12-18
+  time: "15:00"
+  title: "GT2027 draft cut to 12 pages (D46)"
+  status: done
+  summary: "User decision D46: 12 pages, not 15. A quorum of four reviewers (experimental, modelling, statistics, structure) wrote ranked cut lists; the architect's synthesis kept the spine (44-48 % rise, concave response, CO fall, sensible-heat bound, lean-CO argument, 31/57/40 % attribution, main-only 71/81 %, fuels bounded, pressure exponent). Editor A moved the slope table, cut the limits table to eight rows, shortened the hold-out, uncertainty and fuels tables, swapped in compact figures 4-7 (knee_days and the pressure right panel single column) and trimmed the data-reduction forensics to the supplement; Editor B moved the separate-pilot bookkeeping and the repeats. Verifier: merge-ready; its findings applied as WP39. Sections 5.2/5.3 were not merged and the test matrix, knee_days and pressure figures stay, because 12 pages was reached first."
+  numbers:
+    - "pages: 15 -> 12 (about 16 column-lines free on page 12); supplement 15"
+    - "main.tex: 709 -> 671 lines, md5 d7f13e331543906dfd1ea055422786af"
+    - "figures 4-7: about 0.5 page saved; floats about 1.3; text about 1.2"
+  links:
+    - {label: "cut plan and decisions", path: "docs/paper_sections/paper_cut_2026-12-18_synthesis.md"}
+    - {label: "verifier report", path: "docs/paper_sections/paper_review_2026-12-18_cut_verifier.md"}
+    - {label: "compact figures", path: "docs/paper_sections/figures_compact_2026-12-18.md"}
 - date: 2026-12-08
   time: "23:30"
   title: "U6 merged: Morris ranking, first calibration fit (unconverged), hold-out table"

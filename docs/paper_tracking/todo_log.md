@@ -349,3 +349,9 @@ apparent dilution.
 
 ## T212 (CEO) 12-page cut
 - 2026-12-18 14:10 Editor A (floats, figure swaps, Sec. 3): 15 -> 13 pages; Editor B (B2, B9): 12 pages with slack. B1, B4-B8 and the reserve were not needed. Verifier launched.
+
+## T212 (CEO) 12-page cut
+- 2026-12-18 15:00 `doing` -> `done`: verifier merge-ready; WP39 applied its four mechanical findings; tag paper-12pp-cut-2026-12-18. Open for the user: T215 (Fig 4 break label 444 vs 443 K) and the standing placeholders (vessel setpoint, Acknowledgments, two CITE-NEEDED comments).
+
+## T215 (user) Fig 4 break label
+- 2026-12-18 15:00 opened from the verifier's low finding.
