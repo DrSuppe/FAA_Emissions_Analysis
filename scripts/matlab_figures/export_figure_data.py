@@ -85,10 +85,10 @@ def fig_t164c():
     em = pd.read_csv(EMISSIONS / "emissions_cases.csv", usecols=["case", "ei_nox_g_kg", "ei_co_g_kg", "phi_metered"])
     cs = pd.read_csv(S.find_data_root() / "data/processed/cases.csv", usecols=["case", "test_date", "fuel", "config", T, "p4_pa"])
     d = cs.merge(em, on="case")
-    d = d[d["mode"] == "pilot_and_main"] if "mode" in d else d
-    # 'mode' lives in emissions_cases.csv; the original reads it via d["mode"] after merge of the usecols list, so re-read it
-    em2 = pd.read_csv(EMISSIONS / "emissions_cases.csv", usecols=["case", "mode"])
-    d = cs.merge(em, on="case").merge(em2, on="case")
+    # 'mode' comes from the baseline calibration's model_final.csv, as in the original t164_co_lean_knee.py (left merge:
+    # cases without a model run drop out, e.g. case 623 at 308 K; that keeps the 2026-10-22 sweep at 33 points and the break at 444 K)
+    mf = pd.read_csv(ROOT / "data/processed/calibration/2026-12-11_stageb/model_final.csv", usecols=["case", "mode"])
+    d = d.merge(mf, on="case", how="left")
     d = d[d["mode"] == "pilot_and_main"].copy()
     d["test_date"] = d.test_date.astype(str)
     d = d[d.p4_pa.between(0.5e6, 1.5e6)]

@@ -2,13 +2,13 @@
 
 ## Files
 - `scripts/matlab_figures/export_figure_data.py` : assembles the plotted arrays, writes `data/processed/matlab_figures/*.csv` + `README.md` (column list, units). Imports the Python data selection where functions exist (t115, fig_ei_tfuel, fig_model_meas, run_pressure_exponent, _style), copies it for t164c and the zone figure. No model runs.
-- `scripts/matlab_figures/style_paper.m` (fonts, palette, sizes, csv reader, figure open/save), `make_all.m`, and one script per figure: `fig_t115_knee_jetA.m`, `fig_t164c_knee.m`, `fig_ei_phi.m`, `fig_pressure_exponent.m`, `fig_zone_mainonly.m`, `fig_closure.m`, `fig_matrix.m`, `fig_ei_tfuel.m`, `fig_model_meas.m`.
+- `scripts/matlab_figures/style_paper.m` (fonts, palette, sizes, csv reader, figure open/save), `make_all_faa.m`, and one script per figure: `fig_t115_knee_jetA.m`, `fig_t164c_knee.m`, `fig_ei_phi.m`, `fig_pressure_exponent.m`, `fig_zone_mainonly.m`, `fig_closure.m`, `fig_matrix.m`, `fig_ei_tfuel.m`, `fig_model_meas.m`.
 - Output: `docs/paper_ideal/Figures/matlab/<name>.pdf/.png` (same name as the Python figure).
 - `data/processed/matlab_figures/_src/` : copies of `elements_rmfix.csv`, `cases_rmfix.csv` (r_m-held two-mode rows, Fig 7a) from the 2026-12-15 job folder, which is outside the repo.
 
 ## How to run
 1. `.venv/bin/python scripts/matlab_figures/export_figure_data.py` (about 2-3 min, numpy only).
-2. In MATLAB: `run('<repo>/scripts/matlab_figures/make_all.m')` (use the full path: another `make_all.m` in the LNG project shadows it by name on this machine's MATLAB path). Single figure: run its `fig_*.m`.
+2. In MATLAB: `run('<repo>/scripts/matlab_figures/make_all_faa.m')` (use the full path: another `make_all_faa.m` in the LNG project shadows it by name on this machine's MATLAB path). Single figure: run its `fig_*.m`.
 3. Layout lives in 2-3 variables at the top of each script (`figW`, `figH`, `nrow`, `ncol`; `widths` in Fig 7), so a compact variant is a one-line change.
 
 ## Status per figure
@@ -27,7 +27,7 @@
 ## Open points
 - Visual check against the Python PNGs was done for Figs 3 (MATLAB only), 4, 5, 6, 7 and ei_tfuel; closure, matrix, model_meas were run but not compared side by side (turn budget; MATLAB was slow, 2-5 min per figure while the fit runs).
 - Fix history worth knowing: hex literals in MATLAB are uint8 (wrong palette), literal-array indexing `["a","b"](k)` is illegal, and `run` shares the base workspace (a variable `mod` from fig_model_meas broke a later script; `make_all` now clears between figures, untested as a whole).
-- `make_all.m` as a whole was not run to completion in one go (the MCP call timed out); every figure was run individually without error.
+- `make_all_faa.m` as a whole was not run to completion in one go (the MCP call timed out); every figure was run individually without error.
 - Fits, bootstraps and zone shares are exported, not recomputed in MATLAB, so the MATLAB figures are only as current as the Python outputs they were exported from.
 - Fig 7a depends on copies of job-folder CSVs; if the zone budget is regenerated, update `_src/`.
 - Fonts: Helvetica as in `_style.py`; MATLAB text uses TeX markup, not mathtext, so `\phi` renders upright-Greek rather than italic.

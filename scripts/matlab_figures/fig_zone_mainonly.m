@@ -22,10 +22,12 @@ for z = 1:numel(zones)
     h(z) = patch(a, NaN, NaN, zc(z,:), 'EdgeColor','w');
 end
 yline(a, 0, 'k-', 'LineWidth',0.6);  yline(a, 1, ':', 'Color',[.5 .5 .5], 'LineWidth',0.6);
-set(a, 'XTick', za.x, 'XTickLabel', arrayfun(@(i) sprintf('%s\n%s', za.network(i), za.label_t(i)), (1:n)', 'UniformOutput', false), 'FontSize',8, 'TickLabelInterpreter','none');
+set(a, 'XTick', za.x, 'XTickLabel', repmat({''}, n, 1), 'FontSize',8, 'TickLabelInterpreter','none');
 xlim(a, [min(za.x)-0.7, max(za.x)+0.7]);  ylim(a, [min(neg)-0.1, max(pos)+0.1]);
+for i = 1:n, text(a, za.x(i), a.YLim(1), {char(za.network(i)); char(za.label_t(i))}, 'HorizontalAlignment','center', 'VerticalAlignment','top', 'FontSize',8, 'Clipping','off'); end  % multi-line labels via text(): a newline inside an XTickLabel entry is split into separate ticks
 ylabel(a, {'share of NO_x at the sampling plane','formed in the zone'}, 'FontSize',9);
 title(a, 'NO_x formed per zone, Jet A at 0.95 MPa and equivalence ratio 0.47 (pilot-only case at 0.5 MPa), baseline network and two-mode network (r_m held)', 'FontSize',7);
+xlabel(a, {' ';' ';' '}, 'FontSize',8);  % blank lines reserve room under the text() tick labels so the southoutside legend does not overlap them
 lg = legend(a, h, zl, 'Location','southoutside', 'NumColumns',4, 'FontSize',7);  lg.ItemTokenSize = [14 6];
 text(a, -0.1, 1.04, '(a)', 'Units','normalized', 'FontSize',11);
 b = nexttile(tl, [1 sum(widths)*10 - round(widths(1)/sum(widths)*sum(widths)*10)]);  hold(b,'on');  box(b,'on');
