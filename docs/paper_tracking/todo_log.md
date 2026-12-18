@@ -340,3 +340,6 @@ apparent dilution.
 
 ## T214 (CEO) MATLAB plots
 - 2026-12-18 09:50 opened (user request). Assumption stated to the user: data figures only (not the two schematics), reproduced from exported CSVs so Python and MATLAB stay in sync.
+
+## T212 (CEO) 12-page cut
+- 2026-12-18 12:00 quorum reports Q1-Q4 in; synthesis written; user decided F1 move slope table, F2 merge 5.2/5.3 keeping lean-CO, F4 Fig 6 right panel single column, F3 reserve pressure fig then matrix. Editor A launched.

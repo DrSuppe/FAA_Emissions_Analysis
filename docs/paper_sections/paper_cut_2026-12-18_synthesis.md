@@ -42,3 +42,7 @@ Tier 1 about 3.3 pages on the heuristics (floats 1.3, text 2.0) plus about 0.7 f
 
 ## Editor rules (carry into the brief)
 Verify wc -l 709 and md5 before touching the file. Every moved passage lands in the named supplement section; if the supplement already holds it (S6, S7, S9, S10, S4.1, S3.7 largely do), the move is a deletion plus a pointer, checked by reading the S-section first. `% src:` comments stay on their own lines, never in front of prose. Re-point every \ref to a moved float (tab:slope_main, tab:holdout rows, the sec:results_data label if 5.2/5.3 merge). No rewording of surviving sentences. Compile with latexmk after each block; log page counts in the report. Supplement page count may grow; note it.
+
+## User decisions (2026-12-18 12:00)
+F1 slope table: move (A1 as written). F2 Sec. 5.3: merge with 5.2, keep the lean-CO argument with its caveats (B1 as written). F4 Fig 6: right panel only as a single-column figure (the pairs panel goes to S6 with one sentence); file Figures/pressure_exponent_right.pdf (T213 follow-up). F3 reserve order: R1 pressure figure to S6, then R2 test matrix; R3 knee_days only with a new user decision.
+Editing is split: Editor A applies A1-A5, the four figure swaps and B3, compiles and reports the page count; Editor B continues B2 -> B9 in order until the PDF is at 12 pages, then the reserve in the order above if still needed. A verifier that wrote none of it checks pages, references, moved material and number consistency afterwards.
