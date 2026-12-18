@@ -1,0 +1,17 @@
+               kind   case  t_fuel_main   EI_NOx   EI_CO     f_D   S_eff error     wall
+0            budget  244.0     363.0556  12.4132  5.6497  0.0013  0.1678        26.1832
+1            budget  245.0     588.3866  15.4601  3.2773  0.1281  0.0031        26.0297
+2             asrun   28.0     365.8971  16.6351  2.5953  0.0020     NaN        21.9157
+3             asrun  429.0     368.5419  14.1013  2.8841  0.0028     NaN        22.5771
+4             asrun  237.0     478.3618  16.0616  2.9297  0.0647     NaN        23.8584
+5             cf589   28.0     589.0000  20.6855  2.4219  0.1284     NaN        39.9191
+6             cf589  429.0     589.0000  17.7371  2.3364  0.1284     NaN        27.5537
+7             cf589  244.0     589.0000  15.8266  3.5018  0.1284     NaN        26.3485
+8     mainonly_cold  285.0     427.4534  15.3047  2.1054     NaN     NaN            NaN
+9     mainonly_cold  286.0     477.1925  15.9214  2.0708     NaN     NaN            NaN
+10    mainonly_cold  287.0     531.6509  16.5065  2.0569     NaN     NaN            NaN
+11    mainonly_cold  288.0     602.8554  17.2627  2.2276     NaN     NaN            NaN
+12  mainonly_heated  285.0     427.4534  15.7244  2.0906     NaN     NaN            NaN
+13  mainonly_heated  286.0     477.1925  16.5970  2.0493     NaN     NaN            NaN
+14  mainonly_heated  287.0     531.6509  17.5289  2.0259     NaN     NaN            NaN
+15  mainonly_heated  288.0     602.8554  18.7960  2.1693     NaN     NaN            NaN

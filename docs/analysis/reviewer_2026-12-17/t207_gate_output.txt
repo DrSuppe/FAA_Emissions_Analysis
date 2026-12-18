@@ -1,0 +1,60 @@
+band 0.004807692307692308 J 1.0880902175692089
+start 0 dJ 0.00012 max |dtheta|/sigma 0.110 {'S_366': 0.076, 'S_589': -0.001, 'L_e': 0.066, 'r_m': 0.11, 'kappa_d': 0.053, 'S_pilot': -0.054}
+start 1 dJ 0.00000 max |dtheta|/sigma 0.000 {'S_366': 0.0, 'S_589': 0.0, 'L_e': 0.0, 'r_m': 0.0, 'kappa_d': 0.0, 'S_pilot': 0.0}
+start 2 dJ 0.00008 max |dtheta|/sigma 0.051 {'S_366': 0.034, 'S_589': -0.001, 'L_e': 0.038, 'r_m': 0.051, 'kappa_d': 0.003, 'S_pilot': -0.033}
+start 3 dJ 0.96628 max |dtheta|/sigma 18.497 {'S_366': 2.099, 'S_589': 5.315, 'L_e': 18.497, 'r_m': 1.294, 'kappa_d': -3.189, 'S_pilot': -1.233}
+S_366 0.165683828313843 +/- 0.014767706800663893 box 0.02 0.6 unit 0.2512
+S_589 0.002126645840718868 +/- 0.11248760914257737 box 0.002 0.6 unit 0.0002
+L_e 0.7130419180611318 +/- 0.042897310562375585 box 0.1 2.0 unit 0.3227
+r_m 0.0971891202817431 +/- 0.015217536253443912 box 0.0 0.3 unit 0.3240
+kappa_d 0.000575884262006153 +/- 0.00018055658763712715 box 0.0 0.003 unit 0.1920
+S_pilot 0.1453106291295172 +/- 0.029842533220307187 box 0.02 0.6 unit 0.2161
+start 0 12 lowest J diffs [1.5e-04 2.0e-05 1.7e-04 9.0e-05 9.0e-05 2.0e-05 6.0e-05 2.0e-05 2.1e-04
+ 0.0e+00 3.0e-05]
+start 1 12 lowest J diffs [3.10e-04 3.60e-04 1.70e-04 9.00e-05 1.00e-05 2.90e-04 5.40e-04 1.20e-04
+ 5.10e-04 1.42e-03 1.45e-03]
+start 2 12 lowest J diffs [1.0e-05 2.9e-04 7.0e-05 6.0e-05 2.4e-04 1.7e-04 3.0e-05 9.0e-05 2.4e-04
+ 5.0e-05 1.0e-05]
+start 3 12 lowest J diffs [9.6616e-01 1.0000e-04 4.3000e-04 1.0000e-05 1.7000e-04 9.0000e-05
+ 7.6000e-04 1.3000e-04 2.0000e-04 4.0000e-05 1.7000e-04]
+['case', 'fuel', 'config', 'mode', 'level', 'era', 't_fuel_k', 'phi_metered', 'ei_nox_meas', 'ei_co_meas', 'EI_NOx_model', 'EI_CO_model', 'r_nox_raw', 'r_nox', 'rho_nox', 'clipped_nox', 'failed_nox', 'r_co_raw', 'r_co', 'rho_co', 'clipped_co', 'failed_co', 'use_co']
+366 n 21 [28.0, 29.0, 243.0, 244.0, 427.0, 428.0, 429.0, 451.0, 452.0, 555.0, 556.0, 557.0, 558.0, 559.0, 560.0, 561.0, 631.0, 632.0, 633.0, 634.0, 635.0]
+ei_nox_meas          14.431
+EI_NOx_model_base    15.036
+EI_NOx_model_two     15.104
+EI_NOx_model_sp      14.726
+ei_co_meas            3.343
+EI_CO_model_base      3.119
+EI_CO_model_two       3.111
+EI_CO_model_sp        3.100
+589 n 4 [48.0, 49.0, 246.0, 471.0]
+ei_nox_meas          18.813
+EI_NOx_model_base    17.076
+EI_NOx_model_two     19.796
+EI_NOx_model_sp      17.886
+ei_co_meas            2.392
+EI_CO_model_base      2.214
+EI_CO_model_two       2.452
+EI_CO_model_sp        2.655
+rise ei_nox_meas          4.382
+EI_NOx_model_base    2.040
+EI_NOx_model_two     4.692
+EI_NOx_model_sp      3.159
+ei_co_meas          -0.951
+EI_CO_model_base    -0.905
+EI_CO_model_two     -0.658
+EI_CO_model_sp      -0.445
+base NOx rise recovery 0.466 CO fall recovery 0.952 ln-ratio NOx recovery 0.480
+two NOx rise recovery 1.071 CO fall recovery 0.692 ln-ratio NOx recovery 1.020
+sp NOx rise recovery 0.721 CO fall recovery 0.468 ln-ratio NOx recovery 0.733
+base CAL rms ln NOx 0.126 CO 0.348
+two CAL rms ln NOx 0.103 CO 0.345
+sp CAL rms ln NOx 0.114 CO 0.343
+slope-ratio cases 34 days 9
+point {'base': np.float64(0.397), 'two': np.float64(0.936), 'sp': np.float64(0.59)}
+n boot 1940
+        base    two     sp
+0.025  0.076  0.427  0.173
+0.500  0.410  0.950  0.607
+0.975  0.997  1.842  1.380
+share of the two-mode gain kept by spilot: point 0.359 {0.025: 0.239, 0.5: 0.359, 0.975: 0.486}
