@@ -337,3 +337,6 @@ apparent dilution.
 
 ## T213 (CEO) figures 4-7 compact
 - 2026-12-18 09:45 opened under D46. Agent writes Figures/*_compact files and a report; the editor swaps the includegraphics lines when the cut plan is applied.
+
+## T214 (CEO) MATLAB plots
+- 2026-12-18 09:50 opened (user request). Assumption stated to the user: data figures only (not the two schematics), reproduced from exported CSVs so Python and MATLAB stay in sync.
