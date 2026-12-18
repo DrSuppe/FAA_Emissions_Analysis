@@ -143,11 +143,10 @@ Jet~A, HEFA-SPK and GS190 emissions were measured in a piloted, partially premix
 \entry{$T_3$}{inlet air temperature [K]}
 \entry{$T_{fuel}$}{mass-fraction-weighted average fuel temperature [K]}
 \entry{$\phi_{total}$}{global equivalence ratio}
-\entry{$EI_i$}{emission index of species $i$, carbon-balance basis [g/kg fuel]} \entry{$EI_{i,met}$}{emission index of species $i$, metered basis [g/kg fuel]} \entry{$EI_f$}{emission-index factor, Supplement Eq.~(S3)} 
+\entry{$EI_i$}{emission index of species $i$, carbon-balance basis [g/kg fuel]} \entry{$EI_f$}{emission-index factor, Supplement Eq.~(S3)} 
 \entry{$FAR_{st}$}{stoichiometric fuel-air mass ratio} 
 \entry{$h$}{water mole fraction of the inlet air} 
 \entry{$H/C$}{fuel hydrogen-to-carbon atom ratio} 
-\entry{$M_i$}{molar mass of species $i$ [g/mol]} 
 \entry{$\kappa_d$}{slope of the near-stoichiometric main-fuel share with fuel temperature [1/K]}
 \entry{$f$}{near-stoichiometric share of the main fuel}
 \entry{$S_{366}$, $S_{589}$}{relative unmixedness of the fuelled sections at the two fuel-temperature levels, one pair shared by every pilot and main bank (a separate pilot value is tested in Sec.~5.7)}
@@ -157,7 +156,6 @@ Jet~A, HEFA-SPK and GS190 emissions were measured in a piloted, partially premix
 \entry{$q$}{wall heat-transfer multiplier}
 \entry{$L_e$}{film entrainment length [m]}
 
-\entry{$\dot{N}_{exh}$}{exhaust molar flow [mol/s]} 
 \entry{$x_i$}{wet mole fraction of species $i$ in the sample} 
 \entry{$\phi$}{equivalence ratio from the metered flows}
 \end{nomenclature}
@@ -208,7 +206,7 @@ A nitrogen film purge protects the liner walls. It enters parallel to the bulk f
 Three fuels were tested: petroleum Jet~A, HEFA-SPK and Shell GTL GS190, a gas-to-liquid paraffinic solvent (Table~\ref{tab:fuels}). The reduction uses only their $H/C$. The Jet~A $H/C$ is estimated from the certificate (ASTM D3343, 1.89 $\pm$ 0.04), and its molar mass of 158.6~g/mol is the facility's legacy value from the reference fuel A2 (POSF~10325), an assumed surrogate property. $H/C$ is 14~\% higher for the two paraffinic fuels than for Jet~A.
 
 \begin{table}[t]
-\caption{Fuel properties used in this paper (full table and sources in Supplement Table~S1). Jet~A: 2025 certificate of analysis of the terminal tank that supplied the laboratory. HEFA-SPK: Dixie Services certificate, the Southwest Research Institute distillation report and Ref.~\cite{murdockFuelTemperatureSoot2026} (density). GS190: manufacturer's typical-property datasheet. $H/C$ of the paraffinic fuels is computed from the hydrogen mass fraction. Varying $H/C$ by $\pm 0.04$ changes the equivalence ratio by about 0.4~\% (n.r.\ = not on record).}
+\caption{Fuel properties used in this paper (full table and sources in Supplement Table~S1). Varying $H/C$ by $\pm 0.04$ changes the equivalence ratio by about 0.4~\%.}
 \label{tab:fuels}
 \centering
 \resizebox{\columnwidth}{!}{%
@@ -219,8 +217,6 @@ Property & Jet A & HEFA-SPK & GS190 \\
 Density at 15~\textdegree{}C [kg/m$^3$] & 813.6 & 753.1 & 754 \\
 $H/C$ [--] & 1.89 $\pm$ 0.04\textsuperscript{e} & 2.16 & 2.15 \\
 Aromatics & 16.7 vol\% & 0.1\textsuperscript{b} & $<$100 mg/kg \\
-$T_{10}$ / $T_{50}$ / $T_{90}$ [\textdegree{}C] & 179.6 / 220.3 / 264.5 & 158.9 / 194.4 / 250.6 & n.r. \\
-Viscosity at $-20$~\textdegree{}C [mm$^2$/s] & 5.870 & 3.801 & n.r. \\
 Net heat of combustion [MJ/kg] & 43.243 & 44.108 & 44.00\textsuperscript{a} \\
 \hline
 \end{tabular}}
@@ -276,39 +272,35 @@ All & & 96 & 52 & 44 & 65 & 5 & 262 \\
 
 The emission index of species $i$ in g/kg fuel follows from the FTIR wet mole fractions $x_i$ by the carbon balance of SAE ARP1533 (equations, windows and flags in Supplement Sec.~S1). Every term is normalized by the exhaust carbon, so it is nearly independent of how much diluent the sample carries. The facility air is dry, so $h = 0$.
 
-Predicting the major species from complete combustion of the metered flows, with both film streams as fully mixed nitrogen, gives median wet measured-to-predicted ratios of 1.000 for CO\textsubscript{2}, 1.04 for O\textsubscript{2} and 1.02 for H\textsubscript{2}O over the 96 Jet~A cases of 2020 to 2025 with a film-balance record, pooled across the closure step below (CO\textsubscript{2} 1.012 and O\textsubscript{2} 1.04 with GS190). A film of air would give an O\textsubscript{2} ratio of 0.56, and a film that missed the probe a CO\textsubscript{2} ratio of 0.68. The film is therefore oxygen-free, and the sample is consistent with the mean composition of a fully mixed film, although the second film set enters only about 3.4 hydraulic diameters (287~mm) upstream of the probe, so full mixing is plausible but not shown. This conclusion rests on four assumptions: the metered fuel, air and film flows are right, combustion is complete apart from the measured CO and unburned hydrocarbons, the probe draws an average over its five holes (so it cannot tell a fully mixed plane from an unmixed one with the same average), and the O\textsubscript{2} channel reads true, which is doubtful (below), so the CO\textsubscript{2} ratio carries the argument on its own (Supplement Sec.~S1.1.5). The carbon-balance index is insensitive to the film to within about 0.5~\% (0.24 to 0.52~\% from the ambient CO\textsubscript{2} that Supplement Eq.~(S3) assigns to it).
+Predicting the major species from complete combustion of the metered flows, with both film streams as fully mixed nitrogen, gives median wet measured-to-predicted ratios of 1.000 for CO\textsubscript{2}, 1.04 for O\textsubscript{2} and 1.02 for H\textsubscript{2}O over the 96 Jet~A cases of 2020 to 2025 with a film-balance record, pooled across the closure step below (CO\textsubscript{2} 1.012 and O\textsubscript{2} 1.04 with GS190). A film of air would give an O\textsubscript{2} ratio of 0.56, and a film that missed the probe a CO\textsubscript{2} ratio of 0.68. The film is therefore oxygen-free, and the sample is consistent with the mean composition of a fully mixed film (Supplement Sec.~S1.1.5). The carbon-balance index is insensitive to the film to within about 0.5~\% (0.24 to 0.52~\% from the ambient CO\textsubscript{2} that Supplement Eq.~(S3) assigns to it).
 % src: film set 2 at 219 mm, probe at 506 mm (Fig. crn caption): 287 mm; D_h = 2 x 99.3 x 74.4 / (99.3 + 74.4) = 85 mm, 287 / 85 = 3.4 [Verified: computed]; docs/analysis/stageb_phase1_verifier_2026-12-11/oldrepo/docs/hardware/combustor_geometry.md line 20 (0.287 m, x/D_h ~ 3.4); supplement Sec. S1.1.5 (film parallel to the bulk flow)
 % src: WP28: 96-case population = all Jet A cases of the mapped days 2020-11-13 to 2025-10-29 (12 days: 2020 4, 2021 36, 2022 24, 2025 32), wet mole fractions, data/processed/film_balance/{summary,film_balance}.csv (scripts/film_balance_check.py, findings F1); the dry carbon ratios of the next paragraphs are per campaign
 % src: first-order correction x_CO2,a (m_film/m_air) (M_C + (H/C) M_H)/(M_N2 phi FAR_st), per case from cases.csv film and air flows and the metered phi (x_CO2,a 412 ppm, H/C per fuel), computed 2026-12-15 (WP25): P+M 0.24-0.42 % (median 0.29, film/air 0.45-0.50), pilot-only 0.45-0.52 % (median 0.48, film/air 0.46-0.48); nominal Jet A 0.29 % at phi 0.49 and 0.54 % at phi 0.26 as in the Codex round 9 audit
 
-The index formed from the metered flows instead, $EI_{i,met} = x_i M_i \dot{N}_{exh} / \dot{m}_{fuel}$, gives a ratio $EI_{i,met}/EI_{i}$ that is the same for every species and equals one when the probe samples the fully mixed stream and the metering is right. Its median is 0.973 for Jet~A, 0.954 for HEFA-SPK and 1.006 for GS190. The equivalence ratio is $\phi = (\dot{m}_{fuel}/\dot{m}_{air})/FAR_{st}$ from the metered flows.
+The equivalence ratio is $\phi = (\dot{m}_{fuel}/\dot{m}_{air})/FAR_{st}$ from the metered flows.
 
-Between the 2022 and 2025--2026 campaigns the carbon closure of the metered flows fell. The dry carbon ratio, measured over predicted CO\textsubscript{2} for complete combustion of the metered flows, went from 1.018 (2022, 1~MPa) to 0.983 at the 0.5~MPa pilot-only points and 0.964 at the 1~MPa points of 2025--2026, deficits of 3.4 and 5.3~\% relative to 2022, for both fuels and from the first 2025 test day (2025-09-30) on, while the measured O\textsubscript{2} rose. 2022 had no 0.5~MPa points, and its 2~MPa value (1.013) equals its 1~MPa value within 0.005. The step is observed, but its cause is not established. The instrument records show no change, and pressure, air flow, equivalence ratio and pilot-only operation varied together in 2025--2026, so the data cannot separate an air-metering, fuel-metering or sampling cause. Results that compare absolute equivalence ratios or emission levels across campaigns therefore carry a one-sided systematic of up to about 5~\% in $\phi$ for 2025--2026 relative to 2020--2022 (about 0.12 in $\ln$ NO\textsubscript{x} for the pooled calibration and the era checks). Trends within a campaign and the carbon-balance emission indices are unaffected unless the cause is a sampling bias or an analyzer CO\textsubscript{2} error, which a check against a 2.00~\% CO\textsubscript{2} bottle (0.997 of nominal, 2026-12-15) makes unlikely at that level and date. Within one campaign the metered $\phi$ carries about $\pm$3~\%. The O\textsubscript{2} channel has no calibration on record and is not used as a constraint, and its rise is only a diagnostic of the step (Supplement Sec.~S1).
-% src: 2022 2 MPa carbon ratio 1.013 and no 0.5 MPa points in 2022: WP27 brief (closure numbers unified across paper and supplement)
+Between the 2022 and 2025--2026 campaigns the carbon closure of the metered flows fell. The dry carbon ratio, measured over predicted CO\textsubscript{2} for complete combustion of the metered flows, went from 1.018 (2022, 1~MPa) to 0.983 at the 0.5~MPa pilot-only points and 0.964 at the 1~MPa points of 2025--2026, deficits of 3.4 and 5.3~\% relative to 2022, for both fuels and from the first 2025 test day (2025-09-30) on, while the measured O\textsubscript{2} rose. The step is observed, but its cause is not established. The instrument records show no change, and pressure, air flow, equivalence ratio and pilot-only operation varied together in 2025--2026, so the data cannot separate an air-metering, fuel-metering or sampling cause. Results that compare absolute equivalence ratios or emission levels across campaigns therefore carry a one-sided systematic of up to about 5~\% in $\phi$ for 2025--2026 relative to 2020--2022 (about 0.12 in $\ln$ NO\textsubscript{x} for the pooled calibration and the era checks). Trends within a campaign and the carbon-balance emission indices are unaffected unless the cause is a sampling bias or an analyzer CO\textsubscript{2} error, which a check against a 2.00~\% CO\textsubscript{2} bottle makes unlikely at that level and date. Within one campaign the metered $\phi$ carries about $\pm$3~\%. The O\textsubscript{2} channel has no calibration on record and is not used as a constraint, and its rise is only a diagnostic of the step (Supplement Sec.~S1).
+% src: WP33: 0.12 in ln NOx = 4.9 x 0.05 x 0.49 (d ln EI_NOx / d phi = 4.9 from the 138 Jet A pilot-and-main cases at 1 MPa) [Verified: computed]; 3.4 / 5.3 % = 1 - 0.983/1.018 and 1 - 0.964/1.018 (findings F58); the derivation paragraph was cut in D46 B3
 % src: docs/analysis/closure_debate_2026-12-16_round2.md sec. 5.1 "What the paper must say" and findings F58 (Cd 2022 1 MPa 1.018, 43 cases; 2025-26 0.5 MPa 0.983, 36 cases, all pilot-only, -3.4 %; 2025-26 1 MPa 0.964, 112 cases, all main+pilot, -5.3 %; fuel no effect, Jet A 0.965, HEFA 0.964; collinearity of pressure, air, phi and pilot-only; one-sided up-to-5 % treatment stands; pilot-only does not clear the fuel path; deficit present at low pressure); replaces the round-1 wording (closure_debate_2026-12-16.md, T163 brief)
 % src: replicate sd 0.017 / 0.059 (existing text, fit.json sigma_ln nox_pooled 0.01723, co_pooled 0.05927); day-level slope sd 0.0052 (slope_bootstrap.md, e1 Jet A all); phi systematic 3 % per era and 4.6 % offset (F19, F26); FTIR span: "no recipe or calibration files on crank" (F24) and no span record found (F19 ranked "FTIR CO2 span" among survivors); O2 sensor (F27, docs/data/o2_sensor.md)
 % src: docs/analysis/t51_drift_2026-12-11/ftir_calibration_2026-12-15.md (section "Reading for the drift question", two sentences for the reduction section); replaces "not on record"
 
 Table~\ref{tab:unc_budget} collects the uncertainty terms for each comparison the paper makes. They are the replicate scatter (pooled standard deviation of $\ln$ EI 0.017 for NO\textsubscript{x} and 0.059 for CO in 23 same-day groups, below the floors of 0.05 and 0.10 adopted as $\sigma_{\ln}$ for the model comparison), the day-to-day variation of the slope (a day bootstrap, Sec.~\ref{sec:results_pm}), the campaign systematic in $\phi$, and the analyzer gains, which have no span on record and enter as assumed bounds. A gain error scales every index of its species in a campaign alike, so it cancels in relative slopes, the shape of the flattening, ratios within a day and the pressure pairs, but scales the slope in g/kg/K (0.002 on 0.041).
 
-The closure step matters at a labelled $\phi$. With $\mathrm{d}\ln \mathrm{EI_{NOx}}/\mathrm{d}\phi = 4.9$ and $\mathrm{d}\ln \mathrm{EI_{CO}}/\mathrm{d}\phi = -22$ from the 138 Jet~A pilot-and-main cases at 1~MPa, a 5~\% error in $\phi$ near 0.49 is worth about 0.12 in $\ln$ NO\textsubscript{x} (13~\%) and a factor of 1.7 in CO.
-% src: WP33: 4.9 x 0.05 x 0.49 = 0.120 in ln NOx, exp(0.120) = 1.13; -22 x 0.0245 = -0.54, exp(0.54) = 1.71 [Verified: computed]; 3.4 / 5.3 % = 1 - 0.983/1.018 and 1 - 0.964/1.018 (findings F58)
-% src: WP34: paragraph restored from behind the preceding comment (it was visible in main_12pp_2026-12-18.tex); 1.5 standard errors = 0.148 / 0.10 (t166_uncertainty_budget.md lines 49, 54, 73; final Codex audit row 55)
-Of the two campaigns, 2020--2022 and 2025--2026, GS190 ran only in the first (2022) and HEFA-SPK only in the second, each alongside Jet~A. Matched against Jet~A of its own era, HEFA-SPK gives 0.98 times the Jet~A NO\textsubscript{x} and 1.16 times its CO, and GS190 gives 1.00 and 0.92 (Supplement Sec.~S2). The Jet~A slope, the flattening, the rise, the CO fall and the pressure exponent of 0.5 to 0.6 exceed their combined uncertainty. The differences between the fuels do not. Their slopes differ from Jet~A by about one day-level standard deviation, the same-era NO\textsubscript{x} levels agree within 2~\%, and the same-era CO ratios rest on three days each. The HEFA-SPK ratio of 1.16 (0.15 in $\ln$, about 1.5 standard errors) lies inside its day medians of $-0.14$ to $+0.19$, one of which reverses the ordering. The CO ordering of the fuels is therefore an observation, not a result.
+Of the two campaigns, 2020--2022 and 2025--2026, GS190 ran only in the first (2022) and HEFA-SPK only in the second, each alongside Jet~A. Matched against Jet~A of its own era, HEFA-SPK gives 0.98 times the Jet~A NO\textsubscript{x} and 1.16 times its CO, and GS190 gives 1.00 and 0.92 (Supplement Sec.~S2). Their slopes differ from Jet~A by about one day-level standard deviation, the same-era NO\textsubscript{x} levels agree within 2~\%, and the same-era CO ratios rest on three days each. The CO ordering of the fuels is therefore an observation, not a result.
 % src: docs/paper_draft/addition/uncertainty_budget.md; docs/analysis/reviewer_2026-12-16/t166_uncertainty_budget.md sections 1-5 and t166_uncertainty_budget.py; findings F48
 % src: WP28: HEFA same-era CO day medians in ln +0.08 / -0.14 / +0.19 (2025-11-10, 2025-11-12, 2026-10-19), ratio 1.16, ln 1.16 = 0.148, SE about 0.10: t166_uncertainty_budget.md lines 49, 54, 73; GS190 with Jet A in 2022, HEFA with Jet A in 2025-26: case_manifest.csv test dates
 
 \begin{table*}[t]
 \centering
-\caption{Uncertainty budget per comparison. Values in $\ln$ EI (0.01 = 1~\%) unless stated. Era: metering campaign, 2020--2022 or 2025--2026. Terms marked $^{*}$ are assumed bounds, not measured uncertainties: the NO and CO gain, bounded by 3~\% (manufacturer, 95~\% expanded uncertainty within the calibrated range) to 5~\% (the laboratory's own low-level check), the NO\textsubscript{2} gain of 3~\% (spectrometer, the larger 10~\% kept as a loss risk) and the analyzer linearity, 0.002~g/kg/K on the slope and 0.03 on the pressure exponent $n$. So are the within-campaign $\phi$ term of 3~\% and the sampling term of 2~\% of Supplement Table~S2. The slope's combined value is the root sum of squares (0.0065), rounded up. Whether the exhaust NO and CO levels (77--268 and 26--431~ppm) lie inside the recipe's calibrated range is not on record. A span at exhaust levels is planned. Rows carrying the paper's claims; the full table, with levels across eras and absolute EI\textsubscript{NOx}, is Supplement Table~S2.}
+\caption{Uncertainty budget per comparison. Values in $\ln$ EI (0.01 = 1~\%) unless stated. Terms marked $^{*}$ are assumed bounds (Supplement Table~S2).}
 \label{tab:unc_budget}
 \footnotesize
 \begin{tabular}{p{3.3cm}p{4.6cm}p{2.4cm}l}
 \hline
 Comparison & Terms that do not cancel & Combined & Outcome \\
 \hline
-Jet~A NO\textsubscript{x} slope, 0.041~g/kg/K & day 0.005, gain$^{*}$ 0.002 (a gain error cancels in relative slopes and in the shape of the flattening, but not in the g/kg/K slope), linearity$^{*}$ 0.002, era 0.003 (pooled against day-offset fit) (g/kg/K) & $\pm$0.007~g/kg/K & resolved \\
-Flattening: slope 0.072~g/kg/K at 300--350~K, 0.53 of the rise done by 450~K & day, fit form; gain cancels in the fraction, not in the slope; transition at 400--450~K between days and fits & 0.065--0.092~g/kg/K; 0.48--0.65 (95~\%, exponential fit) & flattening resolved, location not \\
+Jet~A NO\textsubscript{x} slope, 0.041~g/kg/K & day 0.005, gain$^{*}$ 0.002, linearity$^{*}$ 0.002, era 0.003 (pooled against day-offset fit) (g/kg/K) & $\pm$0.007~g/kg/K & resolved \\
 CO fall with $T_{fuel}$ & replicate 0.06, day & 19 $\pm$ 3~\%/100~K & resolved \\
 Jet~A pressure exponent, 0.57 & pairs, configuration, linearity$^{*}$ 0.03 & 0.05--0.10 & resolved as 0.5--0.6 \\
 Fuel differences, same era: HEFA-SPK and GS190 slopes; NO\textsubscript{x}; CO & day 0.016 and 0.021 (three days each); day, $H/C$ 0.01; day, replicate 0.06 & $\pm$0.02~g/kg/K; $\pm$0.03 to 0.07; $\pm$0.10 & not resolved \\
@@ -411,29 +403,10 @@ All emission indices are on the carbon-balance basis, and $\phi$ is the metered 
 
 \label{sec:results_pm}
 
-NO\textsubscript{x} increases with fuel temperature at fixed equivalence ratio. For $\phi$ = 0.47--0.51, a pooled linear fit over the full range gives 0.041~$\pm$~0.007~g\,kg$^{-1}$\,K$^{-1}$ for Jet~A, the combined uncertainty of Table~\ref{tab:unc_budget}. The slope set holds 92 cases on 12 test days, 91 of them at 1~MPa (0.039 without the one 2~MPa case), 89 in the network's case list (slope within 0.001) and 90 with a CO value. Its largest part, 0.005, is a bootstrap that resamples whole test days, and it is more than twice the pointwise regression error of 0.002. Every tested subset with at least eight test days gives 0.036--0.045~g\,kg$^{-1}$\,K$^{-1}$ (Supplement Sec.~S4). HEFA-SPK gives 0.024 (20 cases) and GS190 0.026~g\,kg$^{-1}$\,K$^{-1}$ (9 cases, $\phi$ = 0.51--0.56), each on three test days and so point estimates. The two 2026 sweep days hold 61 of the 92 cases (60 of the 89). Without them, down-weighted, with day fixed effects or in a mixed model with a random slope per day, the slope stays between 0.036 and 0.042 (Table~\ref{tab:slope_main}). The headline stays the pooled value, and its $\pm$0.007 is the uncertainty of the mean slope, not the day spread: from day to day the slope varies with a standard deviation of 0.017~g\,kg$^{-1}$\,K$^{-1}$, 44~\% of the mixed-model slope.
+NO\textsubscript{x} increases with fuel temperature at fixed equivalence ratio. For $\phi$ = 0.47--0.51, a pooled linear fit over the full range gives 0.041~$\pm$~0.007~g\,kg$^{-1}$\,K$^{-1}$ for Jet~A, the combined uncertainty of Table~\ref{tab:unc_budget}. Every tested subset with at least eight test days gives 0.036--0.045~g\,kg$^{-1}$\,K$^{-1}$ (Supplement Sec.~S4). HEFA-SPK gives 0.024 (20 cases) and GS190 0.026~g\,kg$^{-1}$\,K$^{-1}$ (9 cases, $\phi$ = 0.51--0.56), each on three test days and so point estimates. The two 2026 sweep days hold 61 of the 92 cases (60 of the 89). Without them, down-weighted, with day fixed effects or in a mixed model with a random slope per day, the slope stays between 0.036 and 0.042 (Supplement Table~S6). The headline stays the pooled value, and its $\pm$0.007 is the uncertainty of the mean slope, not the day spread: from day to day the slope varies with a standard deviation of 0.017~g\,kg$^{-1}$\,K$^{-1}$, 44~\% of the mixed-model slope.
 % src: WP33: case map 92 / 91 / 89 / 90 from the source lines below (case 256 the 2 MPa case; F25 89-case set; 90-case CO count)
 % src: WP31 (D45 item 2): t139_slope_robustness.md Table 1 and Supplement Table S5 (without 2026 0.036 (0.008), 31 cases / 10 days; down-weighted 0.037 (0.007)); docs/analysis/journal_program_2026-12-17/lmm/lmm_report.md and findings F71 (89 cases / 9 days: mixed model 0.0380, se 0.0062 model / 0.0078 day jackknife, day sd of the slope 0.0167 = 44 %; day fixed effects with phi terms 0.0424)
 
-\begin{table}[t]
-\caption{Jet~A NO\textsubscript{x} fuel-temperature slope at $\phi$ = 0.47--0.51 under five treatments of the test days. In parentheses: standard deviation of the test-day bootstrap, or for the mixed model the day-jackknife standard error. Down-weighted: each 2026 day weighted as an average day. Mixed model: random intercept and random slope per test day, on the 89 cases from days with at least two cases. Further subsets are in Supplement Table~S6.}
-\label{tab:slope_main}
-\centering\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcc}
-\hline
-Estimate & $n$ / days & Slope [g\,kg$^{-1}$\,K$^{-1}$] \\
-\hline
-Pooled fit (quoted) & 92 / 12 & 0.041 (0.005) \\
-Without the two 2026 days & 31 / 10 & 0.036 (0.008) \\
-2026 days down-weighted & 92 / 12 & 0.037 (0.007) \\
-Day fixed effects, with $\phi$ terms & 89 / 9 & 0.042 \\
-Day mixed model & 89 / 9 & 0.038 (0.008) \\
-\quad day sd of the slope & & 0.017 (44~\%) \\
-\hline
-\end{tabular}
-\end{table}
-% src: rows 1-3: docs/analysis/reviewer_2026-12-15/t139_slope_robustness.md Table 1 (= Supplement Table S6 rows All, Without 2026, 2026 down-weighted, pooled column); rows 4-6: docs/analysis/journal_program_2026-12-17/lmm/lmm_report.md (fitted model and self-check sections), findings F71
 % src: docs/analysis/reviewer_2026-12-15/t139_slope_robustness.md Table 1 (without 2026: 31 cases / 10 days, 0.036 (0.008); 2026 down-weighted 0.037 (0.007)); supplement Sec. S4 text and Table S5 (61 of 92 on two days); 60 of 89: limits table row 1; sweep days 2026-10-15 and 2026-10-22 (t115_superheat.md section 1)
 % src: WP28: case_manifest.csv (docs/analysis/reviewer_2026-12-15/), pilot_and_main 224: P4 0.91-1.03 MPa 204 (T3 mean 758.0, sd 7.52, range 713-786 K), near 2 MPa 16, cases 6 / 49 / 246 at 1.032 / 0.909 / 0.906 MPa, case 641 no P4; population_recount.md row Totals (204, the earlier 203 not reproduced), computed 2026-12-16
 % src: 2 MPa case 256 (2022-07-06, P4 1.89 MPa) in the 92-case slope set; OLS EI_NOx on t_fuel_avg_k, case_manifest.csv slope_set & Jet A: 0.0414 (92) / 0.0392 (91 without it), computed 2026-12-15
@@ -462,12 +435,12 @@ The response is steep below about 400~K and flattens above. Over 300 to 350~K th
 \end{figure*}
 % src: docs/analysis/reviewer_2026-12-15/t115_knee_jetA.png
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{Figures/t164c_knee.png}
-\caption{Jet~A NO\textsubscript{x} against fuel temperature at $\phi$ = 0.47--0.51 on each of the two continuous sweep days alone (left and centre, shaded: 68~\% interval of the break) and the distribution of the break from resampling cases within each day and for both days pooled with a day offset (right). The breaks fall near 400 and 443~K. The break moves between the days and with the sampled range, so the panels show a flattening, not a located transition.}
+\includegraphics[width=\columnwidth]{Figures/t164c_knee_compact.pdf}
+\caption{Jet~A NO\textsubscript{x} against fuel temperature at $\phi$ = 0.47--0.51 on the two continuous sweep days (left; solid: two-segment fit, dashed: straight line, shaded: 68~\% interval of the break) and distribution of the break from resampling cases within each day and pooled (right). Breaks fall near 400 and 443~K and move between days, so this shows a flattening, not a located transition.}
 \label{fig:knee_days}
-\end{figure*}
+\end{figure}
 % src: WP31 (D45 item 3): docs/analysis/reviewer_2026-12-16/t164c_knee.png; caption from Supplement Fig. S3; breaks 400 / 443 K and straight line rejected within each day: t168_knee_diagnosis.md sections 3-5, findings F47 (c)
 
 CO decreases with fuel temperature. In the matched band EI\textsubscript{CO} falls by 19~\% per 100~K for Jet~A (90 cases) and 18~\% for HEFA-SPK (20 cases), 19~$\pm$~3~\% pooled over the fuels with separate intercepts, and 15~\% over all pilot-and-main cases at 1~MPa with $\phi$, $T_3$, $P_4$ and fuel as covariates. UHC stays at 0.03--0.08~g/kg. Supplement Fig.~S3 shows the three indices for both modes.
@@ -510,8 +483,8 @@ CO falls steeply with $\phi$. The same-era CO ratios of the fuels (Sec.~\ref{sec
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{Figures/ei_phi.pdf}
-\caption{Equivalence-ratio sweeps at the three fuel-temperature levels.}
+\includegraphics[width=\textwidth]{Figures/ei_phi_compact.pdf}
+\caption{Measured EI\textsubscript{NOx} and EI\textsubscript{CO} against equivalence ratio at three fuel-temperature levels. Lines are fits to the filled points ($P_4$ 0.9--1.1~MPa) with slopes in g/kg per 0.1~$\phi$; open markers lie outside this pressure band and are not fitted.}
 \label{fig:ei_phi}
 \end{figure*}
 
@@ -526,12 +499,12 @@ Pressure was varied between about 1 and 2~MPa on three days, all at 589~K: two J
 % src: isolated PSR exponents: docs/specs/crn_stage_b.md sec. 2.3 table (skeletal mechanism, T3 757 K, n_NO 10 -> 20 bar: phi 1.0 0.14-0.17, phi 0.9 0.26-0.30; undiluted post-flame phi 0.9 0.41 at 1 ms) [Medium: one design check, scratch scripts]; "So n belongs to element E5, a finite-rate quench mixer" (same section); Correa 1993 Fig. 18 and conclusions 4-5 [Verified] via positioning_sources.md section A
 % src: pilot-only CO and the volumeless mixer: crn_stage_a.md ruling 13.4; [Medium] the falsification test (n at 366 K) is r2 review sec. 5 and an inference, not a result
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{Figures/pressure_exponent.pdf}
-\caption{Measured pressure exponent of NO\textsubscript{x} at $T_\mathrm{fuel}$ = 589~K. Left panel: matched 1 and 2~MPa cases. Colour indicates fuel, marker indicates injector configuration, and open markers show the mean of the low-pressure partners. Right panel: exponent per 2~MPa case against the pair-mean $\phi$. The dashed line is the fuel mean, and the band is the formal uncertainty.}
+\includegraphics[width=\columnwidth]{Figures/pressure_exponent_right.pdf}
+\caption{Pressure exponent of NO\textsubscript{x} per matched 2~MPa case at $T_\mathrm{fuel}$ = 589~K, against the pair-mean $\phi$. Colour indicates fuel. The dashed line is the fuel mean, and the band is the formal uncertainty.}
 \label{fig:pressure_exponent}
-\end{figure*}
+\end{figure}
 
 \subsection{Where NO\textsubscript{x} and CO Form in the Network}
 \label{sec:results_zones}
@@ -541,29 +514,28 @@ In the network NO\textsubscript{x} is made where the gas is near stoichiometric,
 % src: WP34: film forms no NOx on the NOx-equivalent basis (film share -0.0005 / -0.0002, contribution 0.00 in every fit): findings F81, docs/analysis/reviewer_2026-12-18/t210_zone_nox_basis.md secs. 1-3
 % src: docs/analysis/reviewer_2026-12-15/zone_no_budget.md section 4 (Q4 paper sentences). Budget is for one case per fuel-temperature level (363, 478, 588 K) [Medium for the real combustor].
 
-Table~\ref{tab:holdout} lists the result for every set. On the calibration set the mean $\ln$ bias of NO\textsubscript{x} is about zero and the RMS error 0.13 in $\ln$ (about 14~\%), several times the replicate scatter of 0.017. The 478~K interpolation is under-predicted by 14~\% and GS190 by 26~\%, the lean branch by 40~\% (median ratio 0.60) and the 2~MPa cases by 36~\%, about half of which the low model exponent explains. The mean $\ln$ bias of CO is within 0.15 on the calibration, 478~K, HEFA-SPK and era sets (RMS up to 0.34, Table~\ref{tab:holdout}) and over-predicted by a factor of 1.6 for GS190. A regression of $\ln$~EI on equivalence ratio and fuel temperature, fitted on the same 52 calibration cases, matches or beats the baseline network for NO\textsubscript{x} on every set, including the lean and pilot-only cases (RMS 0.18 and 0.35 against 0.65 and 0.59), is about as good for CO, and is worse for CO at 2~MPa (0.97 against 0.54) and for HEFA-SPK (0.32 against 0.21). The baseline network's value is thus not predictive skill over a smooth fit on these sets. It lies in the zone budget and in the test of a mechanism for the fuel-temperature effect. Pilot-only CO is structurally biased by the assumed quench representation, and the model sampling plane already carries the observed NO\textsubscript{2} share (0.07 against 0.08 measured in pilot-and-main operation, Supplement Sec.~S4).
+Table~\ref{tab:holdout} lists the result for every set. On the calibration set the mean $\ln$ bias of NO\textsubscript{x} is about zero and the RMS error 0.13 in $\ln$ (about 14~\%), several times the replicate scatter of 0.017. The mean $\ln$ bias of CO is within 0.15 on the calibration, 478~K, HEFA-SPK and era sets and over-predicted by a factor of 1.6 for GS190. A regression of $\ln$~EI on equivalence ratio and fuel temperature, fitted on the same 52 calibration cases, matches or beats the baseline network for NO\textsubscript{x} on every set, including the lean and pilot-only cases, is about as good for CO, and is worse for CO at 2~MPa (0.97 against 0.54) and for HEFA-SPK (0.32 against 0.21). The baseline network's value is thus not predictive skill over a smooth fit on these sets. It lies in the zone budget and in the test of a mechanism for the fuel-temperature effect.
 % src: docs/analysis/reviewer_2026-12-15/t136_checks.md sec. 1 (corrected regression, no fuel dummies; placeholders.py fixed), findings F36 (1)
 % src: WP28: CO bias / RMS from Table holdout (cal +0.02 / 0.34, 478 K -0.09 / 0.16, HEFA -0.10 / 0.21, era -0.14 / 0.16); the two-mode NOx RMS beats the regression at 478 K (0.09 vs 0.10) and 2 MPa (0.29 vs 0.42), so the comparison is restricted to the baseline
 
 \begin{table*}[t]
 \caption{Baseline network against measurement per set: bias = mean $\ln(\mathrm{EI}_\mathrm{model}/\mathrm{EI}_\mathrm{meas})$,
-RMS = root-mean-square of the same. Two-mode: NO\textsubscript{x} bias / RMS of the two-mode network ($r_m$ held). Regression: bias / RMS of $\ln$ EI regressed on $\phi$ and $T_\mathrm{fuel}$, fitted on the calibration set (not computed for the era set). The shares within $2\sigma_{\ln}$ and within a factor of two are in Supplement Table~S8.}
+RMS = root-mean-square of the same. Two-mode: NO\textsubscript{x} bias / RMS of the two-mode network ($r_m$ held). Regression: bias / RMS of $\ln$ EI regressed on $\phi$ and $T_\mathrm{fuel}$, fitted on the calibration set. The shares within $2\sigma_{\ln}$ and within a factor of two are in Supplement Table~S8.}
 \label{tab:holdout}
 \centering\small
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{llr cc cc c cc}
+\begin{tabular}{llr cc c c}
 \hline
- & & & \multicolumn{2}{c}{NO\textsubscript{x}} & \multicolumn{2}{c}{CO} & Two-mode & \multicolumn{2}{c}{Regression} \\
-Set & What it tests & $n$ & bias & RMS & bias & RMS & NO\textsubscript{x} & NO\textsubscript{x} & CO \\
+ & & & \multicolumn{2}{c}{NO\textsubscript{x}} & Two-mode & Regression \\
+Set & What it tests & $n$ & bias & RMS & NO\textsubscript{x} & NO\textsubscript{x} \\
 \hline
-Calibration & fitted & 52 & +0.00 & 0.13 & +0.02 & 0.34 & +0.03 / 0.10 & +0.00 / 0.09 & +0.00 / 0.26 \\
-Jet~A 478~K & interpolation & 19 & $-$0.15 & 0.16 & $-$0.09 & 0.16 & $-$0.07 / 0.09 & $-$0.10 / 0.10 & $-$0.06 / 0.18 \\
-HEFA-SPK & fuel, Jet~A chemistry & 38 & +0.05 & 0.16 & $-$0.10 & 0.21 & +0.10 / 0.17 & +0.04 / 0.15 & $-$0.28 / 0.32 \\
-GS190 & fuel, Jet~A chemistry & 19 & $-$0.30 & 0.32 & +0.50 & 0.56 & $-$0.21 / 0.23 & $-$0.07 / 0.18 & +0.23 / 0.47 \\
-Era 2026/2025 & consistency, overlaps cal. & 71 & +0.01 & 0.16 & $-$0.14 & 0.16 & +0.04 / 0.14 & -- & -- \\
-2~MPa & pressure extrapolation & 5 & $-$0.44 & 0.44 & +0.40 & 0.54 & $-$0.29 / 0.29 & $-$0.41 / 0.42 & +0.92 / 0.97 \\
-Lean, $\phi < 0.42$ & extrapolation & 43 & $-$0.53 & 0.65 & +0.06 & 0.47 & $-$0.38 / 0.47 & +0.03 / 0.18 & $-$0.02 / 0.33 \\
-Pilot-only & mode extrapolation & 16 & +0.48 & 0.59 & +1.93 & 1.96 & +0.48 / 0.59 & +0.34 / 0.35 & +2.06 / 2.07 \\
+Calibration & fitted & 52 & +0.00 & 0.13 & +0.03 / 0.10 & +0.00 / 0.09 \\
+Jet~A 478~K & interpolation & 19 & $-$0.15 & 0.16 & $-$0.07 / 0.09 & $-$0.10 / 0.10 \\
+HEFA-SPK & fuel, Jet~A chemistry & 38 & +0.05 & 0.16 & +0.10 / 0.17 & +0.04 / 0.15 \\
+GS190 & fuel, Jet~A chemistry & 19 & $-$0.30 & 0.32 & $-$0.21 / 0.23 & $-$0.07 / 0.18 \\
+2~MPa & pressure extrapolation & 5 & $-$0.44 & 0.44 & $-$0.29 / 0.29 & $-$0.41 / 0.42 \\
+Lean, $\phi < 0.42$ & extrapolation & 43 & $-$0.53 & 0.65 & $-$0.38 / 0.47 & +0.03 / 0.18 \\
+Pilot-only & mode extrapolation & 16 & +0.48 & 0.59 & +0.48 / 0.59 & +0.34 / 0.35 \\
 \hline
 \end{tabular}
 \end{table*}
@@ -574,7 +546,7 @@ Pilot-only & mode extrapolation & 16 & +0.48 & 0.59 & +1.93 & 1.96 & +0.48 / 0.5
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{Figures/zone_mainonly.png}
+\includegraphics[width=\textwidth]{Figures/zone_mainonly_compact.pdf}
 \caption{(a) Share of the exit NO\textsubscript{x} formed in each zone of the calibrated network (baseline and two-mode) for Jet~A at about 0.95~MPa and $\phi$ near 0.47 at three fuel temperatures, and for a pilot-only case at about 0.5~MPa (baseline only, since the near-stoichiometric bin carries no fuel there). The two-mode network holds $r_m$ at the baseline value. In the pilot-only case one zone contributes a negative share, so the others exceed one. (b) Measured NO\textsubscript{x} emission index against main-circuit fuel temperature for the GS190 series with only the main circuit heated ($\phi$ = 0.52, pilot fuel at 310 to 345~K), together with the baseline and two-mode networks frozen at their calibrations. The first point coincides with a 15~K rise in inlet air temperature, so the series is judged from 427~K upward, on four points from a single day. Both networks run GS190 with the Jet~A mechanism, and the pilot channel they share appears too strong on this series (Sec.~\ref{sec:results_model}).}
 \label{fig:zone_mainonly}
 \end{figure*}
@@ -635,35 +607,25 @@ The network does not show that this is what happens in the flame. The data are c
 % src: alternatives: Murdock GT2026 (references/2026_TurboExpo_Murdock_LII.txt Table 1: Jet A mean BP 493.1 K, final BP 561.8 K at 0.1 MPa; text "jet penetration decreases rapidly as fuel temperatures approach the boiling point"); Philo 2023 via docs/literature/comrad_library.md (philo2023fuel: main flame wings move downstream and inward with fuel T) and comrad_flowfield_inputs.md (IRZ size insensitive to fuel temperature, Sec. 4.1, Fig. 13(b) [Read]); r2 review sec. 4-5 (pilot/main split, unmixedness sign, PLIF, volatility test)
 % [Medium] "boiling range higher at 1 MPa, flashing not established": reasoned, no vapour-pressure curve in the repo (crn_stage_b.md table E4 [Low])
 \begin{table*}[t]
-\caption{Limits, alternatives and dependence on calibration. Type: data coverage, parametric, structural, calibration (a choice made after seeing data, or a property of the fit), or an alternative with its status (open, screened or partly addressed). ``$r_m$ free'': rests on the fit with $r_m$ also free. Screened: forward screen on the corrected-area network at the two-mode parameters with the bin off, not refitted, same 11 paired cases; paired NO\textsubscript{x} ratio from cold to 589~K against 1.49 measured (an unpaired bin mean) and lean CO against a measured fall of about 35~\% (one day). The full limits list is Supplement Table~S7, the alternatives in full are Supplement Table~S9 and the screened elements Supplement Table~S10.}
+\caption{Limits, alternatives and dependence on calibration. Type: data coverage, parametric, structural, calibration (a choice made after seeing data, or a property of the fit), or an alternative with its status (open, screened or partly addressed). ``$r_m$ free'': rests on the fit with $r_m$ also free. The full limits list is Supplement Table~S7, the alternatives in full are Supplement Table~S9 and the screened elements Supplement Table~S10.}
 \label{tab:limits}
 \centering\footnotesize
 \begin{tabular}{p{4.3cm}p{10.4cm}p{1.9cm}}
 \hline
 Item & Value, consequence, or what would show it & Type \\
 \hline
-Total misfit against the baseline & Not significant when cases are grouped by test day ($t(10) = 1.24$, $p = 0.24$); one day carries 75~\% of it & data \\
 Freedom in the unmixedness at 589~K ($r_m$ free) & With $S_{589}$ held at the baseline value, $f(589~\mathrm{K})$ is only 0.03 and 35~\% of the slope is recovered & parametric \\
-GS190 CO within a factor of two & Falls from 16 to 13 of the same 19 cases (15 of 21 on the two-mode run's longer case list) & structural \\
 Lean-end CO (Jet~A, 1~MPa, 5 days) & Response to heating measured $-35$ to $-45$~\% (Sec.~\ref{sec:results_data}), two-mode network $+59$~\% (original-area network; 1.55 on the corrected-area network, Supplement Table~S10), baseline about no change ($-1$~\%): a cost of a share $f$ that does not depend on the main-bank $\phi$; lean-branch CO median from 1.03 to 1.27 times the measurement & structural \\
 % src: T203 docs/analysis/journal_program_2026-12-17/t203_lean_hardened.md: phi-adjusted level contrast -45 % [-52, -35]; same-day pairs 2021-05-12 CO ratios 0.62 / 0.68 / 0.66
-Concurrent exhaust species & If the indicative N\textsubscript{2}O trend holds, every network predicts N\textsubscript{2}O rising where it falls; the two-mode family also raises lean CO where it falls. CO against NO\textsubscript{x} on the measured cases: two-mode $-1.8$, baseline $-3.0$, measured $-0.79$ & structural \\
 \hline
 $r_m$ held & Held at the baseline value after the pilot-only result was seen & calibration \\
-Multi-start rule & Overridden once: two random starts ended at higher objectives; accepted because the $\kappa_d$ profile covers the weak direction from both sides & calibration \\
 Lean cut at $\phi = 0.42$ & Set after earlier failures at the lean end & calibration \\
 Paired day bootstrap & Resamples the observations but holds both fitted networks fixed: shows that two fixed predictions differ consistently, not that the gain would survive a recalibration on other days & calibration \\
 Wall areas & Configured 2.54 times smaller than the geometric ones (unit slip found after calibration); results stand on $q \times A$ as configured; a recalibration with the corrected areas is in progress, so the network numbers are provisional & calibration \\
 Profile band of $\kappa_d$ & Treats the cases as independent although they cluster by test day; $r_m$ inherited from the same observations as the baseline & calibration \\
 \hline
 Spray or atomisation property that flattens (viscosity, surface tension, droplet heat-up) & Fuel PLIF at 366 and 589~K; bulk flashing unlikely (fuel 100--190~K below its saturation range, Sec.~\ref{sec:results_pm}) & open \\
-Flame anchoring changes~\cite{philoEffectFuelTemperature2023} & Main reaction zone moves inward while the recirculation zone keeps its size. Forward screen on the fitted network, not refitted, same 11 paired cases: a shift of the flame position gives 1.24 and raises lean CO by 24~\% & screened \\
-Main fuel burning at the pilot--main interface & Forward screen on the fitted network, not refitted, same 11 paired cases: 1.32 to 1.33; lean CO up 34 to 46~\% & screened \\
-Main-bank unmixedness varying with fuel temperature & Forward screen on the fitted network, not refitted, same 11 paired cases: 1.26, as the baseline; lean CO as the baseline & screened \\
-Late burnout in the nitrogen film & Forward screen on the fitted network, not refitted, same 11 paired cases: 1.27; the paired CO fall overshoots (0.32 against 0.62 measured) & screened \\
-Late main fuel into a post-flame cell, its share moved to the near-stoichiometric bin & Forward screen on the fitted network, not refitted, same 11 paired cases: 1.40; lean CO up 30~\% & screened \\
-Combustion dynamics change~\cite{hodgeFuelTemperatureEffects2025} & High-rate pressure records (825~Hz instability); channels logged at 100~Hz; the smooth trend over the sweep days (304 to 549~K) excludes only an abrupt switch-off & open \\
-Part of the effect belongs to the pilot & Main-only series: no pilot part resolved above 427~K. Pilot alone at flat $T_3$: 15 to 25~\% of the full-flame slope. With a separate, constant pilot unmixedness ($r_m$ also free, 0.097; its pilot-only NO\textsubscript{x} not evaluated) the Jet~A slope recovery is 40~\% (29--60~\%) instead of 57~\%, and $S_{589}$ is then not identified. The share's contribution, about 2~g/kg, holds under either treatment, the pilot's part does not (Sec.~\ref{sec:results_model}) & partly addressed \\
+Part of the effect belongs to the pilot & Main-only series: no pilot part resolved above 427~K. Pilot alone at flat $T_3$: 15 to 25~\% of the full-flame slope. The share's contribution, about 2~g/kg, holds under either treatment, the pilot's part does not (Sec.~\ref{sec:results_model}) & partly addressed \\
 \hline
 \end{tabular}
 \end{table*}

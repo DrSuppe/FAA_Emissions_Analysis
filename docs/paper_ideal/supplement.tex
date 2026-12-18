@@ -169,6 +169,9 @@ EI_f = \frac{10^{-6}}{x_{CO_2} + x_{CO} + x_{UHC}}\;\frac{1000}{M_C + (H/C)\,M_H
 \end{equation}
 and $EI_i = \mathrm{ppm}_i\, M_i\, EI_f$. Here $y = 4$ is the hydrogen-to-carbon ratio assigned to the UHC, $h$ the water mole fraction of the inlet air, $x_{CO_2,a} = 412$~ppm the ambient CO\textsubscript{2}, $M_C = 12.0107$ and $M_H = 1.00797$~g/mol. NO\textsubscript{x} is NO + NO\textsubscript{2} expressed as NO\textsubscript{2} ($M = 46.0055$~g/mol). UHC is the flame-ionization-equivalent sum of the FTIR hydrocarbons, expressed as CH\textsubscript{4} ($M = 16.04$~g/mol).
 
+% src: moved from the paper Sec. 3.1 (D46 B3); medians 0.973 / 0.954 / 1.006 as in the paper before the cut ($\dot{N}_{exh}$: exhaust molar flow)
+The index formed from the metered flows instead, $EI_{i,met} = x_i M_i \dot{N}_{exh} / \dot{m}_{fuel}$, gives a ratio $EI_{i,met}/EI_{i}$ that is the same for every species and equals one when the probe samples the fully mixed stream and the metering is right. Its median is 0.973 for Jet~A, 0.954 for HEFA-SPK and 1.006 for GS190.
+
 \subsubsection{Case Flags}
 
 Of the 262 cases, 4 show condensed water and are re-wetted with the facility correction, 24 drift, 14 have a low signal-to-noise ratio, 87 have fewer than 30 valid spectra, 15 have a film-nitrogen share $\beta$ (the share of the metered film nitrogen that the measured carbon implies, Sec.~\ref{app:closure}) outside 0.85 to 1.15 (the facility carbon balance lies within 89 to 109~\% for all 256 cases that carry it), and 3 had an inverted window that was reduced after swapping its bounds. 
@@ -189,7 +192,8 @@ The film test of Sec.~3.1 of the paper rests on four assumptions, which we state
 The carbon closure of Sec.~3.1 of the paper, and with it the ratio of the metered-basis to the carbon-balance emission index, changes with the test campaign, not with the fuel. The dry
 carbon ratio, measured over predicted CO\textsubscript{2} for complete combustion of the metered fuel and air, is 1.018 on the 2022
 days at 1~MPa (0.98 to 1.055 on the 2020--2021 days). In 2025--2026 it is 0.983 at the 0.5~MPa points, all pilot-only (a deficit of 3.4~\% against 2022), and 0.964 at the 1~MPa points, all pilot-and-main (5.3~\%). With both 2025--2026 pressures pooled, the dry metric is 0.973, a deficit of 4.4~\%.
-% src: WP34: 1 - 0.973/1.018 = 4.4 % (final Codex audit rows 58-59; the stale cross-reference to 4.6 % removed) 2022 had no 0.5~MPa points, and its 2~MPa value (1.013) equals its 1~MPa value within 0.005, so the 0.5~MPa deficit is a comparison across pressure. Pressure, air flow, equivalence ratio and pilot-only operation varied together in 2025--2026, so the data cannot separate an air-metering, fuel-metering or sampling cause, and the cause is not established.
+% src: WP34: 1 - 0.973/1.018 = 4.4 % (final Codex audit rows 58-59; the stale cross-reference to 4.6 % removed)
+2022 had no 0.5~MPa points, and its 2~MPa value (1.013) equals its 1~MPa value within 0.005, so the 0.5~MPa deficit is a comparison across pressure. Pressure, air flow, equivalence ratio and pilot-only operation varied together in 2025--2026, so the data cannot separate an air-metering, fuel-metering or sampling cause, and the cause is not established.
 The step is the same for Jet~A and HEFA-SPK once the fuel hydrogen-to-carbon ratio is accounted for.
 % src: findings F58; docs/analysis/closure_debate_2026-12-16_round2.md secs. 2.1, 3 and 5.1
 Expressed as the share $\beta$ of the metered film nitrogen that the measured carbon implies, the daily medians are 0.84 to 1.05 in 2020--2021, 0.93 to 0.97 in 2022 (Jet~A and GS190), 0.98 to 1.14 in 2025 and 1.08 to 1.12 in 2026, for Jet~A and HEFA-SPK alike. The 2022 campaign is the most uniform; the 2020--2021 and 2025 campaigns vary from day to day by up to 0.2.
@@ -418,6 +422,8 @@ chemistry. The campaign-era set (71 matched Jet~A cases, 2026 against 2025) over
 construction and is a consistency check only. Three sets lie outside the calibrated range and are true
 extrapolations: the lean branch, $\phi < 0.42$ of all fuels (43), the 2~MPa cases (5) and pilot-only operation (the 16 Jet~A pilot-only cases; the 22 HEFA-SPK pilot-only cases belong to no set).
 The sets are defined on the case list of the calibration configuration. The era check counts only the 33 of its 71 cases that are in no other set, which is the number in Fig.~\ref{fig:model_meas}. Of the 16 cases run at 2~MPa, five Jet~A cases at $\phi \ge 0.42$ form the 2~MPa set, and the remaining 11 are scored in the lean set (8) or the GS190 set (3). The HEFA-SPK set holds 38 of the 66 reduced HEFA-SPK cases, all pilot-and-main at $\phi \ge 0.42$ and including the 20 slope cases. The other 28 are 6 lean cases, in the lean set, and 22 pilot-only cases that belong to no set. GS190 has 30 reduced cases: 19 in its set, 9 in the lean set and 2 off-level cases in no set.
+% src: moved from the paper Sec. 5.1 (D46 A1); WP33: case map 92 / 91 / 89 / 90 (case 256 the 2 MPa case; F25 89-case set; 90-case CO count)
+The slope set holds 92 cases on 12 test days, 91 of them at 1~MPa (0.039 without the one 2~MPa case), 89 in the network's case list (slope within 0.001) and 90 with a CO value.
 % src: docs/analysis/reviewer_2026-12-15/population_recount.md (case_manifest.csv); cal_phi_min applies to phi_metered (src/faa_emissions_analysis/calibration/targets.py lean_mask)
 
 \section{Extended Results}
@@ -436,7 +442,7 @@ Figure~\ref{fig:matrix} plots the test matrix of the paper.
 The slope is robust to how the days are weighted (Table~\ref{tab:slope_robust}). Every tested subset with at least eight test days gives 0.036--0.045~g\,kg$^{-1}$\,K$^{-1}$, with or without day offsets. The 2026 data move it most: they hold 61 of the 92 cases on two days, and leaving them out lowers the slope to 0.036 (by 12~\% in the pooled fit and 18~\% with day offsets), while it still exceeds zero by more than four standard deviations in the pooled fit. Removing the flagged cases is the next largest change. The single-era point slopes of 2025 and 2026, 0.038 and 0.046, are close, and the earlier eras are too small to stand alone. With day offsets the two-segment break stays at 443--452~K in eight of nine subsets, but since the break also moves with the sampled range, this does not locate the transition, and the slope above it, $-0.004$ to 0.031~g\,kg$^{-1}$\,K$^{-1}$, is the weak part.
 
 \begin{table}[t]
-\caption{Jet~A NO\textsubscript{x} fuel-temperature slope [g\,kg$^{-1}$\,K$^{-1}$] for subsets of the 92 cases at $\phi$ = 0.47--0.51. In parentheses: standard deviation of the test-day bootstrap. Day offsets: separate intercept per test day. Down-weighted: each 2026 day weighted as an average day. Flagged: drift or short-window cases. Subsets with three test days or fewer are point estimates. The 2020--21 and 2022 eras alone (7 and 6 cases) are not determined and are omitted. --: bootstrap standard deviation not usable (unstable over the resampled days).}
+\caption{Jet~A NO\textsubscript{x} fuel-temperature slope [g\,kg$^{-1}$\,K$^{-1}$] for subsets of the 92 cases at $\phi$ = 0.47--0.51. In parentheses: standard deviation of the test-day bootstrap. Day offsets: separate intercept per test day. Down-weighted: each 2026 day weighted as an average day. Flagged: drift or short-window cases. Subsets with three test days or fewer are point estimates. The 2020--21 and 2022 eras alone (7 and 6 cases) are not determined and are omitted. --: bootstrap standard deviation not usable (unstable over the resampled days). For the mixed model: the day-jackknife standard error. Mixed model: random intercept and random slope per test day, on the 89 cases from days with at least two cases.}
 % note: WP19 round 6 (r1): the 0.039 sd of the day-offset fit without 2025 dropped as unusable
 \label{tab:slope_robust}
 \centering\small
@@ -454,10 +460,14 @@ Without 2022 & 86 / 9 & 0.040 (0.006) & 0.045 (0.006) \\
 Without 2025 & 74 / 9 & 0.042 (0.006) & 0.045 (--) \\
 Without 2026 & 31 / 10 & 0.036 (0.008) & 0.036 (0.018) \\
 2026 down-weighted & 92 / 12 & 0.037 (0.007) & 0.039 (0.006) \\
+Day fixed effects, with $\phi$ terms & 89 / 9 & & 0.042 \\
+Day mixed model & 89 / 9 & \multicolumn{2}{c}{0.038 (0.008)} \\
+\quad day sd of the slope & & \multicolumn{2}{c}{0.017 (44~\%)} \\
 \hline
 \end{tabular}
 \end{table}
 % src: docs/analysis/reviewer_2026-12-15/t139_slope_robustness.md Table 1 and reading items 1-5 (script t139_slope_robustness.py, B 2000 day bootstrap, seed 0); break 443-452 K and above-break slopes from Table 2 there [Verified computed; interpretation Medium]
+% src: rows 1-3: docs/analysis/reviewer_2026-12-15/t139_slope_robustness.md Table 1 (= Supplement Table S6 rows All, Without 2026, 2026 down-weighted, pooled column); rows 4-6: docs/analysis/journal_program_2026-12-17/lmm/lmm_report.md (fitted model and self-check sections), findings F71
 
 \subsection{Shape of the Jet~A Response}
 
@@ -656,6 +666,14 @@ such residence time: its mixer brings pilot and main products together instantly
 element is the reason the network over-predicts pilot-only CO (Sec.~\ref{app:lean}), so both errors point
 to one missing piece, a mixing zone of finite length. The test of the fuel-temperature mechanism that follows from
 this, an exponent measured at 366~K, is stated in Sec.~5.5 of the paper.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Figures/pressure_exponent.pdf}
+\caption{Matched 1 and 2~MPa cases at $T_\mathrm{fuel}$ = 589~K (left; colour: fuel, marker: injector configuration, open markers: mean of the low-pressure partners) and the exponent per 2~MPa case (right).}
+\label{fig:pressure_pairs}
+\end{figure*}
+% src: moved from the paper (D46, user decision F4: the paper keeps the right panel only); docs/paper_ideal/Figures/pressure_exponent.pdf
 
 \section{Alternatives in Full}
 
