@@ -374,6 +374,35 @@ calibration cases at 589~K hardly respond to it once the near-stoichiometric bin
 % src: grids: data/processed/calibration/2026-12-14_stageb_e1_rmfix/README.md line 5 (10 cells fit, 20 cells final); d37a_verifier.md sec. 2 table (J 10 cells 1.1244 / 1.0670, 20 cells 1.1206 / 1.0534); 104 x (1.121 - 1.053) = 7.1; profile 1.1243 - 1.0670 = 0.057 x 104 = 5.9 (F40)
 % src: J 1.053 vs 1.121 (20 cells) and same parameter count / nesting: docs/findings.md F39, d37a_verifier.md sec. 2; kappa_d = 0 costs delta chi2 5.9 and the profile band: findings F40, docs/analysis/reviewer_2026-12-15/rmfix_kappa_band_interim.csv; S_589 0.036 +/- 0.037 not identified: F39, d37a_verifier.md finding 3
 
+\subsection{Separate Pilot Unmixedness}
+\label{sec:spilot}
+
+To test how much of the two-mode gain runs through the pilot, the two-mode network was refitted with its own, temperature-independent pilot unmixedness and $r_m$ free. Three of four starts agree within $1.2\times10^{-4}$ in $J$ and 0.11$\sigma$ in every parameter. The fourth ends in a separate, much worse basin, as in the two-mode fit. The fitted values are $S_{366} = 0.166 \pm 0.015$, pilot unmixedness $0.145 \pm 0.030$, $L_e = 0.713$~m, $r_m = 0.097$, $\kappa_d = (5.8 \pm 1.8)\times10^{-4}$~K$^{-1}$ ($f$(589~K) = 0.128) and $J = 1.088$ against 1.067 for the two-mode network on the fit grid. $S_{589}$ ends at its lower limit (0.0021) and is not identified. It is reported as $< 0.01$, since moving it to 0.008 changes $J$ by only $8\times10^{-4}$. Table~\ref{tab:spilot} compares the recoveries.
+
+\begin{table}[t]
+\caption{Recoveries with the shared and the separate pilot unmixedness. Slope ratio: model over measured slope of EI\textsubscript{NOx} against fuel temperature on the 34 Jet~A calibration slope cases (9 days, day bootstrap). Paired: cold to 589~K on three cases with all circuits re-run hot. Main-only: GS190 series above 427~K. Zone shares: part of the modelled rise from 363 to 588~K on one same-day case pair.}
+\label{tab:spilot}
+\centering\small
+\begin{tabular}{lccc}
+\hline
+Quantity & Baseline & Shared pilot & Separate pilot \\
+\hline
+Slope ratio, calibration cases & 0.40 & 0.94 & 0.59 \\
+Paired NO\textsubscript{x} rise (measured +49~\%) & +20~\% & +40~\% & +26~\% \\
+Paired CO change (measured $-38$~\%) & $-37$~\% & $-29$~\% & $-21$~\% \\
+Main-only rise, pilots as run & 8~\% & 71~\% & 81~\% \\
+Slope with pilots heated / measured & 1.0 & 1.9 & 1.3 \\
+Zone shares of the rise, bin / pilot & 0 / 80~\% & 36 / 59~\% & 65 / 25~\% \\
+Objective $J$, fit grid & 1.124 & 1.067 & 1.088 \\
+\hline
+\end{tabular}
+\end{table}
+% src: findings F80; docs/analysis/reviewer_2026-12-17/t207_spilot_verifier.md (gate, Parameters, Recoveries, Zone budget tables); t207_spilot_runs.csv, t207_zone_elements.csv
+% src: slope ratio 0.40 / 0.94 / 0.59 (day bootstrap B 2000); separate keeps 36 % (95 % CI 24-49 %) of the shared gain; mapped onto the paper's 31 -> 57 %: about 40 % [Medium]
+% src: main-only baseline 0.20 / 2.41 = 8 %; heated slopes 0.0139 / 0.0265 / 0.0175 over measured 0.0139 = 1.0 / 1.9 / 1.26; kappa_d 5.76e-4 +/- 1.8e-4
+
+On the calibration cases the separate pilot keeps 36~\% (24--49~\%) of the shared network's slope gain over the baseline, about 40~\% of the measured slope on the 31 to 57~\% scale of the paper. Lean-end CO could not be evaluated for this fit.
+
 \subsection{Case-Set Bookkeeping}
 
 The cases are grouped by fuel-temperature level and by mode. A case belongs to a level when its temperature is the nearest of 366, 478 and 589~K within 30~K. The calibration set is 52 Jet~A pilot-and-main cases at about 1~MPa, 366 and 589~K and metered global $\phi \ge 0.42$, from 11 test
