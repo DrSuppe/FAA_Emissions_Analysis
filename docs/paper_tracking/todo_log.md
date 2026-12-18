@@ -328,3 +328,6 @@ apparent dilution.
 ## T110 (CEO) FTIR folder and recipes
 - 2026-12-14 `doing` -> `done` (agent-t110-2026-12-14 merged, docs/data/ftir_equipment_and_recipes.md). Also: the MKS R4 recipe notes say the CO2 (20) component is spanned with a 14-20 % cylinder; the PRN's single "CO2% 191C" column (T101) is the quantity to test with the 2 % bottle (T98). FID CSV names are empty for 2026-10-22 in the sheet: if final data is missing, it is the FID, not the PRN.
 - 2026-12-14 F27: O2 sensor documentation (docs/data/o2_sensor.md); F26 downgraded to [Medium]; T98 is the decisive check.
+
+## T182 (CEO) compute queue
+- 2026-12-18 01:03 kernel panic at 00:55 (WindowServer watchdog, machine overloaded) killed the areafix refit (25 evals, best J 1.083) and the paused LOO folds (6 of 8 rmfix folds have fit.json). Queue relaunched at nice 20 with the partial fit.log moved aside; the user chose refit first, e2-burnout merge later.
