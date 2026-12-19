@@ -360,4 +360,4 @@ apparent dilution.
 - 2026-12-18 16:10 `doing` -> `done`: checker ran all nine scripts, fixed the zone bar labels, found the exporter's case-selection defect (fixed: mode from model_final.csv, 33 points, 444 K). Side effect: the supplement's matrix and closure figures were stale (2026-12-08, 257 cases vs 261 now) and were regenerated.
 
 ## T216-T218 (CEO) overnight 2026-12-18
-- 17:45 user: continue overnight until about 08:00. Queue resumed (s589fix, then LOO). Opened T216 cold read, T217 Codex review, T218 CITE-NEEDED research. Merge of feat/e2-burnout stays on Monday (user decision this morning).
+- 22:30 user: continue overnight until about 08:00. Queue resumed (s589fix, then LOO). Opened T216 cold read, T217 Codex review, T218 CITE-NEEDED research. Merge of feat/e2-burnout stays on Monday (user decision this morning).
