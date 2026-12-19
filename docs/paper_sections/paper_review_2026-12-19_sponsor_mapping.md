@@ -15,3 +15,19 @@ The review was written against the Overleaf copy (it cites [T42]/[U6]/[U7] place
 | disclosure | Dimensions, air splits, fuel supplier, award number | Not a text question | For the user with the sponsor; the award number belongs in the Acknowledgments placeholder |
 
 Codex read the diff for writing clarity afterwards (docs/paper_sections/paper_review_2026-12-19_wp42b_codex_writing.md).
+
+## Second sponsor-style review (user-supplied 2026-12-19 night, "substantially better paper"), mapped and applied as WP42c
+
+The reviewer read a 13-page copy whose bibliography printed internal notes and had five `[?]` citations. Our build at WP42b had none of that (main.bbl: zero note leaks, main.log: zero undefined citations) [Verified]; the leaks sit in the Overleaf-side bibliography, so the user must carry references.bib over with main.tex.
+
+| # | Item | Action |
+|---|---|---|
+| 1 | Wall areas as a release blocker; proposed equivalence q_corrected = 2.0/2.54 | Code check: the wall heat loss is u_wall = q h_ref applied to the configured area and the area enters nowhere else (src/faa_emissions_analysis/model/network.py l.515, 599) [High]. Table 5 row now states the equivalence in words: the fit equals one with the geometric areas and a multiplier of 0.79 in place of the intended 2.0; the refit at 2.0 has not converged, so the numbers stay provisional. The sensitivity to the intended multiplier is the queued refit (T200/T222) |
+| 2 | Bibliography notes, Lu et al. authors, `[?]` citations, CFR 34.31 | Lu et al. author list corrected to the six authors of GT2020-14341 (proceedings table of contents, fetched) [Verified]. The two internal `note` fields removed from references.bib and references_overleaf.bib. CFR entry already prints 34.21 and 34.23; `[?]` absent in our build |
+| 3 | Mechanism misses the steep 300-366 K response | New Table 5 row (share zero below 366 K by construction, slope steepest there) and one conclusion sentence saying that part of the rise is unexplained |
+| 4 | Abstract too long | Not applied: the user judged the abstract fine (2026-12-19); abstract kept at 210 words |
+| 5 | CO figures on different bases | "over 366 to 589 K" added to the lean-end 35 to 45 % in the conclusion (body: 42, 45 and 35 % over 366 to 589 K, Sec. 5.3); abstract left as approved |
+| 6 | Sensible-heat attribution too definitive | Labelled "by a stoichiometric thermal-NO estimate" in introduction and conclusion; Sec. 5.2 retitled "The Sensible-Heat Estimate". Closes fork T224 item (b) |
+| 7 | FAA disclaimer, DURIP line, CFR, setpoint, headings | ASCENT acknowledgment and disclaimer wording inserted verbatim from ascent.aero/disclaimer with project 067 and bracket placeholders for the award number and the FAA project managers (user fills). The DURIP question concerns the Overleaf copy's acknowledgment, which our main.tex never had; the user decides. Setpoint placeholder remains the user's |
+
+Page count: 13 after these additions; the user accepted 13 pages (2026-12-19 night), so no structural cut was made (T223 and T226 stay open as optional).
