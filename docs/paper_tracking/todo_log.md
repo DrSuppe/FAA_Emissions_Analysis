@@ -367,3 +367,6 @@ apparent dilution.
 
 ## T217 (CEO) Codex review of the 12-page paper
 - 2026-12-19 00:30 `doing` -> `done`: gpt-6.3-astra, high effort, "major revision". Triage agent verified each item; WP41 applied the mechanical ones (a lost limits row restored to S7, the closure propagation paragraph moved to S1.2 with the S6 pointer repaired, CFR 34.21/34.23 bib entry, "8 cases", Fig 1 and Table 5 pointers, "+55 % in one corrected-area forward case", Fig 7a legend line). Content decisions ranked in T220.
+
+## T222 (CEO) post-priority queue
+- 2026-12-19 `doing`: scripts/queue_after_priority.sh written and syntax-checked, not started; start: `nohup zsh scripts/queue_after_priority.sh >> data/processed/calibration/queue.log 2>&1 &`. M3 stage gated: no postflame_0 fit config with g_366 box 0.2 exists on feat/e2-burnout (architect must create it and touch configs/.m3_bound_decided).
