@@ -1,0 +1,55 @@
+# Tight review R4 (acceptance strategy), 2026-12-19
+
+Read: main.pdf pp. 1-12, main.tex (all), handoff_2026-12-19, T215/T218/T219/T220, Codex triage (items not repeated except where I vote). Line numbers are main.tex (671 lines, md5 f934b303...).
+
+## Verdict
+- As is: acceptance probability about 55-65 % [Low]. The data story (Fig. 3, sensible-heat bound, uncertainty budget) is strong and unusually honest for the venue; the risks are a model headline the paper itself calls provisional, no quotable one-sentence claim, and visible placeholders.
+- After the one-day list: about 70-78 % [Low]. Most of the gain comes from moves 1-3 (a quotable claim, one provisional qualifier, placeholders removed); the remainder is reader-load reduction.
+
+## Scorecard (0-3)
+1. First page: 1. Abstract (208 words by my count, limit 200, l.109) is a number list with no sentence a committee member can quote and no "so what" for an injector or engine designer; the intro's three contributions (l.181) are the first quotable text and are dense.
+2. One story: 2. Question, data, answer, limits are all there, but Secs. 3.1 closure paragraph, 4.3-4.4, 5.4, 5.6 and the 5.7 pilot-attribution block read as a record of what was done.
+3. Conclusions: 2. Conclusion para 1 is actionable and tied to evidence; para 2 stacks eight percentages, with "provisional" appearing only here (l.647ish) and not in the abstract, so the limit is not in the same breath as the claim.
+4. Figures: 2. Fig. 3 carries the paper but sits on p. 7, after 6 pages of setup, and its caption states the layout, not the finding; Figs. 4 and 6 are the shedding candidates.
+5. References: 2. Heated-fuel and SAF work is well covered (Marchionna, Wiest, Lu, McDonald, Griebel, Correa, He); the CRN/pilot-NOx side leans on Glarborg, Zeldovich, Lavoie, Lyons, Fric but cites no CRN-for-gas-turbine-emissions precedent (see below).
+6. Tone: 2. Mostly calibrated, but several sentences confess against the paper's own result ("weaker test than it looks", "absence of a cost, not a hold-out success", "no better than a two-variable regression") and two placeholders are visible.
+
+## Ranked one-day moves (max eight)
+| # | What | Where | Lines | Why it moves accept | Min | Score | Conf. |
+|---|---|---|---|---|---|---|---|
+| 1 | Add one quotable lead sentence to the abstract: heating Jet A 366 to 589 K raises NOx 44 to 48 % at matched phi, sensible heat explains a third to two fifths, a hot main fuel partly near stoichiometric is consistent with the rest but not demonstrated. Pay the words by deleting the "pilot's part" sentence and the 31/57/40 chain down to 57 % and about 40 % (also brings abstract to <=200 words) | l.112 | 0 net (word-neutral) | Committee members and session chairs read abstract plus conclusion; today they cannot quote the result | 25 | 3 | [Medium] |
+| 2 | Qualify the model numbers once, where first stated, not only in the conclusion: "(provisional, wall-area recalibration pending)" after the first network percentage in abstract and intro. Vote on T220-1 | l.112, l.181 (and l.647 already has it) | +1 | A reviewer who finds "wall areas 2.54 times smaller" in Table 5 (l.~620) after an unqualified abstract reads concealment; stating it first converts it to candour | 10 | 3 | [High] |
+| 3 | Remove placeholders: "(setpoint to be added)" and "(nominal)" strings at l.235, "Acknowledgments to be added" l.660; fill from rig record or delete the clause | l.235, l.660 | 0 to -1 | Placeholders read as unfinished work to a tired reviewer; zero-cost fix | 10 | 2 | [High] |
+| 4 | Add one "so what" sentence at the end of the intro contributions (l.181), using only paper facts: a flame-temperature-only treatment of fuel heating captures at most a third to two fifths of the NOx rise, so fuel-cooled injector designs need the mixing response, which the data show flattens above about 400 to 450 K | l.181 | +2 | Turbo Expo reviewers ask "what do I do with this"; the paper never says | 15 | 3 | [Medium] (wording is mine; every number exists in Sec. 5.2) |
+| 5 | Shrink the Sec. 3.1 closure-step paragraph (l.282-292, about 17 column lines) to its decision content: step exists, cause unknown, up to about 5 % in phi across campaigns, within-campaign trends unaffected; move the rest to Supplement S1.2 (which already holds the closure history) | l.282-292 | +7 to +9 | Serves the record; the 5 % cross-campaign caveat is what the reader needs | 25 | 2 | [Medium] |
+| 6 | Fig. 4 (two sweep days, break bootstrap) to the supplement, keep one sentence in 5.1 with the break values; text at l.438-453 pointer becomes "Supplement Fig. SX". Resolves T215 (state "near 400 and 443 K" and let the supplement carry 444) | l.438-444, text refs "Figs. 3 and 4" in 5.1 | +12 to +14 (a column figure and caption) | Fig. 3 right panel already shows the break bootstrap; Fig. 4 repeats the message "flattening, not a located transition" | 20 | 2 | [Medium] (needs the supplement to take the figure and a compile check) |
+| 7 | Reword the three self-undermining lines without changing numbers: add "for NOx" to "no better than a two-variable regression" (T220-7); replace "weaker test than it looks" and "absence of a cost, not a hold-out success" with the neutral fact they state (fuel-blind element, close to measured slopes; pilot-only set informed the choice) | l.112, 5.7 bullets and paragraph after (about l.580-590) | about 0 | Honest content stays, defensive phrasing goes; avoids a reviewer quoting the paper against itself | 20 | 2 | [Medium] |
+| 8 | Fig. 3 placement and caption: move Sec. 5.1 start so Fig. 3 lands on p. 6 top (float [t], reference it in the first sentence of 5.1, and in the intro contributions); caption lead sentence states the finding ("NOx rises 44 to 48 % from 366 to 589 K and flattens above about 400 to 450 K; CO falls") | l.402, l.430-433 | 0 to +2 | The headline figure is the first thing a reviewer flips to | 20 | 2 | [Medium] (float placement may shift pages; check the 12-page cap) |
+
+Lines freed: about +20 to +25 against about 4 spent (moves 2 and 4 plus any wording). Use the net on the Sec. 5.7 reader-facing sentence "What this means for design" only if the user agrees; otherwise leave free as slack for Overleaf reflow, which usually costs 5 to 10 lines [Low].
+
+## Serves the record, not the reader (size in column lines, estimates from the PDF)
+- Sec. 3.1 closure-step paragraph, l.282-292: about 17 lines, could shrink to about 8 (move 5).
+- Sec. 5.4 equivalence-ratio and pilot-only paragraph (l.475-483): about 20 lines; the fuel comparison is needed (contribution 3), the ln-slope and pilot-only detail could halve to Supplement S4: save about 8.
+- Sec. 5.6 "Where NO and CO form" (l.509-520): about 22 lines; keep the zone-share sentence tied to Fig. 7a and the "film converts NO to NO2" fact, move the L_e sensitivity and the pressure-dependence remarks to the supplement: save about 8 [Low, needs the architect to confirm nothing else points to them].
+- Sec. 4.3 screening-run sentence and the assumed-inputs list (l.368-380): about 10 lines, partly provenance; could shrink by about 4.
+- Fig. 4 (move 6): about 14 lines.
+- Table 5 duplicates the conclusion's limits in prose and Sec. 5.7's last paragraph; keep the table, trim the repeated "pilot's part" sentence in 5.7 and the conclusion: about 5 lines.
+- Table 1 footnote and the Table 2 footnote: about 4 lines of detail the supplement has (S1, matrix); trim only if needed.
+Not record: Table 3 (uncertainty budget), Fig. 5, the sensible-heat bound (5.2), 5.3 data-alone summary. These are what a reviewer scores.
+
+## The one figure
+Fig. 3 (Jet A NOx and CO against fuel temperature at phi 0.47-0.51, day offsets removed, 92 cases). It shows the effect, its size, the concavity and the CO fall, with the data, not the model. It is on p. 7, its caption does not state the result, and the paper never opens with it. Fix with move 8. Fig. 7 is the mechanism figure but it carries the part the paper itself labels "not demonstrated", so it cannot be the lead. Drop candidates to supplement: Fig. 4 first, Fig. 6 second (the exponent 0.5 to 0.6 can stand on the sentence in 5.5 and the abstract; Fig. 6 costs about 12 lines) [Medium].
+
+## References: obvious priors present or not
+Present (judged from the printed list): fuel temperature and emissions (Marchionna 1974, Wiest and Heister 2014, Lu 2020, McDonald 2021, the programme's own reports), SAF emissions (Bulzan, Lobo, Corporan, Undavalli, Griebel), pressure scaling (Correa 1993, He 2015), Zeldovich thermal NO (Zeldovich, Lavoie, Baulch), unmixedness and NOx (Lyons 1982, Fric 1993), kinetics (Wang 2018, Glarborg 2018), Cantera.
+Gaps, all as "check for", none cited by me as fact:
+- A reactor-network emission-prediction precedent for gas turbine combustors (for example Rizk and Mongia on semi-analytical or network emission methods; Rutar and Malte on NOx in high-pressure jet-stirred reactors) [Low]: the CRN section has no precedent for the network architecture other than "each element has a precedent in the literature" (l.~330), and a reviewer will ask which.
+- Pilot-flame NOx in piloted or staged lean-premixed injectors (any of the NASA or NETL lean-direct-injection staging papers beyond He 2015) [Low].
+- Fletcher and Heywood 1971 and Ballal and Lefebvre 1973 are flagged CITE-NEEDED in REVIEW_COVER_NOTE.md (draft of 2026-12-10, possibly stale). T218 covers Ballal and Lefebvre.
+
+## Votes (one line each)
+- T215: Keep "near 400 and 443 K" in the text and relabel nothing; once Fig. 4 goes to the supplement, add "(444 K on the 1 K grid of the figure)" there. Effect on claims is nil [High].
+- T218: (a) Cite Ballal and Lefebvre next to the textbook with the caption "near-slot effectiveness, not the entrainment law", a half line; it shows the film model has a pedigree. (b) Drop the pointer to the uncitable McDonald draft unless it is submitted to a named journal; an untraceable cite costs more than it gives [Medium].
+- T219: H1 qualify, not pick: "35 to 45 %, 20 to 45 % when transferred" in one place (Sec. 5.3) and leave abstract at 35 to 45 % with the "if its CO yield is typical" clause it already has; H2 add the provisional qualifier at first mention (move 2); M8 state the cost in one clause or the reviewer finds it; the unstated cost is the sharper risk [Medium].
+- T220 top items: (1) mark every network recovery provisional once, in the abstract and intro (move 2), do not wait for a fit, none has passed (F84/F85) and the S589-held fit moved kappa_d 3.6-fold, which argues for the qualifier; (2) delete the "about 0.7 f" clause and state the 0.883 factor is carried over, shortens text; (3) use 57 % with 92 cases in the body if the 58 % table value carries the same footnote, otherwise state the 89-case value, whichever the text can defend in one clause; (4) restore the HEFA CO "about 1.5 standard errors" wording, it protects the fuel claim cheaply; (5) "numerically close to" and "in both fits": accept; (7) "for NOx": accept [Medium].

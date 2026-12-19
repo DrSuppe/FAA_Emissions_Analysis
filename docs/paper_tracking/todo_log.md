@@ -370,3 +370,4 @@ apparent dilution.
 
 ## T222 (CEO) post-priority queue
 - 2026-12-19 `doing`: scripts/queue_after_priority.sh written and syntax-checked, not started; start: `nohup zsh scripts/queue_after_priority.sh >> data/processed/calibration/queue.log 2>&1 &`. M3 stage gated: no postflame_0 fit config with g_366 box 0.2 exists on feat/e2-burnout (architect must create it and touch configs/.m3_bound_decided).
+- 2026-12-19 21:30 T221: quorum done (r1 referee minor revision, r2 clarity 22 undefined terms, r3 modelling 13 mismatches, r4 strategy 55-65 % -> 70-78 %, Codex accept after revision); WP42a applied (subscript bug 15+18 sites, stale LOO and wall-area sentences, PLIF, n defined), 12 pages kept; forks T223-T226 opened; synthesis docs/paper_sections/paper_review_2026-12-19_tight_synthesis.md
