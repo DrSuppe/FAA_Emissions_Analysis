@@ -361,3 +361,6 @@ apparent dilution.
 
 ## T216-T218 (CEO) overnight 2026-12-18
 - 22:30 user: continue overnight until about 08:00. Queue resumed (s589fix, then LOO). Opened T216 cold read, T217 Codex review, T218 CITE-NEEDED research. Merge of feat/e2-burnout stays on Monday (user decision this morning).
+
+## T216 (CEO) cold read
+- 2026-12-18 23:10 `doing` -> `done`: report paper_review_2026-12-18_coldread_12pp.md; WP40 applied M1-M7 (antecedents and pointers: Jet A exponent, S7, d ln EI_CO/d ln EI_NOx, NOx rise, S9, S8, +55 %); the user's original "Without them, down-weighted, ..." sentence left as written; content items H1, H2, M8 and the low items to T219 (user).
