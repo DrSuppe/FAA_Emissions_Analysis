@@ -19,6 +19,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
 
 R = S.ROOT
 FIG = R / "docs/paper_ideal/Figures"
@@ -188,10 +189,12 @@ def zone():
         pos += 1.0 if t == "StageB" else 1.45
     x = np.array(x)
     posb, negb = np.zeros(len(order)), np.zeros(len(order))
+    lg_handles = []
     for z in ZONES:
         v = np.array([zt[(zt.case == c) & (zt.tag == t) & (zt.zone == z)].share_NOx.sum() for c, t in order])
         a.bar(x, v, bottom=np.where(v >= 0, posb, negb), color=COL[z], width=0.8, edgecolor="white", lw=0.3)
-        lg.bar([0], [0], color=COL[z], label=NAME.get(z, z.replace("_", " ")))
+        # legend proxies as patches: zero-height bars on the legend axes drew a visible edge line through one entry
+        lg_handles.append(Patch(color=COL[z], label=NAME.get(z, z.replace("_", " "))))
         posb += np.clip(v, 0, None)
         negb += np.clip(v, None, 0)
     a.axhline(0, color="k", lw=0.5)
@@ -204,7 +207,7 @@ def zone():
     a.set_ylabel("share of exit NO$_x$", fontsize=7)
     a.text(0.0, 1.0, "(a)", transform=a.transAxes, fontsize=8, fontweight="bold", va="bottom", ha="left")
     lg.axis("off")
-    lg.legend(loc="center left", fontsize=5.6, handlelength=0.9, handleheight=0.9, labelspacing=0.35, borderaxespad=0, handletextpad=0.4,
+    lg.legend(handles=lg_handles, loc="center left", fontsize=5.6, handlelength=0.9, handleheight=0.9, labelspacing=0.35, borderaxespad=0, handletextpad=0.4,
               bbox_to_anchor=(0, 0.5))
     g = pd.read_csv(A / "t145_gs190_series.csv")
     runs = pd.read_csv(A / "t145_model_runs.csv").pivot(index="case", columns="model", values="EI_NOx")

@@ -213,6 +213,10 @@ recipe is unlikely as well. The O\textsubscript{2} channel is a diagnostic only 
 % note on dropped content: the old text's beta values (0.84-0.88 vs 1.07-1.14), "attributed to metering or analyzer span", and the HEFA residue 0.02-0.05 were removed: beta is the same closure re-expressed (r = -0.95) and the film-mixing statement is carried by the film subsection; keep the beta sentence if the architect wants the link to the nitrogen-film subsection (it still holds, it is just redundant). The old sentence "within 5 % of one at the median for every fuel" is superseded by the per-era values; the overall medians in the preceding paragraph (0.973 Jet A, 0.954 HEFA, 1.006 GS190) stay.
 % note: F19 says the metered-basis EI on three condensing days reads about 2.6 % high: those cases are already flagged and re-wetted, not repeated here.
 
+The closure step matters at a labelled $\phi$. With $\mathrm{d}\ln \mathrm{EI_{NOx}}/\mathrm{d}\phi = 4.9$ and $\mathrm{d}\ln \mathrm{EI_{CO}}/\mathrm{d}\phi = -22$ from the 138 Jet~A pilot-and-main cases at 1~MPa, a 5~\% error in $\phi$ near 0.49 is worth about 0.12 in $\ln$ NO\textsubscript{x} (13~\%) and a factor of 1.7 in CO.
+% src: WP33: 4.9 x 0.05 x 0.49 = 0.120 in ln NOx, exp(0.120) = 1.13; -22 x 0.0245 = -0.54, exp(0.54) = 1.71 [Verified: computed]; 3.4 / 5.3 % = 1 - 0.983/1.018 and 1 - 0.964/1.018 (findings F58)
+% src: WP41: paragraph moved verbatim from Sec. 3.1 of the paper at tag paper-15pp-final-2026-12-18 (cut in D46 B3); target of the 4.9 reference in Sec. S6
+
 Figure~\ref{fig:closure} shows the carbon closure and the metered-to-carbon-balance ratio per campaign era.
 
 \begin{figure*}[t]
@@ -421,7 +425,7 @@ Evaluated directly on the same 89 Jet~A cases as the other two networks, the sep
 \subsection{Case-Set Bookkeeping}
 
 The cases are grouped by fuel-temperature level and by mode. A case belongs to a level when its temperature is the nearest of 366, 478 and 589~K within 30~K. The calibration set is 52 Jet~A pilot-and-main cases at about 1~MPa, 366 and 589~K and metered global $\phi \ge 0.42$, from 11 test
-days; only 8 of them are at 589~K. The other sets are predicted without refitting, and each tests something
+days; only 8 cases are at 589~K. The other sets are predicted without refitting, and each tests something
 different. The 478~K Jet~A set (19 cases) is an interpolation between the two calibration levels on largely the same
 days and hardware: it tests the shape of the fuel-temperature dependence, not transfer. The HEFA-SPK (38) and GS190
 (19) sets run on the Jet~A mechanism, so they test the injector and stoichiometry under a different fuel, not fuel
@@ -535,12 +539,16 @@ Freedom in the unmixedness at 589~K (fit with $r_m$ free) & With $S_{589}$ held 
 GS190 CO within a factor of two & Falls from 16 to 13 of the same 19 cases (15 of 21 on the two-mode run's longer case list) & structural \\
 Lean-branch CO median & From 1.03 to 1.27 times the measurement & structural \\
 Lean-end CO response to heating (Jet~A, 1~MPa) & Measured $-42$~\%, two-mode network $+59$~\%, baseline about no change ($-1$~\%): a cost of a share $f$ that does not depend on the main-bank $\phi$ & structural \\
+Concurrent exhaust species & If the indicative N\textsubscript{2}O trend holds, every network predicts N\textsubscript{2}O rising where it falls; the two-mode family also raises lean CO where it falls. CO against NO\textsubscript{x} on the measured cases: two-mode $-1.8$, baseline $-3.0$, measured $-0.79$ & structural \\
 Slopes of HEFA-SPK and GS190 & Three test days each, each fuel in a campaign with Jet~A but not with the other; their difference from Jet~A lies inside the uncertainty budget (Table~\ref{tab:unc_budget_full}) & data \\
 \hline
 \end{tabular}
 \end{table*}
 % src: GS190 CO on the 19 common H-GS190 cases (two-mode adds cases 295, 297): baseline 16/19 within a factor of two, two-mode 13/19 (bias +0.50 / +0.54), from model_final.csv and residuals_final.csv of 2026-12-11_stageb and 2026-12-14_stageb_e1_rmfix, computed 2026-12-15 (WP25)
 % src: limits table with r_m held: per-era ratios /Users/timkayser/.claude/jobs/c4ca384d/tmp/d37a_slope/slope_bootstrap.md (Jet A EI_NOx 2026 49, 2025 81, 2022 58, 2021 148 %); GS190 CO x2 0.84 -> 0.71 and lean CO median 1.03 -> 1.27: holdout.csv of 2026-12-11_stageb and data/processed/calibration/2026-12-14_stageb_e1_rmfix (F39); pilot-only row deleted (r_m held, H-PO NOx = baseline). Row 'S_589 held' rests on the free-fit analysis (F22) and is labelled as such; row 'total misfit' now uses the r_m-held pair on the 20-cell grid (WP34: findings F82, t209_common_footing.md 'Day split', replacing F23b (2)); GS190 CO 16/19 (2026-12-11_stageb holdout.csv, 0.842 x 19) and 15/21 (rmfix holdout.csv, 0.714 x 21)
+% src: WP31: CO/NOx clause of the concurrent-species row: findings F65 (as-run, 89 measured cases: two-mode -1.84, baseline -3.0, measured -0.79)
+% src: concurrent-species row: findings F56 (model scoring on stored outputs, t181_model_scoring.csv: all networks N2O +0.03 to +0.04 in ln per 100 K vs -0.12 measured; two-mode lean CO +0.15 vs -0.25 measured)
+% src: WP41: concurrent-species row restored verbatim from the paper limits table at tag paper-15pp-final-2026-12-18 (deleted, not moved, in the 12-page cut, Editor A A2)
 
 At $\phi$ = 0.35--0.40 and 1~MPa the measured Jet~A NO\textsubscript{x} rises from 8.2~g/kg (five cases, 369~K) to 12.6~g/kg (four cases, 577~K), a factor of 1.5. The baseline network falls from 7.0 to 5.9~g/kg and the two-mode network rises from 7.1 to 7.4~g/kg. The four 2~MPa cases at 586~K (19.6~g/kg measured) are left out because there is no 2~MPa cold counterpart. The element thus barely moves the lean branch, and it leaves the hot lean cases at about half the measured value (model to measured 0.46 for the baseline, 0.59 for the two-mode network).
 At $\phi$ = 0.47--0.51 and 1~MPa the same element does its work: the modelled rise of the level means grows from 2.0 to 4.7~g/kg against 4.4 measured (21 cases within 25~K of 366~K, one more than the 20 behind the paper's level means, which give 4.2), and the hot ratio from 0.91 to 1.05. The hot level here rests on four cases from three days, so the measured rise is uncertain by more than the difference between it and the two-mode value. The two-mode element is a fix on the stoichiometric side and does not remove the lean-end deficit, so the lean branch stays under-predicted at high fuel temperature by about a factor of two. The hot and cold lean groups (4 and 5 cases) come from different days and sit at different $\phi$ within the band, so the lean rise carries offsets of unknown size.
@@ -659,7 +667,7 @@ Five assumptions set the size of this bound. A higher $c_{p,l}$ near 550~K, up t
 \section{Pressure-Exponent Derivation}
 \label{app:pressure}
 
-Each 2~MPa case is paired with every 1~MPa case of the same fuel within $|\Delta\phi| \le 0.015$, $|\Delta T_\mathrm{fuel}| \le 20$~K and $|\Delta T_3| \le 40$~K (Fig.~\ref{fig:pressure_pairs}). The exponent $n$ of EI\textsubscript{NOx}~$\propto P_4^{\,n}$ is $n = \ln(\mathrm{EI}_H/\mathrm{EI}_L)/\ln(P_H/P_L)$ for each pair, with H and L the high- and low-pressure case. In practice the pairs match to $|\Delta\phi| \le 0.011$ (median 0.003). The 2~MPa case is the leaner one in 10 of the 12 matched cases, and correcting each pair with $\mathrm{d}\ln\mathrm{EI}/\mathrm{d}\phi = 3.8$ from an earlier pooled fit raises $n$ by about 0.02 for both fuels (about 0.03 with the fixed-effects value of 4.9 used in Sec.~3.1 of the paper), which works against the $T_3$ term below. The quoted 0.57 and 0.43 are not corrected. 
+Each 2~MPa case is paired with every 1~MPa case of the same fuel within $|\Delta\phi| \le 0.015$, $|\Delta T_\mathrm{fuel}| \le 20$~K and $|\Delta T_3| \le 40$~K (Fig.~\ref{fig:pressure_pairs}). The exponent $n$ of EI\textsubscript{NOx}~$\propto P_4^{\,n}$ is $n = \ln(\mathrm{EI}_H/\mathrm{EI}_L)/\ln(P_H/P_L)$ for each pair, with H and L the high- and low-pressure case. In practice the pairs match to $|\Delta\phi| \le 0.011$ (median 0.003). The 2~MPa case is the leaner one in 10 of the 12 matched cases, and correcting each pair with $\mathrm{d}\ln\mathrm{EI}/\mathrm{d}\phi = 3.8$ from an earlier pooled fit raises $n$ by about 0.02 for both fuels (about 0.03 with the fixed-effects value of 4.9 used in Sec.~\ref{app:closure}), which works against the $T_3$ term below. The quoted 0.57 and 0.43 are not corrected. 
 
 These uncertainties are formal. The pairs share partners and days and are not independent. Four of the nine Jet~A pairs lie at $\phi < 0.42$, outside the calibration regime of the network. One pair (cases 256 and 471) crosses injector configurations 4 and 7 and the years 2022 and 2025, with $n = 0.84$. 
 
