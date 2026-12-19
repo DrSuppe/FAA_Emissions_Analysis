@@ -364,3 +364,6 @@ apparent dilution.
 
 ## T216 (CEO) cold read
 - 2026-12-18 23:10 `doing` -> `done`: report paper_review_2026-12-18_coldread_12pp.md; WP40 applied M1-M7 (antecedents and pointers: Jet A exponent, S7, d ln EI_CO/d ln EI_NOx, NOx rise, S9, S8, +55 %); the user's original "Without them, down-weighted, ..." sentence left as written; content items H1, H2, M8 and the low items to T219 (user).
+
+## T217 (CEO) Codex review of the 12-page paper
+- 2026-12-19 00:30 `doing` -> `done`: gpt-6.3-astra, high effort, "major revision". Triage agent verified each item; WP41 applied the mechanical ones (a lost limits row restored to S7, the closure propagation paragraph moved to S1.2 with the S6 pointer repaired, CFR 34.21/34.23 bib entry, "8 cases", Fig 1 and Table 5 pointers, "+55 % in one corrected-area forward case", Fig 7a legend line). Content decisions ranked in T220.
