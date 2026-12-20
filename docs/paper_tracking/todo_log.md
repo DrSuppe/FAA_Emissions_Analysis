@@ -392,3 +392,21 @@ apparent dilution.
 - 2026-12-20 T231 `waiting: user`: user adjusts in the Overleaf push; not yet on GitHub (d6576d5 still latest). Was `waiting`: 2026-12-20: open
 - 2026-12-20 T232 `doing`: opened, figures black-and-white compatible (user)
 - 2026-12-20 T233 `doing`: opened, diff for Overleaf plus plain-language change list (user)
+
+## 2026-12-20 14:30 WP44/WP45 applied (04fc3b2, tag paper-13pp-wp45-2026-12-20)
+- 2026-12-20 T215 `done`: Fig. 4 relabelled 443 K (fit unchanged, figures_bw_2026-12-20.md); text and caption 443 K; 04fc3b2. Was `doing: WP44`
+- 2026-12-20 T218 `waiting: user`: Ballal-Lefebvre cited (main, Table S3); McDonald/Philo acknowledgment in main.tex is a proposal: confirm (T218c). Was `doing: WP44`
+- 2026-12-20 T219 `done`: H1 qualifiers in conclusion and abstract, H2 earlier, M8 sentence in Sec. 5.7; 04fc3b2. Was `doing: WP44`
+- 2026-12-20 T220 `done`: items 2-8 applied; item 3: 57 % headline kept, 58 % on 89 cases named once; 04fc3b2. Was `doing: WP44`
+- 2026-12-20 T223 `done`: three-question intro applied (WP44/45); 04fc3b2. Was `doing: WP44`
+- 2026-12-20 T224 `done`: a, c, e, f applied; b, d earlier; 04fc3b2. Was `doing: WP44`
+- 2026-12-20 T225 `done`: quarter clause applied in Sec. 5.7; 04fc3b2. Was `doing: WP44`
+- 2026-12-20 T226 `done`: no cut needed at 13 pages; Table 5 and Fig. 4 stay. Was `done`
+- 2026-12-20 T227 `done`: F88, fuel_ranking_sensitivity.md, Table S2b: level ranking survives, slope ordering does not. Was `doing: agent`
+- 2026-12-20 T229 `done`: abstract 188 words (ASME limit 200); 04fc3b2. Was `doing: WP44`
+- 2026-12-20 T230 `done`: all five flags fixed in main and supplement; Fig. 6 and pressure figure regenerated; leftover T234. Was `doing: agent`
+- 2026-12-20 T231 `waiting: user`: user adjusts in the Overleaf push (DURIP line, setpoint, probe history); not yet on GitHub. Was `waiting: user`
+- 2026-12-20 T232 `done`: Figs. 3-7 black-and-white safe, greyscale check passed; MATLAB Fig. 3 CSV issue is T235. Was `doing`
+- 2026-12-20 T233 `done`: docs/paper_ideal/diff_for_overleaf_2026-12-20.diff and CHANGES_for_overleaf_2026-12-20.md. Was `doing`
+- 2026-12-20 T234 `open`: opened (S6 phi correction)
+- 2026-12-20 T235 `open`: opened (MATLAB Fig. 3 CSV mismatch)

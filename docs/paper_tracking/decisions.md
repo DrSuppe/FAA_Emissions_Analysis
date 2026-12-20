@@ -478,3 +478,4 @@ Decisions (user):
 - New: figures made black-and-white compatible (T232); diff and plain-language change list for Overleaf (T233); an agent keeps the diff and the decision board current.
 Open: the remaining T221 forks and rows not answered ("I will answer the rest later").
 Work: WP44 (Editor) applies T220, T223, T224, T225, T219, T218, T229, T215 text; data agent T230; compute agent T227; figures agent T232/T215; T233 after WP44.
+Applied 2026-12-20 as WP44/WP45, tag paper-13pp-wp45-2026-12-20; open: T218c confirmation, T231, T234, T235.
