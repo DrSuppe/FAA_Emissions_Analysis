@@ -376,3 +376,19 @@ apparent dilution.
 - 2026-12-20 00:10 WP42d: wall-area row quotes the F84 sensitivity (user choice, option 2); version sent to Overleaf by the user
 - 2026-12-20 13:30 T125: LOO rmfix summary run (1 s, reads fold CSVs), F87; two folds unconverged; baseline tag still paused
 - 2026-12-20 14:30 T228 done (WP43 on the imported Overleaf base, 13 pages); T229-T231 opened for the user
+
+## 2026-12-20 afternoon: user decisions (D47)
+- 2026-12-20 T215 `doing: WP44`: figures agent relabels Fig. 4 (user: relabel), B/W regeneration under T232; Editor aligns text, 2026-12-20. Was `waiting`: 2026-12-18 15:00: open; no effect on claims
+- 2026-12-20 T218 `doing: WP44`: Editor adds Ballal-Lefebvre citation in diff; McDonald draft NOT cited (internal), calcs ours; Acknowledgments 2026-12-20. Was `waiting`: 2026-12-18 22:50: research done; two entries added to references.bib, nothing cited yet
+- 2026-12-20 T219 `doing: WP44`: Editor adds qualifiers to all (H1, H2, M8, low items) per user, 2026-12-20. Was `waiting`: 2026-12-19 23:00: H2 applied via T220-1 (WP42b); H1 and M8 still open for the user
+- 2026-12-20 T220 `doing: WP44`: Editor puts items 2-8 in the diff (3: journal-best pick; 4 restore; 5-7 recommendation), 2026-12-20. Was `waiting`: 2026-12-19 23:00: items 1, 3, 4, 7 applied in WP42b (sponsor review overlap); 2, 5, 6, 8 still open 
+- 2026-12-20 T223 `doing: WP44`: Editor applies recommendation (questions version + so-what) in WP44, 2026-12-20. Was `waiting`: 2026-12-19: open; synthesis sec. C
+- 2026-12-20 T224 `doing: WP44`: Editor applies all six precision edits (a-f) in the ideal-state diff, 2026-12-20. Was `waiting`: 2026-12-19 23:55: (b) and (d) applied (WP42c/WP42b); (a), (c), (e), (f) still open
+- 2026-12-20 T225 `doing: WP44`: Editor adds the one Sec. 5.7 clause (quarter at baseline unmixedness) in WP44, 2026-12-20. Was `waiting`: 2026-12-19: open; synthesis sec. C
+- 2026-12-20 T226 `done`: user 2026-12-20: recommendation; Table 5 stays, Fig. 4 moves only if the pages overflow. Was `waiting`: 2026-12-19 23:55: user accepts 13 pages after WP42c, so no cut is required; optional
+- 2026-12-20 T227 `doing: agent`: compute agent runs the fuel-ranking sensitivity table now (user: immediately), 2026-12-20. Was `waiting`: 2026-12-19: open; mapping in paper_review_2026-12-19_sponsor_mapping.md
+- 2026-12-20 T229 `doing: WP44`: user: aim for the shorter (about 199-word) abstract; Editor fits it in WP44, 2026-12-20. Was `waiting`: 2026-12-20: open
+- 2026-12-20 T230 `doing: agent`: data agent verifies all flags and fixes them now (user), 2026-12-20. Was `waiting`: 2026-12-20: open; details in paper_review_2026-12-20_pass_codex1_referee.md sec. 1.3 and 3
+- 2026-12-20 T231 `waiting: user`: user adjusts in the Overleaf push; not yet on GitHub (d6576d5 still latest). Was `waiting`: 2026-12-20: open
+- 2026-12-20 T232 `doing`: opened, figures black-and-white compatible (user)
+- 2026-12-20 T233 `doing`: opened, diff for Overleaf plus plain-language change list (user)

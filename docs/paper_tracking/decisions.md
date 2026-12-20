@@ -459,3 +459,22 @@ conclusion last; then the quorum.
 Situation: D45 set the target at about 15 pages; the 15-page version (tag paper-15pp-final-2026-12-18, 709 lines, 9280 words, 7 figures, 6 tables) exists. The Overleaf copy is just over 12 pages.
 Complication: about 20 % of the paper (about 1850 words or the equivalent in floats) has to go without losing the claims that carry the paper.
 Decision (user): target 12 pages including references. A quorum of four reviewers (experimental, modelling, statistics, structure) proposes ranked cut lists on the 15-page text; the architect synthesises one cut plan for the user to sign off; one editor applies it; one verifier checks page count and number consistency. Figures 4-7 (knee_days, ei_phi, pressure_exponent, zone_mainonly) get a compact layout from a separate agent (T213). Material cut from the paper moves to the supplement where it carries information.
+
+## D47 (2026-12-20 afternoon, decided, owner user): final-stretch decisions 2026-12-20
+Situation: the 13-page version is on Overleaf (base d6576d5); the user answered the open forks T215-T231 and wants every text decision in a diff he weaves into the paper himself.
+Decisions (user):
+- T229: aim for the shorter abstract (about 199 words, ASME limit 200); Editor to check it fits.
+- T230: verify and fix all data-consistency flags now (data agent).
+- T231: user adjusts in the latest Overleaf push; not yet on GitHub (d6576d5 still latest).
+- T220: item 2 agreed, state it right (0.883 carried over from the 11-case comparison, delete the 'about 0.7 f' clause); item 3 (57 % vs 58 %) Editor picks what is best for the journal; item 4 HEFA CO, restore 'about 1.5 standard errors, not statistically resolved' if lost; item 5 follows the recommendation; items 6 and 7 agreed with recommendation; item 8 agreed. All go into the diff.
+- T223: recommendation (questions version with the so-what folded in).
+- T224: all six claim-precision edits (a-f), added to the ideal-state diff.
+- T225: recommendation (one clause in Sec. 5.7).
+- T226: recommendation (keep Table 5; Fig. 4 moves only if pages overflow); closed.
+- T227: run the fuel-ranking sensitivity table immediately (compute agent).
+- T215: relabel Fig. 4 (443 K vs 444 K) consistently.
+- T219: add qualifiers to all listed points.
+- T218: add the citations in the diff (Ballal and Lefebvre 1973). The McDonald draft 'Emission Sensitivity of a Gas Turbine Combustor to Fuel Temperature' was never published (internal, closed): it is not cited, its calculations are trusted as the user's own (user takes over from McDonald). Acknowledging McDonald and Philo in the Acknowledgments: user asked for a view; CEO recommends yes (credit the internal work the calculations rest on), wording and consent to be confirmed by the user.
+- New: figures made black-and-white compatible (T232); diff and plain-language change list for Overleaf (T233); an agent keeps the diff and the decision board current.
+Open: the remaining T221 forks and rows not answered ("I will answer the rest later").
+Work: WP44 (Editor) applies T220, T223, T224, T225, T219, T218, T229, T215 text; data agent T230; compute agent T227; figures agent T232/T215; T233 after WP44.
