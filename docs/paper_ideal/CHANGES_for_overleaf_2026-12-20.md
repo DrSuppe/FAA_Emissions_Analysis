@@ -47,3 +47,7 @@ Base: the Overleaf main.tex at commit d6576d5 ("MB changes V2", Fri 19:11). Diff
 
 ## Figures (copy the whole Figures folder)
 - Figs. 3 to 7 regenerated black-and-white safe: Okabe-Ito colours with distinct lightness, one marker and line style per fuel or day, hatching in Fig. 7a; Fig. 3 legend enlarged; Fig. 4 break relabelled 443 K (the fitted line is unchanged); Fig. 6 and the supplement's two-panel pressure figure from the 2026-12-20 rerun (GS190 five points). Greyscale check passed for every figure (docs/analysis/figures_bw_2026-12-20.md).
+
+## Added 15:10
+- Table 5 wall-areas row: "(checked: the two give the same predictions within 0.1 % for every case)", from the forward run of 2026-12-20 (F89).
+- Supplement Sec. S6: phi correction recomputed on the 2026-12-20 pairs: 0.016 for Jet A and 0.024 for GS190 (0.020 and 0.031 with the fixed-effects slope).
