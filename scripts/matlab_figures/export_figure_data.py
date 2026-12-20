@@ -71,7 +71,26 @@ def fig_t115():
     pts["n_cases_note"] = len(s)
     w(pts.drop(columns="n_cases_note"), "t115_knee_jetA_points")
     w(curves, "t115_knee_jetA_curves")
-    tbs = np.array(k["ei_nox_g_kg"]["_tbs"])
+    # The published Fig. 3 histogram comes from main()'s seeded RNG stream, where knee_block runs for every fuel before
+    # Jet A NOx dayFE. Calling it for Jet A alone (above) draws from an earlier stream position and gives different draws,
+    # so replay main()'s knee loop in order (as scripts/paper_figures/fig_t115_knee.py does; seed 0, B = 2000).
+    t.RNG = np.random.default_rng(0)  # the k calls above already advanced the module's global stream
+    tbs = None
+    for f in t.BANDS:
+        sf = d[d.fuel == f]
+        for ycol in ("ei_nox_g_kg", "ei_co_g_kg"):
+            for fe in (False, True):
+                if fe and sf.test_date.nunique() < 2:
+                    continue
+                kk = t.knee_block(sf, ycol, fe, boot=(sf.test_date.nunique() >= 3))
+                if (f, ycol, fe) == ("Jet A", "ei_nox_g_kg", True):
+                    assert kk["tb"] == k["ei_nox_g_kg"]["tb"]
+                    tbs = np.array(kk["_tbs"])
+                    break
+            if tbs is not None:
+                break
+        if tbs is not None:
+            break
     w(pd.DataFrame({"break_k": tbs}), "t115_knee_jetA_breakboot")
     w(pd.DataFrame({"tb_nox_k": [k["ei_nox_g_kg"]["tb"]], "n": [len(s)], "n_days": [s.test_date.nunique()]}), "t115_knee_jetA_meta")
 
