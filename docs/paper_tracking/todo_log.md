@@ -374,3 +374,4 @@ apparent dilution.
 - 2026-12-19 23:00 T220/T219: WP42b applied the sponsor-review overlap (T220 items 1, 3, 4, 7; T219 H2); T227 opened for the fuel-ranking sensitivity table
 - 2026-12-19 23:55 WP42c: second sponsor review folded in (wall-area equivalence row, share-zero-below-366 K row and sentence, CO interval in the conclusion, sensible-heat label, ASCENT acknowledgment with placeholders, Lu et al. authors, bib notes removed); 13 pages accepted by the user; T224 (b) closed; T226 optional
 - 2026-12-20 00:10 WP42d: wall-area row quotes the F84 sensitivity (user choice, option 2); version sent to Overleaf by the user
+- 2026-12-20 13:30 T125: LOO rmfix summary run (1 s, reads fold CSVs), F87; two folds unconverged; baseline tag still paused
