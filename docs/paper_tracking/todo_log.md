@@ -375,3 +375,4 @@ apparent dilution.
 - 2026-12-19 23:55 WP42c: second sponsor review folded in (wall-area equivalence row, share-zero-below-366 K row and sentence, CO interval in the conclusion, sensible-heat label, ASCENT acknowledgment with placeholders, Lu et al. authors, bib notes removed); 13 pages accepted by the user; T224 (b) closed; T226 optional
 - 2026-12-20 00:10 WP42d: wall-area row quotes the F84 sensitivity (user choice, option 2); version sent to Overleaf by the user
 - 2026-12-20 13:30 T125: LOO rmfix summary run (1 s, reads fold CSVs), F87; two folds unconverged; baseline tag still paused
+- 2026-12-20 14:30 T228 done (WP43 on the imported Overleaf base, 13 pages); T229-T231 opened for the user
