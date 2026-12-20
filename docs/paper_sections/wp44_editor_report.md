@@ -45,3 +45,27 @@ Checked, no change needed
 
 Not done
 - None of the requested items is open. Table 5 row "Lean-end CO" (l.468) still reads "measured -35 to -45 %" without the transferable range; it points to Sec. 5.3, so I left it.
+
+## WP45 (2026-12-20, on top of 13bca42)
+
+main.tex md5 e3210e61... -> cf7f287f94c720a4ab031833a81b76a1, 522 lines. main.pdf 13 pages, 0 undefined. supplement.pdf 15 pages, 0 undefined, and the new table adds no overfull box (the overfull boxes left are old ones in Tables S1 and S5). Abstract 188 words, unchanged.
+Pressure-exponent source: data/processed/analysis/2026-12-20_pexp/ (per_fuel.csv, regression.json, pairs_nox.csv). Other T230 sources: docs/analysis/t230_checks.md.
+
+| Item | Line | Old -> new | Source |
+|---|---|---|---|
+| T230a | main 393 | "16 cases near 2 MPa, 12 have such a match" -> "14" | per_fuel.csv ALL n_pairs 14 |
+| T230a | main 393 | GS190 "$0.43 \pm 0.06$ (3 cases on 1 day)" -> "$0.43 \pm 0.05$ (5 cases on 1 day)" | per_fuel.csv GS190 0.4278, se 0.0464, n 5 |
+| T230a | main 393 | regression "36 cases ... $0.48 \pm 0.09$, or $0.61 \pm 0.08$" -> "38 cases ... $0.45 \pm 0.08$, or $0.55 \pm 0.08$" | regression.json N 38, n 0.4533 +/- 0.0812; interaction n 0.554987 +/- 0.0765. **0.55, not 0.56**: the brief and t230_checks.md say 0.555 rounds up, but the stored value is 0.55499 |
+| T230a | main 393 + Table 2 (main 274, supp 246) | T3 effect "0.05--0.10" -> "0.06--0.11", so the realistic uncertainty of n and the Table 2 Combined cell also become 0.06--0.11 (they are the same quantity, and the sentence says "therefore") | regression.json c_t3 0.393 x (0.10-0.20)/0.7 = 0.056-0.112 |
+| T230a | supp 669, 673 | "10 of the 12" -> "12 of the 14". T3 coefficient "$0.35 \pm 0.29$" -> "$0.39 \pm 0.27$". "0.05--0.10 ... the size of the gap to ... 0.48" -> "0.06--0.11 ... most of the gap to ... 0.45" | t230_checks.md (a), regression.json |
+| T230b | main 422, 424, caption 410. supp S8 rows and caption | GS190 two-mode -0.21/0.23 -> -0.22/0.24, lean -0.38/0.47 -> -0.39/0.48. Both captions now say the two-mode column is "on the baseline's cases" | t230_checks.md (b) |
+| T230c | supp 436 | "and 90 with a CO value" -> ", and all 92 have a CO value" | t230_checks.md (c) |
+| T230d | main 194, Table 1 footnote 211, supp S1 footnote e | wording as proposed in t230_checks.md (d): legacy H/C and LHV per fuel, effects below 0.1 % in phi and 0.001 points in efficiency | t230_checks.md (d) |
+| T230e | main 242 | n/a footnote: four of five cases use the main-line 291-292 K, one is in the slope set | t230_checks.md (e) |
+| 603 K | main 214 | "main circuit alone reached 603 K" -> "605 K". This was a slip: the sentence gives the range maximum, and the maximum t_fuel_main_k in cases.csv is 604.95 K (HEFA-SPK case 529, 2025-11-12, mean 596 K, the same case as the 596 K maximum mean). The 602.9 K of the GS190 main-only series is a different quantity and stays as 603 K at l.450 | data/processed/cases.csv |
+| T227 | main 261 | "agree within 2 %" -> "within about 2 to 4 %". New sentences: the level ranking survives every variant (NOx 0.96 to 1.02, CO sign kept, never resolved within an era) and the slope ordering does not (HEFA-SPK 0.048-0.051 on two days without flagged cases) | fuel_ranking_sensitivity.md Results and Reading 1-3 |
+| T227 | main 342 | after "point estimate": "The HEFA-SPK value hinges on four cases of one day and does not survive removal of the flagged cases (Supplement Table S2b)." | same, Reading 3 and per-day slopes |
+| T227 | supp after S2 paragraph (l.260-283) | one paragraph plus the md's table*, label tab:fuel_sensitivity, printed as **Table S2b**. I used footnotesize with tabcolsep 1.5pt so it fits the width | fuel_ranking_sensitivity.md |
+
+Numbering decision: the paper cites Supplement Tables S3 to S10 by hard-coded number. A new table after S2 would have shifted them all by one, so the new table is numbered S2b (counter decremented inside the float). Tables S3 onward keep their numbers.
+Not redone: the phi correction "raises n by about 0.02 for both fuels" (supp 669), which still needs a rerun with the two new GS190 pairs (t230_checks.md marks it Medium). The table's CO pair values (GS190 -0.46, N 5) appear nowhere in the paper text. Fig. 6 and Fig. S-pressure are left to the figures agent.

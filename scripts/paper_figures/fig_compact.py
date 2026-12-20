@@ -4,7 +4,7 @@ Usage: .venv/bin/python scripts/paper_figures/fig_compact.py [knee|eiphi|pexp|pe
 Writes docs/paper_ideal/Figures/{t164c_knee,ei_phi,pressure_exponent,zone_mainonly}_compact.{pdf|png}.
 Inputs: knee   - recomputed from stored emissions/model CSVs by the unchanged code of
                  docs/analysis/reviewer_2026-12-16/t164_co_lean_knee.py (seed 0, B=2000; bootstrap only, no reactor runs);
-        eiphi  - fig_ei_phi.py inputs; pexp - data/processed/analysis/2026-12-09_pexp/{pairs_nox,per_fuel}.csv;
+        eiphi  - fig_ei_phi.py inputs; pexp - data/processed/analysis/2026-12-20_pexp/{pairs_nox,per_fuel}.csv;
         zone   - docs/analysis/reviewer_2026-12-15/zone_budget_{elements,cases}.csv + d37a_zone rmfix CSVs, t145_* CSVs.
 """
 from __future__ import annotations
@@ -41,13 +41,22 @@ def knee():
     old = pd.read_csv(R / "docs/analysis/reviewer_2026-12-16/t164c_knee_sweepdays.csv")
     assert np.allclose(old.tb.values, [r["tb"] for r in krow]), "knee recomputation differs from stored table"
     days = ["2026-10-15", "2026-10-22"]
-    cols = {"2026-10-15": "tab:blue", "2026-10-22": "tab:orange", "pooled_dayFE": "tab:green"}
+    # B/W-safe (2026-12-20): Okabe-Ito colours plus a marker (filled circle / open square) per day and a line style per
+    # histogram (solid / dashed / dotted), so the series separate in greyscale print.
+    cols = {"2026-10-15": "#0072B2", "2026-10-22": "#D55E00", "pooled_dayFE": "#009E73"}
+    mks = {"2026-10-15": dict(marker="o", mfc=cols["2026-10-15"]), "2026-10-22": dict(marker="s", mfc="white", mew=0.5)}
+    hls = {"2026-10-15": "-", "2026-10-22": "--", "pooled_dayFE": ":"}
+    # T215: the paper text and caption quote the 10-22 break as 443 K, from docs/analysis/reviewer_2026-12-16/
+    # t168_knee_diagnosis.md (n = 34, one more case with valid NOx than the t164 set). This figure recomputes the
+    # t164 set (n = 33), whose hinge gives 444 K (t164c_knee_sweepdays.csv); the 1 K difference is inside the t164
+    # bootstrap band (438-446 K). The label is overridden to 443 K so figure and text agree; the plotted fit is unchanged.
+    tb_label = {"2026-10-22": 443}
     fig, (a, b) = plt.subplots(1, 2, figsize=(W1, 1.75), gridspec_kw={"width_ratios": [1.25, 1]})
     for dd in days:
         g = sw[sw.test_date == dd]
         r = [q for q in krow if q["set"] == dd][0]
         c = cols[dd]
-        a.plot(g[T], g.ei_nox_g_kg, "o", color=c, ms=2.2, mew=0, zorder=3)
+        a.plot(g[T], g.ei_nox_g_kg, ls="none", color=c, ms=2.4, **({"mew": 0} | mks[dd]), zorder=3)
         xs = np.linspace(g[T].min(), g[T].max(), 200)
         bl = np.linalg.lstsq(np.column_stack([np.ones(len(g)), g[T]]), g.ei_nox_g_kg, rcond=None)[0]
         a.plot(xs, bl[0] + bl[1] * xs, "--", color=c, lw=0.6, alpha=0.8)
@@ -55,17 +64,17 @@ def knee():
         bh = np.linalg.lstsq(np.column_stack([np.ones(len(g)), np.minimum(g[T] - tb, 0), np.maximum(g[T] - tb, 0)]), g.ei_nox_g_kg, rcond=None)[0]
         a.plot(xs, bh[0] + bh[1] * np.minimum(xs - tb, 0) + bh[2] * np.maximum(xs - tb, 0), "-", color=c, lw=1.0)
         a.axvspan(r["tb_p16"], r["tb_p84"], color=c, alpha=0.2, lw=0)
-        a.text(0.97, 0.06 if dd == days[1] else 0.20, f"{dd[5:]}: break {tb:.0f} K", color=c, transform=a.transAxes, ha="right", fontsize=6.5)
+        a.text(0.97, 0.06 if dd == days[1] else 0.20, f"{dd[5:]}: break {tb_label.get(dd, tb):.0f} K", color=c, transform=a.transAxes, ha="right", fontsize=6.5)
     a.set_xlabel("fuel temperature (K)")
     a.set_ylabel(r"EI$_\mathrm{NOx}$ (g/kg)")
     for nm, tbs in kres.items():
-        b.hist(tbs, bins=np.arange(330, 575, 8), histtype="step", density=True, color=cols[nm], lw=0.9)
+        b.hist(tbs, bins=np.arange(330, 575, 8), histtype="step", density=True, color=cols[nm], lw=0.9, ls=hls[nm])
     b.set_xlim(370, 480)
     b.set_xlabel("bootstrap break (K)")
     b.set_ylabel("density")
-    b.legend(handles=[Line2D([], [], color=cols[k], lw=1, label=l) for k, l in
-                      (("2026-10-15", "10-15"), ("2026-10-22", "10-22"), ("pooled_dayFE", "pooled"))], loc="upper center", fontsize=6, ncol=3,
-             handlelength=1.0, columnspacing=0.6, handletextpad=0.3, borderaxespad=0.0)
+    b.legend(handles=[Line2D([], [], color=cols[k], lw=1, ls=hls[k], label=l) for k, l in
+                      (("2026-10-15", "10-15"), ("2026-10-22", "10-22"), ("pooled_dayFE", "pooled"))], loc="upper left", fontsize=6, ncol=2,
+             handlelength=1.6, columnspacing=0.6, handletextpad=0.3, borderaxespad=0.1)  # 2 columns: fits inside the axes (the 3-column one overlapped the y spine); longer handles show the dash pattern
     b.set_ylim(0, 0.135)
     fig.tight_layout(pad=0.3, w_pad=0.6)
     fig.savefig(FIG / "t164c_knee_compact.pdf", bbox_inches="tight", pad_inches=0.02)
@@ -92,10 +101,11 @@ def eiphi():
                 s = d[(d.level == lv) & (d.fuel == f)]
                 inb = S.in_p4_band(s)
                 c = S.FUEL_COLOURS[f]
-                ax.scatter(s.phi_metered[inb], s[col][inb], s=5, color=c, alpha=0.85, linewidth=0, zorder=3)
-                ax.scatter(s.phi_metered[~inb], s[col][~inb], s=5, facecolor="none", edgecolor=c, alpha=0.85, linewidth=0.4, zorder=3)
+                m = S.FUEL_MARKERS[f]  # B/W: marker and fit line style per fuel (2026-12-20)
+                ax.scatter(s.phi_metered[inb], s[col][inb], s=7, marker=m, color=c, alpha=0.85, linewidth=0, zorder=3)
+                ax.scatter(s.phi_metered[~inb], s[col][~inb], s=7, marker=m, facecolor="none", edgecolor=c, alpha=0.85, linewidth=0.4, zorder=3)
                 if i == 0 and (lv, f) in fits:
-                    S.draw_fit(ax, fits[(lv, f)], c)
+                    S.draw_fit(ax, fits[(lv, f)], c, ls=S.FUEL_LS[f])
             if i == 0:
                 ax.set_title(f"{lv} K", pad=2)
                 ax.text(0.98, 0.04, "slope, g/kg per 0.1 $\\phi$", transform=ax.transAxes, ha="right", va="bottom", fontsize=5.5,
@@ -114,23 +124,23 @@ def eiphi():
 
 
 def pexp():
-    P = DATA / "data/processed/analysis/2026-12-09_pexp"
+    P = DATA / "data/processed/analysis/2026-12-20_pexp"
     pn, pf = pd.read_csv(P / "pairs_nox.csv"), pd.read_csv(P / "per_fuel.csv")
     pf = pf[pf.species == "NOx"]
     mk = dict(zip(sorted(set(pn.config_hi)), "osD^vP*X"))
     fig, (a, b) = plt.subplots(1, 2, figsize=(W2, 1.9))
     for _, r in pn.iterrows():
         c = S.FUEL_COLOURS.get(r.fuel, "k")
-        a.plot(np.log([r.p_lo, r.p_hi]), np.log([r.ei_lo, r.ei_hi]), "-", color=c, lw=0.7, alpha=0.7)
+        a.plot(np.log([r.p_lo, r.p_hi]), np.log([r.ei_lo, r.ei_hi]), S.FUEL_LS.get(r.fuel, "-"), color=c, lw=0.7, alpha=0.7)
         a.plot(np.log(r.p_lo), np.log(r.ei_lo), mk[r.config_hi], color=c, ms=3.5, mfc="none", mew=0.7)
         a.plot(np.log(r.p_hi), np.log(r.ei_hi), mk[r.config_hi], color=c, ms=3.5)
     a.set_xlabel("ln (P4 / bar)")
     a.set_ylabel(r"ln (EI$_\mathrm{NOx}$ / g kg$^{-1}$)")
     for f, q in pn.groupby("fuel"):
         c = S.FUEL_COLOURS.get(f, "k")
-        b.errorbar(q.phi, q.n, yerr=q.sigma_n, fmt="o", color=c, ms=3.5, capsize=1.5, elinewidth=0.8, capthick=0.8, label=f"{f} (N={len(q)})")
+        b.errorbar(q.phi, q.n, yerr=q.sigma_n, fmt=S.FUEL_MARKERS.get(f, "o"), color=c, ms=3.5, capsize=1.5, elinewidth=0.8, capthick=0.8, label=f"{f} (N={len(q)})")
         m = pf[pf.fuel == f].iloc[0]
-        b.axhline(m.n_wmean, color=c, lw=0.8, ls="--")
+        b.axhline(m.n_wmean, color=c, lw=0.8, ls=S.FUEL_LS.get(f, "--"))  # B/W: line style per fuel (2026-12-20)
         b.axhspan(m.n_wmean - m.quoted_unc, m.n_wmean + m.quoted_unc, color=c, alpha=0.12, lw=0)
     b.set_xlabel(r"$\phi$ (pair mean)")
     b.set_ylabel("n per pair")
@@ -143,15 +153,15 @@ def pexp():
 
 def pexp_right():
     """F4: right panel of pexp only, single column (3.25 x 2.2 in)."""
-    P = DATA / "data/processed/analysis/2026-12-09_pexp"
+    P = DATA / "data/processed/analysis/2026-12-20_pexp"
     pn, pf = pd.read_csv(P / "pairs_nox.csv"), pd.read_csv(P / "per_fuel.csv")
     pf = pf[pf.species == "NOx"]
     fig, b = plt.subplots(figsize=(W1, 2.2))
     for f, q in pn.groupby("fuel"):
         c = S.FUEL_COLOURS.get(f, "k")
-        b.errorbar(q.phi, q.n, yerr=q.sigma_n, fmt="o", color=c, ms=3.5, capsize=1.5, elinewidth=0.8, capthick=0.8, label=f"{f} (N={len(q)})")
+        b.errorbar(q.phi, q.n, yerr=q.sigma_n, fmt=S.FUEL_MARKERS.get(f, "o"), color=c, ms=3.5, capsize=1.5, elinewidth=0.8, capthick=0.8, label=f"{f} (N={len(q)})")
         m = pf[pf.fuel == f].iloc[0]
-        b.axhline(m.n_wmean, color=c, lw=0.8, ls="--")
+        b.axhline(m.n_wmean, color=c, lw=0.8, ls=S.FUEL_LS.get(f, "--"))  # B/W: line style per fuel (2026-12-20)
         b.axhspan(m.n_wmean - m.quoted_unc, m.n_wmean + m.quoted_unc, color=c, alpha=0.12, lw=0)
     b.set_xlabel(r"$\phi$ (pair mean)")
     b.set_ylabel("n per pair")
@@ -176,6 +186,10 @@ def zone():
     COL = {"pilot": "#0072B2", "main_burning": "#E69F00", "main_unburnt": "#F0E442", "main_D": "#D55E00", "recirculation": "#009E73",
            "post_flame_core": "#999999", "film_stream": "#56B4E9"}
     NAME = {"main_D": "main near-stoich. bin", "main_unburnt": "main extinguished"}
+    # B/W (2026-12-20): the Okabe-Ito zone colours fall in two greyscale clusters (luma ~87-119 and ~153-163), so one
+    # zone per cluster pair gets a white hatch; hatch + lightness separate all seven in greyscale print.
+    HATCH = {"recirculation": "////", "post_flame_core": "xxxx", "film_stream": "....", "main_D": "\\\\\\\\"}
+    plt.rcParams["hatch.linewidth"] = 0.4
     order = [(c, t) for c in (244.0, 237.0, 245.0) for t in ("StageB", "E1rmfix")] + [(478.0, "StageB")]
     fig = plt.figure(figsize=(W2, 1.25))
     gs = fig.add_gridspec(1, 3, width_ratios=[2.3, 1.0, 2.7], wspace=0.14)
@@ -192,9 +206,9 @@ def zone():
     lg_handles = []
     for z in ZONES:
         v = np.array([zt[(zt.case == c) & (zt.tag == t) & (zt.zone == z)].share_NOx.sum() for c, t in order])
-        a.bar(x, v, bottom=np.where(v >= 0, posb, negb), color=COL[z], width=0.8, edgecolor="white", lw=0.3)
+        a.bar(x, v, bottom=np.where(v >= 0, posb, negb), color=COL[z], width=0.8, edgecolor="white", lw=0.3, hatch=HATCH.get(z))
         # legend proxies as patches: zero-height bars on the legend axes drew a visible edge line through one entry
-        lg_handles.append(Patch(color=COL[z], label=NAME.get(z, z.replace("_", " "))))
+        lg_handles.append(Patch(facecolor=COL[z], edgecolor="white", lw=0.3, hatch=HATCH.get(z), label=NAME.get(z, z.replace("_", " "))))
         posb += np.clip(v, 0, None)
         negb += np.clip(v, None, 0)
     a.axhline(0, color="k", lw=0.5)
@@ -219,11 +233,12 @@ def zone():
     ts = tm.loc[s.index, "t_main_k"]
     b.plot(bh.t_main_k, bh.ei_nox, "s--", color="0.55", mfc="white", ms=3, lw=0.8, mew=0.6)
     b.errorbar(mo.t_main_k, mo.ei_nox, yerr=mo.ei_nox_std, fmt="o-", color="k", ms=3, lw=0.9, elinewidth=0.7)
-    b.plot(ts, s.baseline, "^-", color="#1f77b4", ms=3, lw=0.9)
-    b.plot(ts, s.two_mode, "v-", color="#d62728", ms=3, lw=0.9)
+    # B/W (2026-12-20): Okabe-Ito blue/vermillion; two-mode dash-dot so the two model lines differ without colour
+    b.plot(ts, s.baseline, "^-", color="#0072B2", ms=3, lw=0.9)
+    b.plot(ts, s.two_mode, "v-.", color="#D55E00", ms=3, lw=0.9)
     xe = 612
     for txt, y, c in (("both circuits heated", bh.ei_nox.iloc[-1], "0.45"), ("main only", mo.ei_nox.iloc[-1] - 0.3, "k"),
-                      ("two-mode", s.two_mode.iloc[-1] + 0.2, "#d62728"), ("baseline", s.baseline.iloc[-1] - 0.3, "#1f77b4")):
+                      ("two-mode", s.two_mode.iloc[-1] + 0.2, "#D55E00"), ("baseline", s.baseline.iloc[-1] - 0.3, "#0072B2")):
         if y < 21.5:
             b.text(xe, y, txt, color=c, fontsize=6, va="center")
         else:

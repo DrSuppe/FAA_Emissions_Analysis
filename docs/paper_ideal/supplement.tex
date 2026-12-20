@@ -143,7 +143,7 @@ Sulfur & $<$0.0017 mass\% & 0.00112 mass\% & $<$0.5 mg/kg \\
 \hline
 \end{tabular}
 \\[2pt]
-{\footnotesize \textsuperscript{a}Facility legacy value, no certificate. For Jet~A this is the value of the National Jet Fuel Combustion Program reference fuel A2 (POSF~10325), used as an assumed surrogate property. \textsuperscript{b}Weight percent from Ref.~\cite{murdockFuelTemperatureSoot2026}; the Jet~A entry is volume percent. \textsuperscript{c}At 20~\textdegree{}C. \textsuperscript{d}Calculated from the distillation points (ASTM D7215), not measured. \textsuperscript{e}Estimated by ASTM D3343 from the certificate's API gravity, aromatics and D86 temperatures ($T_{10}$, $T_{50}$, $T_{90}$), with an uncertainty of $\pm 0.04$. No certified hydrogen content exists for Jet~A. HEFA-SPK and GS190 are from the measured hydrogen content, and the D3343 estimate for these two agrees within 0.04. Days without a certificate use the nearest certificate in time.}
+{\footnotesize \textsuperscript{a}Facility legacy value, no certificate. For Jet~A this is the value of the National Jet Fuel Combustion Program reference fuel A2 (POSF~10325), used as an assumed surrogate property. \textsuperscript{b}Weight percent from Ref.~\cite{murdockFuelTemperatureSoot2026}; the Jet~A entry is volume percent. \textsuperscript{c}At 20~\textdegree{}C. \textsuperscript{d}Calculated from the distillation points (ASTM D7215), not measured. \textsuperscript{e}Estimated by ASTM D3343 from the certificate's API gravity, aromatics and D86 temperatures ($T_{10}$, $T_{50}$, $T_{90}$), with an uncertainty of $\pm 0.04$. No certified hydrogen content exists for Jet~A. HEFA-SPK and GS190 are from the measured hydrogen content, and the D3343 estimate for these two agrees within 0.04. The reduction itself uses one set of legacy values per fuel for all days (Jet~A $H/C$ 1.900, 43.18~MJ/kg; HEFA-SPK 2.162 with 44.02~MJ/kg in 2025 and 44.108~MJ/kg in 2026; GS190 2.153, 44.00~MJ/kg).}
 \end{table}
 % src: docs/data/fuel_hydrogen_d3343.md sec. 5 item 4 and sec. 3 (Jet A 1.887-1.898 over four certificates, mean 1.89); the D3343 correlation constant is under confirmation (T159); the earlier legacy 1.900 (NJFCP A2) is replaced. M stays at 158.6 because it is the NJFCP reference value and the table does not derive it from H/C.
 % src: docs/paper_draft/addition/fuel_table.md section 5 (sources per cell in sections 2 and 3 of that file)
@@ -243,7 +243,7 @@ Comparison & Terms that do not cancel & Combined & Outcome \\
 Jet~A NO\textsubscript{x} slope, 0.041~g/kg/K & day 0.005, gain$^{*}$ 0.002 (a gain error cancels in relative slopes and in the shape of the flattening, but not in the g/kg/K slope), linearity$^{*}$ 0.002, era 0.003 (pooled against day-offset fit) (g/kg/K) & $\pm$0.007~g/kg/K & resolved \\
 Flattening: slope 0.072~g/kg/K at 300--350~K, 0.53 of the rise done by 450~K & day, fit form; gain cancels in the fraction, not in the slope; transition at 400--450~K between days and fits & 0.065--0.092~g/kg/K; 0.48--0.65 (95~\%, exponential fit) & flattening resolved, location not \\
 CO fall with $T_{fuel}$ & replicate 0.06, day & 19 $\pm$ 3~\%/100~K & resolved \\
-Jet~A pressure exponent, 0.57 & pairs, configuration, linearity$^{*}$ 0.03 & 0.05--0.10 & resolved as 0.5--0.6 \\
+Jet~A pressure exponent, 0.57 & pairs, configuration, linearity$^{*}$ 0.03 & 0.06--0.11 & resolved as 0.5--0.6 \\
 HEFA-SPK and GS190 slopes & day 0.016 and 0.021 (three days each) & $\pm$0.02~g/kg/K & not resolved \\
 NO\textsubscript{x} between fuels, same era & day, $H/C$ 0.01 & $\pm$0.03 to 0.07 & not resolved \\
 CO between fuels, same era & day, replicate 0.06 & $\pm$0.10 (1 s.e.; HEFA-SPK day medians $-0.14$ to $+0.19$) & not resolved \\
@@ -257,6 +257,32 @@ Absolute EI\textsubscript{NOx} & gain$^{*}$ 0.05, CO\textsubscript{2} span 0.02,
 GS190 ran with Jet~A in 2022 and HEFA-SPK with Jet~A in 2025--2026, so each shares a campaign with Jet~A but not with the other. Matched against Jet~A of its own era, HEFA-SPK gives 0.98 times the Jet~A NO\textsubscript{x} and 1.16 times its CO (0.15 in $\ln$, inside the HEFA-SPK day medians of $-0.14$ to $+0.19$), and GS190 gives 1.00 and 0.92. Matched against the other era, the same ratios become 0.91 and 1.64 for HEFA-SPK and 1.02 and 0.61 for GS190. For the HEFA-SPK NO\textsubscript{x}, the HEFA-SPK CO and the GS190 CO the difference corresponds to a $\phi$ offset of 3 to 3.6~\% in the direction of the closure step, but the GS190 NO\textsubscript{x} implies only about 0.8~\%. The emission data are thus partly consistent with the step, and configuration changes between the campaigns also enter this difference.
 % src: docs/paper_draft/addition/uncertainty_budget.md; docs/analysis/reviewer_2026-12-16/t166_uncertainty_budget.md sections 1-5 and t166_uncertainty_budget.py; findings F48
 % src: WP28: HEFA same-era CO day medians in ln +0.08 / -0.14 / +0.19, ratio 1.16 (ln 0.148), SE about 0.10: docs/analysis/reviewer_2026-12-16/t166_uncertainty_budget.md lines 49, 54, 73; campaigns from case_manifest.csv test dates (GS190 2022 with Jet A, HEFA 2025-26 with Jet A)
+Table~\ref{tab:fuel_sensitivity} repeats the comparison under campaign selection, flag removal and an $H/C$ change of $\pm 0.02$. NO\textsubscript{x} stays within 0.96--0.99 of Jet~A for HEFA-SPK and 1.00--1.02 for GS190, and within an era the CO ratios stay at 1.12--1.22 and 0.89--0.99, never beyond 2 standard errors. Pooling both eras makes the HEFA-SPK CO ratio 1.24 at 5.0 standard errors, which is the closure step, not a fuel effect. The slope ordering does not survive flag removal. HEFA-SPK then keeps two days and gives 0.048--0.051~g\,kg$^{-1}$\,K$^{-1}$ against 0.038--0.041 for Jet~A, and its pooled 0.024 hinges on four cases of 2025-11-12. No Jet~A case shares a test day with either alternative fuel, so same-day ratios do not exist.
+% src: WP45 (T227): docs/analysis/fuel_ranking_sensitivity.md (Results table, notes (a)-(c), Reading 1-3); scripts/fuel_ranking_sensitivity.py
+\begin{table*}[t]
+% numbered S2b so that the hard-coded Table S3-S10 references of the paper keep their numbers
+\addtocounter{table}{-1}\renewcommand{\thetable}{S2b}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\caption{Sensitivity of the fuel comparisons. Ratio of alternative fuel to Jet~A at matched metered $\phi$ ($|\Delta\phi| \le 0.02$) and fuel temperature ($|\Delta T| \le 15$~K), pilot-and-main at about 1~MPa, residual $\Delta\phi$ corrected with $\mathrm{d}\ln \mathrm{EI}/\mathrm{d}\phi$ = 4.9 (NO\textsubscript{x}) and $-21.8$ (CO), median over cases. $\pm$ is the standard error in $\ln$ units from the scatter of the day medians (days as the unit), with the ratio $\ln r/\mathrm{SE}$ in brackets. Slope rows: alternative-fuel minus Jet~A slope of EI\textsubscript{NOx} against fuel temperature (g\,kg$^{-1}$\,K$^{-1}$, pooled fit, day-bootstrap standard errors). Flags: drift, fewer than 30 valid spectra, $\beta$ outside 0.85--1.15, low signal-to-noise, condensed water (Sec.~S1). Same era: HEFA-SPK against Jet~A 2025--2026 and GS190 against Jet~A 2020--2022 (the values of Sec.~S2). $H/C$ bounds: certificate value $\pm 0.02$ in the direction that lowers (low) or raises (high) the ratio, applied to the emission index through the carbon mass fraction and to $\phi$ through the stoichiometric fuel-air ratio. No Jet~A case shares a test day with either alternative fuel. n/a: not estimable.}
+\label{tab:fuel_sensitivity}
+\begin{tabular}{lcccccc}
+\hline
+Comparison & All, both eras & Flags removed & Flags except short window & Same era & $H/C$ low & $H/C$ high \\
+\hline
+HEFA-SPK NO\textsubscript{x} & 0.963 $\pm$ 0.020 [$-1.9$] & 0.985 $\pm$ 0.018 [$-0.8$] & 0.982 $\pm$ 0.018 [$-1.0$] & 0.978 $\pm$ 0.010 [$-2.3$] & 0.965 $\pm$ 0.010 [$-3.6$] & 0.989 $\pm$ 0.010 [$-1.2$] \\
+HEFA-SPK CO & 1.24 $\pm$ 0.04 [5.0] & 1.12 $\pm$ 0.09 [1.3] & 1.13 $\pm$ 0.09 [1.3] & 1.16 $\pm$ 0.10 [1.5] & 1.22 $\pm$ 0.10 [2.0] & 1.12 $\pm$ 0.10 [1.2] \\
+GS190 NO\textsubscript{x} & 1.02 $\pm$ 0.04 [0.5] & n/a$^{a}$ & 1.02 $\pm$ 0.05 [0.4] & 1.00 $\pm$ 0.05 [0.0] & 1.01 $\pm$ 0.05 [0.2] & 1.01 $\pm$ 0.05 [0.2] \\
+GS190 CO & 0.83 $\pm$ 0.17 [$-1.1$] & n/a$^{a}$ & 0.91 $\pm$ 0.08 [$-1.1$] & 0.92 $\pm$ 0.08 [$-1.0$] & 0.99 $\pm$ 0.15 [$-0.05$] & 0.89 $\pm$ 0.08 [$-1.4$] \\
+HEFA-SPK slope $-$ Jet~A & $-0.018 \pm 0.017$ & $+0.010^{b}$ & $+0.010^{b}$ & $-0.020 \pm 0.016$ & $-0.018$ & $-0.018$ \\
+GS190 slope $-$ Jet~A & $-0.016 \pm 0.021$ & n/a$^{a}$ & $-0.015 \pm 0.022$ & $-0.006 \pm 0.024$ & $-0.016$ & $-0.016$ \\
+\hline
+\end{tabular}
+\\[2pt]
+{\footnotesize $^{a}$All GS190 cases hold 18--21 valid spectra. $^{b}$Two HEFA-SPK days remain (0.048--0.051 against Jet~A 0.038--0.041~g\,kg$^{-1}$\,K$^{-1}$), no standard error.}
+\end{table*}
+
 % note: analyzer gain bounds of 5 % (NO, CO) and 10 % (NO2) are [Low]: no span on record, MKS per-gas figure not in hand; replace with the manual value and the span check when available
 
 \section{Reactor-Network Details}
@@ -433,7 +459,7 @@ construction and is a consistency check only. Three sets lie outside the calibra
 extrapolations: the lean branch, $\phi < 0.42$ of all fuels (43), the 2~MPa cases (5) and pilot-only operation (the 16 Jet~A pilot-only cases; the 22 HEFA-SPK pilot-only cases belong to no set).
 The sets are defined on the case list of the calibration configuration. The era check counts only the 33 of its 71 cases that are in no other set, which is the number in Fig.~\ref{fig:model_meas}. Of the 16 cases run at 2~MPa, five Jet~A cases at $\phi \ge 0.42$ form the 2~MPa set, and the remaining 11 are scored in the lean set (8) or the GS190 set (3). The HEFA-SPK set holds 38 of the 66 reduced HEFA-SPK cases, all pilot-and-main at $\phi \ge 0.42$ and including the 20 slope cases. The other 28 are 6 lean cases, in the lean set, and 22 pilot-only cases that belong to no set. GS190 has 30 reduced cases: 19 in its set, 9 in the lean set and 2 off-level cases in no set.
 % src: moved from the paper Sec. 5.1 (D46 A1); WP33: case map 92 / 91 / 89 / 90 (case 256 the 2 MPa case; F25 89-case set; 90-case CO count)
-The slope set holds 92 cases on 12 test days, 91 of them at 1~MPa (0.039 without the one 2~MPa case), 89 in the network's case list (slope within 0.001) and 90 with a CO value.
+The slope set holds 92 cases on 12 test days, 91 of them at 1~MPa (0.039 without the one 2~MPa case), 89 in the network's case list (slope within 0.001), and all 92 have a CO value.
 % src: WP37 Editor B: moved from the paper Sec. 5 intro (D46 B9), follows 'The pilot-and-main comparisons use the 204 cases with P_4 = 0.91-1.03 MPa'; \ref{sec:results_pm} written as Sec. 5.1 (no cross-document refs)
 Of the other 20 pilot-and-main cases, outside the 204 with $P_4$ = 0.91--1.03~MPa of the paper's comparisons, 16 lie near 2~MPa (one of them in the slope set of Sec.~5.1), three just outside the band and one has no pressure record.
 % src: docs/analysis/reviewer_2026-12-15/population_recount.md (case_manifest.csv); cal_phi_min applies to phi_metered (src/faa_emissions_analysis/calibration/targets.py lean_mask)
@@ -591,7 +617,7 @@ Table~\ref{tab:holdout_full} gives the hold-out results with the band and factor
 \begin{table*}[t]
 \caption{Hold-out table with all columns. Baseline network against measurement per set: bias = mean $\ln(\mathrm{EI}_{\mathrm{model}}/\mathrm{EI}_{\mathrm{meas}})$,
 RMS = root-mean-square of the same, band = share within $2\sigma_{\ln}$ (0.10 NO\textsubscript{x}, 0.20 CO), $\times 2$ = share within a factor of
-two. Two-mode: NO\textsubscript{x} bias / RMS of the two-mode network ($r_m$ held). Regression: bias / RMS of $\ln$ EI regressed on $\phi$ and $T_{\mathrm{fuel}}$, fitted on the calibration set (not computed for the era set).}
+two. Two-mode: NO\textsubscript{x} bias / RMS of the two-mode network ($r_m$ held) on the baseline's cases. Regression: bias / RMS of $\ln$ EI regressed on $\phi$ and $T_{\mathrm{fuel}}$, fitted on the calibration set (not computed for the era set).}
 \label{tab:holdout_full}
 \centering\small
 \setlength{\tabcolsep}{2.5pt}
@@ -603,10 +629,10 @@ Set & What it tests & $n$ & bias & RMS & band & $\times 2$ & bias & RMS & band &
 Calibration & fitted & 52 & +0.00 & 0.13 & 63\,\% & 100\,\% & +0.02 & 0.34 & 67\,\% & 94\,\% & +0.03 / 0.10 & +0.00 / 0.09 & +0.00 / 0.26 \\
 Jet~A 478~K & interpolation & 19 & $-$0.15 & 0.16 & 16\,\% & 100\,\% & $-$0.09 & 0.16 & 79\,\% & 100\,\% & $-$0.07 / 0.09 & $-$0.10 / 0.10 & $-$0.06 / 0.18 \\
 HEFA-SPK & fuel, Jet~A chemistry & 38 & +0.05 & 0.16 & 61\,\% & 100\,\% & $-$0.10 & 0.21 & 92\,\% & 95\,\% & +0.10 / 0.17 & +0.04 / 0.15 & $-$0.28 / 0.32 \\
-GS190 & fuel, Jet~A chemistry & 19 & $-$0.30 & 0.32 & 5\,\% & 100\,\% & +0.50 & 0.56 & 11\,\% & 84\,\% & $-$0.21 / 0.23 & $-$0.07 / 0.18 & +0.23 / 0.47 \\
+GS190 & fuel, Jet~A chemistry & 19 & $-$0.30 & 0.32 & 5\,\% & 100\,\% & +0.50 & 0.56 & 11\,\% & 84\,\% & $-$0.22 / 0.24 & $-$0.07 / 0.18 & +0.23 / 0.47 \\
 Era 2026/2025 & consistency, overlaps cal. & 71 & +0.01 & 0.16 & 38\,\% & 100\,\% & $-$0.14 & 0.16 & 87\,\% & 100\,\% & +0.04 / 0.14 & -- & -- \\
 2~MPa & pressure extrapolation & 5 & $-$0.44 & 0.44 & 0\,\% & 100\,\% & +0.40 & 0.54 & 40\,\% & 80\,\% & $-$0.29 / 0.29 & $-$0.41 / 0.42 & +0.92 / 0.97 \\
-Lean, $\phi < 0.42$ & extrapolation & 43 & $-$0.53 & 0.65 & 9\,\% & 72\,\% & +0.06 & 0.47 & 40\,\% & 86\,\% & $-$0.38 / 0.47 & +0.03 / 0.18 & $-$0.02 / 0.33 \\
+Lean, $\phi < 0.42$ & extrapolation & 43 & $-$0.53 & 0.65 & 9\,\% & 72\,\% & +0.06 & 0.47 & 40\,\% & 86\,\% & $-$0.39 / 0.48 & +0.03 / 0.18 & $-$0.02 / 0.33 \\
 Pilot-only & mode extrapolation & 16 & +0.48 & 0.59 & 0\,\% & 56\,\% & +1.93 & 1.96 & 0\,\% & 0\,\% & +0.48 / 0.59 & +0.34 / 0.35 & +2.06 / 2.07 \\
 \hline
 \end{tabular}
@@ -666,11 +692,11 @@ Five assumptions set the size of this bound. A higher $c_{p,l}$ near 550~K, up t
 \section{Pressure-Exponent Derivation}
 \label{app:pressure}
 
-Each 2~MPa case is paired with every 1~MPa case of the same fuel within $|\Delta\phi| \le 0.015$, $|\Delta T_{\mathrm{fuel}}| \le 20$~K and $|\Delta T_3| \le 40$~K (Fig.~\ref{fig:pressure_pairs}). The exponent $n$ of EI\textsubscript{NOx}~$\propto P_4^{\,n}$ is $n = \ln(\mathrm{EI}_H/\mathrm{EI}_L)/\ln(P_H/P_L)$ for each pair, with H and L the high- and low-pressure case. In practice the pairs match to $|\Delta\phi| \le 0.011$ (median 0.003). The 2~MPa case is the leaner one in 10 of the 12 matched cases, and correcting each pair with $\mathrm{d}\ln\mathrm{EI}/\mathrm{d}\phi = 3.8$ from an earlier pooled fit raises $n$ by about 0.02 for both fuels (about 0.03 with the fixed-effects value of 4.9 used in Sec.~\ref{app:closure}), which works against the $T_3$ term below. The quoted 0.57 and 0.43 are not corrected. 
+Each 2~MPa case is paired with every 1~MPa case of the same fuel within $|\Delta\phi| \le 0.015$, $|\Delta T_{\mathrm{fuel}}| \le 20$~K and $|\Delta T_3| \le 40$~K (Fig.~\ref{fig:pressure_pairs}). The exponent $n$ of EI\textsubscript{NOx}~$\propto P_4^{\,n}$ is $n = \ln(\mathrm{EI}_H/\mathrm{EI}_L)/\ln(P_H/P_L)$ for each pair, with H and L the high- and low-pressure case. In practice the pairs match to $|\Delta\phi| \le 0.011$ (median 0.003). The 2~MPa case is the leaner one in 12 of the 14 matched cases, and correcting each pair with $\mathrm{d}\ln\mathrm{EI}/\mathrm{d}\phi = 3.8$ from an earlier pooled fit raises $n$ by about 0.02 for both fuels (about 0.03 with the fixed-effects value of 4.9 used in Sec.~\ref{app:closure}), which works against the $T_3$ term below. The quoted 0.57 and 0.43 are not corrected. 
 
 These uncertainties are formal. The pairs share partners and days and are not independent. Four of the nine Jet~A pairs lie at $\phi < 0.42$, outside the calibration regime of the network. One pair (cases 256 and 471) crosses injector configurations 4 and 7 and the years 2022 and 2025, with $n = 0.84$. 
 
-The $T_3$ rise is not removed from the pair estimate. The $T_3$ coefficient of the regression is $0.35 \pm 0.29$ per 100~K and is not distinguishable from zero. Applying it to a rise of 10--20~K over $\ln(P_4)$ steps of about 0.7 would account for 0.05--0.10 of the pair exponent. This is the size of the gap to the regression value of 0.48. 
+The $T_3$ rise is not removed from the pair estimate. The $T_3$ coefficient of the regression is $0.39 \pm 0.27$ per 100~K and is not distinguishable from zero. Applying it to a rise of 10--20~K over $\ln(P_4)$ steps of about 0.7 would account for 0.06--0.11 of the pair exponent. This is most of the gap to the regression value of 0.45. 
 
 
 The low model exponent has a clear cause. In the network, NO forms in well-stirred reactors near stoichiometric,

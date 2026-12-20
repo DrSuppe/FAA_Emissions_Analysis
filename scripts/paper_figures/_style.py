@@ -22,7 +22,13 @@ ROOT = Path(__file__).resolve().parents[2]
 RUN = "2026-12-08_0f94eda"
 COL1, COL2 = 3.25, 6.75  # in, asmeconf column and text width
 
-FUEL_COLOURS = {"Jet A": "#1f77b4", "HEFA": "#2ca02c", "GS190": "#d95f02"}
+# Okabe-Ito colours (colour-blind safe) chosen for distinct greyscale lightness (luma 0.30R+0.59G+0.11B:
+# Jet A 87, GS190 119, HEFA 163 of 255) and paired with a marker and a line style, so the fuels stay separable in
+# black-and-white print (docs/analysis/figures_bw_2026-12-20.md). Before 2026-12-20: tab10 blue/green/orange, which
+# all fall at luma 99-121 and merge in greyscale.
+FUEL_COLOURS = {"Jet A": "#0072B2", "HEFA": "#E69F00", "GS190": "#D55E00"}
+FUEL_MARKERS = {"Jet A": "o", "HEFA": "s", "GS190": "^"}
+FUEL_LS = {"Jet A": "-", "HEFA": "--", "GS190": ":"}
 FUEL_LABELS = {"Jet A": "Jet A", "HEFA": "HEFA-SPK", "GS190": "GS190"}
 FUELS = list(FUEL_COLOURS)
 MODE_MARKERS = {"pilot_and_main": "o", "pilot_only": "^"}
@@ -115,7 +121,7 @@ def fuel_handles(fuels=FUELS, counts: dict | None = None):
     out = []
     for f in fuels:
         lab = FUEL_LABELS[f] + (f" (n={counts[f]})" if counts is not None else "")
-        out.append(Line2D([], [], marker="o", ls="none", ms=4, color=FUEL_COLOURS[f], label=lab))
+        out.append(Line2D([], [], marker=FUEL_MARKERS[f], ls="none", ms=4, color=FUEL_COLOURS[f], label=lab))
     return out
 
 
