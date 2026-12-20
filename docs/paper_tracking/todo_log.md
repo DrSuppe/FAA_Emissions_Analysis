@@ -410,3 +410,4 @@ apparent dilution.
 - 2026-12-20 T233 `done`: docs/paper_ideal/diff_for_overleaf_2026-12-20.diff and CHANGES_for_overleaf_2026-12-20.md. Was `doing`
 - 2026-12-20 T234 `open`: opened (S6 phi correction)
 - 2026-12-20 T235 `open`: opened (MATLAB Fig. 3 CSV mismatch)
+- 2026-12-20 15:10 T230 F89 equivalence check done; T234, T235 done; LOO rmfix fold 2025-10-22 rerun running (cap 16:00)
