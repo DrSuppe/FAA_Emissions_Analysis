@@ -83,3 +83,30 @@ The auto-mode classifier blocked the command, presumably because it changes the 
 original "no new data, no changed numbers" brief. No part of it was applied. Fig. 6 still shows the 2026-12-09 data
 (GS190 N = 3, mean 0.4313); the 12-20 per_fuel.csv gives GS190 N = 5, 0.4278 +- 0.0464, and Jet A is unchanged at
 0.5718 +- 0.0279. This needs the user's go-ahead.
+
+## Font pass: ASME 6 pt minimum at placed size (2026-12-21)
+Method: `\textwidth` = 542.03 pt (docs/paper_ideal/main.log). Font sizes were read from each PDF with
+`gs -sDEVICE=txtwrite -dTextFormat=0` (span `size` attributes) and multiplied by 542.03 / PDF page width.
+Mathtext sub/superscripts are 0.7 x the base size, which is why they set the minimum.
+
+| Fig. | file | scale | min before | fix | min after | md5 after |
+|---|---|---|---|---|---|---|
+| 2 | crn.pdf (fig_crn.py) | 1.386 | 5.82 pt (subscripts of fs-6 labels) | 4 labels with subscripts fs 6 -> 6.5 (r_p/r_m, both r_back,main, N2 slot sets) | 6.31 pt | 0ccf4486 (png ad6a0039; before pdf a462ea47, png a22e1d8d) |
+| 5 | ei_phi_compact.pdf | 1.120 | 4.55 pt (legend "p$_4$") | legend label plain text "P4 outside 0.9-1.1 MPa" | 6.16 pt | 372352fa |
+| 7 | zone_mainonly_compact.pdf | 1.115 | 5.46 pt (NO$_x$ subscripts in both y labels) | y labels plain "share of exit NOx", "EI NOx (g/kg)" | 6.13 pt | 888cc83f (png 04ea1f06) |
+
+Greyscale check after the font pass: crn and zone viewed, no overlaps, series still separable. Pass.
+Fig. 5 only changed text, so its earlier check still holds.
+
+Fig. 3 (t115_knee_jetA.png, 13 in wide placed at 7.53 in, scale 0.579; computed from the matplotlib sizes, a PNG
+cannot be measured this way): day legend 11.5 -> 6.7 pt, fit legend 11 -> 6.4 pt, both pass. All the other text is
+below 6 pt: tick and axis labels 10 -> 5.8 pt, panel titles 9 -> 5.2 pt, the NO$_x$ subscript in the y label 7 -> 4.1 pt.
+These were not changed (out of scope for this pass). The fix would be to raise the rcParams sizes in fig_t115_knee.py,
+or to redraw the figure at about 7.5 x 2.3 in with the paper rcParams.
+
+Fig. 3 follow-up (2026-12-21): `fig_t115_knee.py` now sets all text to 11 pt (6.4 pt placed). The day legend is
+11.5 pt (6.7 pt placed). The panel titles wrap onto two lines. NOx is written as plain text (y label and histogram
+title), so there are no subscripts. Same 13 x 4 in at 150 dpi (1950 x 600 px). The x ticks on the scatter panels now
+fall every 100 K instead of 50 K: matplotlib's auto-locator picks wider spacing at the larger font. Data, fits and
+histogram are unchanged. Greyscale view: no overlaps. Smallest text 6.37 pt placed (computed: 11 pt x 0.579).
+md5 1954c054ae7bd5e2b9b90fb044869856.

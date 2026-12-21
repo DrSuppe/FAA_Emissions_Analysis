@@ -33,6 +33,8 @@ def line(ax, pts, lw=0.8, col=INK, ls="-"):
     ax.plot([p[0] for p in pts], [p[1] for p in pts], color=col, lw=lw, ls=ls, zorder=1, solid_capstyle="butt")
 
 
+# ASME 6 pt minimum at placed size (2026-12-21): placed at \textwidth = 542 pt, scale 1.386, so a mathtext
+# sub/superscript (0.7 x fs) needs fs >= 6.2; labels with subscripts use fs >= 6.5 (sub 6.3 pt placed).
 def label(ax, x, y, t, fs=6.5, col=INK, ha="center", va="center", **kw):
     ax.text(x, y, t, ha=ha, va=va, fontsize=fs, color=col, zorder=5, **kw)
 
@@ -63,17 +65,17 @@ def draw(ax) -> None:
     box(ax, 31, 1.5, 11, 6, "R", FILL["R"], fs=7)
     line(ax, [(29, 14.2), (29, 4.5)])
     arrow(ax, (29, 4.5), (31, 4.5))
-    label(ax, 29.8, 11.0, r"$r_p$, $r_m$", fs=6, ha="left")
+    label(ax, 29.8, 11.0, r"$r_p$, $r_m$", fs=6.5, ha="left")
     label(ax, 43.5, 4.5, r"$q$", col=PARAM, fs=7, ha="left")
     label(ax, 36.5, -0.9, "recirculation PSR", fs=6)
     # return arrows: to the pilot root (1 - r_back_main) and to the main reactants (r_back_main)
     line(ax, [(31, 2.2), (5.5, 2.2), (5.5, 12.5)])
     arrow(ax, (5.5, 12.5), (9, 12.5))
-    label(ax, 8, 0.6, r"$r_{\mathrm{back,main}}$: to main reactants", fs=6, ha="left")
+    label(ax, 8, 0.6, r"$r_{\mathrm{back,main}}$: to main reactants", fs=6.5, ha="left")
     line(ax, [(31, 6.6), (3.5, 6.6), (3.5, 30.6)])
     arrow(ax, (3.5, 21.6), (9, 21.6))
     arrow(ax, (3.5, 30.6), (9, 30.6))
-    label(ax, 8, 8.2, r"$1-r_{\mathrm{back,main}}$: to pilot root", fs=6, ha="left")
+    label(ax, 8, 8.2, r"$1-r_{\mathrm{back,main}}$: to pilot root", fs=6.5, ha="left")
     # adiabatic mixer
     box(ax, 36, 14, 10, 20, "adiabatic\nmixer", FILL["mix"])
     # two-stream duct: film (wall layer) above core, slot sets 1 and 2, entrainment e_C(x)
@@ -85,7 +87,7 @@ def draw(ax) -> None:
     arrow(ax, (46, cy + 3.2), (52, cy + 3.2))
     for x, t in ((55.5, "slot set 1"), (74.0, "slot set 2")):
         arrow(ax, (x, 38.0), (x, cy + 16.0))
-        label(ax, x, 39.6, r"N$_2$ " + t, fs=6)
+        label(ax, x, 39.6, r"N$_2$ " + t, fs=6.5)
     for x in (60, 66, 82):
         arrow(ax, (x, cy + 6.5), (x, cy + 9.5), lw=0.7, col=INK)
     label(ax, 67.5, cy + 8.0, r"$e_C(x)$", fs=6.5, ha="left")

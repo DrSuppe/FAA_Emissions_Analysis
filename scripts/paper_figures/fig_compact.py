@@ -115,9 +115,10 @@ def eiphi():
                             ha="right", va="bottom", fontsize=5.5, color=S.FUEL_COLOURS[f])
             if j == 0:
                 ax.set_ylabel(lab)
+    # legend label "P4" in plain text: the p$_4$ subscript at 5.8 pt fell to 4.5 pt placed (ASME 6 pt min, 2026-12-21)
     fig.supxlabel(r"equivalence ratio $\phi$ (-)", fontsize=8, y=0.0)
     n = {f: int((d.fuel == f).sum()) for f in S.FUELS}
-    h = S.fuel_handles(S.FUELS, n) + [Line2D([], [], marker="o", ls="none", ms=4, mfc="none", mec="0.4", mew=0.6, label="p$_4$ outside 0.9-1.1 MPa")]
+    h = S.fuel_handles(S.FUELS, n) + [Line2D([], [], marker="o", ls="none", ms=4, mfc="none", mec="0.4", mew=0.6, label="P4 outside 0.9-1.1 MPa")]
     axs[1, 1].legend(handles=h, loc="upper right", fontsize=5.8, handletextpad=0.2, labelspacing=0.25, borderaxespad=0.1)
     fig.tight_layout(pad=0.3, h_pad=0.3, w_pad=0.4)
     fig.savefig(FIG / "ei_phi_compact.pdf", bbox_inches="tight", pad_inches=0.02)
@@ -218,7 +219,7 @@ def zone():
     a.tick_params(axis="x", length=0, pad=1.5)
     a.set_ylim(-0.7, 1.7)
     a.grid(False)
-    a.set_ylabel("share of exit NO$_x$", fontsize=7)
+    a.set_ylabel("share of exit NOx", fontsize=7)  # plain text: subscript was 5.5 pt placed (ASME 6 pt min)
     a.text(0.0, 1.0, "(a)", transform=a.transAxes, fontsize=8, fontweight="bold", va="bottom", ha="left")
     lg.axis("off")
     lg.legend(handles=lg_handles, loc="center left", fontsize=5.6, handlelength=0.9, handleheight=0.9, labelspacing=0.35, borderaxespad=0, handletextpad=0.4,
@@ -245,7 +246,7 @@ def zone():
             b.text(372, 21.9, txt, color=c, fontsize=6, va="center")
     b.set_xlim(355, 690)
     b.set_xlabel("main-circuit fuel temperature (K)", fontsize=7)
-    b.set_ylabel(r"EI$_\mathrm{NOx}$ (g/kg)", fontsize=7)
+    b.set_ylabel("EI NOx (g/kg)", fontsize=7)  # plain text, as above
     b.text(0.0, 1.0, "(b)", transform=b.transAxes, fontsize=8, fontweight="bold", va="bottom", ha="left")
     for ax_ in (a, b):
         ax_.tick_params(axis="y", labelsize=6)

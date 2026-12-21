@@ -476,6 +476,8 @@ Figure~\ref{fig:matrix} plots the test matrix of the paper.
 
 \subsection{Slope Robustness}
 
+The two continuous sweep days and the distribution of the fitted break are shown in Fig.~\ref{fig:knee_days} (moved here from the paper).
+
 The slope is robust to how the days are weighted (Table~\ref{tab:slope_robust}). Every tested subset with at least eight test days gives 0.036--0.045~g\,kg$^{-1}$\,K$^{-1}$, with or without day offsets. The 2026 data move it most: they hold 61 of the 92 cases on two days, and leaving them out lowers the slope to 0.036 (by 12~\% in the pooled fit and 18~\% with day offsets), while it still exceeds zero by more than four standard deviations in the pooled fit. Removing the flagged cases is the next largest change. The single-era point slopes of 2025 and 2026, 0.038 and 0.046, are close, and the earlier eras are too small to stand alone. With day offsets the two-segment break stays at 443--452~K in eight of nine subsets, but since the break also moves with the sampled range, this does not locate the transition, and the slope above it, $-0.004$ to 0.031~g\,kg$^{-1}$\,K$^{-1}$, is the weak part.
 
 \begin{table}[t]
@@ -714,6 +716,13 @@ this, an exponent measured at 366~K, is stated in Sec.~5.5 of the paper.
 \caption{Matched 1 and 2~MPa cases at $T_{\mathrm{fuel}}$ = 589~K (left; colour: fuel, marker: injector configuration, open markers: mean of the low-pressure partners) and the exponent per 2~MPa case (right).}
 \label{fig:pressure_pairs}
 \end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{Figures/t164c_knee_compact.pdf}
+\caption{Jet~A NO\textsubscript{x} against fuel temperature at $\phi$ = 0.47--0.51 on the two continuous sweep days (left). The solid line is a two-segment fit and the dashed line a straight line. The shaded band is the 68~\% interval of the break. The right panel shows the distribution of the break from resampling cases within each day and pooled. Breaks fall near 400 and 443~K and shift between days. This therefore shows a flattening rather than a located transition.}
+\label{fig:knee_days}
+\end{figure}
 % src: moved from the paper (D46, user decision F4: the paper keeps the right panel only); docs/paper_ideal/Figures/pressure_exponent.pdf
 
 \section{Alternatives in Full}
