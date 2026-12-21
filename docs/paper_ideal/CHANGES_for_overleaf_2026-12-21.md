@@ -76,3 +76,21 @@ The main paper is 14 pages: references [35]-[38] (about nine lines) spill onto p
 | Fig. 7 | Figures/zone_mainonly_compact.pdf | 888cc83f | 69205 |
 | Supplement | Figures/pressure_exponent.pdf | 5db76435 | 37808 |
 - Upload with main.tex: references.bib (author lists completed, pages added), supplement.tex (Fig. S6, Table S2b, S6 phi correction).
+
+## WP47 captions (2026-12-21)
+Count: `sed 's/\\[a-zA-Z]*//g; s/[{}$%]//g' | wc -w` on the caption text. No number or qualifier was changed. Each moved item now sits in the body, and an item the body already stated was deleted from the caption.
+Build: 13 pages, 0 undefined references, abstract 199 words. diff_for_overleaf_2026-12-21.diff regenerated.
+
+| Caption | Old | New | Where the moved content sits |
+|---|---|---|---|
+| Fig. 1 COMRAD | 8 | 8 | unchanged |
+| Fig. 2 reactor network | 101 | 30 | Station list: Sec. 2.1 film paragraph, "At nominal stations from the injector face (Fig. 2), film set 1 is at 0 mm ...", which replaces "One set is at the injector plane and the other is downstream of the contraction". Quadrature nodes: Sec. 4.1, "In Fig. 2 the three main bins are the burning nodes of the quadrature ...". The S_0/S_1/r_back,main key stays in the caption |
+| Fig. 3 Jet A vs fuel temperature | 62 | 38 | Sec. 5.1 shape paragraph: "(Fig. 3, with the two sweep days alone in Supplement Fig. S6). The two-segment fit in Fig. 3 is one of several descriptive fits." |
+| Fig. 4 EI vs phi | 44 | 36 | nothing moved (shortened to a key) |
+| Fig. 5 pressure exponent | 42 | 32 | nothing moved (shortened to a key) |
+| Fig. 6 zones / main-only | 193 | 50 | Sec. 5.6 zone paragraph: "(Fig. 6a, where the two-mode network holds r_m at the baseline value). The pilot-only case is shown for the baseline only ... In that case one zone contributes a negative share ...". Sec. 5.7 main-only paragraph: "(the two grey squares above 427 K in Fig. 6b, at the same phi)" and "... per circuit and with GS190 on the Jet A mechanism, the baseline ...". Deleted because the body already states them: pilot fuel 310 to 345 K, the 15 K inlet-air confound, "four points from a single day" and "the pilot channel appears too strong" |
+| Table 1 fuels | 39 | 39 | unchanged (within 40 by this count) |
+| Table 2 uncertainty budget | 20 | 20 | unchanged |
+| Table 3 test matrix | 11 | 11 | unchanged |
+| Table 4 hold-out | 78 | 64 | Column definitions kept. The S8 shares go to Sec. 5.6: "The full table, including the era set, CO and the shares within 2 sigma_ln and within a factor of two, is Supplement Table S8." |
+| Table 5 limits | 70 | 40 | Sec. 5.7 first paragraph: "Further limits are listed in Supplement Table S7, the alternatives in full in Supplement Table S9 and the screened elements in Supplement Table S10." The status list (open, screened, partly addressed) is dropped from the caption because the Type column prints it |
