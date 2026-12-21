@@ -424,3 +424,4 @@ apparent dilution.
 - 2026-12-21 22:50 D49 proposed: drop the 15-page supplement, weave the paper self-contained (39 pointers); user row T258
 - 2026-12-21 23:10 WP50e: figures option (b) done and verified (T256), 13 pages (T257); final hand-over diff d (20 hunks) with delta_since_diff_c for the user's running merge; tag paper-13pp-wp50-2026-12-21
 - 2026-12-21 23:40 WP51a (D49 option 1): supplement dropped from the submission; 40 pointers converted with minimal edits, availability sentence added; 13 pages; verifier running
+- 2026-12-21 23:55 WP51b: verifier fixes applied; final hand-over diff e (20 hunks) + delta_since_diff_d; tag paper-13pp-wp51-2026-12-21
