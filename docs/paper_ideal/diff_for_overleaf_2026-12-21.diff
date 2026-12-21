@@ -1,5 +1,5 @@
---- papers/2027_TurboExpo_Kayser_Emissions/main.tex	2026-12-21 14:21:08
-+++ docs/paper_ideal/main.tex	2026-12-21 15:19:59
+--- papers/2027_TurboExpo_Kayser_Emissions/main.tex	2026-12-21 15:28:18
++++ docs/paper_ideal/main.tex	2026-12-21 15:31:55
 @@ -46,10 +46,11 @@
  
  %%%%%  pdf metadata  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -32,16 +32,7 @@
  
  \end{abstract}
  
-@@ -160,7 +161,7 @@
- 
- \section{Introduction}
- 
--Aviation must cut emissions while traffic grows. Sustainable aviation fuels (SAF) are the near-term option, and hydroprocessed esters and fatty acids synthetic paraffinic kerosene (HEFA-SPK) is the most mature production route~\cite{rosalescalderonSustainableAviationFuel2024}. Certification sets limits on the oxides of nitrogen (NO\textsubscript{x}), carbon monoxide (CO) and unburned hydrocarbons (UHC) that an engine emits per landing and take-off cycle (14~CFR \S\S~34.21 and 34.23)~\cite{CFR14-34-31}. A drop-in fuel therefore has to satisfy these limits in a combustor designed for Jet~A. HEFA-SPK and Fischer-Tropsch solvents contain almost no aromatics and have a higher hydrogen-to-carbon ratio than Jet~A. Gaseous emissions from engines and rigs have been measured~\cite{bulzan2010gt,lobo2012est,corporan2011ef,undavalli2022gt,griebelEvaluationCurrentFuture2025}. As far as we know, however, a fuel-temperature series for a paraffinic fuel at engine pressure has been reported only for GS190 on the rig used here~\cite{mcdonaldEffectFuelTemperature2021}. No study at matched equivalence ratio has compared Jet~A with a HEFA-SPK.
-+Aviation must cut emissions while traffic grows. Sustainable aviation fuels (SAF) are the near-term option, and hydroprocessed esters and fatty acids synthetic paraffinic kerosene (HEFA-SPK) is the most mature production route~\cite{rosalescalderonSustainableAviationFuel2024}. Certification sets limits on the oxides of nitrogen (NO\textsubscript{x}), carbon monoxide (CO) and unburned hydrocarbons (UHC) that an engine emits per landing and take-off cycle (14~CFR \S\S~34.21 and 34.23)~\cite{CFR14-34-31}. A drop-in fuel therefore has to satisfy these limits in a combustor designed for Jet~A. HEFA-SPK and Fischer-Tropsch solvents contain almost no aromatics and have a higher hydrogen-to-carbon ratio than Jet~A. Gaseous emissions from engines and rigs have been measured~\cite{bulzan2010gt,lobo2012est,corporan2011ef,undavalli2022gt,griebelEvaluationCurrentFuture2025}. Earlier studies on this rig reported the effect of fuel heating on gaseous emissions for GS190~\cite{mcdonaldEffectFuelTemperature2021} and on soot formation in Jet~A and HEFA-SPK flames~\cite{murdockFuelTemperatureSoot2026}. To our knowledge the NO\textsubscript{x} and CO responses of Jet~A and a HEFA-SPK to fuel heating have not been compared at matched equivalence ratio.
- 
- Fuel also acts as the heat sink in an advanced engine. Fuel-cooled thermal management therefore raises the fuel temperature at the injector~\cite{huangFuelCooledThermalManagement2004}, up to the limit imposed by fuel decomposition~\cite{widegrenThermalDecompositionKinetics2008}. Atomization, vaporization and mixing change accordingly~\cite{wiestExperimentalStudyGas2014}. For this injector, heating the fuel shifts the main flame inward~\cite{philoEffectFuelTemperature2023}, suppresses a self-excited instability~\cite{hodgeFuelTemperatureEffects2025} and alters the soot field~\cite{mcleanLaserInducedIncandescenceMeasurements2025}. HEFA-SPK almost eliminates soot in pilot-and-main operation~\cite{murdockFuelTemperatureSoot2026}.
- 
-@@ -187,14 +188,14 @@
+@@ -187,11 +188,11 @@
  
  In pilot-and-main operation, the median chamber pressure $P_4$ was 0.98~MPa (0.91 to 2.02~MPa, with 16 cases near 2~MPa). $P_4$ is downstream of the injector and is used in the results. The inlet temperature was 758~K (713 to 786~K). The air flow was 0.59~kg/s (1.2~kg/s at 2~MPa). The pilot supplied 30~\% of the fuel (29 to 31.5~\%). In pilot-only operation, the main circuit was off. $P_4$ was 0.52~MPa, the inlet temperature was 648~K (600 to 732~K), and the air flow was 0.41~kg/s.
  
@@ -54,11 +45,7 @@
 +Three fuels were examined: petroleum Jet~A, HEFA-SPK, and Shell GTL GS190, which is a gas-to-liquid paraffinic solvent (Table~\ref{tab:fuels}). Only their $H/C$ enters the emission indices. The net heat of combustion enters only through the combustion efficiency. The Jet~A $H/C$ is estimated from the certificate (ASTM D3343, 1.89 $\pm$ 0.04). Its molar mass of 158.6~g/mol is the facility's legacy value taken from reference fuel A2 (POSF~10325). This is an assumed surrogate property. For the two paraffinic fuels, $H/C$ is 14~\% higher than for Jet~A. The reduction uses the facility's legacy inputs, $H/C$ = 1.900 and 43.18~MJ/kg for Jet~A, 2.162 with 44.02 (2025) or 44.108~MJ/kg (2026) for HEFA-SPK, and 2.153 with 44.00~MJ/kg for GS190. These shift $\phi$ by less than 0.1~\% and the combustion efficiency by less than 0.001 percentage points against the tabulated values.
  
  \begin{table}[t]
--\caption{Fuel properties used in this work. The full table and its sources appear in Supplement Table~S1. A variation of $\pm 0.04$ in $H/C$ shifts the equivalence ratio by roughly 0.4~\%.}
-+\caption{Reference fuel properties. Section~2.2 lists the $H/C$ ratios and net heating values used for data reduction. The full table and its sources appear in Supplement Table~S1. A variation of $\pm 0.04$ in $H/C$ shifts the equivalence ratio by roughly 0.4~\%.}
- \label{tab:fuels}
- \centering
- \resizebox{\columnwidth}{!}{%
+ \caption{Properties of the reference fuels. The $H/C$ ratios and net heating values used in the data reduction are listed in Section~2.2. The complete table and its sources are given in Supplement Table~S1. Changing $H/C$ by $\pm 0.04$ alters the equivalence ratio by about 0.4~\%.}
 @@ -239,7 +240,7 @@
  All & & 96 & 52 & 44 & 65 & 5 & 262 \\
  \hline
@@ -119,7 +106,7 @@
  
  \section{Results and Discussion}
  
-@@ -341,25 +342,19 @@
+@@ -341,26 +342,27 @@
  
  \label{sec:results_pm}
  
@@ -129,26 +116,29 @@
  Smooth fits with a separate offset for each test day give a rise of 6.4 to 7.0~g/kg from 366 to 589~K because the response is concave. This is 44 to 48~\% of the 14.45~g/kg level at 366~K. The 95~\% intervals over resampled test days are 22--60~\% for the quadratic at 44~\% and 35--60~\% for the exponential at 48~\%. A straight line with the same day offsets gives 9.8~g/kg, or 68~\% of the same level. This corresponds to 0.044~g\,kg$^{-1}$\,K$^{-1}$. Relative to the line's own value at 366~K, it is 70~\%, with a 51--83~\% interval. Only 29~\% separates the raw means of the two levels (14.6 to 18.8~g/kg). The reason is that the four 589~K cases come from three days whose level lies below the average day. With day offsets the level means rise by 42~\%. None of the recorded covariates accounts for the rise. In the 1~MPa subset, $T_3$ has a standard deviation of only 7.5~K. Including $\phi$ as a covariate inside the band changes the slope by less than 1\,\%. A regression of $\ln$~EI\textsubscript{NOx} on standardised $\phi$, $T_3$, $T_{\mathrm{fuel}}$ and $P_4$ returns coefficients of 0.18, 0.06, 0.16 and 0.01.
  
 -The response is steep below roughly 400~K and flattens above. Between 300 and 350~K the saturating exponential yields a mean slope of 0.072~g\,kg$^{-1}$\,K$^{-1}$, with a day-bootstrap 95~\% interval of 0.065--0.092. In fits with a separate offset for each test day, the fraction of the 366 to 589~K rise already complete by 450~K is 0.53 (0.48--0.65) for the exponential, 0.62 for the quadratic and 0.70 for the two-segment fit. A straight line gives 0.38. The level means do not resolve a rise between 478 and 589~K. They are 14.6~g/kg at 366~K, 19.5 at 478~K and 18.8 at 589~K from four cases. Within each sweep day the flattening is visible, with breaks near 400 and 443~K, and a straight line is rejected there. The flattening therefore does not arise from joining campaigns (Figs.~\ref{fig:knee} and~\ref{fig:knee_days}). Its location between about 400 and 450~K is not resolved. At chamber pressure, Jet~A at 450~K lies 100 to 190~K below its estimated saturation range. Flash boiling~\cite{sher2008pecs} is therefore unlikely. Viscosity and volatility proxies are tested in Supplement Sec.~S4.
-+The response is steep below roughly 400~K and flattens above. Between 300 and 350~K the saturating exponential yields a mean slope of 0.072~g\,kg$^{-1}$\,K$^{-1}$, with a day-bootstrap 95~\% interval of 0.065--0.092. In fits with a separate offset for each test day, the fraction of the 366 to 589~K rise already complete by 450~K is 0.53 (0.48--0.65) for the exponential, 0.62 for the quadratic and 0.70 for the two-segment fit. A straight line gives 0.38. The level means do not resolve a rise between 478 and 589~K. They are 14.6~g/kg at 366~K, 19.5 at 478~K and 18.8 at 589~K from four cases. Within each sweep day the flattening is visible, with breaks near 400 and 443~K, and a straight line is rejected there. The flattening therefore does not arise from joining campaigns (Fig.~\ref{fig:knee}, with the two sweep days alone in Supplement Fig.~S6). The two-segment fit in Fig.~\ref{fig:knee} is one of several descriptive fits. Its location between about 400 and 450~K is not resolved. At chamber pressure, Jet~A at 450~K lies 100 to 190~K below its estimated saturation range. Flash boiling~\cite{sher2008pecs} is therefore unlikely. Viscosity and volatility proxies are tested in Supplement Sec.~S4.
++The response is steep below roughly 400~K and flattens above. Between 300 and 350~K the saturating exponential yields a mean slope of 0.072~g\,kg$^{-1}$\,K$^{-1}$, with a day-bootstrap 95~\% interval of 0.065--0.092. In fits with a separate offset for each test day, the fraction of the 366 to 589~K rise already complete by 450~K is 0.53 (0.48--0.65) for the exponential, 0.62 for the quadratic and 0.70 for the two-segment fit. A straight line gives 0.38. The level means do not resolve a rise between 478 and 589~K. They are 14.6~g/kg at 366~K, 19.5 at 478~K and 18.8 at 589~K from four cases. Within each sweep day the flattening is visible, with breaks near 400 and 443~K, and a straight line is rejected there. The flattening therefore does not arise from joining campaigns (Figs.~\ref{fig:knee} and~\ref{fig:knee_days}). The two-segment fit in Fig.~\ref{fig:knee} is one of several descriptive fits. Its location between about 400 and 450~K is not resolved. At chamber pressure, Jet~A at 450~K lies 100 to 190~K below its estimated saturation range. Flash boiling~\cite{sher2008pecs} is therefore unlikely. Viscosity and volatility proxies are tested in Supplement Sec.~S4.
  
  \begin{figure*}[t]
  \centering
  \includegraphics[width=\textwidth]{Figures/t115_knee_jetA.png}
 -\caption{Jet~A emission indices against fuel temperature at $\phi$ = 0.47--0.51, all cases with test-day offsets removed (92 cases, 12 test days). Left: NO\textsubscript{x} with a line and a two-segment fit, one of several descriptive fits. Centre: CO with the linear fit only. Right: bootstrap distribution of the NO\textsubscript{x} break over test days (the two sweep days alone are in Fig.~\ref{fig:knee_days}).}
-+\caption{Jet~A emission indices against fuel temperature at $\phi$ = 0.47--0.51, test-day offsets removed (92 cases, 12 days). Left: NO\textsubscript{x}, line and two-segment fit. Centre: CO, linear fit. Right: bootstrap distribution of the NO\textsubscript{x} break over test days.}
++\caption{Jet~A emission indices against fuel temperature at $\phi$ = 0.47--0.51, test-day offsets removed (92 cases, 12 days). Left: NO\textsubscript{x}, line and two-segment fit. Centre: CO, linear fit. Right: bootstrap distribution of the NO\textsubscript{x} break over test days (the two sweep days alone are in Fig.~\ref{fig:knee_days}).}
  \label{fig:knee}
  \end{figure*}
  
--\begin{figure}[t]
--\centering
--\includegraphics[width=\columnwidth]{Figures/t164c_knee_compact.pdf}
+ \begin{figure}[t]
+ \centering
+ \includegraphics[width=\columnwidth]{Figures/t164c_knee_compact.pdf}
 -\caption{Jet~A NO\textsubscript{x} against fuel temperature at $\phi$ = 0.47--0.51 on the two continuous sweep days (left). The solid line is a two-segment fit and the dashed line a straight line. The shaded band is the 68~\% interval of the break. The right panel shows the distribution of the break from resampling cases within each day and pooled. Breaks fall near 400 and 443~K and shift between days. This therefore shows a flattening rather than a located transition.}
--\label{fig:knee_days}
--\end{figure}
++\caption{Jet~A NO\textsubscript{x} against fuel temperature at $\phi$ = 0.47--0.51 on the two continuous sweep days (left; solid: two-segment fit, dashed: straight line, shaded: 68~\% interval of the break) and the distribution of the fitted break from resampling cases within each day and pooled (right).}
+ \label{fig:knee_days}
+ \end{figure}
  
++
  Fuel temperature lowers CO. Within the matched band, EI\textsubscript{CO} falls by 19~\% per 100~K for Jet~A (92 cases) and by 18~\% for HEFA-SPK (20 cases). Pooled over the fuels with separate intercepts it is 19~$\pm$~3~\%. Across all pilot-and-main cases at 1~MPa with $\phi$, $T_3$, $P_4$ and fuel as covariates it is 15~\%. UHC stays at 0.03--0.08~g/kg. Supplement Fig.~S3 shows the three indices for both modes.
  
-@@ -373,19 +368,19 @@
+ The remaining exhaust species follow the NO\textsubscript{x} increase. Over 300 to 600~K, per 100~K of heating, NO increased by 59~ppm and NO\textsubscript{2} by 2.5~ppm. The NO\textsubscript{2} share of NO\textsubscript{x} dropped by 1.2 percentage points. CO decreased by about 0.8~\% for each 1~\% increase in NO\textsubscript{x}. The FTIR N\textsubscript{2}O reading near 0.6 to 0.8~ppm decreased by about 0.08~ppm per 100~K, with a cold-to-hot bin difference of 0.17~ppm, or 3.4 standard errors. It co-varies with CO, the instrument has no documented N\textsubscript{2}O detection limit at this level, and about half of the trend disappears when CO is held fixed. We therefore treat it as indicative only and do not use it to fit the model. HEFA-SPK, GS190 and the lean band show the same signs, with fewer sweep days. A network that reproduces the NO\textsubscript{x} rise must also reproduce these concurrent trends (Supplement Table~S7). For CO against NO\textsubscript{x}, scored as $\mathrm{d}\ln \mathrm{EI_{CO}}/\mathrm{d}\ln \mathrm{EI_{NOx}}$ on the measured cases, the two-mode network returns $-1.8$ and the baseline $-3.0$, against $-0.79$ measured.
+@@ -373,19 +375,19 @@
  \subsection{What the Data Alone Show}
  \label{sec:results_data}
  
@@ -171,7 +161,7 @@
  \label{fig:ei_phi}
  \end{figure*}
  
-@@ -397,19 +392,19 @@
+@@ -397,19 +399,19 @@
  \begin{figure}[t]
  \centering
  \includegraphics[width=\columnwidth]{Figures/pressure_exponent_right.pdf}
@@ -195,8 +185,12 @@
  \label{tab:holdout}
  \centering\small
  \setlength{\tabcolsep}{3pt}
-@@ -432,13 +427,13 @@
- \begin{figure*}[t]
+@@ -429,16 +431,16 @@
+ \end{tabular}
+ \end{table*}
+ 
+-\begin{figure*}[h]
++\begin{figure*}[t]
  \centering
  \includegraphics[width=\textwidth]{Figures/zone_mainonly_compact.pdf}
 -\caption{(a) Share of exit NO\textsubscript{x} formed in each zone of the calibrated network (baseline and two-mode) for Jet~A at about 0.95~MPa and $\phi$ near 0.47 at three fuel temperatures, and for a pilot-only case at about 0.5~MPa. The pilot-only case is shown for the baseline only, since the near-stoichiometric bin carries no fuel there. The two-mode network holds $r_m$ at the baseline value. In the pilot-only case one zone contributes a negative share, so the others exceed one. (b) Measured NO\textsubscript{x} emission index against main-circuit fuel temperature for the GS190 series with only the main circuit heated ($\phi$ = 0.52, pilot fuel at 310 to 345~K), together with the baseline and two-mode networks frozen at their calibrations. Grey open squares are GS190 cases with both circuits heated at the same $\phi$ are denoted by gray open squares. A both circuits reference slope can be optained from tht two cases above 427~K. The first point coincides with a 15~K rise in inlet air temperature, so the series is judged from 427~K upward, on four points from a single day. Both networks run GS190 with the Jet~A mechanism, and the pilot channel they share appears too strong on this series (Sec.~\ref{sec:results_model}).}
@@ -205,13 +199,14 @@
  \end{figure*}
  
  
- \begin{table*}[h]
+-\begin{table*}[h]
 -\caption{Limits, alternatives and dependence on calibration. Type denotes data coverage, parametric, structural, calibration (a choice made after seeing data or a property of the fit), or an alternative with its status (open, screened or partly addressed). ``$r_m$ free'' means that the item rests on the fit with $r_m$ also free. Further limits are listed in Supplement Table~S7. The alternatives in full are Supplement Table~S9. The screened elements are Supplement Table~S10.}
++\begin{table*}[t]
 +\caption{Limits, alternatives and dependence on calibration. Type: data coverage, parametric, structural, calibration (a choice made after seeing data or a property of the fit), or an alternative with its status. ``$r_m$ free'': rests on the fit with $r_m$ also free.}
  \label{tab:limits}
  \centering\footnotesize
  \begin{tabular}{p{4.3cm}p{10.4cm}p{1.9cm}}
-@@ -447,7 +442,7 @@
+@@ -447,7 +449,7 @@
  \hline
  Freedom in the unmixedness at 589~K ($r_m$ free) & With $S_{589}$ held at the baseline value, $f(589~\mathrm{K})$ is only 0.03 and 35~\% of the slope is recovered & parametric \\
  Lean-end CO (Jet~A, 1~MPa, 5 days) & Response to heating measured $-35$ to $-45$~\% (Sec.~\ref{sec:results_data}), two-mode network $+59$~\% (original-area network; $+55$~\% in one corrected-area forward case, Supplement Table~S10), baseline about no change ($-1$~\%): a cost of a share $f$ that does not depend on the main-bank $\phi$; lean-branch CO median from 1.03 to 1.27 times the measurement & structural \\
@@ -220,7 +215,7 @@
  \hline
  $r_m$ held & Held at the baseline value after the pilot-only result was seen & calibration \\
  Lean cut at $\phi = 0.42$ & Set after earlier failures at the lean end & calibration \\
-@@ -464,7 +459,7 @@
+@@ -464,7 +466,7 @@
  \subsection{The Mechanism Test}
  \label{sec:results_model}
  
@@ -229,7 +224,7 @@
  
  We therefore test the programme's hypothesis~\cite{ascent67annual2022} that heating makes a growing share of the main fuel burn near stoichiometric. Below a mean equivalence ratio of about 0.7, more fuel-air non-uniformity raises NO\textsubscript{x} in lean flames~\cite{lyons1982aiaaj,fric1993jpp}. This is the sense of the hypothesis. With the fitted $\kappa_d$ (Sec.~\ref{sec:calibration}, profile band asymmetric), a share $f$ of about 0.11 (0.06 to 0.13) of the main fuel burns near stoichiometric at 589~K. This is well below the 60~\% set in advance as implausible. The slope is not fitted directly. It is implicit in the fit to the levels at 366 and 589~K, and 34 of the 92 Jet~A slope cases, from 9 of the 11 calibration days, are calibration cases.
  \begin{itemize}
-@@ -474,7 +469,7 @@
+@@ -474,7 +476,7 @@
  \end{itemize}
  The element has a cost (Table~\ref{tab:limits}). A fit with $r_m$ also free reached 64~\% of the Jet~A slope but raised the pilot-only NO\textsubscript{x}, where the bin plays no part, from 1.5 to 2.4 times the measurement (medians). This is why $r_m$ is held. With $r_m$ held, pilot-only NO\textsubscript{x} stays at the baseline median of 1.54 times the measurement. Because the pilot-only set informed that choice, this is the absence of a cost, not a hold-out success. CO gets worse on the lean and GS190 sets (Supplement Sec.~S4). At the lean end at 1~MPa ($\phi$ = 0.35--0.40) the measured NO\textsubscript{x} rises from 8.2 to 12.6~g/kg from the 366 to the 589~K group (mean 369 and 577~K). The baseline falls from 7.0 to 5.9 and the two-mode network rises only from 7.1 to 7.4~g/kg, so the element barely moves the lean branch.
  
@@ -238,9 +233,11 @@
  
  Even in the network the rise is not all main-side. Of the modelled +4.83~g/kg from 366 to 589~K between the two budget cases (one day, measured +7.1~g/kg), +3.0~g/kg comes through the pilot, +1.9~g/kg through the near-stoichiometric bin, and the other zones together give $-0.1$~g/kg. The pilot part, 2.2~g/kg already in the baseline, grows because the shared unmixedness law also narrows the pilot distribution when $S_{589}$ falls from 0.092 in the baseline to 0.036, a value the fit does not identify. On the main-only series no pilot contribution is resolved above 427~K, whereas the two-mode network with the pilots heated to the main temperature adds 2.9~g/kg to the 427 to 603~K rise. This is a both-circuits slope 1.9 times the measured one (0.0265 against 0.0139~g\,kg$^{-1}$\,K$^{-1}$). The shared pilot channel therefore appears too strong. Heating the pilots alone with the main flame off, on the one day with a flat inlet temperature, gives a slope about 15 to 25~\% of the full-flame value. Because both networks share the pilot channel, the 31~\% base is itself uncertain, while the increment between the networks is mainly the near-stoichiometric bin. The 71~\% of the rise corresponds to about 70~\% of the slope above 427~K (0.0097 against 0.0136~g\,kg$^{-1}$\,K$^{-1}$), leaving 0.7~g/kg, and does not confirm the element's size below 427~K. A separate pilot unmixedness, refitted together with the element, tests this.
  
-@@ -499,7 +494,7 @@
+@@ -498,8 +500,9 @@
+ 
  %%%%% Acknowledgments %%%%%%%%%%%%%%%%%%%%%%%%%%%
  
++\FloatBarrier
  \section*{Acknowledgments}
 -This research was funded by the U.S. Federal Aviation Administration Office of Environment and Energy through ASCENT, Project 67 through FAA Award Number 13-C-AJFE-PU-038 under the supervision of Bahman Habibzadeh and Theodore Johnson. The authors thank Colin T. McDonald and John J. Philo for the earlier fuel-temperature analyses on this rig, on which parts of this work build.
 +This research was funded by the U.S. Federal Aviation Administration Office of Environment and Energy through ASCENT, Project 67 through FAA Award Number 13-C-AJFE-PU-038 under the supervision of Bahman Habibzadeh and Theodore Johnson. Any opinions, findings, conclusions or recommendations expressed in this material are those of the authors and do not necessarily reflect the views of the FAA. Large language models (Claude, Anthropic; Codex, OpenAI) were used to review and edit the authors' text between 2026-12-10 and 2026-12-21; the authors verified every change and are responsible for the content. The authors thank Colin T. McDonald and John J. Philo for the earlier fuel-temperature analyses on this rig, on which parts of this work build.
