@@ -481,3 +481,12 @@ Work: WP44 (Editor) applies T220, T223, T224, T225, T219, T218, T229, T215 text;
 Applied 2026-12-20 as WP44/WP45, tag paper-13pp-wp45-2026-12-20; open: T218c confirmation, T231, T234, T235.
 
 **D47 addendum (2026-12-21 12:30):** the user approves a paper longer than 13 pages (14 after Fig. 4 was restored); priority is that no float lands in the bibliography (FloatBarrier before the acknowledgments, verified page by page).
+
+## D48 (2026-12-21 evening, decided, owner user): Hamburg half-read round
+Situation: the user re-read the first half on Overleaf (25e8618) and posted questions on Secs. 4 and 5; the agent diff (WP46-48) was not yet merged there.
+Decisions (user):
+- The ideal is rebased on 25e8618; the user's wording in the first half (Secs. 1 to 4) stays unless a sentence is factually wrong or one of the listed items (T242 to T246).
+- Target 13 pages again, reached by trimming the reference list slightly (T243), not by cutting text.
+- Sec. 5.7 is compacted with a table for the dense numbers (T248); Table 5 cells are sparsened (T247).
+- Two sources are added where the text says "assumption": the film growth law (T242) and the pre-vaporised fuel (T245), both verified before citing.
+Work: sources agent (T242, T245) and Codex in parallel; coder (T244, T246, T247, T248, then T243); verifier and Codex read (T249); then the diff against 25e8618.
