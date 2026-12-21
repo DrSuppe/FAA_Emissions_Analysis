@@ -1,0 +1,68 @@
+--- ideal at diff c (f8f93c8)
++++ ideal now
+@@ -226,7 +226,7 @@
+ \caption{Test matrix: number of cases per fuel, mode and fuel-temperature level.}
+ \label{tab:matrix}
+ \centering
+-\setlength{\tabcolsep}{3pt} \small
++\setlength{\tabcolsep}{3pt} \footnotesize
+ \begin{tabular}{llcccccc}
+ \hline
+ Fuel & Mode & 366~K & 478~K & 589~K & other & n/a & Total \\
+@@ -347,12 +347,12 @@
+ 
+ Separate fits with their own offset for each test day give concave response that manifests in a rise in EI\textsubscript{NOx} of 6.4 to 7.0~g/kg  from 366 to 589~K. This represents 44 to 48~\% of the 14.45~g/kg level at 366~K. The 95~\% intervals over resampled test days are 22--60~\% for the quadratic at 44~\%. They are 35--60~\% for the exponential at 48~\%. A straight line with the same day offsets gives 9.8~g/kg, or 68~\% of the same level. This corresponds to 0.044~g\,kg$^{-1}$\,K$^{-1}$. Relative to the straight line's own value at 366~K, it is a 70~\% increase, with a 51--83~\% interval. Only a difference in EI\textsubscript{NOx} of 29~\% separates the raw means of the two levels (14.6 to 18.8~g/kg). The reason for this behavior is that the four 589~K cases come from three days whose level lies below the average day. With day offsets the level means EI\textsubscript{NOx} rise by 42~\%. None of the determined covariates accounts for the rise. In the 1~MPa subset, $T_3$ has a standard deviation of only 7.5~K. Including $\phi$ as a covariate inside the band changes the EI\textsubscript{NOx} slope by less than 1\,\%. A regression of $\ln$~EI\textsubscript{NOx} on standardized $\phi$, $T_3$, $T_{\mathrm{fuel}}$ and $P_4$ returns coefficients of 0.18, 0.06, 0.16 and 0.01 for these parameters respectively. 
+ 
+-The response is steep below $\approx$ 400~K and flattens above. Between 300 and 350~K the saturating exponential gives a mean slope of EI\textsubscript{NOx} of 0.072~g\,kg$^{-1}$\,K$^{-1}$, with a day-bootstrap 95~\% interval of 0.065--0.092. In model fits with a separate offset for each test day, the fraction of the 366 to 589~K rise already complete by 450~K is 0.53 (0.48--0.65) for the exponential. For the quadratic solution the completed fraction is 0.62, and 0.70 for the two-segment fit. A straight line gives a completion fraction of 0.38. The level means do not resolve a rise between 478 and 589~K. They are EI\textsubscript{NOx} = 14.6~g/kg at 366~K, EI\textsubscript{NOx} = 19.5 at 478~K and EI\textsubscript{NOx} = 18.8 at 589~K from four cases. Within each sweep day the flattening is visible, with breaks near 400 and 443~K, and a straight line can be rejected there. The flattening therefore does not arise from joining campaigns (Figs.~\ref{fig:knee} and~\ref{fig:knee_days}). The two-segment fit in Fig.~\ref{fig:knee} is one of several descriptive fits. Its location between about 400 and 450~K is not resolved. At chamber pressure, Jet~A at 450~K lies 100 to 190~K below its estimated saturation range. Flash boiling~\cite{sher2008pecs} is therefore unlikely. Viscosity and volatility proxies are tested in Supplement Sec.~S4.3.
++The response is steep below $\approx$ 400~K and flattens above. Between 300 and 350~K the saturating exponential gives a mean slope of EI\textsubscript{NOx} of 0.072~g\,kg$^{-1}$\,K$^{-1}$, with a day-bootstrap 95~\% interval of 0.065--0.092. In model fits with a separate offset for each test day, the fraction of the 366 to 589~K rise already complete by 450~K is 0.53 (0.48--0.65) for the exponential. For the quadratic solution the completed fraction is 0.62, and 0.70 for the two-segment fit. A straight line gives a completion fraction of 0.38. The level means do not resolve a rise between 478 and 589~K. They are EI\textsubscript{NOx} = 14.6~g/kg at 366~K, EI\textsubscript{NOx} = 19.5 at 478~K and EI\textsubscript{NOx} = 18.8 at 589~K from four cases. Within each sweep day the flattening is visible, with breaks near 400 and 443~K, and a straight line can be rejected there. The flattening therefore does not arise from joining campaigns (Figs.~\ref{fig:knee} and~\ref{fig:knee_days}). The two-segment fit in Fig.~\ref{fig:knee} is one of several descriptive fits. Its location between about 400 and 450~K is not resolved. At chamber pressure, Jet~A at 450~K lies 100 to 190~K below its estimated saturation range. Flash boiling is therefore unlikely. Viscosity and volatility proxies are tested in Supplement Sec.~S4.3.
+ 
+ \begin{figure*}[t]
+ \centering
+ \includegraphics[width=\textwidth]{Figures/t115_knee_jetA.png}
+-\caption{Jet~A emission indices against fuel temperature at $\phi$ = 0.47--0.51, with test-day offsets removed (92 cases, 12 days). Left: NO\textsubscript{x} with a line and a two-segment fit. Center: CO with a linear fit. Right: bootstrap distribution of the NO\textsubscript{x} break over test days. The two sweep days alone are shown in Fig.~\ref{fig:knee_days}.}
++\caption{Jet~A emission indices against fuel temperature at $\phi$ = 0.47--0.51, with test-day offsets removed (92 cases, 12 days). Left: NO\textsubscript{x} with a line and a two-segment fit. Center: CO with a linear fit. Right: bootstrap distribution of the NO\textsubscript{x} break over test days.}
+ \label{fig:knee}
+ \end{figure*}
+ 
+@@ -412,9 +412,9 @@
+ Table~\ref{tab:holdout} lists the NO\textsubscript{x} result for each set. The full table, including the era set, CO and the shares within $2\sigma_{\ln}$ and within a factor of two, is Supplement Table~S9. On the calibration set, the mean $\ln$ bias of NO\textsubscript{x} is about zero and the RMS error is 0.13 in $\ln$, or about 14~\%. This RMS error is several times the replicate scatter of 0.017. The mean $\ln$ bias of CO is within 0.15 on the calibration, 478~K, HEFA-SPK and era sets. For GS190, CO is over-predicted by a factor of 1.6. A regression of $\ln$~EI on equivalence ratio and fuel temperature, fitted on the same 52 calibration cases, matches or beats the baseline network for NO\textsubscript{x} on every set, including the lean and pilot-only cases. The regression is about as good for CO. It is worse for CO at 2~MPa (0.97 against 0.54) and for HEFA-SPK (0.32 against 0.21). The baseline network's value is therefore not predictive skill over a smooth fit on these sets. Its value lies in the zone budget and in the test of a mechanism for the fuel-temperature effect.
+ 
+ \begin{table*}[t]
+-\caption{Baseline network against measurement for each set. Bias is the mean $\ln(\mathrm{EI}_{\mathrm{model}}/\mathrm{EI}_{\mathrm{meas}})$, and RMS is the root-mean-square of the same quantity. $n$ is the number of cases with NO\textsubscript{x}. Two-mode reports NO\textsubscript{x} bias and RMS for the two-mode network with $r_m$ held, using the baseline's cases. Regression reports bias and RMS for $\ln$ EI regressed on $\phi$ and $T_{\mathrm{fuel}}$, fitted on the calibration set.}
++\caption{Baseline network against measurement for each set. Bias: mean $\ln(\mathrm{EI}_{\mathrm{model}}/\mathrm{EI}_{\mathrm{meas}})$; RMS: its root mean square; $n$: cases with NO\textsubscript{x}. Two-mode: the two-mode network with $r_m$ held, on the baseline's cases. Regression: $\ln$ EI on $\phi$ and $T_{\mathrm{fuel}}$, fitted on the calibration set.}
+ \label{tab:holdout}
+-\centering\small
++\centering\footnotesize
+ \setlength{\tabcolsep}{3pt}
+ \begin{tabular}{llr cc c c}
+ \hline
+@@ -441,7 +441,7 @@
+ 
+ 
+ \begin{table*}[t]
+-\caption{Limits, alternatives and dependence on calibration. Type: data coverage, parametric, structural, calibration (a choice made after seeing data or a property of the fit), or an alternative with its status. ``$r_m$ free'': rests on the fit with $r_m$ also free.}
++\caption{Limits, alternatives and dependence on calibration. Type: data coverage, parametric, structural, calibration (a choice made after seeing data or a property of the fit), or an alternative with its status. ``$r_m$ free'': rests on the fit with $r_m$ also free. Full lists: Supplement Tables~S8, S10 and S11.}
+ \label{tab:limits}
+ \centering\footnotesize
+ \begin{tabular}{p{4.3cm}p{10.4cm}p{1.9cm}}
+@@ -467,10 +467,10 @@
+ \subsection{The Mechanism Test}
+ \label{sec:results_model}
+ 
+-The baseline network, calibrated provisionally (Table~\ref{tab:limits}), reproduces the levels but not the response to fuel heating (Table~\ref{tab:mechanism}). Further limits are listed in Supplement Table~S8, the alternatives in full in Supplement Table~S10 and the screened elements in Supplement Table~S11. At matched $\phi$ the baseline network gives a slope of 0.013~g\,kg$^{-1}$\,K$^{-1}$ for Jet~A against the measured 0.041, because it has no hot main gas on which heating can act (Sec.~\ref{sec:model_twomode}). Its CO response ($-0.0021$ per kelvin in $\ln$~EI\textsubscript{CO}, as measured) is not an independent test, because $L_e$ and the unmixedness pair are fitted to the CO levels at both temperatures.
++The baseline network, calibrated provisionally (Table~\ref{tab:limits}), reproduces the levels but not the response to fuel heating (Table~\ref{tab:mechanism}). At matched $\phi$ the baseline network gives a slope of 0.013~g\,kg$^{-1}$\,K$^{-1}$ for Jet~A against the measured 0.041, because it has no hot main gas on which heating can act (Sec.~\ref{sec:model_twomode}). Its CO response ($-0.0021$ per kelvin in $\ln$~EI\textsubscript{CO}, as measured) is not an independent test, because $L_e$ and the unmixedness pair are fitted to the CO levels at both temperatures.
+ 
+ \begin{table*}[t]
+-\caption{The mechanism test. Jet~A recoveries in \% of the measured Jet~A slope on the 89 common cases, 95~\% intervals over resampled test days. HEFA-SPK and GS190 relative to their own slopes. Gains paired over the baseline, both networks held fixed. The separate-pilot network runs on the 10-cell fit grid.}
++\caption{The mechanism test. Jet~A recoveries in \% of the measured slope on the 89 common cases, 95~\% intervals over resampled test days; HEFA-SPK and GS190 relative to their own slopes; gains paired over the baseline with both networks held fixed; separate-pilot network on the 10-cell fit grid.}
+ \label{tab:mechanism}
+ \centering\footnotesize
+ \begin{tabular}{p{5.6cm}p{2.4cm}p{4.6cm}p{3.4cm}}
+@@ -480,7 +480,6 @@
+ Jet~A slope recovered, \% & 31 (23--46) & 58 (44--83), 57 (43--79) on its own 92 cases & 40 (29--60) \\
+ Paired gain over the baseline, percentage points & -- & 27 (20--40) & 9 (6--15) \\
+ Share $f$ at 589~K, fraction of the main fuel & 0 & 0.109 & 0.128 \\
+-Unmixedness at 589~K & $S_{589} = 0.092$ & $S_{589} = 0.036$, not identified & main at the lower range edge, not identified \\
+ HEFA-SPK and GS190 slope recovered, \% & 57, 44 & about 100, 100 & not reported \\
+ Jet~A 478~K, $\ln$ NO\textsubscript{x} bias / share inside $2\sigma_{\ln}$ & $-0.15$ / 16~\% & $-0.07$ / 68~\% & not reported \\
+ Pilot-only NO\textsubscript{x}, model / measured, median & 1.54 & 1.54 ($r_m$ held), 2.4 with $r_m$ free & not evaluated \\
