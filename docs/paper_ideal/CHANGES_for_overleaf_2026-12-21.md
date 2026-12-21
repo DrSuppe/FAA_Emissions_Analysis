@@ -74,3 +74,14 @@ Overleaf abstract: 213 words (ASME limit 200); ours was 188. It adds no new cont
 Build: main 13 pages and supplement 15 pages, both with 0 undefined references. diff_for_overleaf_2026-12-21.diff regenerated (181 lines).
 
 - Sec. 5.1: the Jet A CO fall is on all 92 slope cases, not 90 (recomputed 2026-12-21 on the manifest slope set: 19.3 % per 100 K on 92; HEFA-SPK 17.9 % on 20). The supplement footnote about 90 cases is removed.
+
+## Figure files to upload (final versions, 2026-12-20 regeneration; verify by md5 or size after upload)
+| Paper figure | File | md5 (first 8) | bytes |
+|---|---|---|---|
+| Fig. 3 | Figures/t115_knee_jetA.png | 0a29b7d3 | 145011 |
+| Fig. 4 | Figures/t164c_knee_compact.pdf | a67a7331 | 21976 |
+| Fig. 5 | Figures/ei_phi_compact.pdf | f5e8f9a1 | 41225 |
+| Fig. 6 | Figures/pressure_exponent_right.pdf | fe5dd179 | 19761 |
+| Fig. 7 | Figures/zone_mainonly_compact.pdf | 2dbc4e1d | 81077 |
+| Supplement pressure figure | Figures/pressure_exponent.pdf | 5db76435 | 37808 |
+Figs. 1 (COMRAD_schematic.pdf, e37aa2b8) and 2 (crn.pdf, a462ea47) are unchanged. The Overleaf copies of Figs. 3-7 before upload: ac9bb312, 89dfaa9f, 862b9e86, 3e4e3cf1, 8e1ea32f.
