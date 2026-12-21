@@ -412,3 +412,4 @@ apparent dilution.
 - 2026-12-20 T235 `open`: opened (MATLAB Fig. 3 CSV mismatch)
 - 2026-12-20 15:10 T230 F89 equivalence check done; T234, T235 done; LOO rmfix fold 2025-10-22 rerun running (cap 16:00)
 - 2026-12-21 08:10 T125: fold 2025-10-22 converged (one-fold rerun, 14:30-20:12 CST), LOO rmfix summary rerun, F87 updated to 10 of 11 days
+- 2026-12-21 09:40 WP46 (Codex final read): six number reconciliations, six sentence fixes, abstract 199 words, 90->92 CO cases verified by refit; T236 opened (upload list)

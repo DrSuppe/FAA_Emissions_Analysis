@@ -48,3 +48,29 @@ Overleaf abstract: 213 words (ASME limit 200); ours was 188. It adds no new cont
 
 ## Added 2026-12-21 09:00
 - Abstract restored to the 188-word version (T229, ASME 200-word rule); the Frankfurt abstract (213 words) had the same content split into more sentences.
+
+## WP46 (2026-12-21, final correctness pass from Codex's final read)
+1. Abstract:
+   - The slope sentence now reads "The pooled Jet A slope is 0.041 +/- 0.007 g/kg/K (day-to-day standard deviation 0.017)". The 0.017 is in Sec. 5.1. This replaces "varies 44 % between days".
+   - "holds in both fits but the pilot's does not".
+   - "and the network reproduces 71 to 81 %".
+   - "if its CO yield is typical" is restored after "could remove".
+   - Length: 199 words by the sed/wc count.
+2. Table 2 same-era row (main) and Table S2 (supplement): day uncertainties "0.016 and 0.021" -> "0.016 and 0.024" (Table S2b). The Combined cell is unchanged: +/-0.02 g/kg/K still covers both after rounding (0.016 and 0.024).
+3. Sec. 5.1: "between 0.036 and 0.042" -> "0.036 and 0.044" (Table S6: day offsets 0.044). The phrase does not occur in the supplement.
+4. Sec. 5.1 CO "(90 cases)" left as is. The supplement's case-set bookkeeping adds "The CO regression of Sec. 5.1 of the paper uses 90 of them." UNVERIFIED: no filter that gives 90 was found. population_recount.md and t230_checks.md (c) both say all 92 have a positive CO value, and the 90 looks like a carry-over from an earlier reduction.
+5. Supplement lean-branch sentence: two-mode lean NOx bias -0.38 -> -0.39 "on the 43 common cases", matching Tables 4 and S8.
+6. Screen sentence (Sec. 5.7 and Supplement S10 text): the near-stoichiometric elements raise the paired NOx ratio "clearly above the baseline's 1.26, to 1.32 to 1.40", and "the other screened elements reach 1.28 at most". Source: Table S10 (1.24, 1.26, 1.27, 1.28, 1.11).
+7. Sec. 3 fuel paragraph: "flag removal where estimable", because removing every flag removes all GS190 cases (Table S2b, note a).
+8. Sec. 5.3:
+   - "the slope with only the main circuit heated".
+   - "the remaining CO reduction of 26 to 38 % relative to the sensible-heat-only prediction". Check: 1 - 0.65/0.883 = 0.26 and 1 - 0.55/0.883 = 0.38.
+   - Typos fixed: "form" -> "from", "mcuh" -> "much".
+9. Optional items:
+   - "two mode" -> "two-mode" (Sec. 4.4; the supplement had no such instance).
+   - "ended in worse local minima" -> "ended at higher objectives".
+   - "for all days" deleted from Supplement footnote e (main l.194 had no such phrase).
+   - Leave-one-day-out sentence: "(eleven refits attempted, one warm start each, ten converged and scored on 49 cases) raises the held-out NOx RMS on those cases".
+Build: main 13 pages and supplement 15 pages, both with 0 undefined references. diff_for_overleaf_2026-12-21.diff regenerated (181 lines).
+
+- Sec. 5.1: the Jet A CO fall is on all 92 slope cases, not 90 (recomputed 2026-12-21 on the manifest slope set: 19.3 % per 100 K on 92; HEFA-SPK 17.9 % on 20). The supplement footnote about 90 cases is removed.
