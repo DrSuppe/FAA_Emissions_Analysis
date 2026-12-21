@@ -66,3 +66,5 @@ Count: `sed 's/\\[a-zA-Z]*//g; s/[{}$%]//g' | wc -w` on the caption text. No num
 | Table 5 limits | 70 | 40 | Sec. 5.7 first paragraph: "Further limits are listed in Supplement Table S7, the alternatives in full in Supplement Table S9 and the screened elements in Supplement Table S10." The status list (open, screened, partly addressed) is dropped from the caption because the Type column prints it |
 
 - Fig. 4 caption trimmed to 44 words (the "breaks move between days" statement is in the body).
+
+- Sec. 3: "NOx is reported as NO2" spelled out: NOx is the sum of NO and NO2, converted to mass with the molar mass of NO2 (46.0 g/mol), the ARP1533 convention.

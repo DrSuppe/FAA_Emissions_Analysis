@@ -1,5 +1,5 @@
 --- papers/2027_TurboExpo_Kayser_Emissions/main.tex	2026-12-21 15:28:18
-+++ docs/paper_ideal/main.tex	2026-12-21 15:31:55
++++ docs/paper_ideal/main.tex	2026-12-21 17:07:28
 @@ -46,10 +46,11 @@
  
  %%%%%  pdf metadata  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -55,6 +55,15 @@
  \end{table}
  
  \section{Data Reduction}
+@@ -248,7 +249,7 @@
+ \subsection{Reduction, Film Balance and Uncertainty}
+ \label{sec:film}
+ 
+-The emission index of species $i$ in g/kg fuel is obtained from the FTIR wet mole fractions $x_i$ through the carbon balance of SAE ARP1533~\cite{saeARP1533} (equations, windows and flags in Supplement Sec.~S1).NO\textsubscript{x} is reported as NO\textsubscript{2}. Each term is normalized by the exhaust carbon, which makes the index nearly independent of the amount of diluent carried by the sample. The facility air is dry, so $h = 0$.
++The emission index of species $i$ in g/kg fuel is obtained from the FTIR wet mole fractions $x_i$ through the carbon balance of SAE ARP1533~\cite{saeARP1533} (equations, windows and flags in Supplement Sec.~S1).NO\textsubscript{x} is the sum of NO and NO\textsubscript{2}, converted to mass with the molar mass of NO\textsubscript{2} (46.0 g/mol), the ARP1533 convention. Each term is normalized by the exhaust carbon, which makes the index nearly independent of the amount of diluent carried by the sample. The facility air is dry, so $h = 0$.
+ 
+ Major species were predicted from complete combustion of the metered flows, with both film streams treated as fully mixed nitrogen. Over the 96 Jet~A cases of 2020 to 2025 with a film-balance record, pooled across the closure step below, this gives median wet measured-to-predicted ratios of 1.000 for CO\textsubscript{2}, 1.04 for O\textsubscript{2} and 1.02 for H\textsubscript{2}O. With GS190 the corresponding values are 1.012 for CO\textsubscript{2} and 1.04 for O\textsubscript{2}. A film of air would give an O\textsubscript{2} ratio of 0.56. A film that missed the probe would give a CO\textsubscript{2} ratio of 0.68. The film is therefore oxygen-free, and the sample is consistent with the mean composition of a fully mixed film (Supplement Sec.~S1.1.5). Agreement in the mean composition does not by itself show that each species is uniform across the sampling plane. The carbon-balance index is insensitive to the film to within about 0.5~\%, with a range of 0.24 to 0.52~\% from the ambient CO\textsubscript{2} that Supplement Eq.~(S3) assigns to it.
+ 
 @@ -258,7 +259,7 @@
  
  Table~\ref{tab:unc_budget} collects the uncertainty terms for each comparison the paper makes. These comprise the replicate scatter, the day-to-day variation of the slope (a day bootstrap, Sec.~\ref{sec:results_pm}), the campaign systematic in $\phi$, and the analyzer gains. The replicate scatter is the pooled standard deviation of $\ln$ EI, 0.017 for NO\textsubscript{x} and 0.059 for CO in 23 same-day groups. Both lie below the floors of 0.05 and 0.10 adopted as $\sigma_{\ln}$ for the model comparison. The analyzer gains have no span on record and enter as assumed bounds. A gain error scales every index of its species in a campaign alike. It therefore cancels in relative slopes, in the shape of the flattening, in ratios within a day and in the pressure pairs. It does, however, scale the slope in g/kg/K, by 0.002 on 0.041.

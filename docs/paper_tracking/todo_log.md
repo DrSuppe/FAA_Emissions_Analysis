@@ -414,3 +414,4 @@ apparent dilution.
 - 2026-12-21 08:10 T125: fold 2025-10-22 converged (one-fold rerun, 14:30-20:12 CST), LOO rmfix summary rerun, F87 updated to 10 of 11 days
 - 2026-12-21 09:40 WP46 (Codex final read): six number reconciliations, six sentence fixes, abstract 199 words, 90->92 CO cases verified by refit; T236 opened (upload list)
 - 2026-12-21 11:30 second rebase (Hamburg d766c42): 27 items re-applied, Table 1 caption and novelty sentence per the factual review, hidelinks, five reference author lists completed, figures at 6 pt, Fig. 4 -> S6 (T226 done), AI disclosure proposed (T237)
+- 2026-12-21 12:30 user approves more than 13 pages (14 now, content appropriate); third rebase on a314ea6 committed (f38f2d7); NOx-as-NO2 sentence spelled out

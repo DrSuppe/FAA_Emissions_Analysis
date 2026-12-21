@@ -479,3 +479,5 @@ Decisions (user):
 Open: the remaining T221 forks and rows not answered ("I will answer the rest later").
 Work: WP44 (Editor) applies T220, T223, T224, T225, T219, T218, T229, T215 text; data agent T230; compute agent T227; figures agent T232/T215; T233 after WP44.
 Applied 2026-12-20 as WP44/WP45, tag paper-13pp-wp45-2026-12-20; open: T218c confirmation, T231, T234, T235.
+
+**D47 addendum (2026-12-21 12:30):** the user approves a paper longer than 13 pages (14 after Fig. 4 was restored); priority is that no float lands in the bibliography (FloatBarrier before the acknowledgments, verified page by page).
