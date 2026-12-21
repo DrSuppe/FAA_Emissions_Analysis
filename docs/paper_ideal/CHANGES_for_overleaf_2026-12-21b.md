@@ -1,0 +1,97 @@
+# Changes to weave into Overleaf, 2026-12-21 evening (against 25e8618)
+
+Base: your Overleaf main.tex at 25e8618 ("Hamburg version half read - 18:30"). Diff:
+`diff_for_overleaf_2026-12-21b.diff` (20 hunks, 25e8618 -> docs/paper_ideal/main.tex at 1e4936d).
+Build: main 13 pages, supplement 15 pages, zero undefined references, Table 6 and the Conclusion
+on p. 11-12, REFERENCES starts on p. 12 with no float after it.
+
+Your wording in the first half is kept everywhere. The three facts you confirmed (10 m sample line,
+pilot-share sentence deleted, McDonald 2021 no longer cited) and the 207-word abstract stand.
+
+## Carried over from the earlier diff (not yet in 25e8618)
+- Front matter: pdfauthor (full author list), pdftitle, title "High-Pressure Swirl-Stabilized",
+  `\hypersetup{hidelinks}` (ASME: links print black).
+- Abstract: only "varies by 44 % from day to day" -> "with a day-to-day standard deviation of
+  0.017" (0.017/0.041 is 41 %, so the 44 % was inconsistent). Your text otherwise.
+- Sec. 2.1 film sentence: your sentence with the exact stations 106, 181, 219 and 506 mm instead
+  of "about 100, 180, 220, 500" (these are the geometry values; the caption no longer lists them).
+- Sec. 2.2: reduction inputs with the HEFA-SPK LHV per campaign (44.02 / 44.108 MJ/kg), "shift phi
+  by less than 0.1 %". Table 2 footnote on the four substituted fuel temperatures (291-292 K).
+- Sec. 3: NOx is the sum of NO and NO2 converted with the molar mass of NO2 (46.0 g/mol, ARP1533).
+  "flag removal where estimable". The HEFA-SPK CO excess sentence: "standard errors" (your
+  "standard deviations" was the wrong statistic for a ratio of means).
+- Intro typo: "Test in this test article show" -> "Tests ...".
+- Supplement pointers renumbered to the current supplement (S3, S4, S5, S9, S10, S11 and the
+  subsection-level S3.2, S4.1, S4.4, S4.5). supplement.tex must be uploaded with this diff.
+- Fig. 2 caption: your version. Fig. 3 caption: your version. Fig. 7 `[t]`, Table 5 `[t]`,
+  `\FloatBarrier` before the Acknowledgments.
+- Acknowledgments: the FAA disclaimer sentence, the McDonald and Philo thanks and the AI-use
+  disclosure are still proposals (T237): keep or strike.
+
+## This round (your questions)
+1. Growth law (Sec. 4.1). "The growth law of Eq. (entrain) is our assumption." is now: "In those
+   film-cooling models the film grows by entraining the core flow, and its effectiveness decays as
+   a power of the distance from the slot [Stollery and El-Ehwany 1965]. Eq. (entrain) is our
+   one-parameter simplification of that growth, and it caps the entrained fraction at one."
+   No published source gives the exponential form itself; the film-cooling literature gives power
+   laws, so the sentence says simplification. New bib entry stolleryNoteUseBoundarylayer1965
+   (IJHMT 8(1) 55-65, DOI Crossref-verified).
+2. References trimmed to 13 pages. Seven changes, each where another cited reference carries the
+   same claim: Slabaugh 2014 dropped (Meyer 2017 stays for the facility), Lavoie 1970 dropped
+   (Zeldovich 1946 and Baulch 2005 stay), Lyons 1982 dropped (Fric 1993 stays), Zhang 2019 dropped
+   (Philo 2021 stays for the PIV), Bulzan 2010 and Corporan 2011 dropped (Lobo 2012, Undavalli 2022,
+   Griebel 2025 stay), McLean 2025 replaced by Murdock 2026 on "alters the soot field". The bib
+   entries are kept, so any of them comes back by re-adding its \cite. Alternative if you prefer
+   to keep them: about 11 lines of body text would have to go instead.
+3. Softplus (Sec. 4.2). Now: "The function eps ln[1 + exp(x/eps)] is the softplus, a smooth version
+   of max(0, x), here with x = T_fm - 366 K. A few eps above 366 K the share therefore grows
+   linearly as kappa_d (T_fm - 366 K), and below 366 K it goes smoothly to zero."
+4. Pre-vaporised fuel (Sec. 4.3). Now: "The fuel enters every reactor pre-vaporised at its circuit
+   temperature and without its latent heat, as in other reactor networks of liquid-fuelled
+   combustors [Villette et al. 2024]. That latent heat is of the order of 15 K on the flame
+   temperature and is omitted at both fuel temperatures. Droplet heat-up and evaporation, and the
+   liquid fuel seen at times in fuel PLIF of this chamber, are therefore not represented. The
+   network describes where the main fuel burns only through the unmixedness S and the
+   near-stoichiometric share." Villette et al. 2024 (Aerospace 11, 22, DOI verified) feed kerosene
+   to a Cantera aero-engine network as gas. Your PLIF observation is unpublished (T250): keep the
+   clause, add "(unpublished)", or drop it. The d-squared-law droplet-lifetime estimate stays out
+   of the paper because its inputs are textbook-typical and uncited (numbers in T250).
+5. Definitions (Sec. 4). End of the Sec. 4 intro: "The baseline network is the network of Sec. 4.1
+   with the four free parameters of Sec. 4.3, S366, S589, Le and rm, and no main fuel near
+   stoichiometric. The two-mode network is the same network plus the near-stoichiometric bin of
+   Sec. 4.2, with kappa_d free and rm held at the baseline value." (two new labels,
+   sec:network_structure and sec:inputs). Sec. 4.4, before the objectives: "The grid is the number
+   of plug-flow reactors per duct segment, 10 during the fit and 20 in the final evaluation
+   (Supplement Sec. S3.6)."
+6. Table 5 sparsened: no cell above three lines. The removed detail (original-area +59 % vs the
+   +55 % corrected-area case, the lean-branch CO median 1.03 to 1.27, the wall-area refit details
+   0.1 % / 10 % / 4 %) now sits in Supplement Table S8 (lean-end row extended, new "Wall areas"
+   row, caption type list gains "calibration").
+7. Sec. 5.7 compacted: new Table 6 (tab:mechanism) with the three networks (baseline, two-mode
+   shared pilot law, two-mode separate pilot unmixedness) and 12 rows: slope recovered with
+   intervals, paired gain, share f at 589 K, unmixedness at 589 K, HEFA-SPK and GS190 recovery,
+   478 K bias and 2-sigma share, pilot-only median, lean-end NOx, zone budget, main-only rise,
+   main-only slope, both-circuits slope ratio. Prose keeps the argument and every qualifier
+   (provisional calibration, "not a hold-out success", "frozen-model test on held-out cases, not a
+   blind test", S589 unidentified, "The network does not show that this is what happens in the
+   flame"). Numbers: every number of the old section is in the new prose or the table (10.9 and
+   12.8 % appear as the fractions 0.109 and 0.128). Verified by an independent agent, number
+   multiset and cell by cell.
+
+## Upload to Overleaf
+- main.tex: apply the diff. references.bib: upload (two new entries, nothing removed).
+  supplement.tex: upload (S4 row, S8 rows, must go with the diff).
+- Figures (ASME 6 pt lettering versions; Overleaf still holds the older files):
+
+| Paper figure | File | ideal md5 (first 8) | Overleaf | action |
+|---|---|---|---|---|
+| Fig. 2 | Figures/crn.pdf | 0ccf4486 | a462ea47 | upload |
+| Fig. 3 | Figures/t115_knee_jetA.png | 1954c054 | 0a29b7d3 | upload |
+| Fig. 4 | Figures/t164c_knee_compact.pdf | a67a7331 | same | none |
+| Fig. 5 | Figures/ei_phi_compact.pdf | 372352fa | f5e8f9a1 | upload |
+| Fig. 6 | Figures/pressure_exponent_right.pdf | fe5dd179 | same | none |
+| Fig. 7 | Figures/zone_mainonly_compact.pdf | 888cc83f | 2dbc4e1d | upload |
+
+## Still yours to decide (board)
+T237 acknowledgment sentences, T250 PLIF clause, T251 Murdock 2026 "fully vaporized above 450 K"
+versus this paper's "subcooled at 1 MPa, flashing unlikely" (Sec. 5.1 and Supplement Sec. S5).
