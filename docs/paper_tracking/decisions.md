@@ -497,3 +497,16 @@ Complication: about 25 pointers go to full versions of tables the paper already 
 Options: (1) drop the supplement, convert every pointer (delete where the paper states the result, cite ARP1533 for the reduction, one clause for procedure, "analysis repository" or "from the authors" for full tables and derivations), page-neutral; (2) as (1) plus a half-column appendix with the sensible-heat derivation, costs about a third of a page; (3) keep the supplement as an unofficial attachment.
 Recommendation (CEO): option 1, with a Zenodo DOI of the code repository if the user makes it public at submission, otherwise "available from the authors on request". Work: conversion table by the architect, one coder pass, verifier (no claim loses its support, 13 pages), fresh diff. The supplement stays in the repo as internal documentation.
 Decision (user, 23:20): option 1, "drop everything and try to get this done with as little changes as possible"; full material "available from the authors" (no repository DOI for now, one edit to add later). Applied as WP51.
+
+## D50 (2026-12-22 01:30, decided, owner user): external review of the merged PDF incorporated
+Situation: the user forwarded a six-point review of the 13-page PDF plus proofreading; asked to incorporate it and to run a quorum of at least two Codex reads against the records so that unsupported readings (the "two injector configurations" case) are caught.
+Checks and decisions (applied in WP54a, 581bd71):
+1. ln EI_NOx slope "0.21-0.29 % per 100 K": the % was wrong (ln units; 23-34 %); removed.
+2. Wall areas: the effective multiplier 0.79 on the geometric areas is now stated in Sec. 4.3 next to q = 2; the Table 5 disclosure and the 10 % / 4 % refit sensitivity stay.
+3. 58 % (89 common cases) replaces 57 % (92 cases) in the abstract, Sec. 5.7 and the conclusion; Table 6 still names 57 on the 92-case set once. Reverses T220 item 3 (user's earlier pick of the 57 headline) on the reviewer's consistency argument.
+4. Sensible heat: "attributes one third to two fifths" -> "the estimated thermal-NO response ... corresponds to about 30 to 40 % of the increase" in the abstract, Sec. 5.2 and the conclusion (the estimate is a rate sensitivity, not an integrated attribution).
+5. CO transferability "20 to 45 % would transfer to another day" withdrawn in Sec. 5.3 and the conclusion; replaced by the plain statement that only one day holds both levels; the margin sentence kept as a conditional ("were the fall only 20 %").
+6. "apparent" pressure exponent in the abstract, Sec. 5.5 (uncorrected for the T3 difference) and the conclusion.
+Proofreading: conference dates June 21-25, 2027 (ASME event page, checked 2026-12-22); "HEFA-SKP"; "range o heating values"; "ten below" -> "a factor of ten below" (the user's wording, reading confirmed as the intended meaning [Medium]); "consistent with the measurements"; items the reviewer saw in an older PDF ("The later", "the the", "can therefore cannot") were already gone.
+Not changed: 44.064 MJ/kg for HEFA-SPK in Sec. 2.2 (the user's number; the data check T230 found 44.02 for 2025 and 44.108 for 2026) -> T262.
+Page count: 14 pages with the last reference (3 lines) on p. 14 after these additions; dropping CFR 14 Part 34 did not change it, so it stays cited; see T257.
