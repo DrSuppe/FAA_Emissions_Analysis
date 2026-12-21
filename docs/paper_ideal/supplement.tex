@@ -173,6 +173,7 @@ and $EI_i = \mathrm{ppm}_i\, M_i\, EI_f$. Here $y = 4$ is the hydrogen-to-carbon
 The index formed from the metered flows instead, $EI_{i,met} = x_i M_i \dot{N}_{exh} / \dot{m}_{fuel}$, gives a ratio $EI_{i,met}/EI_{i}$ that is the same for every species and equals one when the probe samples the fully mixed stream and the metering is right. Its median is 0.973 for Jet~A, 0.954 for HEFA-SPK and 1.006 for GS190.
 
 \subsubsection{Case Flags}
+\label{sec:s_flags}
 
 Of the 262 cases, 4 show condensed water and are re-wetted with the facility correction, 24 drift, 14 have a low signal-to-noise ratio, 87 have fewer than 30 valid spectra, 15 have a film-nitrogen share $\beta$ (the share of the metered film nitrogen that the measured carbon implies, Sec.~\ref{app:closure}) outside 0.85 to 1.15 (the facility carbon balance lies within 89 to 109~\% for all 256 cases that carry it), and 3 had an inverted window that was reduced after swapping its bounds. 
 
@@ -227,6 +228,7 @@ Figure~\ref{fig:closure} shows the carbon closure and the metered-to-carbon-bala
 \end{figure*}
 
 \section{Uncertainty Budget and Cross-Era Fuel Ratios}
+\label{sec:s_uncertainty}
 
 Table~\ref{tab:unc_budget_full} gives the uncertainty budget for every comparison, including levels across eras and the absolute emission index.
 
@@ -260,12 +262,10 @@ GS190 ran with Jet~A in 2022 and HEFA-SPK with Jet~A in 2025--2026, so each shar
 Table~\ref{tab:fuel_sensitivity} repeats the comparison under campaign selection, flag removal and an $H/C$ change of $\pm 0.02$. NO\textsubscript{x} stays within 0.96--0.99 of Jet~A for HEFA-SPK and 1.00--1.02 for GS190, and within an era the CO ratios stay at 1.12--1.22 and 0.89--0.99, never beyond 2 standard errors. Pooling both eras makes the HEFA-SPK CO ratio 1.24 at 5.0 standard errors, which is the closure step, not a fuel effect. The slope ordering does not survive flag removal. HEFA-SPK then keeps two days and gives 0.048--0.051~g\,kg$^{-1}$\,K$^{-1}$ against 0.038--0.041 for Jet~A, and its pooled 0.024 hinges on four cases of 2025-11-12. No Jet~A case shares a test day with either alternative fuel, so same-day ratios do not exist.
 % src: WP45 (T227): docs/analysis/fuel_ranking_sensitivity.md (Results table, notes (a)-(c), Reading 1-3); scripts/fuel_ranking_sensitivity.py
 \begin{table*}[t]
-% numbered S2b so that the hard-coded Table S3-S10 references of the paper keep their numbers
-\addtocounter{table}{-1}\renewcommand{\thetable}{S2b}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{1.5pt}
-\caption{Sensitivity of the fuel comparisons. Ratio of alternative fuel to Jet~A at matched metered $\phi$ ($|\Delta\phi| \le 0.02$) and fuel temperature ($|\Delta T| \le 15$~K), pilot-and-main at about 1~MPa, residual $\Delta\phi$ corrected with $\mathrm{d}\ln \mathrm{EI}/\mathrm{d}\phi$ = 4.9 (NO\textsubscript{x}) and $-21.8$ (CO), median over cases. $\pm$ is the standard error in $\ln$ units from the scatter of the day medians (days as the unit), with the ratio $\ln r/\mathrm{SE}$ in brackets. Slope rows: alternative-fuel minus Jet~A slope of EI\textsubscript{NOx} against fuel temperature (g\,kg$^{-1}$\,K$^{-1}$, pooled fit, day-bootstrap standard errors). Flags: drift, fewer than 30 valid spectra, $\beta$ outside 0.85--1.15, low signal-to-noise, condensed water (Sec.~S1). Same era: HEFA-SPK against Jet~A 2025--2026 and GS190 against Jet~A 2020--2022 (the values of Sec.~S2). $H/C$ bounds: certificate value $\pm 0.02$ in the direction that lowers (low) or raises (high) the ratio, applied to the emission index through the carbon mass fraction and to $\phi$ through the stoichiometric fuel-air ratio. No Jet~A case shares a test day with either alternative fuel. n/a: not estimable.}
+\caption{Sensitivity of the fuel comparisons. Ratio of alternative fuel to Jet~A at matched metered $\phi$ ($|\Delta\phi| \le 0.02$) and fuel temperature ($|\Delta T| \le 15$~K), pilot-and-main at about 1~MPa, residual $\Delta\phi$ corrected with $\mathrm{d}\ln \mathrm{EI}/\mathrm{d}\phi$ = 4.9 (NO\textsubscript{x}) and $-21.8$ (CO), median over cases. $\pm$ is the standard error in $\ln$ units from the scatter of the day medians (days as the unit), with the ratio $\ln r/\mathrm{SE}$ in brackets. Slope rows: alternative-fuel minus Jet~A slope of EI\textsubscript{NOx} against fuel temperature (g\,kg$^{-1}$\,K$^{-1}$, pooled fit, day-bootstrap standard errors). Flags: drift, fewer than 30 valid spectra, $\beta$ outside 0.85--1.15, low signal-to-noise, condensed water (Sec.~\ref{sec:s_flags}). Same era: HEFA-SPK against Jet~A 2025--2026 and GS190 against Jet~A 2020--2022 (the values of Sec.~\ref{sec:s_uncertainty}). $H/C$ bounds: certificate value $\pm 0.02$ in the direction that lowers (low) or raises (high) the ratio, applied to the emission index through the carbon mass fraction and to $\phi$ through the stoichiometric fuel-air ratio. No Jet~A case shares a test day with either alternative fuel. n/a: not estimable.}
 \label{tab:fuel_sensitivity}
 \begin{tabular}{lcccccc}
 \hline

@@ -68,3 +68,71 @@ Count: `sed 's/\\[a-zA-Z]*//g; s/[{}$%]//g' | wc -w` on the caption text. No num
 - Fig. 4 caption trimmed to 44 words (the "breaks move between days" statement is in the body).
 
 - Sec. 3: "NOx is reported as NO2" spelled out: NOx is the sum of NO and NO2, converted to mass with the molar mass of NO2 (46.0 g/mol), the ARP1533 convention.
+
+## WP48 cross-references (2026-12-21)
+**supplement.tex must be uploaded together with main.tex.** The supplement's table numbers shifted, and the paper's pointers now match the new numbering.
+
+Supplement: the manual "S2b" counter trick was removed (the `\addtocounter` and `\renewcommand{\thetable}{S2b}` inside the sensitivity table). Every table and figure is now numbered S1, S2, ... by LaTeX through the preamble's `\renewcommand{\thetable}{S\arabic{table}}`. Inside the supplement the last two hard-coded pointers are now `\ref`: labels `sec:s_flags` (S1.1.3 Case Flags) and `sec:s_uncertainty` (S2) were added. Every other internal pointer was already a `\ref`.
+
+New supplement list:
+- Tables:
+  - S1 tab:fuels_full "Fuel properties, full table"
+  - S2 tab:unc_budget_full "Uncertainty budget per comparison"
+  - S3 tab:fuel_sensitivity "Sensitivity of the fuel comparisons"
+  - S4 tab:crn_elements "Network elements and their precedent"
+  - S5 tab:params "Fitted parameters"
+  - S6 tab:spilot "Recoveries with the shared and the separate pilot"
+  - S7 tab:slope_robust "Jet A NOx slope ..."
+  - S8 tab:limits_full "Full list of the limits"
+  - S9 tab:holdout_full "Hold-out table with all columns"
+  - S10 tab:alternatives "Alternatives to a near-stoichiometric share"
+  - S11 tab:screened "Network elements screened on one footing"
+- Figures:
+  - S1 fig:closure "Carbon closure"
+  - S2 fig:matrix "Test matrix of the paper"
+  - S3 fig:ei_tfuel "Emission indices against fuel temperature"
+  - S4 fig:model_meas "Baseline network against measurement"
+  - S5 fig:pressure_pairs "Matched 1 and 2 MPa cases"
+
+| main.tex line | old | new | object | status |
+|---|---|---|---|---|
+| 144 | Eq. (S3) | Eq. (S3) | eq:EIf emission-index factor | ok |
+| 198 | Table S1 | Table S1 | fuel properties, full table | ok |
+| 223 | Fig. S2 | Fig. S2 | test matrix | ok |
+| 252 | Sec. S1 | Sec. S1 | data reduction (equations, windows, flags) | ok |
+| 254 | Sec. S1.1.5 | Sec. S1.1.5 | film-mixing assumptions | ok |
+| 254 | Eq. (S3) | Eq. (S3) | EI factor with ambient CO2 term | ok |
+| 258 | Sec. S1 | Sec. S1 | data reduction and the closure step | ok |
+| 262 | Sec. S2 | Sec. S2 | uncertainty budget and cross-era ratios | ok |
+| 262 | Table S2b | Table S3 | sensitivity of the fuel comparisons | corrected (renumbered) |
+| 268 | Table S2 | Table S2 | uncertainty budget, full | ok |
+| 290 | Table S3 | Table S4 | network elements and precedent | corrected (renumbered) |
+| 325 | Sec. S3 | Sec. S3.2 | screening, fit and profile bands | corrected (more specific) |
+| 325 | Sec. S3.5 | Sec. S3.5 | heat loss (wall-area slip) | ok |
+| 331 | Table S8 | Table S9 | hold-out, all columns | corrected (renumbered) |
+| 331 | Sec. S3 | Sec. S3.2 | fit procedure, Huber, sigma_model | corrected (more specific) |
+| 333 | Table S4 | Table S5 | fitted parameters | corrected (renumbered) |
+| 333 | Sec. S3 | Sec. S3.2 | starts and profile band | corrected (more specific) |
+| 345 | Sec. S4 | Sec. S4.1 | slope robustness | corrected (more specific) |
+| 345 | Table S2b | Table S3 | sensitivity of the fuel comparisons | corrected (renumbered) |
+| 345 | Table S6 (x2) | Table S7 | slope robustness table | corrected (renumbered) |
+| 349 | Sec. S4 | Sec. S4.3 | viscosity and volatility proxies | corrected (more specific) |
+| 366 | Fig. S3 | Fig. S3 | emission indices vs fuel temperature, both modes | ok |
+| 368 | Table S7 | Table S8 | full limits list (concurrent-species row) | corrected (renumbered) |
+| 373 | Sec. S5 | Sec. S5 | sensible-enthalpy bound | ok |
+| 378 | Table S10 | Table S11 | screened elements (11 paired cases) | corrected (renumbered) |
+| 383 | Sec. S4 | Sec. S4.5 | lean branch (pilot phi crossing) | corrected (more specific) |
+| 385 | Sec. S4 | Sec. S4.4 | pilot-only series | corrected (more specific) |
+| 397 | Sec. S6 | Sec. S6 | pressure-exponent derivation | ok |
+| 411 | Table S8 | Table S9 | hold-out, all columns | corrected (renumbered) |
+| 451 | Table S10 | Table S11 | screened elements (+55 % corrected area) | corrected (renumbered) |
+| 469 | Table S7 | Table S8 | full limits list | corrected (renumbered) |
+| 469 | Table S9 | Table S10 | alternatives | corrected (renumbered) |
+| 469 | Table S10 | Table S11 | screened elements | corrected (renumbered) |
+| 473 | Table S5 | Table S6 | recoveries, shared vs separate pilot (58 % on 89 cases) | corrected (renumbered) |
+| 477 | Sec. S4 | Sec. S4.5 | lean branch (CO worse on lean and GS190 sets) | corrected (more specific) |
+| 479 | Table S9 | Table S10 | alternatives | corrected (renumbered) |
+| 483 | Sec. S3.7 | Sec. S3.7 | separate pilot unmixedness | ok |
+| 485 | Table S10 | Table S11 | screened elements | corrected (renumbered) |
+
+Form: every pointer reads "Supplement Table/Fig./Sec./Eq. S..."; there are no bare "S3" pointers and no doublings. Build: main 14 pages, supplement 15 pages, both with 0 undefined references.
