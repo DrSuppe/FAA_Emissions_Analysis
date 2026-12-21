@@ -14,7 +14,7 @@ against the Overleaf commit 25e8618 that the user merges by hand.
 
 ## Invariants (the architect's map)
 1. First half frozen: lines 1 to 333 (Secs. 1 to 4) keep the user's wording. Allowed there:
-   typo fixes, and the sentences named in T242, T244, T245, T246 only.
+   typo fixes, the sentences named in T242, T244, T245, T246, and the citation removals of T243 (architect sign-off 2026-12-21).
 2. Numbers: every number in a rewritten passage appears unchanged in the result (same
    value, same precision, same unit). Nothing is recomputed. Verifier diffs the number
    multiset of each touched paragraph before and after.
