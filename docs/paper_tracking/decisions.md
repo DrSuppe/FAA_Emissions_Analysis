@@ -490,3 +490,9 @@ Decisions (user):
 - Sec. 5.7 is compacted with a table for the dense numbers (T248); Table 5 cells are sparsened (T247).
 - Two sources are added where the text says "assumption": the film growth law (T242) and the pre-vaporised fuel (T245), both verified before citing.
 Work: sources agent (T242, T245) and Codex in parallel; coder (T244, T246, T247, T248, then T243); verifier and Codex read (T249); then the diff against 25e8618.
+
+## D49 (2026-12-21 night, proposed, owner user): drop the supplement and make the paper self-contained
+Situation: main.tex points 39 times to a 15-page supplement.tex that was never on Overleaf; the user wants one cohesive paper. ASME Turbo Expo conference papers have no supplemental-material channel [Medium, check the submission site].
+Complication: about 25 pointers go to full versions of tables the paper already condenses, about 10 to procedure and bookkeeping (replaceable by a citation or one clause), 3 to 4 to derivations (sensible-heat bound S5, pressure-exponent derivation S6, uncertainty-budget construction S2) that a reviewer might ask for.
+Options: (1) drop the supplement, convert every pointer (delete where the paper states the result, cite ARP1533 for the reduction, one clause for procedure, "analysis repository" or "from the authors" for full tables and derivations), page-neutral; (2) as (1) plus a half-column appendix with the sensible-heat derivation, costs about a third of a page; (3) keep the supplement as an unofficial attachment.
+Recommendation (CEO): option 1, with a Zenodo DOI of the code repository if the user makes it public at submission, otherwise "available from the authors on request". Work: conversion table by the architect, one coder pass, verifier (no claim loses its support, 13 pages), fresh diff. The supplement stays in the repo as internal documentation.
