@@ -315,7 +315,7 @@ Separate pilot and main sections & Novosselov et al.~\cite{novosselovChemicalRea
 Recycle to the pilot root and the main reactants & \cite{philo100KHzPIV2021,philoEffectFuelTemperature2023} \\
 Post-flame chain as PSR cascade & Fichet et al.~\cite{fichetReactorNetworkModel2010} \\
 Nitrogen wall film, entrainment $e_C(x)$ & Lefebvre and Ballal~\cite{lefebvreGasTurbineCombustion2010}, Ballal and Lefebvre~\cite{ballalProposedMethodCalculating1973} (film physics), with network use ours \\
-Near-stoichiometric main-fuel bin, $f(T_{fm})$ & Network form of the spray-change reading of McDonald et al.; ours \\
+Near-stoichiometric main-fuel bin, $f(T_{fm})$ & Network form of the programme's spray-change hypothesis~\cite{ascent67annual2022}; ours \\
 % src: docs/specs/crn_stage_b.md sec. 2.2 ("E1 is the network form of McDonald's conclusion")
 
 Wall heat loss & Novosselov et al.~\cite{novosselovChemicalReactorNetwork2006} \\
@@ -549,7 +549,7 @@ The hypothesis has limits, and the element has a cost (the limits table of the p
 % src: t149_lean_pressure.md findings item 3 (H-LEAN, two-mode rmfix: 1 MPa n 35 median ln -0.34, f2 0.94, CO 1.21; 2 MPa n 8 median ln -0.71, f2 0.50, CO 3.29); findings F44
 
 \begin{table*}[t]
-\caption{Full list of the limits of the hypothesis and cost of the near-stoichiometric element. Type: parametric, structural, or data coverage.}
+\caption{Full list of the limits of the hypothesis and cost of the near-stoichiometric element. Type: parametric, structural, data coverage, or calibration.}
 \label{tab:limits_full}
 \centering\small
 \begin{tabular}{p{0.27\linewidth}p{0.45\linewidth}p{0.15\linewidth}}
@@ -562,7 +562,8 @@ Total misfit against the baseline & Not significant when cases are grouped by te
 Freedom in the unmixedness at 589~K (fit with $r_m$ free) & With $S_{589}$ held at the baseline value, $f(589~\mathrm{K})$ is only 0.03 and 35~\% of the slope is recovered & parametric \\
 GS190 CO within a factor of two & Falls from 16 to 13 of the same 19 cases (15 of 21 on the two-mode run's longer case list) & structural \\
 Lean-branch CO median & From 1.03 to 1.27 times the measurement & structural \\
-Lean-end CO response to heating (Jet~A, 1~MPa) & Measured $-42$~\%, two-mode network $+59$~\%, baseline about no change ($-1$~\%): a cost of a share $f$ that does not depend on the main-bank $\phi$ & structural \\
+Lean-end CO response to heating (Jet~A, 1~MPa, 5 days) & Measured $-42$~\% ($-35$ to $-45$~\% across the estimates of Sec.~5.3 of the paper), two-mode network $+59$~\% (original-area network; $+55$~\% in one corrected-area forward case, Table~\ref{tab:screened}), baseline about no change ($-1$~\%): a cost of a share $f$ that does not depend on the main-bank $\phi$ & structural \\
+Wall areas & The configured areas are 2.54 times smaller than the geometric ones (a unit slip was found after calibration). Wall heat loss enters only as the product of the assumed heat-transfer multiplier and the area. The fit therefore matches one that uses the geometric areas with a multiplier of 0.79 instead of the intended 2.0 (checked: the two give the same predictions within 0.1~\% for every case). A refit with the geometric areas at 2.0 reaches the same optimum within 10~\% in $S_{366}$ and 4~\% in $\kappa_d$, with $S_{589}$ unidentified, but its multistart check is incomplete, so the configured-area numbers stand and the network numbers remain provisional & calibration \\
 Concurrent exhaust species & If the indicative N\textsubscript{2}O trend holds, every network predicts N\textsubscript{2}O rising where it falls; the two-mode family also raises lean CO where it falls. CO against NO\textsubscript{x} on the measured cases: two-mode $-1.8$, baseline $-3.0$, measured $-0.79$ & structural \\
 Slopes of HEFA-SPK and GS190 & Three test days each, each fuel in a campaign with Jet~A but not with the other; their difference from Jet~A lies inside the uncertainty budget (Table~\ref{tab:unc_budget_full}) & data \\
 \hline
