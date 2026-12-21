@@ -45,3 +45,6 @@ Overleaf abstract: 213 words (ASME limit 200); ours was 188. It adds no new cont
 - Sec. 4.3: "Window and metal wall temperatures of 900 and 600 K are determined from measurements and heat transfer estimates" sits next to "assumed from literature brackets"; confirm there is a measurement behind it.
 
 - Sec. 4.3: the 900 and 600 K wall temperatures are assumed values (the network config marks them as a guess and an estimate; no wall-temperature measurement exists). The Frankfurt wording "determined from measurements" was a factual slip.
+
+## Added 2026-12-21 09:00
+- Abstract restored to the 188-word version (T229, ASME 200-word rule); the Frankfurt abstract (213 words) had the same content split into more sentences.
