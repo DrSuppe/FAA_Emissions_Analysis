@@ -48,12 +48,14 @@ def setup_rc() -> None:
     plt.rcParams.update({
         "font.family": "sans-serif",
         "font.sans-serif": ["Helvetica", "Arial", "Nimbus Sans", "DejaVu Sans"],
-        "font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8, "legend.fontsize": 7,
-        "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.linewidth": 0.6,
-        "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 2.5, "ytick.major.size": 2.5,
+        # T256 (2026-12-21, legibility): tick labels 7 -> 8 pt, legend 7 -> 7.5 pt, lines and markers ~1.3x;
+        # colours unchanged. In-figure annotations in the figure scripts are >= 7 pt.
+        "font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8, "legend.fontsize": 7.5,
+        "xtick.labelsize": 8, "ytick.labelsize": 8, "axes.linewidth": 0.7,
+        "xtick.major.width": 0.7, "ytick.major.width": 0.7, "xtick.major.size": 3.0, "ytick.major.size": 3.0,
         "axes.spines.top": False, "axes.spines.right": False,
         "axes.grid": True, "grid.alpha": 0.25, "grid.linewidth": 0.4,
-        "lines.linewidth": 1.0, "legend.frameon": False, "pdf.fonttype": 42, "ps.fonttype": 42,
+        "lines.linewidth": 1.3, "lines.markersize": 4.5, "legend.frameon": False, "pdf.fonttype": 42, "ps.fonttype": 42,
         "savefig.dpi": 200,
     })
 
@@ -110,7 +112,7 @@ def ols(x, y) -> dict:
             "x_min": float(x.min()), "x_max": float(x.max())}
 
 
-def draw_fit(ax, fit: dict, colour, ls="-", lw=1.0):
+def draw_fit(ax, fit: dict, colour, ls="-", lw=1.3):
     """Fit line drawn only over the x-range of the fitted points."""
     xs = np.array([fit["x_min"], fit["x_max"]])
     ax.plot(xs, fit["intercept"] + fit["slope"] * xs, color=colour, ls=ls, lw=lw, zorder=2)
@@ -121,7 +123,7 @@ def fuel_handles(fuels=FUELS, counts: dict | None = None):
     out = []
     for f in fuels:
         lab = FUEL_LABELS[f] + (f" (n={counts[f]})" if counts is not None else "")
-        out.append(Line2D([], [], marker=FUEL_MARKERS[f], ls="none", ms=4, color=FUEL_COLOURS[f], label=lab))
+        out.append(Line2D([], [], marker=FUEL_MARKERS[f], ls="none", ms=5, color=FUEL_COLOURS[f], label=lab))
     return out
 
 

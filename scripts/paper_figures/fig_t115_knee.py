@@ -13,6 +13,10 @@ Changes vs the original (2026-12-20, black-and-white print; docs/analysis/figure
     so the date order reads as dark (old) to light (recent) in greyscale.
   - legend illegible at print size (fontsize 6 in a 13 in figure placed at 7.53 in, ~3.5 pt): day legend moved to a
     column right of the panels at fontsize 11.5 (6.7 pt placed); 2026-12-21: all other text raised to 11 pt (6.4 pt placed), NOx without subscript, fit legend stays upper left of the NOx panel (now empty), at fontsize 11.
+  - T256 (2026-12-21, legibility; same 13 x 4 in, 150 dpi): axis and tick labels 14 pt (8.1 pt placed), legends and
+    titles 13 pt (7.5 pt placed); the panel titles that repeated the caption are now one short title per panel; test-day
+    key below the panels in two rows of six with larger symbols (a two-column key at the right left the panels too
+    narrow for the 14 pt axis labels); markers and lines ~1.3x.
 Usage: .venv/bin/python scripts/paper_figures/fig_t115_knee.py
 """
 from __future__ import annotations
@@ -54,9 +58,9 @@ def main():
     plt.rcdefaults()  # the original was drawn with matplotlib defaults, not the paper rcParams
     # ASME 6 pt minimum (2026-12-21): placed at \textwidth = 542 pt from 936 pt wide, scale 0.579, so every text
     # needs >= 10.4 pt here. All text 11 pt (6.4 pt placed); no mathtext subscripts (NOx written as plain text).
-    FS = 11
-    plt.rcParams.update({"font.size": FS, "axes.labelsize": FS, "axes.titlesize": FS, "xtick.labelsize": FS,
-                         "ytick.labelsize": FS, "legend.fontsize": FS})
+    FS, FL = 14, 13  # T256: axis/tick labels 8.1 pt placed, titles and legends 7.5 pt placed
+    plt.rcParams.update({"font.size": FS, "axes.labelsize": FS, "axes.titlesize": FL, "xtick.labelsize": FS,
+                         "ytick.labelsize": FS, "legend.fontsize": FL, "axes.linewidth": 1.0})
     p = pd.read_csv(D / "t115_knee_jetA_points.csv", dtype={"test_date": str})
     cv = pd.read_csv(D / "t115_knee_jetA_curves.csv")
     tbs, tb = boot_breaks()
@@ -71,25 +75,26 @@ def main():
                                (axs[1], "co_day_adjusted", "co", "EI CO, day-adjusted [g/kg]")):
         for i, d in enumerate(days):
             m = p.test_date == d
-            h, = ax.plot(p.t_fuel_avg_k[m], p[ycol][m], MARKERS[i], ms=5, alpha=0.85, color=cols[d], mec="k", mew=0.4, label=d)
+            h, = ax.plot(p.t_fuel_avg_k[m], p[ycol][m], MARKERS[i], ms=6.5, alpha=0.85, color=cols[d], mec="k", mew=0.5, label=d)
             if tag == "nox":
                 day_h.append(h)
         fit_h = []
         if tag == "nox":
-            fit_h += ax.plot(cv.t_fuel_avg_k, cv.nox_two_segment, "k-", lw=1.8, label=f"two-segment, break {mt.tb_nox_k:.0f} K")
-        fit_h += ax.plot(cv.t_fuel_avg_k, cv[f"{tag}_linear"], "k--", lw=1.2, label="linear")
+            fit_h += ax.plot(cv.t_fuel_avg_k, cv.nox_two_segment, "k-", lw=2.3, label=f"two-segment,\nbreak {mt.tb_nox_k:.0f} K")
+        fit_h += ax.plot(cv.t_fuel_avg_k, cv[f"{tag}_linear"], "k--", lw=1.6, label="linear")
         ax.set_xlabel("mass-weighted fuel temperature [K]")
         ax.set_ylabel(lab)
-        ax.set_title(f"Jet A, equivalence ratio 0.47-0.51\n({int(mt.n)} cases, {int(mt.n_days)} test days)")  # 2 lines at 11 pt
+        ax.set_title({"nox": "NOx", "co": "CO"}[tag])  # T256: the case selection is in the caption
         if tag == "nox":
-            ax.legend(handles=fit_h, fontsize=11, loc="upper left", handlelength=2.2)
+            ax.legend(handles=fit_h, loc="upper left", handlelength=2.2, frameon=False)
     axs[2].hist(tbs, bins=np.arange(330, 572, 8), alpha=0.6, color="#1f5fa8")
     axs[2].set_xlabel("break in fuel temperature [K]")
-    axs[2].set_ylabel("bootstrap draws over test days")
-    axs[2].set_title("NOx break, bootstrap over test days")
-    fig.tight_layout(rect=(0, 0, 0.885, 1))
-    fig.legend(handles=day_h, loc="center left", bbox_to_anchor=(0.885, 0.5), fontsize=11.5, markerscale=1.4,
-               title="test day", title_fontsize=11.5, frameon=False, handletextpad=0.2, labelspacing=0.35)
+    axs[2].set_ylabel("bootstrap draws")  # T256: shortened, the long label overran the shorter panel
+    axs[2].set_title("NOx break, bootstrap")
+    fig.tight_layout(rect=(0, 0.15, 1, 1), w_pad=1.5)
+    fig.legend(handles=day_h, loc="lower center", bbox_to_anchor=(0.5, 0.0), markerscale=1.3, ncol=6,
+               title="test day", title_fontsize=FL, frameon=False, handletextpad=0.15, labelspacing=0.3, columnspacing=1.2,
+               borderaxespad=0.1)
     fig.savefig(OUT, dpi=150)
     plt.close(fig)
     print("wrote", OUT)
