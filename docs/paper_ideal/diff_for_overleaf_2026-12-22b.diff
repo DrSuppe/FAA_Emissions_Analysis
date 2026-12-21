@@ -1,0 +1,61 @@
+--- main.tex (Overleaf a6a563c)
++++ main.tex (ideal WP53)
+@@ -46,10 +46,11 @@
+ 
+ %%%%%  pdf metadata  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ \hypersetup{%
+-	pdfauthor={Tim J. Kayser},									  % <=== change to YOUR name
+-	pdftitle={Fuel type and temperature effects on combustion products in  high-pressure swirl stabilized flames},                  % <=== change to YOUR pdf file title
++	pdfauthor={Tim J. Kayser, Benjamin K. Murdock, Alexander J. Hodge, Tristan T. Shahin, Ethan Labianca-Campbell, Rohan Gejji, Carson D. Slabaugh, Robert P. Lucht},									  % <=== change to YOUR name
++	pdftitle={Effect of Fuel Type and Temperature on Emissions in High-Pressure Swirl-Stabilized Flames},                  % <=== change to YOUR pdf file title
+ 	pdfkeywords={Swirl stabilized flames, high-pressure flames, sustainable aviation fuels, heated fuels, emissions, reaction mechanism, cantera, modeling},% <=== change to YOUR pdf keywords
+ }
++\hypersetup{hidelinks}% ASME: no colour font, links print black
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ 
+ \allowdisplaybreaks
+@@ -80,7 +81,7 @@
+ \ConfCity{Calgary, Alberta, Canada}
+ \PaperNo{GT2027-203162}
+ 
+-\title{Effect of Fuel Type and Temperature on Emissions in High- Pressure Swirl Stabilized Flames}
++\title{Effect of Fuel Type and Temperature on Emissions in High-Pressure Swirl-Stabilized Flames}
+ 
+ \SetAuthors{%
+     Tim J. Kayser\affil{1}\CorrespondingAuthor{kaysert@purdue.edu},
+@@ -167,7 +168,7 @@
+ 
+ Independent heated Jet~A emission datasets from a 1974 annular combustor ~\cite{marchionnaEffectIncreasedFuel1974}, and a modified industrial combustor~\cite{wiestExperimentalStudyGas2014} are available. For a lean staged injector, independent data is only available from a CFD calculation that showed 350 to 550~K: NO up 48~\%, CO down 5~\%~\cite{lu2020gt}. The closest comparison to SAF operation at pressure ends at 1~MPa with the fuel at ambient temperature. It reports only moderate differences~\cite{griebelEvaluationCurrentFuture2025}. Other measured NO\textsubscript{x} pressure exponents of lean staged liquid injectors span 0.46--0.60 in a lean-direct-injection flame tube~\cite{heNOxEmissionsPerformance2015}compared to practical combustors close to $P^{1/2}$~\cite{correaReviewNOxFormation1993}. The initial estimate on the used rig spans 0.4--0.8.
+ 
+-Three main aspects were investigated. First, how much of the Jet~A NO\textsubscript{x} rise for Jet~A use between 366 and 589~K remains after controlling for test day and equivalence ratio, and what shape does the increase exhibit. Second, how much of?? it can be attributed to the fuel's sensible heat. Third, does a near-stoichiometric share of the main fuel that grows with fuel temperature reproduce the remainder. This was investigated using a reactor network calibrated on Jet~A. The answers provide insight into how much NO\textsubscript{x} a fuel-cooled engine adds as its fuel runs hotter. HEFA-SPK and GS190 are compared with Jet~A over the same range. Since the two fuels never shared a campaign with each other, their differences are reported as a bound.
++Three main aspects were investigated. First, how much of the Jet~A NO\textsubscript{x} rise for Jet~A use between 366 and 589~K remains after controlling for test day and equivalence ratio, and what shape does the increase exhibit. Second, how much of it can be attributed to the fuel's sensible heat. Third, does a near-stoichiometric share of the main fuel that grows with fuel temperature reproduce the remainder. This was investigated using a reactor network calibrated on Jet~A. The answers provide insight into how much NO\textsubscript{x} a fuel-cooled engine adds as its fuel runs hotter. HEFA-SPK and GS190 are compared with Jet~A over the same range. Since the two fuels never shared a campaign with each other, their differences are reported as a bound.
+ 
+ \section{Experiment Description}
+ 
+@@ -238,7 +239,7 @@
+ Total & & 96 & 52 & 44 & 65 & 5 & 262 \\
+ \hline
+ \end{tabular}
+-\\[2pt] {\footnotesize P+M denotes pilot-and-main. P denotes pilot-only. ``other'': $T_{fuel}$ more than 30~K from every level (291--327, 397--438 and 517--549~K). n/a: mass-flow-weighted $T_{fuel}$ not logged.}
++\\[2pt] {\footnotesize P+M denotes pilot-and-main. P denotes pilot-only. ``other'': $T_{fuel}$ more than 30~K from every level (291--327, 397--438 and 517--549~K). n/a: mass-flow-weighted $T_{fuel}$ not logged. For four of these five cases (one 2020 test day) the main-line temperature, 291--292~K, is used in the later analyses, and one of them is in the 92-case slope set.}
+ \end{table}
+ 
+ \section{Data Reduction}
+@@ -307,7 +308,7 @@
+ f = \kappa_d \,\varepsilon \ln\left[1 + \exp\left(\frac{T_{fm} - 366~\mathrm{K}}{\varepsilon}\right)\right], \quad \varepsilon = 5~\mathrm{K},
+ \label{eq:fd}
+ \end{equation}
+-of the main fuel burns in one bin at $\phi = 1$. This bin receives its own stoichiometric share of the main air, the residence time of the main bank and its recycle. Here $T_{fm}$ is the main-circuit fuel temperature. The function $\varepsilon \ln[1 + \exp(x/\varepsilon)]$ is the softplus funtion.It is a smooth form of $\max(0, x)$. Here $x = T_{fm} - 366~\mathrm{K}$. Several $\varepsilon$ above 366~K, the share therefore approaches $\kappa_d (T_{fm} - 366~\mathrm{K})$. Below 366~K it decays smoothly toward zero. With the fitted $\kappa_d$, the share is 0.0017 at 366~K. It can therefore be neglected over 300 to 366~K. The measured response is steepest in that range (Sec.~\ref{sec:results_pm}). In pilot-only operation the bin carries no fuel, because the main circuit is off. It can be considered as the network form of the programs hypothesis~\cite{ascent67annual2022}. Choosing $\phi = 1$ for the bin is an assumption.
++of the main fuel burns in one bin at $\phi = 1$. This bin receives its own stoichiometric share of the main air, the residence time of the main bank and its recycle. Here $T_{fm}$ is the main-circuit fuel temperature. The function $\varepsilon \ln[1 + \exp(x/\varepsilon)]$ is the softplus function. It is a smooth form of $\max(0, x)$. Here $x = T_{fm} - 366~\mathrm{K}$. Several $\varepsilon$ above 366~K, the share therefore approaches $\kappa_d (T_{fm} - 366~\mathrm{K})$. Below 366~K it decays smoothly toward zero. With the fitted $\kappa_d$, the share is 0.0017 at 366~K. It can therefore be neglected over 300 to 366~K. The measured response is steepest in that range (Sec.~\ref{sec:results_pm}). In pilot-only operation the bin carries no fuel, because the main circuit is off. It can be considered as the network form of the programs hypothesis~\cite{ascent67annual2022}. Choosing $\phi = 1$ for the bin is an assumption.
+ 
+ \begin{figure*}[t]
+ \centering
+@@ -345,7 +346,7 @@
+ 
+ Separate fits with their unique offset for each test day give concave response that manifests in a rise in EI\textsubscript{NOx} of 6.4 to 7.0~g/kg from 366 to 589~K. This represents 44 to 48~\% of the 14.45~g/kg level at 366~K. The 95~\% intervals over resampled test days are 22--60~\% for the quadratic at 44~\%. They are 35--60~\% for the exponential at 48~\%. A straight line with the same day offsets gives 9.8~g/kg, or 68~\% of the same level. This corresponds to 0.044~g\,kg$^{-1}$\,K$^{-1}$. Relative to the straight line's own value at 366~K, it is a 70~\% increase, with a 51--83~\% interval. Only a difference in EI\textsubscript{NOx} of 29~\% separates the raw means of the two levels (14.6 to 18.8~g/kg). The reason for this behavior is that the four 589~K cases come from three days whose level lies below the average day. With day offsets the level means EI\textsubscript{NOx} rise by 42~\%. None of the determined covariates accounts for the rise. In the 1~MPa subset, $T_3$ has a standard deviation of only 7.5~K. Including $\phi$ as a covariate inside the band changes the EI\textsubscript{NOx} slope by less than 1\,\%. A regression of $\ln$~EI\textsubscript{NOx} on standardized $\phi$, $T_3$, $T_{\mathrm{fuel}}$ and $P_4$ returns coefficients of 0.18, 0.06, 0.16 and 0.01 for these parameters respectively. 
+ 
+-The response is steep below $\approx$ 400~K and flattens above. Between 300 and 350~K the mean slope of EI\textsubscript{NOx} is 0.072~g\,kg$^{-1}$\,K$^{-1}$. Calculating a day adjusted 95~\% interval of 0.065--0.092. In model fits with a separate offset for each test day, the fraction of the 366 to 589~K rise already complete by 450~K is 0.53 (0.48--0.65) for the exponential. For the quadratic solution the completed fraction is 0.62, and 0.70 for the two-segment fit. A straight line gives a completion fraction of 0.38. The level means do not resolve a rise between 478 and 589~K. They are EI\textsubscript{NOx} = 14.6~g/kg at 366~K, EI\textsubscript{NOx} = 19.5 at 478~K and EI\textsubscript{NOx} = 18.8 at 589~K from four cases. Within each sweep day the flattening is visible, with breaks near 400 and 443~K, and a straight line can be rejected there. The flattening thus cannot be attributed to the joining of campaigns (Figs.~\ref{fig:knee} and~\ref{fig:knee_days}). In Fig.~\ref{fig:knee}, the two-segment fit is one of several descriptive fits. The location of the break, between roughly 400 and 450~K, remains unresolved. At chamber pressure, Jet~A at 450~K is 100 to 190~K below its estimated saturation range. Flash boiling is consequently unlikely. Proxies based on viscosity and vapour pressure fit no better than fuel temperature itself (not shown). A shape linear in $1/T_{\mathrm{fuel}}$ also cannot distinguish an atomization effect from a volatility effect.
++The response is steep below $\approx$ 400~K and flattens above. Between 300 and 350~K the saturating exponential gives a mean slope of EI\textsubscript{NOx} of 0.072~g\,kg$^{-1}$\,K$^{-1}$, with a day-bootstrap 95~\% interval of 0.065--0.092. In model fits with a separate offset for each test day, the fraction of the 366 to 589~K rise already complete by 450~K is 0.53 (0.48--0.65) for the exponential. For the quadratic solution the completed fraction is 0.62, and 0.70 for the two-segment fit. A straight line gives a completion fraction of 0.38. The level means do not resolve a rise between 478 and 589~K. They are EI\textsubscript{NOx} = 14.6~g/kg at 366~K, EI\textsubscript{NOx} = 19.5 at 478~K and EI\textsubscript{NOx} = 18.8 at 589~K from four cases. Within each sweep day the flattening is visible, with breaks near 400 and 443~K, and a straight line can be rejected there. The flattening thus cannot be attributed to the joining of campaigns (Figs.~\ref{fig:knee} and~\ref{fig:knee_days}). In Fig.~\ref{fig:knee}, the two-segment fit is one of several descriptive fits. The location of the break, between roughly 400 and 450~K, remains unresolved. At chamber pressure, Jet~A at 450~K is 100 to 190~K below its estimated saturation range. Flash boiling is consequently unlikely. Proxies based on viscosity and vapour pressure fit no better than fuel temperature itself (not shown). A shape linear in $1/T_{\mathrm{fuel}}$ also cannot distinguish an atomization effect from a volatility effect.
+ 
+ \begin{figure*}[t]
+ \centering
