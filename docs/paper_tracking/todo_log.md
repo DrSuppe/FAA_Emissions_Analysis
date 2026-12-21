@@ -423,3 +423,4 @@ apparent dilution.
 - 2026-12-21 22:20 WP50c: Hamburg 20:50 round closed: rebase (T252), flag definition (T253), l.345/l.370 checks (T254), style pass Secs. 5.5-6 (T255), figure assessment for the user (T256), page-count options (T257), orphaned 0.4-0.8 clause removed; diff c (20 hunks) + CHANGES c; tag paper-wp50-2026-12-21
 - 2026-12-21 22:50 D49 proposed: drop the 15-page supplement, weave the paper self-contained (39 pointers); user row T258
 - 2026-12-21 23:10 WP50e: figures option (b) done and verified (T256), 13 pages (T257); final hand-over diff d (20 hunks) with delta_since_diff_c for the user's running merge; tag paper-13pp-wp50-2026-12-21
+- 2026-12-21 23:40 WP51a (D49 option 1): supplement dropped from the submission; 40 pointers converted with minimal edits, availability sentence added; 13 pages; verifier running
