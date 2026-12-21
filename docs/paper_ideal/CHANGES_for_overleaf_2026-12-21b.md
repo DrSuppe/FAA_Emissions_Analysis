@@ -1,7 +1,7 @@
 # Changes to weave into Overleaf, 2026-12-21 evening (against 25e8618)
 
 Base: your Overleaf main.tex at 25e8618 ("Hamburg version half read - 18:30"). Diff:
-`diff_for_overleaf_2026-12-21b.diff` (20 hunks, 25e8618 -> docs/paper_ideal/main.tex at 1e4936d).
+`diff_for_overleaf_2026-12-21b.diff` (20 hunks, 25e8618 -> docs/paper_ideal/main.tex, tag paper-13pp-wp49-2026-12-21).
 Build: main 13 pages, supplement 15 pages, zero undefined references, Table 6 and the Conclusion
 on p. 11-12, REFERENCES starts on p. 12 with no float after it.
 
@@ -36,13 +36,13 @@ pilot-share sentence deleted, McDonald 2021 no longer cited) and the 207-word ab
    No published source gives the exponential form itself; the film-cooling literature gives power
    laws, so the sentence says simplification. New bib entry stolleryNoteUseBoundarylayer1965
    (IJHMT 8(1) 55-65, DOI Crossref-verified).
-2. References trimmed to 13 pages. Seven changes, each where another cited reference carries the
-   same claim: Slabaugh 2014 dropped (Meyer 2017 stays for the facility), Lavoie 1970 dropped
-   (Zeldovich 1946 and Baulch 2005 stay), Lyons 1982 dropped (Fric 1993 stays), Zhang 2019 dropped
-   (Philo 2021 stays for the PIV), Bulzan 2010 and Corporan 2011 dropped (Lobo 2012, Undavalli 2022,
-   Griebel 2025 stay), McLean 2025 replaced by Murdock 2026 on "alters the soot field". The bib
-   entries are kept, so any of them comes back by re-adding its \cite. Alternative if you prefer
-   to keep them: about 11 lines of body text would have to go instead.
+2. References trimmed to 13 pages. Eight changes, each where another cited reference carries the
+   same claim: Slabaugh 2014 dropped (Meyer 2017 stays for the facility), Lavoie 1970 and
+   Zeldovich 1946 dropped (Baulch 2005 carries the Zeldovich rate), Lyons 1982 dropped (Fric 1993
+   stays), Zhang 2019 dropped (Philo 2021 stays for the PIV), Bulzan 2010 and Corporan 2011 dropped
+   (Lobo 2012, Undavalli 2022, Griebel 2025 stay), McLean 2025 replaced by Murdock 2026 on "alters
+   the soot field". The bib entries are kept, so any of them comes back by re-adding its \cite.
+   Alternative if you prefer to keep them: about 25 lines of body text would have to go instead.
 3. Softplus (Sec. 4.2). Now: "The function eps ln[1 + exp(x/eps)] is the softplus, a smooth version
    of max(0, x), here with x = T_fm - 366 K. A few eps above 366 K the share therefore grows
    linearly as kappa_d (T_fm - 366 K), and below 366 K it goes smoothly to zero."
@@ -77,6 +77,44 @@ pilot-share sentence deleted, McDonald 2021 no longer cited) and the 207-word ab
    flame"). Numbers: every number of the old section is in the new prose or the table (10.9 and
    12.8 % appear as the fractions 0.109 and 0.128). Verified by an independent agent, number
    multiset and cell by cell.
+
+## Codex second read (gpt-6.3-astra, read-only) and what it changed
+Codex reviewed the diff after the agent verifier. Its findings were checked against the code and
+the analysis records before being applied:
+- Grid: the duct cells are stirred reactors in series, not plug-flow reactors (network_types.py);
+  sentence corrected. The separate-pilot network was evaluated on the 10-cell fit grid (analysis
+  record t207); the Table 6 caption says so.
+- Table 6: the paired gain of 27 points is 58 minus 31 on the 89 common cases, so the Jet A row now
+  leads with 58 (44-83) on 89 cases and gives 57 (43-79) on the 92-case set second (record t211).
+  Caption says HEFA-SPK and GS190 recoveries are relative to their own slopes. Zone budget now in
+  two decimals from the NOx-basis record (t210): 2.22 / 0 / 0.03, 3.04 / 1.85 / -0.06, 0.86 / 2.20 /
+  -0.01. Main-only four-point regression slopes filled for all three networks, 0.0010 / 0.0096 /
+  0.0111 (record t207; the earlier 0.0097 was the endpoint estimate 1.71/176). Both-circuits ratio
+  row 1.0 / 1.9 / 1.3 with the slopes 0.0139 / 0.0265 / 0.0175. Lean row names the group means 369
+  and 577 K. "not evaluated" is now "not reported" where no record shows the run.
+- Table 5: wall-area cell again gives the 10 % / 4 % refit differences; lean-end cell keeps the
+  +55 % corrected-area case and the 1.27 CO median; bootstrap cell says what is resampled.
+- Sec. 4: two-mode definition names the free-rm and separate-pilot variants as exceptions; "no main
+  fuel near stoichiometric" is now "no dedicated near-stoichiometric main-fuel bin"; pre-vaporised
+  sentence attributes to Villette et al. only what their network does (fuel fed as gas) and states
+  the neglected vaporisation energy; softplus "approaches ... decays towards zero"; the pilot-only
+  clause now says the bin carries no fuel because the main circuit is off.
+- Sec. 4.1 film sentence (yours, factual): the code applies one entrainment law from the first slot
+  and adds the second slot's nitrogen to the same film, so "a third from the second" had no
+  counterpart in the model. Now: "the film has entrained only about half of the core flow by the
+  probe. The second slot adds its nitrogen to the same film."
+- Sec. 3 sentence that the merge had garbled ("Without the slope ordering where ...") restored to
+  your form: "What does not survive is the slope ordering: without the flagged cases HEFA-SPK keeps
+  two days and its slope rises to 0.048-0.051, above Jet A."
+- Sec. 5.7: "fitted pilot unmixedness, 0.145, is close to the cold shared-law value" (Supplement
+  S3.7) instead of "settles at the cold pilot value"; "about a quarter" replaced by the measured
+  statement (share falls to 0.03, recovery to 35 %, free-rm fit); bracket "about 40 and 57 %"; the
+  duplicated pilot-alone sentence (already in Sec. 5.3 and Table 5) removed.
+- Conclusion: day-to-day scatter "0.017 g/kg/K, 44 % of the mixed-model slope" (consistent with
+  the abstract's 0.017); share "about 11 to 13 % at 589 K" (the separate-pilot fit gives 12.8 %).
+Not applied (your call): Codex's grammar suggestions for first-half sentences other than the
+garbled one, and its note that the Table 2 footnote on substituted temperatures should say which
+analyses use them.
 
 ## Upload to Overleaf
 - main.tex: apply the diff. references.bib: upload (two new entries, nothing removed).
