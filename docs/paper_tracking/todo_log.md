@@ -432,3 +432,4 @@ apparent dilution.
 - 2026-12-22 03:10 WP55b: 13 pages again by content-neutral tightening (Secs. 5.5-6) and Figs. 4/6 at 0.9 column width; hand-over diff d (22 hunks); tag paper-13pp-wp55-2026-12-22
 - 2026-12-22 04:30 WP56: second quorum on the author's final a170a38; regressions and new typos/false sentences repaired in diff e (13 pages); T270 opened
 - 2026-12-22 submitted: draft submitted from Overleaf; watchers closed; D51 review-wait plan, T271 for the user's pick
+- 2026-12-22: sprint rows parked for the review wait (status 'parked', reopen with the reviews); kept open: T251, T261, T265-T271, T222, T200, T125
