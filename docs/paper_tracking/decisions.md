@@ -510,3 +510,8 @@ Checks and decisions (applied in WP54a, 581bd71):
 Proofreading: conference dates June 21-25, 2027 (ASME event page, checked 2026-12-22); "HEFA-SKP"; "range o heating values"; "ten below" -> "a factor of ten below" (the user's wording, reading confirmed as the intended meaning [Medium]); "consistent with the measurements"; items the reviewer saw in an older PDF ("The later", "the the", "can therefore cannot") were already gone.
 Not changed: 44.064 MJ/kg for HEFA-SPK in Sec. 2.2 (the user's number; the data check T230 found 44.02 for 2025 and 44.108 for 2026) -> T262.
 Page count: 14 pages with the last reference (3 lines) on p. 14 after these additions; dropping CFR 14 Part 34 did not change it, so it stays cited; see T257.
+
+## D51 (2026-12-22, decided, owner user): draft submitted, review wait
+Situation: the GT2027 draft was submitted on 2026-12-22 from the user's Overleaf (base a170a38 plus whatever of diff e was merged; the user did not report the final merge state). Watchers closed; no compute running.
+Decision (user): nothing is required until the reviews arrive. Open question: prework on likely reviewer items, or a slow start on the follow-up paper.
+CEO recommendation (see T271): (1) settle T265 (2021 fuel identity) and T266 (hardware facts) now, they are author knowledge and affect the camera-ready regardless of reviews; (2) run the two cheap compute items that answer the most likely reviewer questions, the corrected-area multistart (the external reviewer's first concern) and the dry-air forward sensitivity (T268), both behind the T222 gate; (3) kickoff for the follow-up paper only after (1), since its data basis depends on the 2021 answer.

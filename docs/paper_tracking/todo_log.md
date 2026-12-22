@@ -431,3 +431,4 @@ apparent dilution.
 - 2026-12-22 02:30 WP55a: Codex quorum (2 reads) triaged (docs/paper_sections/quorum_2026-12-22.md); 17 verified minimal fixes applied; T265 (2021 fuel identity, critical) to T269 opened; T262, T263 closed
 - 2026-12-22 03:10 WP55b: 13 pages again by content-neutral tightening (Secs. 5.5-6) and Figs. 4/6 at 0.9 column width; hand-over diff d (22 hunks); tag paper-13pp-wp55-2026-12-22
 - 2026-12-22 04:30 WP56: second quorum on the author's final a170a38; regressions and new typos/false sentences repaired in diff e (13 pages); T270 opened
+- 2026-12-22 submitted: draft submitted from Overleaf; watchers closed; D51 review-wait plan, T271 for the user's pick
