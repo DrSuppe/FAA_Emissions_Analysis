@@ -167,3 +167,17 @@
   title: "Abstract v3.2 submitted text"
   status: done
   summary: "Experiment-led abstract: FTIR emissions of Jet A, HEFA-SPK and GS190 at 1.0 MPa over fuel temperature and equivalence ratio, with a reactor-network model to infer in-chamber composition. The Bayesian inverse method is a later paper."
+- date: 2026-12-20
+  time: "21:19"
+  title: "Pressure-pair analysis rerun on the rebuilt case table"
+  status: done
+  finding: F90
+  summary: "Codex's data-consistency check (T230) found the stored pressure-exponent folder predated the 2026-12-12 rebuild of cases.csv. The rerun matches 14 of 16 high-pressure cases (two more GS190 pairs), leaves the Jet A exponent at 0.57 and narrows GS190 to 0.43 +/- 0.05 on five pairs. Table 2, Table 4 and the pressure figure were updated from this folder."
+  numbers:
+    - "matched high-P cases: 12 -> 14 of 16 (unmatched 64, 65)"
+    - "NOx exponent: Jet A 0.572 +/- 0.028 (9 pairs), GS190 0.428 +/- 0.046 (5 pairs), all 0.534 +/- 0.024 (14 pairs)"
+    - "CO exponent: GS190 -0.46 +/- 0.14, Jet A -1.10 +/- 0.15"
+  links:
+    - {label: "run README", path: "data/processed/analysis/2026-12-20_pexp/README.md"}
+    - {label: "T230 checks", path: "docs/analysis/t230_checks.md"}
+    - {label: "spec", path: "docs/specs/pressure_exponent.md"}
