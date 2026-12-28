@@ -434,3 +434,42 @@ apparent dilution.
 - 2026-12-22 submitted: draft submitted from Overleaf; watchers closed; D51 review-wait plan, T271 for the user's pick
 - 2026-12-22: sprint rows parked for the review wait (status 'parked', reopen with the reviews); kept open: T251, T261, T265-T271, T222, T200, T125
 - 2026-12-28 D52 consolidation round started: spec docs/specs/consolidation_2026-12-28.md; rows T272-T278; tags gt2027-submitted-2026-12-22 (code repo, points at the paper repo state via the paper tag submitted-2026-12-22)
+- 2026-12-28 T31: open -> parked; was: 
+- 2026-12-28 T43: open -> parked; was: 2026-12-10: calibration ready (configs/tdms_pressure_calibration.csv, formula in docs/data/tdms_pressure_calibration.md); apply after the T64 reading, with a ve
+- 2026-12-28 T44: open -> dropped; was: 
+- 2026-12-28 T53: open -> parked; was: 
+- 2026-12-28 T67: open -> parked; was: 
+- 2026-12-28 T77: open -> done; was: after U8 part 2
+- 2026-12-28 T80: parked -> dropped; was: 2026-12-10 22:08: chain done, but the restart check DISAGREES (restart J 1.488 at q 6.40, S0 0.49, S1 -0.0022 vs main 1.553 at q 4.55; unit-box shift 0.23); pro
+- 2026-12-28 T84: parked -> done; was: 2026-12-10: script merged (1cb7339 includes it); 29-case run at the D27 theta* is step 3 of scripts/followup_after_d27.sh -> data/processed/analysis/2026-12-10_
+- 2026-12-28 T86: open -> dropped; was: code with T81's verifier pass; runs queued behind U9
+- 2026-12-28 T91: parked -> done; was: 2026-12-12: D33 = A: E1 refit with S_589 fixed at 0.092 tonight (T96 code first), verifier tomorrow, E1 in the draft if verified by 12-18 ; 2026-12-22: parked f
+- 2026-12-28 T95: open -> parked; was: after the E1 fit (no target change under a running fit)
+- 2026-12-28 T106: open -> dropped; was: 
+- 2026-12-28 T111: open -> parked; was: 
+- 2026-12-28 T119: parked -> done; was: 2026-12-16 user: probe hole diameter 0.015 in (0.381 mm) -> paper (T157). Still open: heated-vessel setpoint (C), acknowledgments text, the GT2027 page limit fr
+- 2026-12-28 T120: parked -> done; was: 2026-12-15: S_589 profile merged: S_589 <= 0.043 at one sigma (lower side at the 0.002 box limit; far points non-monotone, outside the band); D37 (A) fit done, 
+- 2026-12-28 T125: doing: baseline paused -> parked; was: 2026-12-21 08:10: rmfix 10 of 11 days (F87 updated); 2025-10-07 still open; baseline chain paused at fold 1
+- 2026-12-28 T135: open -> parked; was: 
+- 2026-12-28 T143: parked -> done; was: ; 2026-12-22: parked for the review wait (D51), reopen with the reviews
+- 2026-12-28 T147: open -> parked; was: 
+- 2026-12-28 T150: open -> dropped; was: 
+- 2026-12-28 T162: deferred -> parked; was: 2026-12-16 user: not before the draft; the probe does not leak and has been tested -> probe in-leak dropped from the closure debate; the FTIR-through-probe test
+- 2026-12-28 T179: parked -> dropped; was: ; 2026-12-22: parked for the review wait (D51), reopen with the reviews
+- 2026-12-28 T182: parked -> done; was: 2026-12-18 01:03: kernel panic at 00:55 (WindowServer watchdog under load) killed the areafix refit 25 evals into the fit and the paused LOO folds. Partial fit.
+- 2026-12-28 T189: parked -> done; was: 2026-12-17: six inputs in (F64-F67, competing_elements.md, journal_statistics.md, the literature note); synthesis docs/specs/journal_mechanism_program.md writte
+- 2026-12-28 T195: parked -> done; was: 2026-12-17: verifier: merge after fixes (code correct; fuel conserved; EI basis metered; non-reproducibility 1e-10 from Accelerate, harmless); screen: direction
+- 2026-12-28 T200: waiting: chains -> waiting: user; was: 2026-12-17: branch now holds E2, M3 and the K6 sinks (tip a621593, 42+70 tests); fits to queue after the merge: M3 postflame_0 (g_366 box to 0.2) first, E2 film
+- 2026-12-28 T208: parked -> dropped; was: ; 2026-12-22: parked for the review wait (D51), reopen with the reviews
+- 2026-12-28 T218: parked -> done; was: Ballal-Lefebvre cited (main, Table S3); McDonald/Philo acknowledgment in main.tex is a proposal: confirm (T218c) ; 2026-12-22: parked for the review wait (D51),
+- 2026-12-28 T221: parked -> done; was: 2026-12-19 21:30: five reports in (r1-r4, Codex); synthesis paper_review_2026-12-19_tight_synthesis.md; WP42a applied; forks T223-T226 ; 2026-12-22: parked for 
+- 2026-12-28 T222: doing -> waiting; was: 12-19: script written, not started: nohup zsh scripts/queue_after_priority.sh >> data/processed/calibration/queue.log 2>&1 &
+- 2026-12-28 T231: parked -> done; was: user adjusts in the Overleaf push (DURIP line, setpoint, probe history); not yet on GitHub ; 2026-12-22: parked for the review wait (D51), reopen with the revie
+- 2026-12-28 T236: parked -> done; was: 2026-12-22: submitted from Overleaf
+- 2026-12-28 T251: waiting -> waiting: user; was: 2026-12-21: open
+- 2026-12-28 T261: waiting -> waiting: user; was: 2026-12-22 02:30: text now says "two Jet A days with different facility configuration codes"; your physical reading still wanted
+- 2026-12-28 T266: waiting -> waiting: user; was: 2026-12-22 02:30: open
+- 2026-12-28 T267: waiting -> waiting; was: 2026-12-22 02:30: open
+- 2026-12-28 T268: waiting -> waiting; was: 2026-12-22 02:30: open, compute paused
+- 2026-12-28 T270: waiting -> dropped; was: 2026-12-22 04:30: open
+- 2026-12-28 board patch from the consolidation audit applied (38 rows)
