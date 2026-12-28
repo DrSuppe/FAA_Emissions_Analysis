@@ -49,3 +49,10 @@ Decisions D41, D44, D49, D51, D52 (docs/paper_tracking/decisions.md); rows T125,
 T276-T278 (docs/paper_tracking/todo.md); findings F19, F26, F46, F58, F84-F87, F90 (docs/findings.md); tags
 submitted-2026-12-22 (paper repo), paper-13pp-wp56-2026-12-22; commits a170a38 (paper repo), a3fc0ab, 546b352
 (feat/e2-burnout tip).
+
+## Review prework order (added 2026-12-28 evening, D53)
+1. Author answers first: 2021 fuel identity, stopped compute, the three consolidation decisions, hardware facts.
+2. Compute on the corrected-area network: full-multistart geometric-area calibration, then the joint kappa_d-S589 profile and the 2 x 2 pilot-treatment matrix with leave-one-day-out refits, and the dry-air sensitivity.
+3. Analyst: sensible-heat derivation, lean-CO propagation, estimand table for the headline rise, closure-step tables, population definitions.
+4. Editor: camera-ready from diff e plus front matter; network specification table and contribution statement once the author decides on the data deposit and on citing McDonald 2021.
+Source: docs/paper_sections/anticipated_reviews_2026-12-28/synthesis.md; rows T281 to T291.

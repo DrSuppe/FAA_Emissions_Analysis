@@ -473,3 +473,4 @@ apparent dilution.
 - 2026-12-28 T268: waiting -> waiting; was: 2026-12-22 02:30: open, compute paused
 - 2026-12-28 T270: waiting -> dropped; was: 2026-12-22 04:30: open
 - 2026-12-28 board patch from the consolidation audit applied (38 rows)
+- 2026-12-28 evening: anticipated-review synthesis done; rows T281-T291; D53 prework order proposed; goals.md updated
